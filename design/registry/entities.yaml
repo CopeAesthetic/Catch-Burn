@@ -199,6 +199,7 @@ formulas:
     source: design/gdd/retro-rendering.md
     referenced_by:
       - design/gdd/retro-rendering.md
+      - design/gdd/shade-sweet-spots.md
     variables:
       - time_of_day
       - sunrise_hour
@@ -236,6 +237,7 @@ formulas:
     referenced_by:
       - design/gdd/day-night-sleep.md
       - design/gdd/retro-rendering.md
+      - design/gdd/shade-sweet-spots.md
     variables:
       - warn1_lead_s
       - clock_rate
@@ -523,6 +525,7 @@ constants:
       - design/gdd/day-night-sleep.md
       - design/gdd/retro-rendering.md
       - design/gdd/save-load.md
+      - design/gdd/shade-sweet-spots.md
     value: 6.0
     unit: in-game hour
     notes: "The hour every day starts (Day, Night & Sleep Formula 1, constant: the art bible's sunrise and the brief's sunrise to midnight). Retro Rendering's sun path and Sunrise light key start here; Save/Load's wake-up save holds time_of_day 6.0. Registered by /consistency-check 2026-11-17."
@@ -603,6 +606,7 @@ constants:
     referenced_by:
       - design/gdd/player-controller.md
       - design/gdd/gear-item-database.md
+      - design/gdd/shade-sweet-spots.md
     value: 4.5
     unit: m/s
     notes: "Top speed of the Rental Kayak (Player Controller Formula 4; the browser sketch's paddle_max). Gear's flat paddle_speed adds to it: Rental 0, Sit-on-Top +0.75, Pedal +1.5, so 4.5 / 5.25 / 6.0 m/s (owner decision 2026-11-17). Data range 2.5-8.0."

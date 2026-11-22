@@ -34,11 +34,14 @@ Task:
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-22: HOLD — waiting for the owner's command to start Chill Meter & Smoking (`/design-system Chill Meter & Smoking`, guided, lean, standard workflow). Note: it is index row 11 but 14th in the Recommended Design Order; 11th in that order is Shade Sweet Spots (then Inventory & Storage, Casting & Tangle). Confirm with the owner which to start
-- All 11 designed GDDs are Approved: Fish Database, Gear, Settings & Input, Day, Night & Sleep, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain (+ game concept). 2026-11-22 re-approvals: Player Controller, Day, Night & Sleep, Retro Rendering, Interaction (3rd review), Fishing Log & Unc (3rd review), Strains & Unlock Chain (1st review)
-- Cross-GDD review: design/gdd/gdd-cross-review-2026-11-17.md (Run 2 CONCERNS, Run 1 FAIL appendix); systems-index 'Constraints from the Cross-GDD Review' lists what Chill Meter & Smoking must answer (YAK LOCK bonus rate D-11, blur vs shade D-09, smoke In Bed allowed + ignored while Boarding/Disembarking/Capsized D-20, Puff-Go = Player Controller Kayak state C-02, shared joint and tier D-14)
-- Chill Meter & Smoking and Hunger, Munchies & Drunk are designed back to back (the smoked/can-act contract in the index's Circular Dependencies)
-- Git: everything committed 2026-11-22 on setup/studio-template (see git log)
+- Task: Shade Sweet Spots GDD, 2026-11-22 (/design-system, guided, lean, standard workflow; 11th in the Recommended Design Order; index row 7)
+- Status: Complete, Designed (CD-GDD-ALIGN skipped, lean); NOT yet reviewed -> /design-review design/gdd/shade-sweet-spots.md in a FRESH session
+- File: design/gdd/shade-sweet-spots.md. Sections: Summary, Overview, Detailed Design (rules 1-10, states, interactions), Formulas (F1 wedge, F2 in_shade, F3 pond shade check), Edge Cases, Dependencies, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..14 + qa gaps), Open Questions (5)
+- Owner decisions 2026-11-22: shade computed from level-placed casters (position, height, crown width) along Retro Rendering's sun_direction, identical for every player; bobber tested once when the line lands; open water has no upside (D-06); formulas approved: shadow_max_m 38, tip_ratio 0.4, casters >= 0.5 m, scene check 300 m2 and shade within 45 m every half hour 06:00-20:30, max_casters 128
+- Bookkeeping DONE (owner OK): registry referenced_by on sun_direction, night_start_hour, sunrise_hour, paddle_max_base (validate clean); index row 7 Designed + tracker (11 started, MVP 10/19); Retro Rendering's stale 'not designed' rows updated
+- Before this: all 11 earlier GDDs Approved; committed as 28c1494
+- Next: /design-review design/gdd/shade-sweet-spots.md in a FRESH session; then 12 Inventory & Storage (Recommended Design Order)
+- Git: Shade work not committed
 <!-- /CHECKPOINT -->
 
 ---

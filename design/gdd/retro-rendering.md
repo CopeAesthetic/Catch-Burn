@@ -89,7 +89,7 @@ A profile changes when a scene loads (Scene Flow & Loading), behind its fade, or
 | System | Flows in | Flows out | Owner of the interface |
 |---|---|---|---|
 | Day, Night & Sleep | `time_of_day`, `phase`; the phase-boundary hours `dawn_end_hour`, `dusk_start_hour`, `night_start_hour` (its Formula 2) | — | Day, Night & Sleep owns the clock and publishes the three boundary hours to this system (added to its Interactions table 2026-11-17); this system owns how it looks |
-| Shade Sweet Spots | Shade shapes on the water plane (none at night) | `sun_direction(time_of_day)` (Formula 2) and the pond's north heading | Shade owns where shade is; this system owns the sun path and how shade looks (provisional: Shade is not designed) |
+| Shade Sweet Spots | Shade shapes on the water plane (none at night) | `sun_direction(time_of_day)` (Formula 2) and the pond's north heading | Shade owns where shade is; this system owns the sun path and how shade looks (`design/gdd/shade-sweet-spots.md`, Designed 2026-11-22) |
 | Chill Meter & Smoking | The local player's `vibrance` (0–1.0) and `yak_blur` (on/off) | — | Chill owns how much per state; this system owns how it is drawn (provisional: Chill is not designed; the brief's values stand in) |
 | Settings & Input | Brightness, Vertex wobble, CRT filter (its rule 8) | — | Settings & Input owns the rows and the settings file; this system applies them |
 | Casting & Tangle | The longest possible cast, `cast_max_m` | — | Casting owns the cast; Formula 4 uses it to place fog (provisional: 30 m from the browser sketch) |
@@ -372,7 +372,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 
 | System | Depends on this for | Feeds back | Hard / Soft for them |
 |---|---|---|---|
-| Shade Sweet Spots (not designed) | `sun_direction(time_of_day)` and `pond_north_deg` (Formula 2); the guarantee that its shapes are drawn as readable shade (rules 5–6) | Shade shapes on the water plane, none at night | Hard |
+| Shade Sweet Spots (`design/gdd/shade-sweet-spots.md`, Designed) | `sun_direction(time_of_day)` and `pond_north_deg` (Formula 2); the guarantee that its shapes are drawn as readable shade (rules 5–6) | Shade shapes on the water plane, none at night | Hard |
 | Chill Meter & Smoking (not designed) | Drawing vibrance and the YAK LOCKED blur (rule 7, Formula 6) | `vibrance` 0–1.0 and `yak_blur` for the local player | Hard |
 
 **Downstream (other systems depend on this):**
