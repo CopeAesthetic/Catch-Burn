@@ -28,18 +28,19 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Inventory & Storage GDD (design/gdd/inventory-storage.md)
-Task: /design-system Inventory & Storage — Complete (Designed, not reviewed)
+Feature: Casting & Tangle GDD (design/gdd/casting-tangle.md)
+Task: /design-system casting-tangle — Complete (Designed 2026-11-22, lean; not reviewed). Sections authored: Summary, Overview, Detailed Design (15 rules, states, interactions), Formulas (5), Edge Cases, Dependencies, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..34), Open Questions (10). Player Fantasy and Tuning Knobs omitted at standard tier
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-22: Inventory & Storage APPROVED at its 3rd /design-review (lean, 0 blockers, 7 recommended open). Earlier reviews same day: NEEDS REVISION (2 blocking, then 1 blocking: AC-26 save size), all revised. Log: design/gdd/reviews/inventory-storage-review-log.md (GDD hash stamped)
-- Open recommended (Inventory): move-home and take_food stack order (smallest first) + rule 5 parenthetical; take_food must cover beer from the fridge; remove_catch index semantics + an AC; Settings & Input (Hard at MVP) and Strains dependency labels; AC-26 '80 gear ids' unsourced; Honey Bun / Gummy Worms placeholders
-- Owed edits to Approved GDDs (not made): Settings & Input dock-menu context row (blocks Inventory AC-19/20/21); DNS AC-13 'fish in Cooler/carried' wording; Save/Load Interactions row 'Drop Box world section' is Deliveries'
-- Approved (12 systems): Fish Database, Gear, Settings & Input, DNS, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain, Shade Sweet Spots, Inventory & Storage. Tracker: 12 started / 12 reviewed / 12 approved
-- Next (owner's pick): /design-system casting-tangle (13th) in a FRESH session; then 14 Chill Meter & Smoking + 15 Hunger, Munchies & Drunk back to back (they settle stack caps and the beer take)
-- Git: committed 2026-11-22 (Inventory & Storage design + approval)
+- Status 2026-11-22: Casting & Tangle DESIGNED (13th GDD, not reviewed). Registry +8 (cast_distance, tangle_presses_needed, cast_max_m 29.9, cast_min_m 5, cast_base_max_m 23, cast_distance_cap 0.30, tangle_presses_base 15, tangle_escape_base 1.0), assist_mash_rate and fog_start_m updated; registry.sh validate clean. Systems index row 8 Designed, tracker 13 started / 12 reviewed / 12 approved, MVP 12/19, two circular-dependency bullets added
+- Owner decisions 2026-11-22: base cast 23 m + gear cap +30% (cast_max_m 29.9, provisional); tangle = 15 counted presses, no loss over time (sketch had 9 + decay); casting kayak-only (fish ignored On foot)
+- Owed edits to Approved GDDs (not made, listed in the GDD's Dependencies): Player Controller (kayak-only wording, hold name `casting`), Day, Night & Sleep (catch_in_progress also while Tangled), Retro Rendering and Shade (cast_max_m 30 -> 29.9, is_water settled), Gear (per-key cast_distance band, two bases), plus earlier owed: Settings & Input dock-menu row, DNS AC-13 wording, Save/Load Drop Box row
+- Provisional contracts: Hunger `can_fish`; Bite Timing `bite_started` / `catch_ended` and not leaking the bite; YAK LOCK bonus untouched by a tangle
+- Approved (12 systems): Fish Database, Gear, Settings & Input, DNS, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain, Shade Sweet Spots, Inventory & Storage. Designed, not reviewed: Casting & Tangle
+- Next: /design-review design/gdd/casting-tangle.md in a FRESH session (never inline); then 14 Chill Meter & Smoking + 15 Hunger, Munchies & Drunk back to back (they settle stack caps, the beer take and `can_fish`)
+- Git: NOT committed (casting-tangle.md new; systems-index.md, entities.yaml, active.md edited)
 <!-- /CHECKPOINT -->
 
 ---

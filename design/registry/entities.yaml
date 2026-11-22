@@ -312,6 +312,38 @@ formulas:
     added: 2026-11-22
     revised: ""
 
+  - name: cast_distance
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+    variables:
+      - c
+      - cast_min_m
+      - R
+      - cast_base_max_m
+      - cast_distance_cap
+    output_range: [5, 29.9]
+    expression: "d = cast_min_m + (R - cast_min_m) * c, c = min(1, t_charge / cast_charge_s), R = Gear Formula 1 stat_value(cast_distance) with base cast_base_max_m, percent only, per-key band pct_floor -0.5 to pct_cap cast_distance_cap"
+    notes: "Casting & Tangle Formula 2. Distance in metres from the eye on the water plane; 5 m at c = 0, R at c = 1 (23 m with no gear, 28.75 m with the Baitcaster). Owner decision 2026-11-22: base 23 m with gear capped at +30%, so the geared maximum is cast_max_m 29.9."
+    added: 2026-11-22
+    revised: ""
+
+  - name: tangle_presses_needed
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+      - design/gdd/settings-input.md
+    variables:
+      - tangle_presses_base
+      - w
+    output_range: [8, 30]
+    expression: "presses_needed = ceil(tangle_presses_base / w - 0.000001), w = Gear Formula 1 stat_value(tangle_escape) with base tangle_escape_base, percent only; counted presses n = real presses (Mash) or real + assist_presses (Hold, Settings & Input Formula 6)"
+    notes: "Casting & Tangle Formula 5. Worked once when the tangle starts. 15 with no line gear, 8 at w 2.0, 30 at w 0.5. No loss over time and no time limit (owner decision 2026-11-22). A load check refuses a band whose worst tangle is over 40 presses."
+    added: 2026-11-22
+    revised: ""
+
 constants:
   - name: entries_per_pond
     status: active
@@ -397,6 +429,7 @@ constants:
     source: design/gdd/settings-input.md
     referenced_by:
       - design/gdd/settings-input.md
+      - design/gdd/casting-tangle.md
     value: 5
     unit: presses per second
     notes: "Tangle Hold mode counts a held fish action as presses at this rate (Formula 6). Safe range 3-8; set below a keen masher's rate so Hold is comfortable, not fastest (owner decision 2026-11-16). Casting & Tangle owns presses needed; gear tangle_escape applies per counted press."
@@ -496,11 +529,12 @@ constants:
     source: design/gdd/retro-rendering.md
     referenced_by:
       - design/gdd/retro-rendering.md
+      - design/gdd/casting-tangle.md
     value: 32
     unit: m
-    notes: "Linear fog starts here and is total at fog_end_m 180. Must be >= cast_max_m + 2 (Retro Rendering Formula 4); cast_max_m is provisionally 30 m pending Casting & Tangle. Fog density never changes with time of day."
+    notes: "Linear fog starts here and is total at fog_end_m 180. Must be >= cast_max_m + 2 (Retro Rendering Formula 4); cast_max_m is 29.9 m (Casting & Tangle Formula 4, derived 2026-11-22; it was provisionally 30 m), so 0.1 m is to spare. Fog density never changes with time of day."
     added: 2026-11-17
-    revised: ""
+    revised: 2026-11-22
 
   - name: max_local_lights
     status: active
@@ -743,5 +777,75 @@ constants:
     value: 500
     unit: mg per Stash move step
     notes: "Inventory & Storage Formula 3; safe range 100 mg up to the smaller of flower_cap_mg and conc_cap_mg. Registered at the 2026-11-22 design review (was unregistered)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: cast_max_m
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+      - design/gdd/retro-rendering.md
+      - design/gdd/shade-sweet-spots.md
+    value: 29.9
+    unit: m
+    notes: "The longest cast any player can make: cast_base_max_m 23 x (1 + cast_distance_cap 0.30) (Casting & Tangle Formula 4, derived; owner decision 2026-11-22). Retro Rendering and Shade Sweet Spots carried a provisional 30 m from the browser sketch; their wording is owed an edit to 29.9. Load check: cast_max_m + fog_margin_m <= fog_start_m (32 holds with 0.1 m to spare)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: cast_min_m
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+      - design/gdd/player-controller.md
+    value: 5
+    unit: m
+    notes: "The shortest cast, measured from the eye (a tap). 13 degrees below a 1.15 m eye, clear of the hull (Player Controller Visual/Audio keeps everything drawn above 15 degrees below the view); safe range 4.5-8. Casting & Tangle Formula 2; confirms Player Controller's 'sketch cast_min, Casting & Tangle's to confirm'."
+    added: 2026-11-22
+    revised: ""
+
+  - name: cast_base_max_m
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+    value: 23
+    unit: m
+    notes: "The base Gear's cast_distance percent applies to: the longest cast with no gear (Grandpa's Cane Pole). Owner decision 2026-11-22: 23 m, so the geared maximum is 29.9 m and no Approved GDD changes; the sketch's 30 m is the geared maximum. Safe range 12-30. Provisional until the Godot prototype (Casting & Tangle Open Question 1)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: cast_distance_cap
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+    value: 0.30
+    unit: fraction (summed percent)
+    notes: "Gear's per-key pct_cap for cast_distance (Gear Formula 1 allows a per-key band); floor stays -0.5. Baitcaster +25% fits; the Unc Stick must be at or under +0.30. Load check: no item's cast_distance above it. Owed: a note in Gear's per-key overrides. Safe range 0-0.5."
+    added: 2026-11-22
+    revised: ""
+
+  - name: tangle_presses_base
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+      - design/gdd/settings-input.md
+    value: 15
+    unit: counted presses
+    notes: "Presses to free a tangle with no line gear (owner decision 2026-11-22: 15, no loss over time; the sketch had 9 with a decay of 2 per second). Matches Settings & Input Formula 6's example and AC-45. Safe range 6-40."
+    added: 2026-11-22
+    revised: ""
+
+  - name: tangle_escape_base
+    status: active
+    source: design/gdd/casting-tangle.md
+    referenced_by:
+      - design/gdd/casting-tangle.md
+    value: 1.0
+    unit: progress per counted press
+    notes: "The base Gear's tangle_escape percent applies to: one counted press is one unit of progress, so w = 1.0 + the summed percent (default band 0.5-2.0). Casting & Tangle Formula 5."
     added: 2026-11-22
     revised: ""
