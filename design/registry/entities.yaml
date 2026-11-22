@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-17"
+last_updated: "2026-11-22"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -180,6 +180,7 @@ formulas:
     referenced_by:
       - design/gdd/gear-item-database.md
       - design/gdd/player-controller.md
+      - design/gdd/inventory-storage.md
     variables:
       - base
       - flat
@@ -294,6 +295,22 @@ formulas:
 # inventory, or base inventory slots defined in inventory but displayed in HUD).
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
+
+  - name: keep_rank
+    status: active
+    source: design/gdd/inventory-storage.md
+    referenced_by:
+      - design/gdd/inventory-storage.md
+    variables:
+      - fresh
+      - rarity_index
+      - trophy
+      - weight_fraction
+    output_range: "a total order on stringer catches, from junk (0, 0, 0, 0) to a fresh Legendary trophy at the top of its range (2, 4, 1, 1.0)"
+    expression: "keep_rank(c) = (fresh(c), rarity_index(c), trophy(c), weight_fraction(c)), compared left to right"
+    notes: "Inventory & Storage Formula 2: decides which catch a full stringer lets go (owner decision 2026-11-22: keep the best). fresh is 2 for a fresh fish, 1 spoiled, 0 junk; rarity_index Common 0 to Legendary 4. A new catch bumps the lowest-ranked (earliest landed among equals) only if it ranks strictly higher; a tie keeps the stringer. Provisional stand-in for sale value until Economy (Inventory OQ1). HUD reads catch_kept / catch_let_go."
+    added: 2026-11-22
+    revised: ""
 
 constants:
   - name: entries_per_pond
@@ -671,5 +688,60 @@ constants:
     value: 4
     unit: strains
     notes: "One strain per tier in every pond: Reggie, Home Grown, Top Shelf, Straight Fire. 128 strains over 32 ponds. Enforced by a load check in Strains and Unlock Chain."
+    added: 2026-11-22
+    revised: ""
+
+  - name: flower_cap_mg
+    status: active
+    source: design/gdd/inventory-storage.md
+    referenced_by:
+      - design/gdd/inventory-storage.md
+    value: 7000
+    unit: mg of one strain's flower per Cooler slot
+    notes: "Inventory & Storage Formula 3; safe range 1,000-28,000. Provisional until Chill Meter & Smoking sets grams per hit: a full stack must give at least min_hits_per_stack hits with the reference loadout, the starting kit for flower (load check)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: conc_cap_mg
+    status: active
+    source: design/gdd/inventory-storage.md
+    referenced_by:
+      - design/gdd/inventory-storage.md
+    value: 2000
+    unit: mg of one strain's concentrate per Cooler slot
+    notes: "Inventory & Storage Formula 3; safe range 250-14,000. Provisional until Chill Meter & Smoking sets concentrate grams per hit (same hit check, reference loadout = the lightest 'needs concentrate' item, so at most 100 mg a hit at the start)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: food_cap
+    status: active
+    source: design/gdd/inventory-storage.md
+    referenced_by:
+      - design/gdd/inventory-storage.md
+    value: 5
+    unit: items of one food per Cooler slot
+    notes: "Inventory & Storage Formula 3; safe range 1-20. Provisional until Hunger, Munchies & Drunk sets food amounts. Beer never goes in the Cooler."
+    added: 2026-11-22
+    revised: ""
+
+  - name: min_hits_per_stack
+    status: active
+    source: design/gdd/inventory-storage.md
+    referenced_by:
+      - design/gdd/inventory-storage.md
+    value: 20
+    unit: hits from one full stack with the reference loadout
+    notes: "Inventory & Storage Formula 3 load check: stack_cap(form) / grams_per_hit_mg(strain, form, reference loadout) >= this, per form. Reference loadout: flower = starting kit (One Hitter, no mask); concentrate = the lightest 'needs concentrate' item, no mask (the starting kit cannot smoke concentrate). Chill Meter & Smoking's grams-per-hit numbers must pass it; the check runs once that doc exists. Safe range 5-100."
+    added: 2026-11-22
+    revised: 2026-11-22
+
+  - name: gram_step_mg
+    status: active
+    source: design/gdd/inventory-storage.md
+    referenced_by:
+      - design/gdd/inventory-storage.md
+    value: 500
+    unit: mg per Stash move step
+    notes: "Inventory & Storage Formula 3; safe range 100 mg up to the smaller of flower_cap_mg and conc_cap_mg. Registered at the 2026-11-22 design review (was unregistered)."
     added: 2026-11-22
     revised: ""

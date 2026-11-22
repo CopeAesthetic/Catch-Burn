@@ -28,17 +28,18 @@
 
 <!-- STATUS -->
 Epic:
-Feature:
-Task:
+Feature: Inventory & Storage GDD (design/gdd/inventory-storage.md)
+Task: /design-system Inventory & Storage — Complete (Designed, not reviewed)
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-22: all 12 designed GDDs Approved (game concept + 11 systems). Shade Sweet Spots approved at its third /design-review (lean, 0 blockers, 4 recommended open: AC-10 sketch-pond fixture source, thin noon margin, AC-7 time notation, effort row M vs L); its GDD header Status line deliberately left 'In Review' so the review hash stays UNCHANGED (index row 7 and review log say Approved)
-- Approved: Fish Database, Gear, Settings & Input, Day, Night & Sleep, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain, Shade Sweet Spots. Tracker: 11 started / 11 reviewed / 11 approved; MVP 10/19, Vertical Slice 1/6
-- Cross-GDD review: design/gdd/gdd-cross-review-2026-11-17.md; systems-index 'Constraints from the Cross-GDD Review' lists what later systems must answer
-- Next: /design-system Inventory & Storage (#12 in Recommended Design Order, index row 19, MVP, M effort, systems-designer) in a FRESH session; then 13 Casting & Tangle, 14 Chill Meter & Smoking + 15 Hunger, Munchies & Drunk back to back
-- Git: Shade Sweet Spots review work committed 2026-11-22 (see git log)
+- Status 2026-11-22: Inventory & Storage APPROVED at its 3rd /design-review (lean, 0 blockers, 7 recommended open). Earlier reviews same day: NEEDS REVISION (2 blocking, then 1 blocking: AC-26 save size), all revised. Log: design/gdd/reviews/inventory-storage-review-log.md (GDD hash stamped)
+- Open recommended (Inventory): move-home and take_food stack order (smallest first) + rule 5 parenthetical; take_food must cover beer from the fridge; remove_catch index semantics + an AC; Settings & Input (Hard at MVP) and Strains dependency labels; AC-26 '80 gear ids' unsourced; Honey Bun / Gummy Worms placeholders
+- Owed edits to Approved GDDs (not made): Settings & Input dock-menu context row (blocks Inventory AC-19/20/21); DNS AC-13 'fish in Cooler/carried' wording; Save/Load Interactions row 'Drop Box world section' is Deliveries'
+- Approved (12 systems): Fish Database, Gear, Settings & Input, DNS, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain, Shade Sweet Spots, Inventory & Storage. Tracker: 12 started / 12 reviewed / 12 approved
+- Next (owner's pick): /design-system casting-tangle (13th) in a FRESH session; then 14 Chill Meter & Smoking + 15 Hunger, Munchies & Drunk back to back (they settle stack caps and the beer take)
+- Git: committed 2026-11-22 (Inventory & Storage design + approval)
 <!-- /CHECKPOINT -->
 
 ---
