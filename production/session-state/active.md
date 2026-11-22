@@ -34,14 +34,11 @@ Task:
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Task: Shade Sweet Spots GDD, 2026-11-22 (/design-system, guided, lean, standard workflow; 11th in the Recommended Design Order; index row 7)
-- Status: Complete, Designed (CD-GDD-ALIGN skipped, lean); NOT yet reviewed -> /design-review design/gdd/shade-sweet-spots.md in a FRESH session
-- File: design/gdd/shade-sweet-spots.md. Sections: Summary, Overview, Detailed Design (rules 1-10, states, interactions), Formulas (F1 wedge, F2 in_shade, F3 pond shade check), Edge Cases, Dependencies, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..14 + qa gaps), Open Questions (5)
-- Owner decisions 2026-11-22: shade computed from level-placed casters (position, height, crown width) along Retro Rendering's sun_direction, identical for every player; bobber tested once when the line lands; open water has no upside (D-06); formulas approved: shadow_max_m 38, tip_ratio 0.4, casters >= 0.5 m, scene check 300 m2 and shade within 45 m every half hour 06:00-20:30, max_casters 128
-- Bookkeeping DONE (owner OK): registry referenced_by on sun_direction, night_start_hour, sunrise_hour, paddle_max_base (validate clean); index row 7 Designed + tracker (11 started, MVP 10/19); Retro Rendering's stale 'not designed' rows updated
-- Before this: all 11 earlier GDDs Approved; committed as 28c1494
-- Next: /design-review design/gdd/shade-sweet-spots.md in a FRESH session; then 12 Inventory & Storage (Recommended Design Order)
-- Git: Shade work not committed
+- Status 2026-11-22: all 12 designed GDDs Approved (game concept + 11 systems). Shade Sweet Spots approved at its third /design-review (lean, 0 blockers, 4 recommended open: AC-10 sketch-pond fixture source, thin noon margin, AC-7 time notation, effort row M vs L); its GDD header Status line deliberately left 'In Review' so the review hash stays UNCHANGED (index row 7 and review log say Approved)
+- Approved: Fish Database, Gear, Settings & Input, Day, Night & Sleep, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain, Shade Sweet Spots. Tracker: 11 started / 11 reviewed / 11 approved; MVP 10/19, Vertical Slice 1/6
+- Cross-GDD review: design/gdd/gdd-cross-review-2026-11-17.md; systems-index 'Constraints from the Cross-GDD Review' lists what later systems must answer
+- Next: /design-system Inventory & Storage (#12 in Recommended Design Order, index row 19, MVP, M effort, systems-designer) in a FRESH session; then 13 Casting & Tangle, 14 Chill Meter & Smoking + 15 Hunger, Munchies & Drunk back to back
+- Git: Shade Sweet Spots review work committed 2026-11-22 (see git log)
 <!-- /CHECKPOINT -->
 
 ---
@@ -233,3 +230,16 @@ Task:
 - Owner follow-up, other GDD (not edited): Fishing Log rule 6 should say the milestone key is added BEFORE the event is emitted
 - Status line + index row 13 + tracker text set to Approved; index counters reviewed/approved 7 -> 10 (10 rows read Approved); review log created (hashes after fixes)
 - Not committed
+
+## 2026-11-22 — Shade Sweet Spots re-review (/design-review, lean)
+- Verdict: NEEDS REVISION (1 blocking, 1 recommended, 3 nice); prior B1-B3 + 7/8 recs verified resolved
+- Blocker: Formula 3 defaults failed the sketch pond at every hour with bank casters only -> owner chose water casters as standard (rule 9; 9 water casters pass all 30 samples); water plane built from water outline (rule 3, AC-13); AC-12 wording, caster size limits, override limits
+- All applied; review log appended (hash = doc as reviewed, so next run reads CHANGED); index row 7 stays In Review; doc now 40.5 KB (read by section)
+- Git: nothing committed
+- Next: /design-review design/gdd/shade-sweet-spots.md in a FRESH session; then 12 Inventory & Storage
+
+## Checkpoint — 2026-11-22 (design-review, Shade Sweet Spots, third review)
+- Verdict APPROVED (lean, standard), 0 blockers, 4 recommended open: AC-10 sketch-pond fixture source, thin noon margin (9 water casters alone = 283.5 m2 < 300), AC-7 time notation, index effort row M vs L. Sketch pond re-derived in Python (bank-only fails all hours; bank + 9 water casters pass).
+- Done: systems-index row 7 Approved + tracker line; review log entry appended (hash receipts stamped; shade GDD header Status line deliberately NOT edited so the receipt stays UNCHANGED).
+- Not committed: shade GDD, systems-index, review log, this file.
+- Next (owner's pick): /design-system Inventory & Storage (#12 in design order) in a FRESH session.
