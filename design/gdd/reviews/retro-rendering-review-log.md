@@ -56,3 +56,32 @@ Reviewed-Content-Hash: design/gdd/day-night-sleep.md 7a95b329c588832bc6a825f510d
 Reviewed-Content-Hash: design/gdd/settings-input.md e2352e4194de39a95a89f34e36e758bc2700a25f
 Reviewed-Content-Hash: design/art/art-bible.md c672bb8db5ffd7853f2ae61cd9ea87fccffe2492
 Reviewed-Content-Hash: design/gdd/game-concept.md 9575fa3b8e721823c815dd1750d82b8b10b89eaf
+
+## Review — 2026-11-22 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 4
+Summary: Re-approval after `/review-all-gdds` 2026-11-17 set the GDD to Needs Revision (blocker C-01). Read in full. Rule 13's Interior zones hold: the zone test on the sway-free `aim_ray` origin matches the drawn camera on foot, bed, wake and join cross behind fades, and no water sits inside, so the 3:1 shade gap is untouched. Run 2's stale references (C-01 l.365, C-12, N-06, AC order) and SA are fixed, and every registry value matches. The four recommended items are contract gaps the one-scene change exposed; the owner had all four applied after approval.
+Prior verdict resolved: Yes (C-01 resolved in rule 13, States, AC-32; Run 2 items C-01 secondary, C-12, N-06, SA verified)
+Findings:
+- [RECOMMENDED] Rule 13 / rule 3 / AC-3 / Edge Cases / Visual-Audio: with no shadows and one home scene, interior lights would light the dock through the wall and count against the outdoor 4-light limit. Applied (owner): every local light belongs to one profile and lights only its geometry; `max_local_lights` counts the active profile; AC-3, edge case (`max_local_lights` nearest), Visual/Audio and AC-32 clause.
+- [RECOMMENDED] Interactions / Dependencies: Interaction (E) lists this system but was not listed back, and its OQ1 per-object tint was unanswered. Applied (owner: define it now): rule 18 (lit colour toward `tint_colour` by `w`, linear, after vertex light and before fog, local, never on water or shade), AC-33, rule 1 and rule 16 wording, Interactions, Downstream, bidirectional check and Cross-References rows, closed-questions note.
+- [RECOMMENDED] Rule 13: only a door was required to block Interaction's cast; a dark threshold or a turn could leave a gap. Applied: whatever hides one side blocks the cast; the zone boundary sits at the hiding surface; the camera-inside-the-door frames go to the ADR.
+- [RECOMMENDED] AC-32: "from the first frame" was not checkable from screenshots. Applied: a retained per-frame log of the active profile and the origin's zone.
+- [NICE] Dependencies l.362 calls Day, Night & Sleep "Approved" while it is at Needs Revision (N-04); leave until its re-review settles. Not changed.
+- [NICE] Rule 13: which sky colour the windows show (horizon or zenith), and that from outside a window reads as its Ember glow. Not changed.
+- [NICE] Carried: Formula 1 "at most one"; AC-7 1/3; `dither_amp` 1.5 wording; moon-direction blend; vibrance hue drift untested; AC-19 waits on Multiplayer; Player Fantasy / Tuning Knobs absent (advisory). The "4 nearest" item is closed by the first finding.
+- [FOLLOW-UP] Interaction (E): its OQ1 can close against rule 18; its Formula 3 counts the tint's rise in 5-bit levels as if channels were display-encoded, but rule 18 blends in linear light (0.40→0.55 linear is about 3.2 levels on screen, not 4.8; strength 0.1 about 1.3). For Interaction's own `/design-review`.
+- [FOLLOW-UP] Player Controller rule 6 still says "nothing else needs the camera's transform", but this system renders from it (PC's own row 122 says so). For Player Controller's re-review.
+- [FOLLOW-UP] Registry `max_local_lights` unit says "point lights in view per scene"; with rule 13 it is per light profile. For the next `/consistency-check`.
+Note: the GDD hash below is of the version reviewed, before the four post-approval edits, so the next /design-review reads it as CHANGED and runs in full.
+Reviewed-Content-Hash: design/gdd/retro-rendering.md f9bb1884434760c6ed9625e2d8ac02ce5a21ae8c
+Reviewed-Content-Hash: design/registry/entities.yaml 5b3f643852b53ba064bb4a5e38ab9a0b7a6b6abf
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md 3016e2efbd745feb405212ac61e73aa0b6055d12
+Reviewed-Content-Hash: design/gdd/settings-input.md 62a15a9b96e8e74f3a41ed9d4fc8599a814799fe
+Reviewed-Content-Hash: design/gdd/player-controller.md c5c6c047cab349f2385c6a1c0c306f0e8ae50ff3
+Reviewed-Content-Hash: design/gdd/interaction.md f614a5e583bf9e8310e1a1706b07583ef34b756b
+Reviewed-Content-Hash: design/art/art-bible.md c672bb8db5ffd7853f2ae61cd9ea87fccffe2492
+Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0

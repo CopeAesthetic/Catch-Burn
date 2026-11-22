@@ -132,7 +132,7 @@ First-person, **WASD** to move, **E** to interact.
 **[DECIDED] Starting kit:** Grandpa's Cane Pole, the Lunchbox cooler, the Rope Stringer, the Rental Kayak, a One Hitter and $0. (Rope Stringer added 2026-11-16.)
 
 Inside the shack:
-1. **Bed** — sleep to skip the night (deliveries arrive while you sleep). **[DECIDED]** You can fish till midnight. At midnight you drift off, wake up in your bed, and miss the chance to sell. Fish that are not in The Drop Box when you sleep spoil: a spoiled fish only fetches the Quick Sell price, even in The Drop Box. **[DECIDED]** A day lasts about 15–20 minutes from sunrise to midnight, as a starting value to tune. **[PROPOSED]** Night has no shade sweet spots and slower bites; you can go to bed at any hour; deliveries still arrive after a drift-off.
+1. **Bed** — sleep to skip the night (deliveries arrive while you sleep). **[DECIDED]** You can fish till midnight. At midnight you drift off, wake up in your bed, and miss the chance to sell. Fish that are not in The Drop Box when you sleep spoil: a spoiled fish only fetches the Quick Sell price, even in The Drop Box. **[DECIDED]** A day lasts about 15–20 minutes from sunrise to midnight, as a starting value to tune. **[DECIDED]** Night has no shade sweet spots and slower bites; you can go to bed at any hour; deliveries still arrive after a drift-off (owner decisions 2026-11-17, `design/gdd/day-night-sleep.md` rules 3, 5 and 8).
 2. **Fridge** — food and beer. Food lowers munchies. Beer makes you drunk; **10 beers = screen goes black, you wake up with 0 fish and 0 weed** in your inventory. **[DECIDED]** The fridge is the unlimited storage for food.
 3. **Computer** — opens Speed Dial, re-skinned as a Gmail-style webmail called **"FishMail"**.
 4. **The Drop Box** — collect all deliveries. **[DECIDED]** It works both ways: drop fish in to sell them to Jimmy overnight, and collect the cash with your deliveries after you sleep.
@@ -286,9 +286,11 @@ From friendslop (research brief §6): cheap price, low skill floor, low-fi 3D, p
 
 **[DECIDED] Slice adjustments:**
 - You start with a **One Hitter**, because Jane's shop is not in the slice and smoking needs a smoking item.
-- Nine fish and three strains are reachable by the real rules. The 10th fish (Silver Trout) and the 4th strain (Silver Smoke) need 288 fish and Pond 2, so in the slice they sit behind a **debug toggle**.
+- Nine fish and three strains are reachable by the real rules. The 10th fish (Silver Trout) and the 4th strain (Silver Smoke) need Pond 2 and the Lost Legend route (an area's Lost Legends open when its 36 other fish are logged), so in the slice they sit behind a **debug toggle**.
 - The prototype is a double-click browser build of the loop, made with the template's `/prototype`; the Godot work starts after it is tuned.
 - **[PROPOSED]** The shack Map is in the slice with only Lil' Puffin' Pond pinned and the other three shown locked.
+
+**[DECIDED] MVP frame** (owner decision 2026-11-17, cross-GDD review S1 and C-14): before the slice, the MVP has a greybox shack with only the bed and The Drop Box, and the dock's Tackle Box, Cooler and kayak. The finished shack interior and its other interactables arrive with the slice.
 
 **Release path.** Vertical slice → full North East → Steam page + wishlists ($100 Steam Direct fee) → **Steam Playtest** closed beta → multiplayer → Steam Next Fest demo → 1.0. Answer the **Steam Content Survey** honestly (drug-use content, mature, 18+).
 

@@ -37,7 +37,7 @@ Save/Load (Repack) keeps a player's game between sessions. It owns three save sl
    - **Turn & Burn** (the Flip Phone's Save & Quit). The game saves, then goes to the main menu.
    - **A quit request** (window close, Steam's Exit Game). In a solo or host game it works exactly like Turn & Burn: Settings & Input rule 20's steps run first, then the save, then the game exits (owner decision 2026-11-17). One that arrives during the overnight or a scene load is queued (rule 6). With no save in memory (the main menu, a slot still Loading, the New Sesh intro before its first save) there is nothing to save and the game exits at once. A guest's quit request leaves the session (rule 17).
 6. **No other save is written during the overnight or a scene load, and a quit request that arrives in either is queued, not lost** (owner decision 2026-11-17, second review). The wake-up save is part of the handover, so it is the one exception. **Overnight:** the handover finishes, the wake-up save is written, and then the game exits without fading up. That one save is the quit's save, and the next Repack loads the new morning. A quit never lands inside the handover, so it is never half-applied (Day, Night & Sleep edge case). **Scene load:** the load finishes, then the quit runs as in rule 5 (rule 20's steps, the save, the exit), saving the area and pond the player arrived in. **Not trapped:** a queued quit waits at most `quit_wait_cap_s`. Past it the game exits without saving, so a stuck load never makes the close button dead.
-7. **What a mid-day save keeps and drops.** A Turn & Burn save keeps the exact `time_of_day` and everything each system puts in its section. It drops what cannot be resumed: a catch in progress (Day, Night & Sleep: a catch in progress is not saved), held actions, an open phone or menu, the player's position and the kayak's position. Loading it puts each player in **the shack of the saved area** at the saved time, with the kayak at the dock: the same place the wake-up uses (Day, Night & Sleep rule 9, owner decision 2026-11-17). The saved pond does not place the player, because only the area's home pond has a shack (brief: each pond is its own level, reached from the shack Map). It is kept for the slot summary and for Pond & Area Travel. A wake-up save starts there anyway. **Accepted on purpose** (owner decision 2026-11-17): Turn & Burn then Repack is a free trip home, so a player far out at 23:50 can reload and drop their fish in The Drop Box before midnight. It costs a trip through the menus and a loading screen, and midnight spoilage is a soft failure (Pillar 2).
+7. **What a mid-day save keeps and drops.** A Turn & Burn save keeps the exact `time_of_day` and everything each system puts in its section. It drops what cannot be resumed: a catch in progress (Day, Night & Sleep: a catch in progress is not saved), held actions, an open phone or menu, the player's position and the kayak's position. Loading it puts each player in **the shack of the saved area** at the saved time, with the kayak at the dock: the same place the wake-up uses (Day, Night & Sleep rule 9, owner decision 2026-11-17). The saved pond does not place the player, because only the area's home pond has a shack (brief: each pond is its own level, reached from the shack Map). It is kept for the slot summary and for Pond & Area Travel. A wake-up save starts there anyway. **Accepted on purpose** (owner decision 2026-11-17; re-confirmed at the cross-GDD review, D-01): Turn & Burn then Repack is a free trip home, so a player far out at 23:50 can reload and drop their fish in The Drop Box before midnight. It costs a trip through the menus and a loading screen, and midnight spoilage is a soft failure (Pillar 2).
 
 **What a save holds**
 
@@ -81,7 +81,7 @@ A save request while Saving is already running joins the running save. It never 
 | Gear & Item Database | Stable item ids; the retired flag; the starting kit for a new record | — | Gear owns ids and retirement; this system stores ids only |
 | Inventory & Storage (not designed) | Provisional: player sections for carried fish, Cooler, stash and loadout; a world section for The Drop Box | Restored contents on load | Inventory decides which are world and which are player state |
 | Economy (not designed) | Provisional: each player's cash (player section) | — | Economy owns cash |
-| Fishing Log & Unc; Strains & Unlock Chain; Chill Meter & Smoking; Hunger, Munchies & Drunk (not designed) | Provisional: per-player sections | — | Each owns its section. A daily reset happens at the new-day step, before the wake-up save |
+| Fishing Log & Unc; Chill Meter & Smoking; Hunger, Munchies & Drunk (not designed) | Provisional: per-player sections | — | Each owns its section. A daily reset happens at the new-day step, before the wake-up save |
 | Deliveries & Drop Box (not designed) | Provisional: pending orders (world section) | — | Deliveries owns orders |
 | Pond & Area Travel; Scene Flow & Loading (not designed) | The current area and pond (world section); when a load starts and ends (a queued quit waits for the end, rule 6) | On Repack: the saved area's home level and its shack, where players start (the saved pond does not place them, rule 7) | Scene Flow owns loading and the loading screen |
 | Main Menu & Intro (not designed) | New Sesh, Repack and Delete requests | Slot list with summaries; Damaged and newer-version states | Main Menu owns the screens; this system owns what they show |
@@ -124,7 +124,7 @@ The play_time formula is defined as:
 | play_time_s | float | 0+ | calculated, saved in the header | Running time spent on this save. Repack shows it in hours and minutes |
 | dt_real | float | 0+ s | calculated (engine frame time) | Real time since the last frame |
 | play_dt_cap_s | float | 1.0 | constant | Most one frame can add, so a laptop sleep or a debugger stop never adds hours |
-| game_time_paused | bool | — | Day, Night & Sleep rule 2 (the solo pause) | Paused time is not play time (owner decision 2026-11-17) |
+| game_time_paused | bool | — | Settings & Input rule 17 (the solo pause; Day, Night & Sleep rule 2 stops the clock on it) | Paused time is not play time (owner decision 2026-11-17) |
 
 **Output Range:** `play_time_s` only grows. At `dt_real` 0 it does not move, and above 1 s a frame adds 1 s. In co-op there is no pause, so it counts all session time. Only the host's save counts it, because a guest's game writes nothing (rule 15).
 
@@ -173,9 +173,10 @@ The play_time formula is defined as:
 
 | System | Hard / Soft | Interface | Without it |
 |---|---|---|---|
-| Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Hard | `day_number`, `time_of_day` (its rule 10); the new-day step that triggers the wake-up save; the overnight's start and end (rule 6); `game_time_paused` (Formula 2) | No wake-up save and no clock to save |
+| Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Hard | `day_number`, `time_of_day` (its rule 10); the new-day step that triggers the wake-up save; the overnight's start and end (rule 6) | No wake-up save and no clock to save |
 | Gear & Item Database (`design/gdd/gear-item-database.md`, Approved) | Soft | Stable item ids, the retired flag, the starting kit (rule 13) | Item sections cannot be checked for retired ids |
-| Settings & Input (`design/gdd/settings-input.md`) | Soft | Quit requests and its rule 20 forced exit, which runs first, then the save (rule 5) | Window close exits without the forced-exit steps |
+| Settings & Input (`design/gdd/settings-input.md`) | Soft | Quit requests and its rule 20 forced exit, which runs first, then the save (rule 5); `game_time_paused` (its rule 17), which stops play time (Formula 2) | Window close exits without the forced-exit steps |
+| Player Controller (`design/gdd/player-controller.md`) | Soft | Its `place` (rule 17): no position is saved, so every load places the player in the saved area's shack with the kayak at its berth (rule 7). Moved from Downstream 2026-11-17 (cross-GDD review C-04): this system calls Player Controller, not the reverse | No placement: the player starts at the scene's default point |
 
 **Downstream (other systems depend on this):**
 
@@ -184,16 +185,15 @@ The play_time formula is defined as:
 | Scene Flow & Loading (not designed) | Hard | Which area Repack loads (rule 3); "no save during a load", and a queued quit that waits for the load to finish (rule 6) |
 | Main Menu & Intro (not designed) | Hard | Slots, summaries, New Sesh / Repack / Delete (rules 1–4), Damaged and newer-version states |
 | Multiplayer (Alpha, not designed) | Hard | The co-op state rules (rules 12–18): the host's save holds the session; guest records by Steam ID |
-| Inventory & Storage; Economy; Fishing Log & Unc; Strains & Unlock Chain; Chill Meter & Smoking; Hunger, Munchies & Drunk; Deliveries & Drop Box; Pond & Area Travel (not designed) | Hard | Register a world or player section (rule 9); stable ids only |
+| Inventory & Storage; Economy; Fishing Log & Unc; Chill Meter & Smoking; Hunger, Munchies & Drunk; Deliveries & Drop Box; Pond & Area Travel (not designed) | Hard | Register a world or player section (rule 9); stable ids only |
 | Flip Phone & FishMail (not designed) | Soft | Turn & Burn's save and its failure notice (rules 5, 10) |
-| Player Controller (`design/gdd/player-controller.md`, Designed) | Soft | Rule 7: no position is saved, so every load places the player in the pond's shack with the kayak at its berth (its `place`, rule 17). Added 2026-11-17 with the owner's approval, from the Player Controller doc's bidirectional check |
 
 **Bidirectional check** (2026-11-17):
 - Day, Night & Sleep lists Save/Load as a hard dependent for `day_number` and `time_of_day` (its Dependencies and rule 10), and that matches. It names Save/Load as owning "when a save can be made", which rules 5–7 now define.
 - Gear & Item Database lists Save/Load as a soft dependent for stable ids, and that matches.
 - Settings & Input now lists Save/Load as a soft dependent: its rule 20 says a quit request runs the save after step 5, and its interactions table and Dependencies say so (edited 2026-11-17 after this GDD's first review, with the owner's approval). Settings never enter a save, so it does not depend on this system.
 - **Day, Night & Sleep now names the wake-up save** (edited 2026-11-17 after this GDD's second review, with the owner's approval): a note after rule 8 step 4, the quit-during-overnight edge case, AC-17, the overnight's time budget and AC-22 (now 4.25 s, with the 1 s save), and its interactions and Dependencies rows.
-- The systems index's row 24 lists Gear & Item Database (soft) and Day, Night & Sleep. Rows 5 (Scene Flow), 27 (Main Menu) and 30 (Multiplayer) list Save/Load. Every not-yet-designed system in the table above must list Save/Load when written.
+- The systems index's row 24 lists Gear & Item Database (soft), Settings & Input (soft), Player Controller (soft) and Day, Night & Sleep. Rows 5 (Scene Flow), 27 (Main Menu) and 30 (Multiplayer) list Save/Load. Every not-yet-designed system in the table above must list Save/Load when written.
 
 ## Visual/Audio Requirements
 
@@ -237,10 +237,11 @@ This system has no screens of its own. It supplies content to screens other syst
 | Game brief (`design/game-brief.md`) | First minute; Menus (Turn & Burn); Fail states; Multiplayer | New Sesh / Repack, the intro never on Repack, the loading screen of the current area; Save & Quit; "nothing ends the save"; progress belongs to the host's save, a guest's own save untouched |
 | Game concept (`design/gdd/game-concept.md`) | Pillars 2 and 5; Technical Considerations (Networking); Risks | Soft failure; co-op adds and never requires; host-authoritative; the co-op state rules are written here to stop single-player state being retrofitted |
 | Systems index (`design/gdd/systems-index.md`) | Row 24; the design-order note on Save/Load; High-Risk Systems | Designed 6th for the co-op state rules; who owns a save |
-| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Rule 2 (`game_time_paused`), rule 8 (the overnight and new-day step), rule 10 (saving); edge cases on Midnight Grace, closing during the overnight, clamping a loaded clock; AC-16, AC-17 | What it saves, when the wake-up save fires, what a mid-grace or mid-overnight quit does |
+| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Rule 2 (the clock stops on `game_time_paused`), rule 8 (the overnight and new-day step), rule 10 (saving); edge cases on Midnight Grace, closing during the overnight, clamping a loaded clock; AC-16, AC-17 | What it saves, when the wake-up save fires, what a mid-grace or mid-overnight quit does |
 | Gear & Item Database (`design/gdd/gear-item-database.md`) | Stable ids; retired items (edge case, AC-32); starting kit (AC-16) | Ids only; inert retired items; a new guest's kit |
-| Fish Database & Spawn Tables (`design/gdd/fish-database-spawn-tables.md`) | Co-op ("each player's log and strain stay their own"); AC-41 (unknown ids ignored) | Why guests need their own player records; unknown ids are harmless |
-| Settings & Input (`design/gdd/settings-input.md`) | Rule 15 (settings never in a save); rule 20 (forced exits); its state table (Turn & Burn to the main menu) | Settings stay out; the quit request path |
+| Fish Database & Spawn Tables (`design/gdd/fish-database-spawn-tables.md`) | Co-op ("each player's log and strain stay their own") | Why guests need their own player records (the AC-41 citation was dropped 2026-11-17, cross-GDD review C-17: it tests a catch request, not a load) |
+| Player Controller (`design/gdd/player-controller.md`) | Rule 17 (`place`) | Every load places the player in the saved area's shack (rule 7) |
+| Settings & Input (`design/gdd/settings-input.md`) | Rule 15 (settings never in a save); rule 17 (`game_time_paused`, which stops play time, Formula 2); rule 20 (forced exits); its state table (Turn & Burn to the main menu) | Settings stay out; the quit request path |
 
 ## Acceptance Criteria
 

@@ -1,17 +1,17 @@
 # Retro Rendering
 
-> **Status**: Approved (second `/design-review` 2026-11-17, lean: APPROVED, 0 blockers; its 3 recommended items (dither margin on the load check, AC-12 capture times, rule 15 gap match) applied after approval and not re-reviewed. First review 2026-11-17: NEEDS REVISION, 1 blocker, fixed)
+> **Status**: Approved (third `/design-review` 2026-11-22, lean: APPROVED, 0 blockers; re-approval after `/review-all-gdds` 2026-11-17 set it to Needs Revision for blocker C-01, fixed with Interior zones in rule 13 and AC-32; see `design/gdd/gdd-cross-review-2026-11-17.md`. Its 4 recommended items (lights belong to one profile, the hiding surface blocks Interaction's cast, AC-32's frame log, and the per-object tint in rule 18 with AC-33) applied after approval, not re-reviewed). Earlier: Approved at the second review 2026-11-17 (3 recommended items applied after approval); first review 2026-11-17 NEEDS REVISION, 1 blocker, fixed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-17
-> **Last Verified**: 2026-11-17
+> **Last Updated**: 2026-11-22
+> **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 4 (Budget Charm); art bible Principle 3 (Read the Water First) and Principle 2 (Muted Until Moved)
 
 ## Summary
 
 Retro Rendering turns the art bible into the picture on screen. The world renders at 270 lines with per-vertex light that follows the clock, PS1 vertex wobble, fixed-density fog, Chill vibrance and the YAK LOCKED blur, and 5-bit dither. The HUD is drawn crisp on top, and the CRT filter is an option. It also draws the shade on the water and guarantees that shade stays at least 3:1 against lit water at casting range, at every time of day, Brightness and vibrance level. That makes the game's one spatial decision readable. Read it for anything about the look, the sun's path, what the HUD is protected from, or the Brightness, Vertex wobble and CRT settings.
 
-> **Quick reference** — Layer: `Foundation` · Priority: `MVP` · Key deps: `None hard` (soft: Day, Night & Sleep, Settings & Input, Casting & Tangle, Player Controller, Scene Flow & Loading; owns contracts fed by Shade Sweet Spots and Chill Meter & Smoking)
+> **Quick reference** — Layer: `Foundation` · Priority: `MVP` · Key deps: `None hard` (soft: Day, Night & Sleep, Settings & Input, Casting & Tangle, Player Controller, Scene Flow & Loading; owns contracts fed by Shade Sweet Spots, Chill Meter & Smoking and Interaction (E))
 
 ## Overview
 
@@ -22,7 +22,7 @@ Retro Rendering is the frame every visual system is drawn through. It renders th
 ### Core Rules
 
 1. **One frame order.** Every frame is built in this fixed order:
-   1. **World pass** at the internal resolution (rule 2): per-vertex light (rule 3), vertex snap (rule 8), the shade on the water (rule 5), fog and sky (rule 4).
+   1. **World pass** at the internal resolution (rule 2): per-vertex light (rule 3), the per-object tint (rule 18), vertex snap (rule 8), the shade on the water (rule 5), fog and sky (rule 4).
    2. **World post pass**, in this order: YAK LOCKED blur, Brightness, vibrance, then 5-bit ordered dither (Formulas 6 and 8). Brightness comes before vibrance so that a colour Brightness clips at white is clipped in both the Sober and the high frame alike, and vibrance still keeps luminance exactly (rule 7).
    3. **Upscale** to the window with nearest-neighbour pixels.
    4. **UI layer** at native resolution: HUD, catch banner, phone, menus, button prompts and screen fades. Nothing here receives fog, time-of-day tint, dither, vibrance, blur or Brightness (art bible, UI palette). This is what keeps the HUD the sober anchor.
@@ -30,7 +30,7 @@ Retro Rendering is the frame every visual system is drawn through. It renders th
 
 2. **Internal resolution** (owner decision 2026-11-17). The world always renders 270 lines tall. Its width follows the window's shape (Formula 1): 480×270 at 16:9, 432×270 on the Steam Deck's 16:10. Pixels are square to within one internal pixel across the width, and the upscale fills the window exactly with no bars and no crop (Formula 1). At scales that are not whole numbers (720p, the Deck) some pixel rows are one screen pixel wider than others, and that is accepted. Windows narrower than 4:3 or wider than 21:9 get black bars on the long side. The resolution is not a player setting (Settings & Input rule 8).
 
-3. **Lighting.** World geometry is lit per vertex by one directional light (the sun by day, the moon by night), one ambient colour, and at most `max_local_lights` (4) local point lights in view, kept for the Ember glows: woodstove, beer sign, shack window, lighter. The game has no real-time shadows, no glow or bloom, no auto-exposure, no screen-space effects, no anti-aliasing and no HDR output. The art bible's hex values must come out as authored: an unlit test card in each palette colour reads back within 1/255 of its hex at Brightness 1.0 with vibrance 0 and dither off (AC-2). The engine settings that achieve this go to an ADR.
+3. **Lighting.** World geometry is lit per vertex by one directional light (the sun by day, the moon by night), one ambient colour, and at most `max_local_lights` (4) local point lights in view from the active light profile (rule 13), kept for the Ember glows: woodstove, beer sign, shack window, lighter. The game has no real-time shadows, no glow or bloom, no auto-exposure, no screen-space effects, no anti-aliasing and no HDR output. The art bible's hex values must come out as authored: an unlit test card in each palette colour reads back within 1/255 of its hex at Brightness 1.0 with vibrance 0 and dither off (AC-2). The engine settings that achieve this go to an ADR.
 
 4. **Time of day** (Day, Night & Sleep rule 3). Outdoor light comes from the current region's four **light keys** (Sunrise, Day, Sunset, Night). They are blended by `time_of_day` at hours taken from Day, Night & Sleep's phase boundaries (Formula 3). Each key sets the horizon colour (also the fog colour), the zenith colour, ambient colour, sun colour and intensity, and water light. The sober sky keys carry a little colour, about 10–15% saturation at Day (owner decision 2026-11-17), so vibrance has something to push and the sky visibly ripens at higher Chill. **The sun's direction belongs to this system** (owner decision 2026-11-17): it is a pure function of `time_of_day`, the night-start hour and the pond's north heading (Formula 2), and Shade Sweet Spots reads the same function. Because it uses only the host's clock, every co-op peer gets the same sun. **Fog density never changes** (Formula 4); only the fog and sky colours follow the clock. Dawn and Dusk blend continuously with no pop at a phase boundary. Night's light arrives over the first third of Night, after the first warning has already removed the shade (Day, Night & Sleep rule 4). The player gets two beats: the chime and the shade vanishing, then the pond dimming.
 
@@ -53,27 +53,29 @@ Retro Rendering is the frame every visual system is drawn through. It renders th
 
 12. **CRT filter** (setting, default Off; owner decision 2026-11-17: whole frame). It draws one scanline per internal pixel row over the finished frame, UI included. The darkening is applied in linear light: the pass decodes the finished frame from sRGB, darkens it, and re-encodes it (Formula 8). That is the darkening Formula 5 counts, so rule 6 holds with CRT on. The darkening is capped so HUD text stays readable (AC-25).
 
-13. **Interiors** (the shack) use an interior light profile instead of light keys: a fixed warm, dim ambient, the local glows, no sun and no fog. Windows show the outdoor sky colour for the current `time_of_day`. Vibrance, blur, Brightness, dither and wobble apply as they do outside.
+13. **Interiors** (the shack) use an interior light profile instead of light keys: a fixed warm, dim ambient, the local glows, no sun and no fog. Windows show the outdoor sky colour for the current `time_of_day`. Vibrance, blur, Brightness, dither and wobble apply as they do outside. **An interior can be its own scene or an Interior zone inside an outdoor scene** (owner decision 2026-11-17, cross-GDD review C-01). The home scene is one Outdoor scene, and the shack's inside is an Interior zone: a volume authored with the scene. Each player's frame uses the profile of the zone that holds the origin of their own `aim_ray` (Player Controller rule 6), which carries no sway or bob, so standing still in the doorway never flickers. Crossing the zone's boundary switches the profile on that frame, with no load, fade or blend. Interiors are authored so neither side of the door can see into the other, except the windows' sky colour: a closed door the player passes through, an entry with a turn, or a dark threshold (level design and the art bible choose). The zone's boundary sits at that hiding surface, so the profile changes where the view changes sides. **Whatever hides one side from the other (the door, the wall of the turn, the dark threshold) must also block Interaction's target cast**, on a collision layer that stops the cast and not the body, so nothing inside can be targeted from the porch (Interaction rule 3; design review 2026-11-22). **Every local light belongs to exactly one profile** (the scene's outdoor part or one Interior zone) and lights only that profile's geometry, because with no shadows (rule 3) the woodstove would otherwise light the dock through the wall; the sun and the outdoor ambient likewise never reach interior geometry. `max_local_lights` counts only the active profile's lights (owner decision 2026-11-22, design review). How the switch is built (one environment swapped at the boundary, or light layers and cull masks), and what the camera shows in the frame or two when it is inside a door the body passes through, go to an ADR.
 
 14. **Pinned time.** A non-gameplay scene can pin its own time of day. The main menu pins Dusk (art bible, Main menu row), and Main Menu & Intro chooses the value. A gameplay scene never pins.
 
 15. **Regions.** Each region has its own palette and light keys, shifting hue and temperature only (art bible, Region temperature). The art bible's "the lit-to-shade value gap is identical everywhere" is held by contrast: every region's untinted gap `(Y_L + 0.05) / (Y_S + 0.05)` is within `region_gap_tolerance` (0.05) of North East's 3.47, and its Lit Water luminance is within `region_y_tolerance` (0.005) of North East's 0.332, so the water also reads equally bright. The load check refuses a palette outside either tolerance and names the region and colour. Rule 6's check still runs per region, because each region's tinted water light differs. The MVP ships North East only.
 
-16. **No state of its own.** This system holds no gameplay state, saves nothing and replicates nothing. It reads the clock, the shade shapes, the local player's Chill values and the settings, and draws them.
+16. **No state of its own.** This system holds no gameplay state, saves nothing and replicates nothing. It reads the clock, the shade shapes, the local player's Chill values and tint, and the settings, and draws them.
 
 17. **Steam Deck fallback** (owner decision 2026-11-17: cut cost, keep the look). There are no quality settings. If the Deck cannot hold 60 fps (AC-31), cost comes out in this order: first the YAK LOCKED blur drops from 8 taps to 4 per pass (`yak_blur_taps`, Formula 6), then `max_local_lights` drops from 4 to 2 on the Deck. The 270-line height, dither, fog and the shade gap never change on any platform.
 
+18. **Per-object tint** (owner decision 2026-11-22, answering Interaction (E) Open Question 1). Any world mesh except the water plane and the shade shapes takes a `tint_colour` and a tint weight `w` per object, set each frame by Interaction for the local player (its rule 8 and Formula 3: `tint_colour` is its `highlight_colour`, and `w` = `highlight_strength × a`). In the world pass the object's lit colour becomes `lit + (tint_colour − lit) × w`, in linear light, after per-vertex light and before fog. So the tint is fogged like the object, and the post pass (blur, Brightness, vibrance, dither) treats it like any world colour. At `w` 0 the object is drawn exactly as if untinted. The tint is local to the player who sees it and is never replicated (rule 16; Interaction rule 14). It is never applied to the water plane or the shade shapes, so it cannot touch the shade gap (rule 6). The likely route is one per-instance shader parameter; the engine prototype confirms its cost on the Steam Deck (Open Question 2).
+
 ### States and Transitions
 
-The renderer has one **light profile** per scene and one **YAK blur** state per player. Vibrance is not a state: it is a continuous value easing toward its target.
+The renderer has one active **light profile** per local player (the scene's, or the Interior zone's that holds the player's `aim_ray` origin, rule 13) and one **YAK blur** state per player. Vibrance is not a state: it is a continuous value easing toward its target.
 
 | Light profile | Light comes from | Set by |
 |---|---|---|
 | **Outdoor** | The region's light keys at `time_of_day` (Formula 3); sun from Formula 2 | The pond, dock and every outdoor scene, on load |
-| **Interior** | The scene's fixed interior profile; no sun, no fog | The shack and other interiors, on load |
+| **Interior** | The scene's fixed interior profile; no sun, no fog | An interior scene, on load; or an Interior zone while the local `aim_ray` origin is inside it (the shack in the home scene, rule 13) |
 | **Pinned** | The region's light keys at the scene's pinned hour | Non-gameplay scenes only (the main menu: Dusk) |
 
-A profile changes only when a scene loads (Scene Flow & Loading), behind its fade. There is never a blend between profiles.
+A profile changes when a scene loads (Scene Flow & Loading), behind its fade, or on the frame the local `aim_ray` origin crosses an Interior zone's boundary (rule 13), with no fade. There is never a blend between profiles.
 
 | YAK blur state | Blur strength | Transition |
 |---|---|---|
@@ -91,8 +93,9 @@ A profile changes only when a scene loads (Scene Flow & Loading), behind its fad
 | Chill Meter & Smoking | The local player's `vibrance` (0–1.0) and `yak_blur` (on/off) | — | Chill owns how much per state; this system owns how it is drawn (provisional: Chill is not designed; the brief's values stand in) |
 | Settings & Input | Brightness, Vertex wobble, CRT filter (its rule 8) | — | Settings & Input owns the rows and the settings file; this system applies them |
 | Casting & Tangle | The longest possible cast, `cast_max_m` | — | Casting owns the cast; Formula 4 uses it to place fog (provisional: 30 m from the browser sketch) |
-| Player Controller | Camera position and field of view | — | Player Controller owns the camera |
-| Scene Flow & Loading | Which scene and light profile; the region | — | Scene Flow owns loading and the fades. Fades are drawn in the UI layer |
+| Player Controller | Camera position and field of view; the `aim_ray` origin, for the Interior zone test (rule 13) | — | Player Controller owns the camera |
+| Interaction (E) | Per object: `tint_colour` and weight `w` for the local player's target (rule 18) | The UI layer for its prompt (rule 1, step 4); hiding surfaces at Interior zones that block its cast (rule 13) | Interaction owns which object is tinted and how strongly (its rule 8, Formula 3); this system owns how the tint is drawn |
+| Scene Flow & Loading | Which scene and its light profile; the region (Interior zones are part of the scene, never loaded) | — | Scene Flow owns loading and the fades. Fades are drawn in the UI layer |
 | HUD & Catch Banner; Flip Phone & FishMail; Main Menu & Intro; Home & Dock Menus | — | The UI layer, drawn at native resolution with no world effects (rule 1, step 4) | Each draws its own UI; this system guarantees nothing reaches them except the CRT filter |
 | Main Menu & Intro | The pinned hour for the menu scene | — | Main Menu chooses the hour |
 | Multiplayer (Alpha) | — | Nothing: the frame is local, built from the host clock and replicated shade | Multiplayer carries the clock and the shade |
@@ -324,6 +327,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 - **If a co-op client's clock is held by a host correction** (Day, Night & Sleep: the clock never runs backwards): the light holds with it and never runs backwards either.
 - **If a player joins a co-op game mid-day**: their first frame uses the host's current time behind the loading fade, so there is no sunrise-to-now sweep.
 - **If Day, Night & Sleep's config changes the phase boundaries** (another day length or a different warning lead): the five key hours (Formula 3) and the sun's day (Formula 2) follow on the next frame. Mid-play this only happens in development tools.
+- **If two co-op players stand on either side of the shack door**: each frame uses its own player's zone (rule 13). The frame is local (rule 16), so neither player's zone changes the other's light.
 - **If a region has no light profile, or its profile fails the Formula 5 check or rule 15's gap match at load**: the scene uses North East's profile, and the error names the region, the key and the contrast reached. Rendering never stops the game for it. The build check (AC-11) makes sure this never ships.
 
 **Shade**
@@ -343,7 +347,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 - **If Brightness 1.2 pushes a bright surface past white**: that channel clips at 1.0. This happens before vibrance (rule 1), so the Sober and high frames clip alike and vibrance still keeps luminance. Water never comes close to clipping, so the gap is unaffected.
 - **If the camera bobs or sways** (the kayak, a paddle stroke): with Vertex wobble on, the whole world shimmers slightly as vertices cross snap lines. This is the intended PS1 look, and players who dislike it turn Vertex wobble off.
 - **If a vertex is behind the camera** (clip w ≤ 0): it is not snapped, which avoids a divide-by-zero and a flipped vertex.
-- **If more than `max_local_lights` local lights are in view**: the 4 nearest to the camera are used. Scenes are authored with no more than 4, so this fallback is a safety net, and swapping a light in or out may pop.
+- **If more than `max_local_lights` of the active profile's local lights are in view**: the `max_local_lights` nearest to the camera are used. Each profile (a scene's outdoor part or one Interior zone) is authored with no more than 4, so this fallback is a safety net, and swapping a light in or out may pop. Lights of the other profile never count (rule 13).
 - **If the CRT filter is on and HUD text has strokes thinner than 2 screen pixels**: a stroke can fall on a scanline and lose up to 40% of its light (`crt_line_max` 0.4, linear), about 21% of its on-screen value. Label Cream on Plate still keeps 8.7:1 contrast on a line row (AC-25). The HUD & Catch Banner GDD sets its minimum stroke width with this in mind.
 - **If the CRT filter is on and the window is under 270 pixels tall**: every row is a line row, and the frame dims evenly by `crt_mean_dark` (Formula 8).
 
@@ -359,9 +363,9 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 | System | Hard / Soft | Interface | Without it |
 |---|---|---|---|
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Soft | `time_of_day`, `phase`; the phase-boundary hours `dawn_end_hour`, `dusk_start_hour`, `night_start_hour` | The Day key and a noon sun |
-| Settings & Input (`design/gdd/settings-input.md`, In Review) | Soft | Brightness, Vertex wobble, CRT filter (its rule 8) | The defaults: 1.0, On, Off |
+| Settings & Input (`design/gdd/settings-input.md`, Approved) | Soft | Brightness, Vertex wobble, CRT filter (its rule 8) | The defaults: 1.0, On, Off |
 | Casting & Tangle (not designed) | Soft | `cast_max_m` for Formula 4's fog constraint | The provisional 30 m |
-| Player Controller (`design/gdd/player-controller.md`, Designed) | Soft | Camera transform and field of view (vertical, its rule 4) | — (the camera always exists) |
+| Player Controller (`design/gdd/player-controller.md`) | Soft | Camera transform and field of view (vertical, its rule 4); the `aim_ray` origin for the Interior zone test (rule 13; its rule 6) | — (the camera always exists) |
 | Scene Flow & Loading (not designed) | Soft | The scene's light profile and region on load | Outdoor profile, North East |
 
 **Contracts this system owns that its dependents feed** (data flows in, but the dependency runs the other way, so the systems index has no cycle):
@@ -379,15 +383,17 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 | Chill Meter & Smoking | Hard | As above |
 | HUD & Catch Banner | Soft | The UI layer gets no world effects (rule 1); the CRT stroke rule (Edge Cases) |
 | Flip Phone & FishMail; Main Menu & Intro; Home & Dock Menus | Soft | The same UI-layer guarantee; Main Menu sets the pinned hour (rule 14) |
+| Interaction (E) | Soft | The UI layer for its prompt (rule 1); the per-object tint (rule 18); Interior zones' hiding surfaces block its cast (rule 13) |
 | Day, Night & Sleep | Soft | Its Visual/Audio requirements and AC-21 are met here (light follows the phase, fog density fixed) |
 | Every art asset | — | Asset standards follow from rules 2, 3, 8 and 9 (art bible Section 8, not yet written) |
 
 **Bidirectional check** (2026-11-17):
 - Settings & Input lists Retro Rendering as a soft dependency (Brightness, Vertex wobble, CRT filter), and that matches.
 - Day, Night & Sleep lists Retro Rendering as a soft dependent for `time_of_day`, `phase` and the three phase-boundary hours (added there 2026-11-17), and that matches.
-- The systems index's row 6 listed only Settings & Input (soft). It now also lists Day, Night & Sleep (soft) and Casting & Tangle (soft).
+- The systems index's row 6 listed only Settings & Input (soft). It now also lists Day, Night & Sleep, Casting & Tangle, Player Controller and Scene Flow & Loading (all soft; 2026-11-17).
 - Rows 7 (Shade Sweet Spots) and 11 (Chill Meter & Smoking) already list Retro Rendering.
-- Casting & Tangle, Scene Flow & Loading, Shade Sweet Spots, Chill Meter & Smoking and the HUD have no GDD yet. Each must list Retro Rendering when it is written. Player Controller (designed 2026-11-17) lists it as a soft dependent.
+- Interaction (E) lists Retro Rendering as a soft dependency (the UI layer and a per-object tint). Rule 18 defines that tint (2026-11-22), so Interaction's Open Question 1 can close in its own review.
+- Casting & Tangle, Scene Flow & Loading, Shade Sweet Spots, Chill Meter & Smoking and the HUD have no GDD yet. Each must list Retro Rendering when it is written. Player Controller lists it as a soft dependent.
 
 ## Visual/Audio Requirements
 
@@ -406,7 +412,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
   The Sunset horizon is a muted amber, not Ember: the art bible caps Ember at about 5% of the frame, so Ember is kept for the sun disc and the glows. The Day horizon replaces Fog Pale (`#C9CFC6`, 4% saturation) as the sky and fog colour, so that vibrance has colour to push (owner decision 2026-11-17; the art bible's palette row carries a note). The browser sketch's sky ramp was the starting point.
 - **Water assets:** the water plane and the shade shapes are untextured flat colour, so nothing on them can break up the shade edge (art bible, Shape Language: "big, simple wedges with an unbroken edge").
 - **Ember points at night** (the shack window, a lighter) are local lights or unlit emissive surfaces. They are the only saturated things on Night water.
-- **What asset authors must know** (for art bible Section 8): no normal maps or PBR detail, because vertex light ignores them; textures 64–256 px, imported with nearest filtering; large flat surfaces subdivided so affine warping stays mild; at most 4 local lights per scene.
+- **What asset authors must know** (for art bible Section 8): no normal maps or PBR detail, because vertex light ignores them; textures 64–256 px, imported with nearest filtering; large flat surfaces subdivided so affine warping stays mild; at most 4 local lights per light profile (a scene's outdoor part or one Interior zone), each assigned to exactly one profile (rule 13).
 - **Audio:** none. Audio reads Day, Night & Sleep's `phase_changed` directly, not this system.
 
 > 📌 **Asset Spec** — Visual/Audio requirements are defined. After the art bible is approved, run `/asset-spec system:retro-rendering` to produce per-asset visual descriptions, dimensions, and generation prompts from this section.
@@ -429,6 +435,8 @@ This system has no screens of its own. Its three player settings (Brightness, Ve
 |---|---|---|
 | Art bible (`design/art/art-bible.md`) | 1 Principles 1–3; 2 Mood & Atmosphere; 3 Shadows; 4 Colour System (palette, UI palette, Vibrance rule 1–5, Region temperature, Open points) | The look; vibrance on the world only, before the HUD; saturation only; the 3:1 shade gap; the UI never gets fog, tint, dither or vibrance; fog density fixed; night water flat |
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Core Rules 3, 4, 6, 8; Formula 1 (sunrise 6.0, the `dt` cap) and Formula 2 (phase boundaries, `night_start_hour`); Visual/Audio; AC-21 | The clock and phases; the light must not pop; the Night key holds through the midnight grace; the jump to sunrise is hidden by the overnight black |
+| Player Controller (`design/gdd/player-controller.md`) | Rules 4 and 6 | The vertical field of view; the `aim_ray` origin, which picks the Interior zone (rule 13) |
+| Interaction (E) (`design/gdd/interaction.md`) | Rules 3, 8 and 14; Formula 3; Open Question 1 | The cast a hiding surface must block (rule 13); the tint drawn by rule 18; tint local to each player |
 | Settings & Input (`design/gdd/settings-input.md`) | Rule 8 (Graphics rows: Brightness 0.8–1.2, Vertex wobble On, CRT filter Off; "internal render resolution is not a setting"); rule 17 (solo pause); Formula 5 (UI scale); Game Feel (3-frame target); Open Question 2 (deferred screen-effect intensity slider) | The three settings this system applies; the HUD is laid out at native resolution |
 | Game concept (`design/gdd/game-concept.md`) | Pillar 4; Pillar 5; Technical Considerations | Budget Charm; each player sees their own high; the PS1 look in Forward+ is a named technical risk |
 | Game brief (`design/game-brief.md`) | Look and references; Smoking & the Chill Meter | 64–256 px nearest textures; vertex snapping and affine wobble, toggleable; ordered dither; distance fog; vertex lighting with a warm time-of-day tint; CRT option; the vibrance values per Chill state; YAK LOCKED blur |
@@ -444,7 +452,7 @@ Story types: **Logic** needs an automated unit test; **Visual** and **UI** need 
 
 - **AC-1** (Visual, rule 1) — **GIVEN** the home pond with the HUD showing, **WHEN** one screenshot is taken at Sober, Brightness 1.0, and one at YAK LOCKED (`vibrance` 1.0, blur on), Brightness 1.2, both with CRT off, **THEN** every fully opaque HUD pixel (plates, labels, meters) is identical between the two, and no HUD pixel shows a dither pattern, while the world pixels differ. The opaque set is the pixels where the UI layer's alpha is 1, captured as a mask from the UI layer alone; anti-aliased glyph edges and translucent pixels blend the world behind them, so they are excluded. Screenshots and the mask retained.
 - **AC-2** (Check, rule 3) — **GIVEN** a test scene of unlit cards in each of the 7 world palette colours, **WHEN** rendered at Brightness 1.0, `vibrance` 0, with dither off through a debug switch, **THEN** each card reads back within 1/255 of its hex on every channel.
-- **AC-3** (Check, rule 3) — **GIVEN** the project settings and every light and environment resource, **WHEN** scanned, **THEN** real-time shadows, glow, auto-exposure, SSAO, SSR, SSIL, MSAA, FXAA, SMAA, TAA and HDR output are all off, and no scene has more than 4 local lights. The script lists every resource it checked.
+- **AC-3** (Check, rule 3) — **GIVEN** the project settings and every light and environment resource, **WHEN** scanned, **THEN** real-time shadows, glow, auto-exposure, SSAO, SSR, SSIL, MSAA, FXAA, SMAA, TAA and HDR output are all off, every local light is assigned to exactly one light profile (a scene's outdoor part or one Interior zone), and no profile has more than 4 local lights. The script lists every resource it checked.
 
 **Resolution**
 
@@ -524,6 +532,8 @@ Story types: **Logic** needs an automated unit test; **Visual** and **UI** need 
 - **AC-29** (Logic, edge cases) — **GIVEN** `time_of_day` 25.0, **THEN** the light equals that at 24.0 and one warning is logged. **GIVEN** a region with no light profile, **THEN** North East's profile is used and the error names the region.
 - **AC-30** (Check, rule 16) — **GIVEN** the project source, **WHEN** Retro Rendering's files are searched, **THEN** they contain no save or load calls and no replicated or synchronised properties.
 - **AC-31** (Check, performance) — **GIVEN** a Steam Deck at 1280×800 on the home pond at Dusk, YAK LOCKED, CRT on, Vertex wobble on, **WHEN** profiled for 60 s, **THEN** frames are at or under 16.67 ms at the 99th percentile, and this system's post pass, upscale and CRT together average no more than 1.0 ms of GPU time per frame. If it fails, rule 17's steps are applied in order and the profile is re-run; the AC passes only on a run that meets both numbers.
+- **AC-32** (Visual, rule 13) — **GIVEN** the home scene at 23:00, **WHEN** the player walks from the bed through the shack door to the dock and back, **THEN** the frame uses the Interior profile while the `aim_ray` origin is inside the shack's Interior zone and the Outdoor profile from the first frame it is outside, with no load, fade or blend; **GIVEN** the player standing still in the doorway for 5 s, **THEN** the profile does not change. **GIVEN** the player on the dock at 23:00, **THEN** the shack's outside wall receives no light from the interior's local lights. A debug log of every frame's active profile and the zone holding the `aim_ray` origin, recorded during the walk, shows the profile changing on the same frame as the zone and never otherwise. Screenshots from both sides of the door and the frame log retained in `production/qa/evidence/`.
+- **AC-33** (Logic, rule 18) — **GIVEN** the tint function, **WHEN** a lit linear channel of 0.40 is tinted toward 1.0 at `w` 0.25, **THEN** it gives 0.55 (± 0.005); **GIVEN** `w` 0, **THEN** the output is bit-identical to the untinted colour; **GIVEN** a tint set on the water plane or a shade shape, **THEN** it is ignored and the colour is unchanged.
 
 ## Open Questions
 
@@ -532,6 +542,9 @@ Story types: **Logic** needs an automated unit test; **Visual** and **UI** need 
 - **3 Sober sky.** Owner decision: the sky keys carry about 10–15% saturation (rule 4, Visual/Audio), and the art bible's Fog Pale row carries a note.
 - **5 Steam Deck fallback.** Owner decision: cut cost, keep the look (rule 17).
 - **9 North East light keys.** Starting values are in Visual/Audio and pass Formula 5 (worst case 3.05). Tuning continues in the prototype under Open Question 6.
+
+**Closed 2026-11-22:**
+- **Interaction (E) Open Question 1, per-object tint.** Owner decision: rule 18 defines it, with AC-33.
 
 | # | Question | Owner | Resolve by |
 |---|---|---|---|

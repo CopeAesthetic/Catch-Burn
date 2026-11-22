@@ -145,7 +145,7 @@ Approved by the owner 2026-11-16; Pillars 1 and 3 reworded with the owner's appr
 ### Pillar 1: The High Is the Progression
 Which fish you can hook comes from the strain, never from money or gear.
 
-*Design test*: If a new fish could be reached by paying, by better gear or by a strain, it is the strain. Money buys travel and gear; gear makes a fish easier to land, never available.
+*Design test*: If a new fish could be reached by paying, by better gear or by a strain, it is the strain. Money buys travel and gear; gear makes a fish easier to land, never available. The log unlocks a strain; money only restocks it. Gear may shift the odds inside rarities a strain has already opened (through the Chill state), never open one (owner decision 2026-11-17, cross-GDD review D-07 and D-10).
 
 ### Pillar 2: Chill First, Never Punishing
 Every failure is soft and a bit funny; nothing ends the save.
@@ -288,7 +288,7 @@ All fish, strains, gear and food live in data files, never hard-coded.
 7. The HUD and catch banner, in the retro look.
 
 **Explicitly NOT in MVP** (defer to later):
-- The shack interior, the Flip Phone (including Unc's log screen and stories), main menu, intro, save/load and audio (Vertical Slice).
+- The finished shack interior (the MVP has a greybox shack with only the bed and The Drop Box; owner decision 2026-11-17, cross-GDD review S1), the Flip Phone (including Unc's log screen and stories), main menu, intro, save/load and audio (Vertical Slice).
 - Other ponds and areas, Jane's shop, Lost Legends, multiplayer (Alpha).
 - Cosmetics (Full Vision).
 

@@ -126,7 +126,7 @@ Settings & Input is the layer between the player's hands and every other system.
 
 #### Pause and entry points
 
-17. **Settings pauses only in solo** (owner decision 2026-11-16). With no other player connected, the Settings screen pauses everything that runs on game time: the clock, bites, the needle, the meters and spoilage. With another player connected it never pauses. The player's character stands idle and the world runs on. The Flip Phone itself never pauses (brief). The same solo pause applies when the gamepad disconnects and when the window loses focus (Edge Cases). This system exposes one `game_time_paused` state and a change signal, which each system that runs on game time reads. It also exposes the current input context (one of the six in States and Transitions) as a readable value with a change signal, because some systems, such as Day, Night & Sleep, stop their clock by context as well (fourth design review). How the pause is carried out (the engine's tree pause, or each system stopping its own clock) is an architecture decision for an ADR, recorded before Casting & Tangle and Bite Timing are built.
+17. **Settings pauses only in solo** (owner decision 2026-11-16). With no other player connected, the Settings screen pauses everything that runs on game time: the clock, bites, the needle and the meters (spoilage happens only in the overnight, Day, Night & Sleep rule 8, so it never runs on game time). With another player connected it never pauses. The player's character stands idle and the world runs on. The Flip Phone itself never pauses (brief). The same solo pause applies when the gamepad disconnects and when the window loses focus (Edge Cases). This system exposes one `game_time_paused` state and a change signal, which each system that runs on game time reads. It also exposes the current input context (one of the six in States and Transitions) as a readable value with a change signal, because some systems, such as Day, Night & Sleep, stop their clock by context as well (fourth design review). How the pause is carried out (the engine's tree pause, or each system stopping its own clock) is an architecture decision for an ADR, recorded before Casting & Tangle and Bite Timing are built.
 
 18. **Ways in.** From the main menu, the settings icon opens Settings. During play, `menu` opens the Flip Phone on its Menu page (owner decision 2026-11-16), and **Tackle-box — Options** opens Settings. Leaving Settings returns to the phone's Menu page. The phone's **Weather Report** lists the current bindings for the active device.
 
@@ -158,7 +158,7 @@ The input contexts. Gameplay systems still decide whether a live action does any
 |---|---|---|
 | Main Menu | Settings | settings icon |
 | Main Menu | Cutscene / Loading | New Sesh or Repack |
-| Cutscene / Loading | Gameplay | Scene Flow finishes |
+| Cutscene / Loading | Gameplay | Scene Flow finishes (until Scene Flow exists, Day, Night & Sleep ends the overnight) |
 | Gameplay | Phone | `phone` (opens on the home screen) or `menu` (opens on the Menu page) |
 | Phone | Gameplay | `phone`, or `menu` / `ui_cancel` at the first page the phone opened on (rule 19) |
 | Phone | Settings | Menu → Tackle-box — Options |
@@ -166,7 +166,7 @@ The input contexts. Gameplay systems still decide whether a live action does any
 | Settings | Main Menu | `menu` or `ui_cancel` at Settings' first page (from the title) |
 | Settings | Rebind Capture | choosing a binding slot |
 | Rebind Capture | Settings | an accepted input, or `menu` |
-| Gameplay | Cutscene / Loading | Scene Flow starts a cutscene or load (for example the kayak push-off) |
+| Gameplay | Cutscene / Loading | Scene Flow starts a cutscene or load (for example the kayak push-off), or, until Scene Flow exists, Day, Night & Sleep starts the overnight (its rule 8) |
 | Phone, Settings or Rebind Capture | Cutscene / Loading | A forced exit (rule 20): the midnight overnight (Day, Night & Sleep), or a Scene Flow load |
 | Any | Main Menu | Turn & Burn (save and quit), a forced exit (rule 20) |
 
@@ -187,7 +187,7 @@ Every transition out of a context applies rule 7: held actions are cancelled.
 | Main Menu & Intro | Opens Settings from the settings icon | — | Main Menu |
 | Retro Rendering | — | Brightness, Vertex wobble, CRT filter | Retro Rendering draws them |
 | Audio | — | The five volumes, Mute when unfocused | Audio owns the mix |
-| Scene Flow & Loading | Starts and ends the Cutscene / Loading context; registers a skip action if it has one | — | Scene Flow |
+| Scene Flow & Loading | Starts and ends the Cutscene / Loading context (until it exists, Day, Night & Sleep starts and ends it for the overnight; owner decision 2026-11-17, cross-GDD review C-07); registers a skip action if it has one | — | Scene Flow |
 | Every system that runs on game time | — | The solo pause while Settings is open (`game_time_paused`); the current input context | Each system stops its own clock |
 | Multiplayer (Alpha) | "another player is connected" (turns the pause off); later adds `emote` and `push_to_talk` | — | Multiplayer |
 | Save/Load (Repack) | A quit request (its rule 5): the save runs after rule 20 step 5, then the game exits | Nothing: settings are never in a save | Save/Load owns the save; this system owns the forced-exit steps before it |
@@ -433,7 +433,7 @@ The bus_volume_db formula is defined as:
 | System | Hard / soft | What it needs | Without it |
 |---|---|---|---|
 | Multiplayer (Alpha) | Soft | "Another player is connected" | Treated as never connected: every pause is a solo pause |
-| Scene Flow & Loading (VS) | Soft | Starts and ends the Cutscene / Loading context | No cutscene context; play goes from the Main Menu straight to Gameplay |
+| Scene Flow & Loading (VS) | Soft | Starts and ends the Cutscene / Loading context | No cutscene context; play goes from the Main Menu straight to Gameplay. Day, Night & Sleep still enters it for the overnight (its rule 8) |
 | GodotSteam (Steam start-up, under Multiplayer) | Soft | "Running on a Steam Deck", for the first-run UI scale | 100% UI scale on every machine |
 
 **Downstream (depends on this system):**
@@ -451,10 +451,10 @@ The bus_volume_db formula is defined as:
 | HUD & Catch Banner | Soft | The active device (glyphs), Subtitles and size, UI scale (Formula 5). With defaults, the HUD still works |
 | Retro Rendering | Soft | Brightness, Vertex wobble, CRT filter. With defaults, the look still works |
 | Audio | Soft | The five volumes (Formula 7), Mute when unfocused |
-| Every system that runs on game time (Day, Night & Sleep; Bite Timing; Reel-in Needle; Chill Meter; Hunger; spoilage) | Soft | The solo pause (rule 17); the current input context (rule 17) |
+| Every system that runs on game time (Day, Night & Sleep; Bite Timing; Reel-in Needle; Chill Meter; Hunger) | Soft | The solo pause (rule 17); the current input context (rule 17) |
 | Multiplayer (Alpha) | Soft | Adds `emote` and `push_to_talk` to the action table (rule 2) |
 
-**Soft dependent:** Save/Load (Repack) runs its quit-request save after rule 20 step 5 (added 2026-11-17, from the Save/Load design review). Settings are never in a save (rule 15), so this system does not depend on it. **Not a dependency:** Gear & Item Database: gear changes the numbers behind an input (for example `tangle_escape`), never the input itself.
+**Soft dependent:** Save/Load (Repack) runs its quit-request save after rule 20 step 5 (added 2026-11-17, from the Save/Load design review), and reads `game_time_paused` (rule 17) so paused time is not play time (its Formula 2; added 2026-11-17, cross-GDD review C-08). Settings are never in a save (rule 15), so this system does not depend on it. **Not a dependency:** Gear & Item Database: gear changes the numbers behind an input (for example `tangle_escape`), never the input itself.
 
 **Bidirectional check** (verified 2026-11-17). The systems index lists Settings & Input as a dependency on rows 1, 2, 3, 6, 8–12, 25, 26, 27 and 29, which covers every hard dependent above and the soft ones for HUD, Retro Rendering, Audio, Day, Night & Sleep and Hunger. Day, Night & Sleep's GDD exists and lists Settings & Input as a soft dependency (its rules 2 and 8 rely on rules 7, 17 and 20 here). The other dependents' GDDs do not exist yet. Each must list Settings & Input as a dependency when it is written.
 

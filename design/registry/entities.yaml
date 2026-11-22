@@ -129,6 +129,8 @@ formulas:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/fishing-log-unc.md
+      - design/gdd/strains-unlock-chain.md
     variables:
       - base_weight
       - state_bonus
@@ -145,6 +147,7 @@ formulas:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/fishing-log-unc.md
     variables:
       - new_entry_bias
       - lure_bias
@@ -264,6 +267,23 @@ formulas:
 #     added: 2026-03-26
 #     revised: ""
 
+  - name: effective_tier
+    status: active
+    source: design/gdd/strains-unlock-chain.md
+    referenced_by:
+      - design/gdd/strains-unlock-chain.md
+      - design/gdd/fish-database-spawn-tables.md
+    variables:
+      - s
+      - pond
+      - pond(s)
+      - tier(s)
+    output_range: [0, 4]
+    expression: "0 if s is none or pond(s) != pond, else tier(s)"
+    notes: "The tier input of rarity_chance. 0 is the sober rules in full, junk included: no strain, a strain from another pond, or an unknown strain id. 1 Reggie, 2 Home Grown, 3 Top Shelf, 4 Straight Fire. Strains and Unlock Chain answers it; Bite Timing puts it in the catch request; Chill Meter and Smoking owns which strain is in effect. Never raised by gear, price or Chill state (Pillar 1). Owner decision 2026-11-22: a foreign strain is fully sober (closes Fish Database OQ4)."
+    added: 2026-11-22
+    revised: "2026-11-22: variable names aligned to Strains and Unlock Chain Formula 2" # was: strain_in_effect, strain_pond, strain_tier before 2026-11-22
+
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
 # Named numerical values referenced across multiple systems.
@@ -312,6 +332,7 @@ constants:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/fishing-log-unc.md
     value: 2
     unit: multiplier
     notes: "An unlogged entry is this much likelier within its rarity (owner decision 2026-11-16)."
@@ -468,10 +489,10 @@ constants:
     referenced_by:
       - design/gdd/retro-rendering.md
     value: 4
-    unit: point lights in view per scene
+    unit: point lights in view per light profile
     notes: "Per-vertex local lights for the Ember glows (woodstove, beer sign, shack window, lighter). Scenes are authored within it; the 4 nearest are used if exceeded. Second step of the Steam Deck fallback lowers it to 2 on the Deck (Retro Rendering rule 17). For art bible Section 8 (asset standards)."
     added: 2026-11-17
-    revised: ""
+    revised: "2026-11-22: unit was 'per scene'; per light profile since Retro Rendering rule 13's Interior zones (each light belongs to one profile)"
 
   - name: save_slot_count
     status: active
@@ -637,3 +658,14 @@ constants:
 #     unit: slots
 #     added: 2026-03-26
 #     revised: ""
+
+  - name: strains_per_pond
+    status: active
+    source: design/gdd/strains-unlock-chain.md
+    referenced_by:
+      - design/gdd/strains-unlock-chain.md
+    value: 4
+    unit: strains
+    notes: "One strain per tier in every pond: Reggie, Home Grown, Top Shelf, Straight Fire. 128 strains over 32 ponds. Enforced by a load check in Strains and Unlock Chain."
+    added: 2026-11-22
+    revised: ""

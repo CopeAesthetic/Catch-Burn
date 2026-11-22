@@ -66,3 +66,37 @@ Reviewed-Content-Hash: design/gdd/retro-rendering.md 91ce9287f88819f9b250c291b60
 Reviewed-Content-Hash: design/gdd/save-load.md 69740d28765b12de6b2671c221f8344e552cfe2b
 Reviewed-Content-Hash: design/art/art-bible.md c672bb8db5ffd7853f2ae61cd9ea87fccffe2492
 Reviewed-Content-Hash: design/gdd/systems-index.md 112363cee2fe0fa8ab311b58570f75c27eec338d
+
+## Review — 2026-11-22 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean mode)
+Blocking items: 0 | Recommended: 17
+Summary: Third review, a re-approval after `/review-all-gdds` 2026-11-17 set the GDD to Needs Revision. Today's cross-review edits hold together: rule 7's In Bed (`lie_down` / `get_up`) matches Player Controller rule 22, the SB exit and the D-19 "in bed" line are in the rules, AC-11 and the HUD rows, rule 8's MVP Cutscene / Loading entry (C-07) matches the Dependencies row, and Player Controller (Upstream) and Interaction (Soft both ways) agree with their own GDDs. The registry search found no conflict. The gaps the new edits left (no input for the SB exit, a stale Scene Flow Interactions row, the wake's fade) and three carried mechanical items were fixed with the owner's OK, and five carried design items became Open Questions 8–12. Open Question 1 was closed by Player Controller rule 17's per-slot wake point.
+Prior verdict resolved: Yes (re-approval; the four cross-review edits verified)
+Findings:
+- [RECOMMENDED] Rule 7 / Interactions / States: the SB exit had no input (PC row "Flows in: —") and no In Bed (waiting) → Running row. Fixed: PC's published state as an input, a transition row, rule 7 sentence.
+- [RECOMMENDED] Interactions: the Scene Flow row still had Scene Flow starting the context and owning the shack placement, against rule 8 (C-07) and PC's `place`. Fixed (and the Dependencies row's placement wording).
+- [RECOMMENDED] Rule 9 / Game Feel: a fade inside `place` would break the 4.25 s cap. Fixed: the wake's `place` runs on black with no fade of its own (PC rule 17 now says `place` never fades).
+- [RECOMMENDED] Quick reference: omitted Player Controller (soft). Fixed.
+- [RECOMMENDED] Acceptance Criteria: no AC for the D-19 waiting / "in bed" lines. Fixed: AC-23 (UI, waits on HUD and Multiplayer).
+- [RECOMMENDED] Open Questions: OQ1 stale against PC's player slots. Closed: PC rule 17 gives one wake point per slot.
+- [RECOMMENDED] Formula 1 example: 75 s per hour at 1440 should be 80 s. Fixed (carried).
+- [RECOMMENDED] Visual/Audio: the Dawn/Dusk blend was "two in-game hours". Fixed: across the whole phase, following Retro Rendering Formula 3 (carried).
+- [RECOMMENDED] AC-9 "like any other" and AC-12's log without the wake-up save. Fixed (carried).
+- [RECOMMENDED] Rule 2 co-op context and clock; `warn1_lead_s` vs the return trip; `phase_changed` at the new day and on load; missed warnings in bed; Midnight Grace cue and post-24:00 bites. Recorded as Open Questions 8–12 (carried).
+- [RECOMMENDED] Index: estimate S against scope L. Fixed (row 4 of the design-order table). Still open: index rows 11, 25, 26 (Chill, Flip Phone, HUD) do not list this system (carried; outside this session's edit scope).
+- [RECOMMENDED] Brief line 135 still marks night without shade, slower night bites and bed at any hour as [PROPOSED]; Settings & Input rule 17 and its line 454 still list spoilage as running on game time (carried; other documents).
+- [RECOMMENDED] Tuning Knobs and Player Fantasy absent (advisory at `standard`; carried).
+- [RECOMMENDED] AC-7 "longer" and AC-21 "differ" have no thresholds (carried; the numbers belong to Bite Timing and Retro Rendering).
+- [RECOMMENDED] Cross-GDD: Player Controller line 111 (its list of readers of its published state) omits Day, Night & Sleep, which needs it for the SB exit. For the Player Controller owner.
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md dfd3ca6f72afe0d25432d7eb1ca7f06a18921a7b
+Reviewed-Content-Hash: design/registry/entities.yaml 5b3f643852b53ba064bb4a5e38ab9a0b7a6b6abf
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/player-controller.md 62325d456a6e64ea692c7d5d97962e63f27ee031
+Reviewed-Content-Hash: design/gdd/interaction.md f614a5e583bf9e8310e1a1706b07583ef34b756b
+Reviewed-Content-Hash: design/gdd/settings-input.md 62a15a9b96e8e74f3a41ed9d4fc8599a814799fe
+Reviewed-Content-Hash: design/game-brief.md 1a218db75ccfe8ec87b9840e3e7f567cd484ad1c
+Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-17.md d1192ce59076874af13d5f0964980e877f570f6b
+Reviewed-Content-Hash: design/gdd/systems-index.md 35292696851abbe2372a6733b1a4b865929c64d2

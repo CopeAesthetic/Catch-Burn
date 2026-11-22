@@ -33,16 +33,12 @@ Task:
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
-- Task: Interaction (E) GDD, 2026-11-17 (/design-system, guided, lean, standard workflow; 8th in design order)
-- Status: Complete, Designed (CD-GDD-ALIGN skipped, lean); NOT yet reviewed -> /design-review design/gdd/interaction.md in a FRESH session
-- File: design/gdd/interaction.md. Sections: Summary, Overview, Detailed Design (rules 1-15, states, interactions), Formulas (3 + reference values), Edge Cases, Dependencies, Visual/Audio, Game Feel, UI Requirements (UX flag), Cross-References, Acceptance Criteria (AC-1..24 + 5 qa gaps), Open Questions (8)
-- Owner decisions 2026-11-17: sphere cast along aim_ray (0.12 m), reach 2.0 m, prompt = glyph + verb + name plus object tint, each owner answers usable + text (no locking). Claude defaults, unconfirmed: no aiming in the kayak (Get out whenever at_berth), use_lockout_s 0.25, reach_exit_factor 1.1, highlight_strength 0.25
-- Done: index row 2 Designed + rows 14, 19, 25 list Interaction (soft) + tracker (8 started, MVP 7/19). Registry: no cross-system values to register
-- Open: OQ1 per-object tint parameter in Retro Rendering; OQ2 no In Bed state in Player Controller (co-op bed); OQ3 Get out near the dock; OQ6 network request (Multiplayer); OQ7 DNS lists Interaction hard, here soft. UX flag: the prompt
-- Earlier today: Player Controller APPROVED (2nd review, 0 blockers, 8 recommended open: design/gdd/reviews/player-controller-review-log.md)
-- Consistency check on Interaction: PASS 2026-11-17 (0 conflicts, 37 registry entries; 2 wrong Retro Rendering formula citations fixed in interaction.md)
-- Next: /review-all-gdds in a FRESH session (first run, 8 GDDs, about 455 KB; deferred on purpose). Then /design-review design/gdd/interaction.md in a fresh session; then Fishing Log & Unc (9th)
-- Git: nothing committed
+- Branch: setup/studio-template
+- Status 2026-11-22: HOLD — waiting for the owner's command to start Chill Meter & Smoking (`/design-system Chill Meter & Smoking`, guided, lean, standard workflow). Note: it is index row 11 but 14th in the Recommended Design Order; 11th in that order is Shade Sweet Spots (then Inventory & Storage, Casting & Tangle). Confirm with the owner which to start
+- All 11 designed GDDs are Approved: Fish Database, Gear, Settings & Input, Day, Night & Sleep, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain (+ game concept). 2026-11-22 re-approvals: Player Controller, Day, Night & Sleep, Retro Rendering, Interaction (3rd review), Fishing Log & Unc (3rd review), Strains & Unlock Chain (1st review)
+- Cross-GDD review: design/gdd/gdd-cross-review-2026-11-17.md (Run 2 CONCERNS, Run 1 FAIL appendix); systems-index 'Constraints from the Cross-GDD Review' lists what Chill Meter & Smoking must answer (YAK LOCK bonus rate D-11, blur vs shade D-09, smoke In Bed allowed + ignored while Boarding/Disembarking/Capsized D-20, Puff-Go = Player Controller Kayak state C-02, shared joint and tier D-14)
+- Chill Meter & Smoking and Hunger, Munchies & Drunk are designed back to back (the smoked/can-act contract in the index's Circular Dependencies)
+- Git: everything committed 2026-11-22 on setup/studio-template (see git log)
 <!-- /CHECKPOINT -->
 
 ---
@@ -150,3 +146,87 @@ Task:
 
 <!-- CONSISTENCY-CHECK: 2026-11-17 | GDDs checked: 7 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
 <!-- CONSISTENCY-CHECK: 2026-11-17 | GDDs checked: 8 | Conflicts found: 0 (1 wrong citation in interaction.md fixed) | Log: docs/consistency-failures.md -->
+
+## Session Extract — /review-all-gdds 2026-11-17
+- Verdict: FAIL
+- GDDs reviewed: 8 of 8 present
+- Phases not run: None (Phase 2 agent resumed once after its turn limit; PC AC-1..23, 26..36 and most Retro Rendering ACs only grep-scanned for 2f)
+- Flagged for revision: retro-rendering.md, player-controller.md, day-night-sleep.md (Blocking; set to Needs Revision in systems-index); interaction.md, save-load.md, gear-item-database.md, settings-input.md, fish-database-spawn-tables.md (Warning, statuses unchanged)
+- Blocking issues: 2 — C-01 one light profile per scene vs one home scene holding shack + dock; S4 co-op In Bed (waiting) has no body/camera owner
+- Recommended next: owner decisions on C-01 and S4, revise the three flagged GDDs, then /design-review design/gdd/interaction.md in a fresh session
+- Report: design/gdd/gdd-cross-review-2026-11-17.md
+- Follow-up same day: owner decided C-01 (Interior zone) and S4 (Player Controller In Bed state); edits applied to retro-rendering.md, player-controller.md, day-night-sleep.md, interaction.md. Both blockers resolved in text, not yet re-reviewed
+- Quick fixes C-03, C-04, C-08, C-10, C-11, C-12, C-13, C-16 applied the same day (8 GDDs + systems index; wording and dependency rows only)
+
+## Session Extract — /review-all-gdds 2026-11-17 (Run 2)
+- Verdict: CONCERNS
+- GDDs reviewed: 8 of 8 present
+- Phases not run: None (Fish DB and Gear consistency re-check by targeted grep only)
+- Flagged for revision: player-controller.md, interaction.md, day-night-sleep.md, retro-rendering.md, save-load.md (Warning); gear-item-database.md (Info); index statuses unchanged by owner choice
+- Blocking issues: None
+- Recommended next: Run 2 quick fixes, then /design-review the three Needs Revision GDDs and interaction.md in fresh sessions
+- Report: design/gdd/gdd-cross-review-2026-11-17.md
+- Run 2 quick fixes applied the same day (7 files; owner approved Claude's defaults for N-01, D-18, N-02, SA)
+
+## Session Extract — /design-review player-controller (re-approval) 2026-11-22
+- Verdict: APPROVED (lean, standard), 0 blockers, 7 recommended + nice-to-haves, all applied with owner approval
+- Owner decision: co-op wake point per player slot (slot 1 at the bed, others at their bedside_point; PC rule 17). DNS rule 9 wording still fits; DNS may mention it on its own re-review
+- Status line and systems-index row 1 set to Approved; tracker text updated; review log entry written (hash taken after fixes)
+- Still open from 2026-11-17: AC-2 tolerance, AC-21 release point, eye height vs capsule, wedged probe distance, OQ 4 FOV label
+- Not committed
+
+## Session Extract — /design-review retro-rendering (re-approval) 2026-11-22
+- Verdict: APPROVED (lean, standard), 0 blockers, 4 recommended, all applied after approval with owner OK (not re-reviewed)
+- Applied: lights belong to one profile and light only its geometry (rule 13, rule 3, AC-3, edge case, Visual/Audio); hiding surface blocks Interaction's cast and sits at the zone boundary (rule 13); AC-32 per-frame profile log + no interior light on the dock wall; owner decision: per-object tint defined now (rule 18, AC-33, Interaction rows) answering Interaction OQ1
+- Status line and systems-index row 6 set to Approved; tracker text updated; review log entry written (hash of the reviewed version, before fixes)
+- For other GDDs (not edited): Interaction OQ1 can close against rule 18, and its Formula 3 counts tint levels as if encoded while rule 18 blends linear; PC rule 6 "nothing else needs the camera's transform"; registry max_local_lights unit "per scene" → per profile
+- Not committed
+
+## Session Extract — /design-review day-night-sleep (re-approval) 2026-11-22
+- Verdict: APPROVED (lean, standard), 0 blockers, 17 recommended; 14 applied with owner approval (5 of them as Open Questions 8–12)
+- Verified today's cross-review edits: rule 7 In Bed via PC lie_down/get_up, SB exit, D-19 "in bed" line, rule 8 C-07 MVP context, PC Upstream, Interaction Soft both ways, PC Cross-References row
+- Applied: PC published state as input for the SB exit + In Bed → Running row; Scene Flow Interactions and Dependencies rows aligned with C-07 and PC's `place`; wake `place` on black with no fade of its own (rule 9, Game Feel); PC in Quick reference; AC-23 for the waiting / "in bed" lines; OQ1 closed by PC rule 17's per-slot wake; Formula 1 example 80 s; Dawn/Dusk blend by whole phase; AC-9 and AC-12 wording
+- Status line and systems-index row 3 set to Approved; design-order estimate S → L; tracker text updated; review log entry written (hash after fixes)
+- For other GDDs (not edited): PC line 111 readers of its published state should list DNS (SB exit); index rows 11, 25, 26 should list DNS; brief l.135 still [PROPOSED] for night shade/bites and bed at any hour; Settings rule 17 and l.454 list spoilage on game time
+- Not committed
+
+## Session Extract — /design-review interaction (third review) 2026-11-22
+- Verdict: APPROVED (lean, standard), 0 blockers; all 4 blockers of the second review confirmed fixed; every cited PC, S&I, DNS and RR rule/value matches; registry search clean
+- Applied after approval (owner-approved, not re-reviewed): Formula 3 levels recounted in linear light (3.2 at 0.25, 1.3 at 0.1, 5.9 at 0.5; pale objects need a hue-different highlight); AC-19 in `w`; cast mask (own body/kayak excluded, RR rule 13 cast-blocking layer, own solid counts as the interactable); bed never dimmed ("Waiting for [names]" is DNS's HUD line); I&S Hard at MVP; prompt follows UI scale, AC-17 80%/150% at 16:10 and 21:9; new AC-26 (one-step budget); Overview Map owner; Suspended fade wording
+- Owner decisions: a player's own kayak only ("Get in", PC answers, always usable); no prompt until a shared object's owner answers (guest waits one round trip)
+- Status line and systems-index row 2 + tracker text set to Approved (GDD said In Review, index said Needs Revision)
+- For other GDDs (not edited): PC Interactions row should add `query` for the own kayak, PC l.380 still "Designed" with a short interface list; DNS Interactions row l.83 still sends "Waiting for [names]" to Interaction; index row 19 lists Interaction as soft for I&S (Hard at MVP)
+- Review log entry: written (APPROVED, receipts stamped after fixes)
+- Not committed
+
+## Session Extract — /design-review fishing-log-unc (second review) 2026-11-22
+- Verdict: NEEDS REVISION (lean, standard), 1 blocker, 7 recommended; all 12 first-review items verified; registry search clean
+- Blocker fixed (owner decision): a repeat Lost Legend landing emits `personal_best` if heavier, like any fish (edge case, AC-5)
+- Applied: title steps keep their configured index, thresholds at or above the total skipped not renumbered (Formula 2, AC-11, AC-14, knob note); log Complete → In progress on a data update, `sold` on an unlogged row (States); silent load catch-up for the title and entry stories, `story_unlocked` last in the event order, new AC-28; `is_night` in the phone's Ask Unc request; Deliveries reports every arrival; AC-9 stub data; nice-to-haves (floor(v·|L|), no-next-pond tip, AC-12 WHEN, guest-cap edge case, Formula 3 example, OQ2)
+- Status line In Review; index row 16 stays In Review, tracker text updated; review log entry written (hashes after fixes)
+- For other GDDs (not edited): Day, Night & Sleep should list Fishing Log & Unc as a soft dependent (`day_number`; `is_night` via the phone); systems index design-order line 158 lists only Fish Database for this system
+- Next: third /design-review design/gdd/fishing-log-unc.md in a fresh session
+- Not committed
+<!-- CONSISTENCY-CHECK: 2026-11-22 | GDDs checked: 10 | Conflicts found: 1 | Log: docs/consistency-failures.md -->
+
+## Session Extract — review follow-ups 2026-11-22 (cross-review session)
+- Status since the CHECKPOINT above was written: Interaction (E) is APPROVED at its 3rd review (index row 2); Fishing Log & Unc 2nd review NEEDS REVISION (1 blocker fixed), 3rd review running in session review-flu-3
+- Review follow-ups APPLIED (owner asked; wording/dependency rows only, not re-reviewed): PC rule 6 camera readers; PC published-state readers + Day, Night & Sleep; PC Interaction rows ("Get in" query on own kayak; Approved); DNS Interaction row (bed never dimmed; "Waiting for [names]" is the HUD line); DNS lists Fishing Log & Unc (soft); DNS rule 9 per-slot wake point; Settings rule 17 + Dependencies drop spoilage from game time; index rows 11, 19 (Interaction hard for I&S at MVP), 25, 26 + Core-layer Fishing Log line; brief night/bed now [DECIDED]; registry max_local_lights unit per light profile (validate clean)
+- Stale, not acted on: Retro Rendering log's note that sunrise_hour/night_start_hour are unregistered (both are registered)
+- Not committed
+
+## Session Extract — /design-review fishing-log-unc (third review) 2026-11-22
+- Verdict: APPROVED (lean, standard), 0 blockers, 6 recommended; all 8 second-review items verified (DNS l.254 now lists this system); registry search clean (52 lines)
+- Applied after approval (owner-approved, not re-reviewed): Strains contract in Interactions/Dependencies (Designed; `has_reached`, a Lost Legend's `entry_logged`, `is_logged`, per-pond any-logged); `title_raised` only when the shown step rises (AC-16); strain story triggers on either form (flower or concentrate); milestone keys use Fish DB ids + lowercase rarity; previous Ask Unc line saved by id
+- Owner decisions: Ask Unc reads Strains `highest_unlocked_tier(player, pond)`; milestones back-fill silently on EVERY load (data update can't strand a pond/area; AC-22 extended)
+- Status line + index row 16 + tracker text set to Approved; review log entry written (hashes after fixes)
+- For other GDDs (not edited): Strains Open Questions / rule 12 can close "which tier Ask Unc wants" (answered: highest_unlocked_tier); Strains rule 7's "data change unlocks silently" now holds via the every-load back-fill; index counters "reviewed 7 / approved 7" look low (8 rows read Approved before this one)
+- Not committed
+
+## Session Extract — /design-review strains-unlock-chain (first review) 2026-11-22
+- Verdict: APPROVED (lean, standard), 0 blockers, 6 recommended; registry search clean (effective_tier, strains_per_pond, rarity counts); all 4 Fishing Log contract points match (Ask Unc highest_unlocked_tier, silent back-fill vs rule 7/AC-10, lowercase rarity keys, stories on either form)
+- Applied after approval (owner-approved, not re-reviewed): rule 7 + Formula 1 the milestone event itself is the unlock; strain_unlocked only on Locked->Unlocked (AC-17); back-fill edge case + AC-10 case; AC-4 names Chill 1-4 + YAK LOCKED; AC-5 stub adds key after emit; Formula 3 boundary; l.111 wording; <pond_id> keys; Tuning Knobs table (debug toggle)
+- NOT applied (owner's choice): close OQ1 (Ask Unc answered by Fishing Log rule 11) and OQ6 / stale "on approval" bookkeeping lines (all already done on disk); Fishing Log status at Dependencies still "In Review"
+- Owner follow-up, other GDD (not edited): Fishing Log rule 6 should say the milestone key is added BEFORE the event is emitted
+- Status line + index row 13 + tracker text set to Approved; index counters reviewed/approved 7 -> 10 (10 rows read Approved); review log created (hashes after fixes)
+- Not committed

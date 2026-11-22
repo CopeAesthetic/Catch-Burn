@@ -1,17 +1,17 @@
 # Day, Night & Sleep
 
-> **Status**: Approved (second `/design-review` 2026-11-17, lean, 0 blockers; 11 recommended items open, see `design/gdd/reviews/day-night-sleep-review-log.md`)
+> **Status**: Approved (third `/design-review` 2026-11-22, lean, 0 blockers: re-approval after `/review-all-gdds` 2026-11-17 set it to Needs Revision for S4, SB, D-19 and C-07; 17 recommended items, 14 applied the same day, 5 of them as Open Questions 8–12; see `design/gdd/reviews/day-night-sleep-review-log.md`)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-17
-> **Last Verified**: 2026-11-17
+> **Last Updated**: 2026-11-22
+> **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 5 (Better With Friends, Whole Alone)
 
 ## Summary
 
 Day, Night & Sleep is the game's clock and its bed: an in-game day of about 18 real minutes from sunrise to midnight, two warnings before it ends, and a bed the player can use at any hour. When a day ends, by bed or by drifting off at midnight, one overnight handover pays Jimmy for the fish in The Drop Box, delivers the orders, spoils every fish left out and starts the next sunrise. It gives the game a gentle daily rhythm and a soft deadline, in solo and in co-op where everyone sleeps together. Read it for anything that depends on the time of day, the overnight, or spoilage.
 
-> **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `None` (soft: Settings & Input, Scene Flow & Loading, Multiplayer, and catch state from Casting & Tangle, Bite Timing and Reel-in Needle)
+> **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `None` (soft: Settings & Input, Scene Flow & Loading, Multiplayer, Player Controller, and catch state from Casting & Tangle, Bite Timing and Reel-in Needle)
 
 ## Overview
 
@@ -33,9 +33,9 @@ Day, Night & Sleep is the game's clock and its bed. It runs one in-game day from
 
 6. **Midnight.** When the clock reaches 24:00 each player drifts off wherever they are, and the overnight starts (reason: midnight). If a catch is in progress at that moment (from the bite, when FISH ON shows, until the fish is landed or lost, including a tangle), the drift-off waits for it to end, for at most `midnight_grace_s` (20 s, Formula 3). The clock stays at 24:00 meanwhile. The grace is counted in game time, so it stops while `game_time_paused` is true (rule 2). A fish landed in that time is kept and, like every fish outside The Drop Box, spoils overnight. In co-op the overnight starts when no player has a catch in progress, or after 20 s. Casting & Tangle, Bite Timing and Reel-in Needle each report a per-player `catch_in_progress` flag, raised at the bite and cleared when the fish is landed or lost (provisional: none is designed yet). This system reads only the flag and never asks how long a catch has left.
 
-7. **Co-op: everyone sleeps together** (owner decision 2026-11-17). There is one clock, the host's. A player who uses the bed while another is still up lies in bed and waits; the world runs on around them. The overnight starts when every connected player is in bed, or at midnight for everyone. A waiting player can get up with `interact`. Everyone in bed sees who is still up. A player who disconnects stops counting. A player who joins counts as up. A joiner who arrives during the overnight waits for it to finish. In co-op nothing here ever pauses (Pillar 5).
+7. **Co-op: everyone sleeps together** (owner decision 2026-11-17). There is one clock, the host's. A player who uses the bed while another is still up lies in bed and waits (Player Controller's In Bed state, entered with its `lie_down`; owner decision 2026-11-17, cross-GDD review S4); the world runs on around them. The overnight starts when every connected player is in bed, or at midnight for everyone. A waiting player can get up with `interact` (Player Controller's `get_up`, which stands them beside the bed). A player whose Player Controller leaves In Bed by any other route (a `place`, such as the blackout) also stops counting as in bed (cross-GDD review SB); this system reads Player Controller's published state to know it. Everyone in bed sees who is still up, and everyone still up sees who is in bed (a small HUD line such as "Sam's in bed"; owner decision 2026-11-17, cross-GDD review D-19), so the last player up knows the others are waiting. A player who disconnects stops counting. A player who joins counts as up. A joiner who arrives during the overnight waits for it to finish. In co-op nothing here ever pauses (Pillar 5).
 
-8. **The overnight handover** runs once whenever a day ends, by bed or by midnight. The screen fades to black and the Cutscene / Loading context begins (held actions are cancelled, Settings & Input rule 7). The steps run in this fixed order, each finishing before the next starts:
+8. **The overnight handover** runs once whenever a day ends, by bed or by midnight. The screen fades to black and the Cutscene / Loading context begins (held actions are cancelled, Settings & Input rule 7). Until Scene Flow & Loading exists (Vertical Slice), this system enters and leaves that context itself, with its own fade (owner decision 2026-11-17, cross-GDD review C-07). The steps run in this fixed order, each finishing before the next starts:
    1. **Spoilage.** Every fish the player holds outside The Drop Box is marked spoiled (Inventory & Storage carries it out). A spoiled fish stays in the inventory and sells only at the Quick Sell price, even in The Drop Box (brief). Only fish are touched: gear, weed, food and the Cooler's other contents are unchanged.
    2. **Payout.** Every fish in The Drop Box is sold to Jimmy, and the cash is placed in the box (Economy sets the value, Deliveries & Drop Box moves the cash).
    3. **Deliveries.** Every order now due arrives in the box (The Guy's and Jane's). The first strain arrives after the first sleep.
@@ -43,7 +43,7 @@ Day, Night & Sleep is the game's clock and its bed. It runs one in-game day from
    After step 4 and before step 5, **Save/Load's wake-up save** is written (Save/Load rule 5). It is not a numbered step: it changes no game state, and step 5 waits for it. If a quit request is waiting, the game exits after the save without waking the player (Save/Load rule 6).
    5. **Wake.** The player is placed in the shack bed (rule 9) and the screen fades up into Gameplay.
 
-9. **Wake in bed** is one routine: fade, place the player in the bed of the current area's shack (the kayak returns to its dock), restore Gameplay input. The overnight uses it, and so does the 10-beer blackout. The blackout does not run the handover and does not change the clock; Hunger, Munchies & Drunk owns it and calls this routine (provisional, Open Question 2).
+9. **Wake in bed** is one routine: fade, place the player in the current area's shack, each at their player slot's wake point (slot 1 in the bed, the others at their own `bedside_point`; Player Controller rule 17), with the kayak back at its dock, restore Gameplay input. The `place` (Player Controller rule 17) happens while the screen is still black, at the start of the fade up, and adds no fade of its own. The overnight uses it, and so does the 10-beer blackout. The blackout does not run the handover and does not change the clock; Hunger, Munchies & Drunk owns it and calls this routine (provisional, Open Question 2).
 
 10. **Saving.** `day_number` and `time_of_day` are part of a save, so a save made mid-day resumes at the same time of day. Save/Load (Repack) decides when a save can be made.
 
@@ -64,6 +64,7 @@ Day, Night & Sleep is the game's clock and its bed. It runs one in-game day from
 | Running | Overnight | The bed used in solo, or every connected player in bed in co-op (reason: bed) |
 | Running | In Bed (waiting) | The bed used in co-op while another player is up |
 | In Bed (waiting) | Running | That player gets up with `interact` |
+| In Bed (waiting) | Running | That player's Player Controller leaves In Bed by any other route (a `place` other than the overnight's), or the player disconnects (rule 7) |
 | In Bed (waiting) | Overnight | The last player gets into bed, or midnight |
 | Running | Midnight Grace | The clock reaches 24:00 while a player has a catch in progress |
 | Running | Overnight | The clock reaches 24:00 with no catch in progress (reason: midnight) |
@@ -79,9 +80,9 @@ The clock reads 06:00 to 24:00 only. There is no 00:00 to 06:00 state, because t
 | System | Flows in | Flows out | Owner of the interface |
 |---|---|---|---|
 | Settings & Input | `game_time_paused` (solo pause, rule 17); the active input context | — | Settings & Input owns the flag; this system stops its clock on it |
-| Interaction (E) | `interact` on the bed (and to get up) | Whether the bed is usable; "Waiting for [names]" text | Interaction owns the prompt |
-| Player Controller | — | Wake placement in the bed; the drift-off (input cancelled) | Player Controller owns movement |
-| Scene Flow & Loading | Starts and ends the Cutscene / Loading context | Requests the fade and the shack placement; reports whether time runs in a cutscene | Scene Flow |
+| Interaction (E) | `interact` on the bed (and to get up) | Whether the bed is usable. The bed is never dimmed for a waiting player: "Waiting for [names]" is this system's HUD line, not prompt text (Interaction rule 9) | Interaction owns the prompt |
+| Player Controller | Its published state: a player leaving In Bed by any route (rule 7, cross-GDD review SB) | Wake placement in the bed; the drift-off (input cancelled); `lie_down` and `get_up` for a co-op player waiting in bed (its rule 22) | Player Controller owns movement |
+| Scene Flow & Loading (VS) | Whether time runs in a cutscene (rule 2) | Asks it to start and end the Cutscene / Loading context and play the overnight's fade (rule 8). Until it exists (MVP) this system enters and leaves that context itself, with its own fade (cross-GDD review C-07). The wake's placement is Player Controller's `place`, not Scene Flow's | Scene Flow |
 | Shade Sweet Spots | — | `time_of_day`, `phase`, `is_night` | Shade Sweet Spots owns where shade is; none at night |
 | Bite Timing, Reel-in Needle, Casting & Tangle | Per-player `catch_in_progress` flag, raised at the bite | `is_night` (Bite Timing lengthens waits) | Bite Timing owns the wait; the others report their state |
 | Economy (Jimmy) | The payout total | Rule 8 step 2 trigger | Economy owns fish value and the Quick Sell price |
@@ -90,7 +91,7 @@ The clock reads 06:00 to 24:00 only. There is no 00:00 to 06:00 state, because t
 | Hunger, Munchies & Drunk; Chill Meter & Smoking | — | `day_started`; the wake-in-bed routine for the blackout | Each owns its own daily reset |
 | Retro Rendering | — | `time_of_day`, `phase` (sun direction, tint and fog colour, never fog density); the phase-boundary hours `dawn_end_hour`, `dusk_start_hour`, `night_start_hour` (Formula 2), so its light keys and sun path line up with the phases (added 2026-11-17 for `design/gdd/retro-rendering.md`) | Retro Rendering draws it and owns the sun's path |
 | Audio | — | `phase_changed`, the two warnings, sleep and wake cues | Audio owns the mix |
-| HUD & Catch Banner; Flip Phone & FishMail | — | The warnings, `seconds_to_midnight`, who is still up in co-op; the phone LCD shows the time and day number (provisional) | The HUD and the phone draw them |
+| HUD & Catch Banner; Flip Phone & FishMail | — | The warnings, `seconds_to_midnight`, who is still up and who is in bed in co-op; the phone LCD shows the time and day number (provisional) | The HUD and the phone draw them |
 | Multiplayer (Alpha) | Players connected, who is in bed | The host-authoritative clock; the overnight start | Multiplayer carries the sync |
 | Save/Load (Repack) | — | `day_number`, `time_of_day`; the wake-up save as the handover's last act, between steps 4 and 5 (Save/Load rule 5) | Save/Load owns the file |
 | Main Menu & Intro | New Sesh | Starts day 1 at sunrise | Main Menu |
@@ -117,7 +118,7 @@ The clock_advance formula is defined as:
 
 **Output Range:** 6.0 to 24.0. At `dt` = 0 the clock does not move. `day_length_s` is never 0 because the load check refuses a value under 720. A frame longer than 0.1 s counts as 0.1 s, so a long stall slightly slows the day instead of skipping it.
 
-**Example:** at the defaults, `clock_rate` = 18 / 1080 = 1/60 h/s. After 540 s of running time `time_of_day` = 6 + 540/60 = **15.0**. At 1080 s it is **24.0**. At the maximum `day_length_s` of 1440 the rate is 0.0125 h/s (75 s per in-game hour), at the minimum of 720 it is 0.025 (40 s per hour).
+**Example:** at the defaults, `clock_rate` = 18 / 1080 = 1/60 h/s. After 540 s of running time `time_of_day` = 6 + 540/60 = **15.0**. At 1080 s it is **24.0**. At the maximum `day_length_s` of 1440 the rate is 0.0125 h/s (80 s per in-game hour), at the minimum of 720 it is 0.025 (40 s per hour).
 
 ### Formula 2: Phases, night start and warnings
 
@@ -229,9 +230,10 @@ The overnight_start rule is defined as:
 | System | Hard / soft | What it needs | Without it |
 |---|---|---|---|
 | Settings & Input | Soft | `game_time_paused` and the input context (rule 2) | The clock never pauses for Settings, the pad disconnect or focus loss |
-| Scene Flow & Loading (VS) | Soft | The Cutscene / Loading context; the fade and shack placement for the wake (rule 9) | The wake is a hard cut and the clock keeps running while loading |
+| Scene Flow & Loading (VS) | Soft | The Cutscene / Loading context and the overnight's fade (rule 8); the wake's placement is Player Controller's `place` (rule 9) | At MVP this system enters and leaves the Cutscene / Loading context itself, with its own fade to black and back (rule 8) |
 | Multiplayer (Alpha) | Soft | Players connected; who is in bed; the host-authoritative clock (rule 7, Formula 4) | Treated as solo: one player, no waiting in bed |
 | Casting & Tangle, Bite Timing, Reel-in Needle | Soft | A per-player `catch_in_progress` flag, raised at the bite (rule 6, Formula 3) | No grace: midnight cuts in at once |
+| Player Controller (`design/gdd/player-controller.md`) | Soft | Its `place` for the wake in bed (rule 9; also the blackout), and `lie_down` / `get_up` for a co-op player waiting in bed (rule 7; its rule 22). Moved from Downstream 2026-11-17 (cross-GDD review C-04): this system calls Player Controller, not the reverse | No placement: the player wakes where they drifted off |
 
 **Downstream (depends on this system):**
 
@@ -241,25 +243,25 @@ The overnight_start rule is defined as:
 | Deliveries & Drop Box | Hard | Rule 8 steps 2 and 3; `day_number`; the box as the one place fish are safe |
 | Economy (Jimmy) | Hard | Rule 8 step 2: the payout runs inside the handover |
 | Inventory & Storage | Hard | Rule 8 step 1: the spoiled flag on every fish outside the box |
-| Interaction (E) | Hard | The bed as an `interact` object, and getting up |
+| Interaction (E) | Soft | The bed as an `interact` object, and getting up (settled soft both ways with the owner 2026-11-17, Interaction design review C-06: every other object works without the bed) |
 | Save/Load (Repack) | Hard | `day_number` and `time_of_day` are saved (rule 10); the wake-up save runs inside the handover after step 4 (rule 8) |
 | Main Menu & Intro | Hard | New Sesh starts day 1 at sunrise |
 | Bite Timing | Soft | `is_night` (longer waits) |
 | Retro Rendering | Soft | `time_of_day`, `phase` and the three phase-boundary hours, for light direction, tint and fog colour |
 | Audio | Soft | `phase_changed`, the two warnings, sleep and wake cues |
-| HUD & Catch Banner; Flip Phone & FishMail | Soft | The warnings; `seconds_to_midnight`; who is still up; the phone LCD shows time and day |
+| HUD & Catch Banner; Flip Phone & FishMail | Soft | The warnings; `seconds_to_midnight`; who is still up and who is in bed; the phone LCD shows time and day |
 | Hunger, Munchies & Drunk; Chill Meter & Smoking | Soft | `day_started`; the wake-in-bed routine (blackout) |
-| Player Controller | Soft | Wake placement in the bed |
+| Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | Soft | `day_number` (a row's first day); `is_night`, passed in the phone's Ask Unc request (added 2026-11-22) |
 
 **Not a dependency:** Fish Database & Spawn Tables. It states that time of day never changes which fish bites (its "What never changes which fish bites"), so this system never feeds a pool. Gear & Item Database: gear is never lost to a drift-off.
 
-**Bidirectional check.** The systems index listed Day, Night & Sleep as a dependency of only Shade Sweet Spots (row 7), Deliveries & Drop Box (row 22) and Audio (row 29). Since this GDD was written the index also lists it on the rows for Interaction (E), Bite Timing, Hunger, Inventory & Storage, Economy, Save/Load and Main Menu & Intro, and row 3 now shows its soft upstream links. Retro Rendering's row (6) and GDD list it too (2026-11-17). Chill Meter & Smoking, HUD & Catch Banner, Flip Phone & FishMail and Player Controller (all soft dependents) are not on the index yet. Each dependent's GDD must list Day, Night & Sleep as a dependency when it is written.
+**Bidirectional check.** The systems index listed Day, Night & Sleep as a dependency of only Shade Sweet Spots (row 7), Deliveries & Drop Box (row 22) and Audio (row 29). Since this GDD was written the index also lists it on the rows for Interaction (E), Bite Timing, Hunger, Inventory & Storage, Economy, Save/Load and Main Menu & Intro, and row 3 now shows its soft upstream links. Retro Rendering's row (6) and GDD list it too (2026-11-17). Chill Meter & Smoking, HUD & Catch Banner and Flip Phone & FishMail (all soft dependents) are not on the index yet. Player Controller is now upstream of this system (index row 3, 2026-11-17). Each dependent's GDD must list Day, Night & Sleep as a dependency when it is written.
 
 ## Visual/Audio Requirements
 
 Optional for a Core system; kept short. `art-director` and `audio-director` were not consulted (Lean mode).
 
-- **Light follows the phase** and only the light. Time of day changes light direction, tint and fog colour, **never fog density** (art bible). Dusk carries the Ember sun (`#E08A3C`), and Night is the art bible's cool indigo-slate with top-down moonlight and flat, low-contrast water. Dawn and Dusk blend smoothly across their two in-game hours, with no pop at a phase boundary. Retro Rendering owns the look.
+- **Light follows the phase** and only the light. Time of day changes light direction, tint and fog colour, **never fog density** (art bible). Dusk carries the Ember sun (`#E08A3C`), and Night is the art bible's cool indigo-slate with top-down moonlight and flat, low-contrast water. Dawn and Dusk blend smoothly across the whole phase, however long it is (two in-game hours each at the defaults; Dusk runs 0.5 to 2.75 hours across the day-length range), with no pop at a phase boundary. The blend follows Retro Rendering's light keys (its Formula 3), which key off the phase-boundary hours this system publishes. Retro Rendering owns the look.
 - **The 3:1 shade gap is checked at every time of day** (art bible, Open risk), so the sweet spots stay readable through Dusk and are gone, not merely faint, at Night.
 - **The two warnings** are a banner on a Plate backing (HUD & Catch Banner) with a flip-phone chime (Audio). "Last call" is a little more insistent than "Getting late" but never an alarm (Pillar 2). A banner always accompanies the chime, so the warning never depends on hearing it.
 - **Ambience follows the phase** (Audio owns it): dawn birdsong, daytime pond, dusk loons and peepers (the brief's dusk-pond reference), night crickets and lapping water.
@@ -273,13 +275,13 @@ Optional for a Core system. The day's pace and the overnight's brevity are what 
 
 - **Pace:** one real minute is one in-game hour at the default, so the three real minutes of Night are felt as a short, quiet last stretch. The day length is judged in the first Godot playtest (Open Question 6).
 - **Warnings never startle:** no sound above the ambience's own level, no screen shake, no input taken.
-- **The overnight is short.** At the defaults the overnight takes at most 4.25 s from the start of the fade out to the end of the fade up: a 0.75 s fade out, a black hold of 1.5 s or less while steps 1 to 4 of rule 8 run plus up to 1.0 s for Save/Load's wake-up save (its write budget, Save/Load rule 10), and a 1.0 s fade up during which step 5 (the wake) places the player (AC-22). The three systems whose steps take time (Inventory & Storage, Economy, Deliveries & Drop Box) share a combined budget of 1.5 s for them, so waiting overnight never feels like a loading screen.
+- **The overnight is short.** At the defaults the overnight takes at most 4.25 s from the start of the fade out to the end of the fade up: a 0.75 s fade out, a black hold of 1.5 s or less while steps 1 to 4 of rule 8 run plus up to 1.0 s for Save/Load's wake-up save (its write budget, Save/Load rule 10), and a 1.0 s fade up; step 5 (the wake) places the player while the screen is still black, at the start of the fade up, with no fade of its own (rule 9, AC-22). The three systems whose steps take time (Inventory & Storage, Economy, Deliveries & Drop Box) share a combined budget of 1.5 s for them, so waiting overnight never feels like a loading screen.
 - **Waking gives control back at once:** the player can move as soon as the fade up ends.
 
 ## UI Requirements
 
 - **Phone LCD:** shows the in-game time (12-hour, "6:00 AM") and "Day N" (provisional, Open Question 7).
-- **HUD:** no permanent clock; the sky is the clock. It shows the two warning banners, and in co-op a small list of who is still up while this player lies in bed ("Waiting for Sam, Alex").
+- **HUD:** no permanent clock; the sky is the clock. It shows the two warning banners, and in co-op a small list of who is still up while this player lies in bed ("Waiting for Sam, Alex"), and, to players still up, who is in bed ("Sam's in bed", rule 7).
 - **Bed prompt (Interaction):** "Sleep" in solo, "Go to bed" in co-op while others are up, "Get up" while waiting.
 - **Overnight card:** "Day N" on black, for the length of the hold.
 
@@ -291,6 +293,7 @@ Optional for a Core system. The day's pace and the overnight's brevity are what 
 |---|---|---|
 | Game brief (`design/game-brief.md`) | Timescale; Fail states; Features, Inside the shack (Bed, Drop Box); Jimmy | A day lasts about 15–20 minutes, sunrise to midnight; midnight drift-off; fish outside The Drop Box spoil to the Quick Sell price; Jimmy pays and deliveries arrive overnight; proposed: night has no shade and slower bites, bed at any hour |
 | Game concept (`design/gdd/game-concept.md`) | Pillars 2 and 5; Risks (the midnight deadline) | A deadline in a "nowhere to be" game must rarely surprise a player and warn clearly; co-op never pauses |
+| Player Controller (`design/gdd/player-controller.md`) | Rules 17 and 22 | `place` for the wake and the blackout; `lie_down` and `get_up` for waiting in bed (rule 7) |
 | Settings & Input (`design/gdd/settings-input.md`) | Rule 17; rule 7; the context table | `game_time_paused`; held actions cancelled on a context change; the Phone and Gameplay contexts run game time |
 | Fish Database & Spawn Tables (`design/gdd/fish-database-spawn-tables.md`) | "What never changes which fish bites" | Time of day never changes which fish bites, only how fast (Bite Timing), so this system feeds no pool |
 | Gear & Item Database (`design/gdd/gear-item-database.md`) | Edge cases | Gear is never lost to a drift-off. Its "fish and Cooler contents only" is an upper bound covering the blackout too, and its edge case defers to this GDD for what a drift-off does (checked by /consistency-check 2026-11-17: not a conflict) |
@@ -316,13 +319,14 @@ Test types: **Logic** = automated unit test in `tests/unit/day_night_sleep/`. **
 **Bed and midnight**
 
 - **AC-8** (Logic, rule 5, Formula 4) — **GIVEN** solo at 07:00, **WHEN** the bed is used, **THEN** the overnight starts in the same frame. **GIVEN** the Cutscene / Loading context, **THEN** the bed cannot be used.
-- **AC-9** (Logic, rule 6, Formula 3) — **GIVEN** no catch in progress, **WHEN** the clock reaches 24.0, **THEN** the overnight starts at once. **GIVEN** a fake `catch_in_progress` flag that clears 8 s after midnight, **THEN** it starts 8.0 s later, with the clock held at 24.0. **GIVEN** a flag that never clears, **THEN** it starts 20.0 s later and the catch is cancelled. **GIVEN** the flag raised 0.5 s before midnight (FISH ON shown, hook not yet set), **THEN** midnight waits for the catch like any other. **GIVEN** co-op where one player's flag clears at 8 s and another has none, **THEN** it starts 8.0 s later. **GIVEN** solo, a flag that never clears, and Settings opened 5 s into the grace for 10 s, **THEN** the overnight starts 20.0 s of game time after midnight (30 s of real time) and the catch is not cancelled earlier.
+- **AC-9** (Logic, rule 6, Formula 3) — **GIVEN** no catch in progress, **WHEN** the clock reaches 24.0, **THEN** the overnight starts at once. **GIVEN** a fake `catch_in_progress` flag that clears 8 s after midnight, **THEN** it starts 8.0 s later, with the clock held at 24.0. **GIVEN** a flag that never clears, **THEN** it starts 20.0 s later and the catch is cancelled. **GIVEN** the flag raised 0.5 s before midnight (FISH ON shown, hook not yet set), **THEN** the clock holds at 24.0 and the overnight starts when the flag clears, or 20.0 s after midnight if it never does. **GIVEN** co-op where one player's flag clears at 8 s and another has none, **THEN** it starts 8.0 s later. **GIVEN** solo, a flag that never clears, and Settings opened 5 s into the grace for 10 s, **THEN** the overnight starts 20.0 s of game time after midnight (30 s of real time) and the catch is not cancelled earlier.
 - **AC-10** (Integration, rule 6) — **GIVEN** a fish landed 5 s into the grace, **WHEN** the overnight runs, **THEN** the fish is kept and marked spoiled. *Waits on Casting & Tangle and Inventory & Storage* (fakes until then).
-- **AC-11** (Logic, rule 7, Formula 4) — **GIVEN** four connected players, three in bed, **THEN** the overnight has not started. **WHEN** the fourth gets into bed, **THEN** it starts that frame. **GIVEN** three in bed and the fourth disconnects, **THEN** it starts that frame. **GIVEN** a waiting player presses `interact`, **THEN** `players_in_bed` drops by 1 and the player is up. **GIVEN** a player joins while the others are in bed, **THEN** it does not start until they get in bed or midnight. *Waits on Multiplayer* (a fake player count until then).
+- **AC-11** (Logic, rule 7, Formula 4) — **GIVEN** four connected players, three in bed, **THEN** the overnight has not started. **WHEN** the fourth gets into bed, **THEN** it starts that frame. **GIVEN** three in bed and the fourth disconnects, **THEN** it starts that frame. **GIVEN** a waiting player presses `interact`, **THEN** `players_in_bed` drops by 1, Player Controller's `get_up` is called and the player is up; a bed use while another player is up calls `lie_down`. **GIVEN** a waiting player moved out of In Bed by a `place` other than the overnight, **THEN** `players_in_bed` drops by 1. **GIVEN** a player joins while the others are in bed, **THEN** it does not start until they get in bed or midnight. *Waits on Multiplayer* (a fake player count until then).
+- **AC-23** (UI, rule 7; added 2026-11-22, design review) — **GIVEN** co-op with Sam in bed and Alex up, **THEN** Sam's HUD shows "Waiting for Alex" and Alex's HUD shows "Sam's in bed". **WHEN** Sam gets up, **THEN** both lines are gone within one frame of `players_in_bed` changing. Screenshots of both lines retained. *Waits on HUD & Catch Banner and Multiplayer.*
 
 **The overnight**
 
-- **AC-12** (Logic + Integration, rule 8) — **GIVEN** fakes for Inventory, Economy and Deliveries, each logging its call and taking 1 s, **WHEN** the overnight runs, **THEN** the log reads spoilage, payout, deliveries, new day, wake, each beginning only after the one before has finished.
+- **AC-12** (Logic + Integration, rule 8) — **GIVEN** fakes for Inventory, Economy and Deliveries, each logging its call and taking 1 s, and a fake wake-up save that logs its call, **WHEN** the overnight runs, **THEN** the log reads spoilage, payout, deliveries, new day, wake-up save, wake, each beginning only after the one before has finished.
 - **AC-13** (Integration, rule 8 step 1) — **GIVEN** one fish in The Drop Box and one each carried, in the Cooler and on the stringer, **WHEN** the overnight runs, **THEN** the three outside the box are spoiled and the one in the box is not. **THEN** gear, weed, food and the Cooler's other contents are unchanged. **WHEN** a spoiled fish is later dropped in the box, **THEN** it is paid at the Quick Sell price. *Waits on Inventory & Storage and Economy.*
 - **AC-14** (Logic, rule 8 step 4) — **GIVEN** day 1 at the overnight's end, **THEN** `day_number` is 2, `time_of_day` is 6.0, and `day_started` is emitted exactly once.
 - **AC-15** (Integration, rule 9) — **GIVEN** the player on the kayak at midnight, **WHEN** the overnight ends, **THEN** the player is in the shack bed, the kayak is at its dock, and Gameplay input is live. **GIVEN** a blackout, **WHEN** the wake routine runs, **THEN** none of rule 8's steps run and `time_of_day` is unchanged. *Waits on Scene Flow & Loading and Hunger, Munchies & Drunk* (fakes until then).
@@ -344,10 +348,15 @@ Test types: **Logic** = automated unit test in `tests/unit/day_night_sleep/`. **
 
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
-| 1 | **Beds in a shared shack.** The brief names one bed. With 2–4 players, where does each lie and wake? | Multiplayer with Scene Flow & Loading | When Multiplayer is designed |
+| 1 | ~~**Beds in a shared shack.**~~ **Resolved** (2026-11-22, design review): Player Controller gives every shack four player slots, each with a `lie_point` and a `bedside_point` (its rule 22 and Edge Cases), and the bed's place point is one per slot: slot 1 wakes at the bed, every other slot at its own `bedside_point`, so co-op players never wake on one spot (its rule 17). | Player Controller | Resolved |
 | 2 | **The blackout's wake** (provisional here): it wakes the player in bed at the same time of day, runs none of the overnight steps, and loses carried fish and the Cooler's contents. Confirm, or make it end the day. | Hunger, Munchies & Drunk | When that GDD is written |
 | 3 | **Sleep on demand.** Bed at any hour means any daily reset (Munchies, Chill) is available whenever the player likes. These systems must not make sleep a free refill. | Hunger, Munchies & Drunk; Chill Meter & Smoking | When those GDDs are written |
 | 4 | **Does a better Cooler or stringer keep fish fresh?** The brief says only The Drop Box protects a fish, and this GDD follows it. | Owner, with Gear & Item Database and Inventory & Storage | When Inventory & Storage is designed |
 | 5 | **The host leaves.** What happens to the clock and the overnight for the guests? | Multiplayer | When Multiplayer is designed |
 | 6 | **Day length and "rarely a surprise".** 1080 s (18 min) is a starting value inside the brief's 15–20. Playtest question: how often does a day end by drift-off with fish still outside the box that the player did not choose to leave there? | Owner | After the first Godot playtest |
 | 7 | **Where the time shows.** The phone LCD shows time and day, the HUD shows none. Confirm in the two GDDs. | Flip Phone & FishMail; HUD & Catch Banner | When those GDDs are written |
+| 8 | **Co-op clock and contexts** (rule 2). In co-op, whose Cutscene / Loading context stops the host's clock? One player's kayak push-off must not stop the day for everyone. Proposed: only a context every connected player is in, such as the overnight. | Multiplayer with Scene Flow & Loading | When Multiplayer is designed |
+| 9 | **Warning lead vs the trip home** (rule 4). `warn1_lead_s` (180 s) should cover the worst-case return to The Drop Box from any pond; ponds 2–4 are separate levels reached from the Map. | Pond & Area Travel with Scene Flow & Loading and level design | When Pond & Area Travel is designed |
+| 10 | **`phase_changed` at the new day and on load** (rules 3 and 8). Does it fire at the new-day step (Night to Dawn) and when a save loads mid-phase? Retro Rendering and Audio need the answer; AC-4 covers only in-day boundaries. | Owner, with Retro Rendering and Audio | Before the clock is implemented |
+| 11 | **Missed warnings in bed** (rules 4 and 7). A co-op player who gets up during Night has seen neither warning. Show the latest missed one once on getting up? | Owner, with HUD & Catch Banner | When HUD & Catch Banner is designed |
+| 12 | **Midnight Grace** (rule 6, Formula 3). Nothing tells the player the day will end when the catch does. Also, rule 6 grants grace to a catch in progress "at that moment", while Formula 3 is evaluated every frame: does a bite that starts after 24:00 (another co-op player's line) extend the wait? | Owner, with Bite Timing and Reel-in Needle | When Bite Timing is designed |

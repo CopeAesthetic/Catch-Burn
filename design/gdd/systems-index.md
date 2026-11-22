@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-16
-> **Last Updated**: 2026-11-17 (Player Controller designed; Day, Night & Sleep dependency rows added; Retro Rendering designed)
+> **Last Updated**: 2026-11-17 (`/review-all-gdds` FAIL: Player Controller, Day, Night & Sleep and Retro Rendering set to Needs Revision, see `design/gdd/gdd-cross-review-2026-11-17.md`)
 > **Source Concept**: design/gdd/game-concept.md (written from design/game-brief.md, which remains the detailed record)
 
 Review gates: TD-SYSTEM-BOUNDARY, PR-SCOPE and CD-SYSTEMS were skipped (lean review mode). They are not approvals.
@@ -75,32 +75,32 @@ This index was written before the game's five pillars were defined (they are now
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Player Controller | Core | MVP | Approved | design/gdd/player-controller.md | Settings & Input; Gear & Item Database (soft); Scene Flow & Loading (soft); Multiplayer (soft) |
-| 2 | Interaction (E) | Core | MVP | Designed | design/gdd/interaction.md | Player Controller; Settings & Input; Day, Night & Sleep (soft); Retro Rendering (soft) |
-| 3 | Day, Night & Sleep | Core | MVP | Approved | design/gdd/day-night-sleep.md | — (soft: Settings & Input; Scene Flow & Loading; Multiplayer) |
+| 1 | Player Controller | Core | MVP | Approved | design/gdd/player-controller.md | Settings & Input; Gear & Item Database (soft); Inventory & Storage (soft); Scene Flow & Loading (soft); Multiplayer (soft) |
+| 2 | Interaction (E) | Core | MVP | Approved | design/gdd/interaction.md | Player Controller; Settings & Input; Day, Night & Sleep (soft); Retro Rendering (soft) |
+| 3 | Day, Night & Sleep | Core | MVP | Approved | design/gdd/day-night-sleep.md | — (soft: Settings & Input; Scene Flow & Loading; Multiplayer; Player Controller; Casting & Tangle; Bite Timing; Reel-in Needle) |
 | 4 | Settings & Input (inferred) | Core | MVP | Approved | design/gdd/settings-input.md | — (soft: Multiplayer; Scene Flow & Loading) |
 | 5 | Scene Flow & Loading (inferred) | Core | Vertical Slice | Not Started | — | Save/Load (Repack) |
-| 6 | Retro Rendering (inferred) | Core | MVP | Approved | design/gdd/retro-rendering.md | — (soft: Settings & Input; Day, Night & Sleep; Casting & Tangle) |
+| 6 | Retro Rendering (inferred) | Core | MVP | Approved | design/gdd/retro-rendering.md | — (soft: Settings & Input; Day, Night & Sleep; Casting & Tangle; Player Controller; Scene Flow & Loading) |
 | 7 | Shade Sweet Spots | Gameplay | MVP | Not Started | — | Day, Night & Sleep; Retro Rendering |
 | 8 | Casting & Tangle | Gameplay | MVP | Not Started | — | Player Controller; Gear & Item Database; Settings & Input |
 | 9 | Bite Timing | Gameplay | MVP | Not Started | — | Casting & Tangle; Shade Sweet Spots; Fish Database & Spawn Tables; Strains & Unlock Chain; Chill Meter & Smoking; Gear & Item Database; Settings & Input; Day, Night & Sleep (soft) |
 | 10 | Reel-in Needle | Gameplay | MVP | Not Started | — | Bite Timing; Fish Database & Spawn Tables; Gear & Item Database; Settings & Input |
-| 11 | Chill Meter & Smoking | Gameplay | MVP | Not Started | — | Strains & Unlock Chain; Inventory & Storage; Gear & Item Database; Retro Rendering; Settings & Input |
+| 11 | Chill Meter & Smoking | Gameplay | MVP | Not Started | — | Strains & Unlock Chain; Inventory & Storage; Gear & Item Database; Retro Rendering; Settings & Input; Player Controller (soft); Day, Night & Sleep (soft) |
 | 12 | Hunger, Munchies & Drunk | Gameplay | MVP | Not Started | — | Chill Meter & Smoking; Inventory & Storage; Gear & Item Database; Settings & Input (soft); Day, Night & Sleep (soft) |
-| 13 | Strains & Unlock Chain | Progression | MVP | Not Started | — | Fish Database & Spawn Tables; Fishing Log & Unc |
+| 13 | Strains & Unlock Chain | Progression | MVP | Approved | design/gdd/strains-unlock-chain.md | Fish Database & Spawn Tables; Fishing Log & Unc |
 | 14 | Pond & Area Travel | Progression | Alpha | Not Started | — | Fishing Log & Unc; Economy; Scene Flow & Loading; Fish Database & Spawn Tables (soft); Interaction (E) (soft: the Map) |
 | 15 | Lost Legends | Progression | Alpha | Not Started | — | Strains & Unlock Chain; Fishing Log & Unc; Pond & Area Travel; Bite Timing; Fish Database & Spawn Tables |
-| 16 | Fishing Log & Unc | Progression | MVP | Not Started | — | Fish Database & Spawn Tables |
+| 16 | Fishing Log & Unc | Progression | MVP | Approved | design/gdd/fishing-log-unc.md | Fish Database & Spawn Tables; Save/Load (Repack); Day, Night & Sleep (soft) |
 | 17 | Fish Database & Spawn Tables | Economy | MVP | Approved | design/gdd/fish-database-spawn-tables.md | — |
 | 18 | Gear & Item Database (inferred) | Economy | MVP | Approved | design/gdd/gear-item-database.md | Fish Database & Spawn Tables (soft) |
-| 19 | Inventory & Storage | Economy | MVP | Not Started | — | Gear & Item Database; Fish Database & Spawn Tables; Day, Night & Sleep; Interaction (E) (soft) |
+| 19 | Inventory & Storage | Economy | MVP | Not Started | — | Gear & Item Database; Fish Database & Spawn Tables; Day, Night & Sleep; Interaction (E) (hard at MVP) |
 | 20 | Economy | Economy | MVP | Not Started | — | Fish Database & Spawn Tables; Gear & Item Database; Strains & Unlock Chain; Day, Night & Sleep |
 | 21 | Shop (Jane) | Economy | Alpha | Not Started | — | Economy; Gear & Item Database; Inventory & Storage; Deliveries & Drop Box |
 | 22 | Deliveries & Drop Box | Economy | MVP | Not Started | — | Day, Night & Sleep; Economy; Inventory & Storage; Interaction (E) |
 | 23 | Cosmetics (inferred) | Progression | Full Vision | Not Started | — | Inventory & Storage; Fishing Log & Unc; Gear & Item Database (soft) |
-| 24 | Save/Load (Repack) | Persistence | Vertical Slice | Approved | design/gdd/save-load.md | Gear & Item Database (soft); Settings & Input (soft); Day, Night & Sleep |
-| 25 | Flip Phone & FishMail | UI | Vertical Slice | Not Started | — | Economy; Shop (Jane); Deliveries & Drop Box; Fishing Log & Unc; Pond & Area Travel; Multiplayer; Settings & Input; Interaction (E) (soft: the Computer) |
-| 26 | HUD & Catch Banner (inferred) | UI | MVP | Not Started | — | Chill Meter & Smoking; Hunger, Munchies & Drunk; Casting & Tangle; Bite Timing; Reel-in Needle; Economy; Fish Database & Spawn Tables (soft); Settings & Input (soft) |
+| 24 | Save/Load (Repack) | Persistence | Vertical Slice | Approved | design/gdd/save-load.md | Gear & Item Database (soft); Settings & Input (soft); Player Controller (soft); Day, Night & Sleep |
+| 25 | Flip Phone & FishMail | UI | Vertical Slice | Not Started | — | Economy; Shop (Jane); Deliveries & Drop Box; Fishing Log & Unc; Pond & Area Travel; Multiplayer; Settings & Input; Interaction (E) (soft: the Computer); Day, Night & Sleep (soft: the phone's time and day) |
+| 26 | HUD & Catch Banner (inferred) | UI | MVP | Not Started | — | Chill Meter & Smoking; Hunger, Munchies & Drunk; Casting & Tangle; Bite Timing; Reel-in Needle; Economy; Fish Database & Spawn Tables (soft); Settings & Input (soft); Day, Night & Sleep (soft: the warnings and who is in bed) |
 | 27 | Main Menu & Intro (inferred) | UI | Vertical Slice | Not Started | — | Save/Load (Repack); Settings & Input; Scene Flow & Loading; Day, Night & Sleep |
 | 28 | Home & Dock Menus (inferred) | UI | Vertical Slice | Not Started | — | Inventory & Storage; Deliveries & Drop Box; Pond & Area Travel; Interaction (E) |
 | 29 | Audio | Audio | Vertical Slice | Not Started | — | Scene Flow & Loading; Day, Night & Sleep; Settings & Input (soft) |
@@ -140,14 +140,14 @@ Counts: 19 MVP · 6 Vertical Slice · 4 Alpha · 1 Full Vision.
 
 ## Dependency Map
 
-### Foundation Layer (no hard dependencies)
+### Foundation Layer (no hard dependencies outside this layer)
 
 1. Fish Database & Spawn Tables — every catch, price, log entry and unlock reads it.
 2. Gear & Item Database — defines the stat-modifier contract that cast, bite, needle and meters read.
 3. Settings & Input — every control goes through its named actions. Its GDD (2026-11-16) names the hard dependents: Player Controller, Interaction, Casting & Tangle, Bite Timing, Reel-in Needle, Chill Meter & Smoking, Flip Phone & FishMail, Main Menu & Intro; soft: HUD, Retro Rendering, Audio, and every system on game time (the solo pause).
 4. Day, Night & Sleep — the clock that shade, payouts, deliveries and spoilage hang on.
 5. Retro Rendering — the frame every visual system is drawn through.
-6. Save/Load (Repack) — defines what a save is, including whose save co-op progress belongs to. (Soft: stores Gear & Item Database ids.)
+6. Save/Load (Repack) — defines what a save is, including whose save co-op progress belongs to. (Hard: Day, Night & Sleep, in this layer. Soft: stores Gear & Item Database ids; Settings & Input's quit path and pause; Player Controller's `place` on a load.)
 
 ### Core Layer (depends on foundation)
 
@@ -155,7 +155,7 @@ Counts: 19 MVP · 6 Vertical Slice · 4 Alpha · 1 Full Vision.
 2. Interaction (E) — depends on: Player Controller
 3. Scene Flow & Loading — depends on: Save/Load
 4. Shade Sweet Spots — depends on: Day, Night & Sleep; Retro Rendering
-5. Fishing Log & Unc — depends on: Fish Database (it hears "fish landed" as an event, so it does not depend on the needle)
+5. Fishing Log & Unc — depends on: Fish Database; Save/Load; Day, Night & Sleep (soft) (it hears "fish landed" as an event, so it does not depend on the needle)
 6. Inventory & Storage — depends on: Gear & Item Database; Fish Database
 
 ### Feature Layer (depends on core)
@@ -198,7 +198,7 @@ Counts: 19 MVP · 6 Vertical Slice · 4 Alpha · 1 Full Vision.
 | 1 | Fish Database & Spawn Tables | MVP | Foundation | systems-designer, economy-designer | M |
 | 2 | Gear & Item Database | MVP | Foundation | systems-designer, economy-designer | M |
 | 3 | Settings & Input | MVP | Foundation | ux-designer, godot-specialist | S |
-| 4 | Day, Night & Sleep | MVP | Foundation | game-designer | S |
+| 4 | Day, Night & Sleep | MVP | Foundation | game-designer | L |
 | 5 | Retro Rendering | MVP | Foundation | technical-artist, godot-shader-specialist | M |
 | 6 | Save/Load (Repack) | Vertical Slice | Foundation | lead-programmer, game-designer | M |
 | 7 | Player Controller | MVP | Core | game-designer | S |
@@ -237,7 +237,9 @@ Chill Meter & Smoking (14) and Hunger, Munchies & Drunk (15) are designed back t
 ## Circular Dependencies
 
 - **Chill Meter & Smoking ↔ Hunger, Munchies & Drunk.** Smoking speeds up Hunger and Munchies, and maxed Munchies blocks smoking and fishing. Resolution: a two-line contract. Chill Meter announces "smoked" with the hit's size; Hunger exposes "can act". Neither reads the other's internals, and the two GDDs are written back to back.
+- **Player Controller ↔ Interaction (E) (soft one way; added 2026-11-17, Interaction design review C-05).** Interaction reads Player Controller's `aim_ray`, state, `at_berth` and paddle holds (hard); Player Controller needs Interaction's prompt to board the kayak and get out. Resolution: a relay. The boarding and getting-out callbacks, and the `query` for "Get out", stay Player Controller's; Interaction only relays `use`. Neither reads the other's internals.
 - **Avoided: Strains → Fishing Log → Reel-in Needle → Bite Timing → Strains.** Strains read the caught-species record, and bites read the strain tier. The loop is cut by having the needle announce "fish landed" as an event that the Fishing Log hears; the log depends only on the Fish Database.
+- **Day, Night & Sleep ↔ Bite Timing (soft both ways; added 2026-11-17, cross-GDD review C-10).** Day, Night & Sleep reads only Bite Timing's per-player `catch_in_progress` flag (for the midnight grace); Bite Timing reads only `is_night`. Neither reads the other's internals, and either works without the other (no grace; no night waits).
 - **Gear & Item Database ↔ the systems gear modifies** (Casting, Bite Timing, Needle, Chill Meter, Hunger, Inventory). Gear changes their numbers, and they define the numbers. Resolution: the Gear database owns the list of stat keys and how modifiers stack; each gameplay system owns its base values. This is why Gear is designed second.
 
 ---
@@ -256,15 +258,36 @@ Chill Meter & Smoking (14) and Hunger, Munchies & Drunk (15) are designed back t
 
 ---
 
+## Constraints from the Cross-GDD Review (2026-11-17)
+
+`/review-all-gdds` (`design/gdd/gdd-cross-review-2026-11-17.md`) found risks that systems not yet designed must answer (owner decision 2026-11-17: record them here so `/design-system` picks them up). Each GDD below must state its answer.
+
+| GDD | Must answer | Finding |
+|---|---|---|
+| Economy | Price the smoking items in ladder order so items beaten outright still have a place, or cut them; price The Unc Stick late or make it a Fishing Log milestone reward | D-02, D-03 |
+| Economy (with Chill Meter & Smoking) | Stop a YAK LOCK Legendary farm on a finished pond (lower prices for repeat catches, or a limit on the bonus) | D-11 |
+| Economy | A late-game money sink, or accept the surplus | D-17 |
+| Economy, Deliveries & Drop Box, Multiplayer | In co-op, whose cash the Drop Box payout is (the box is a world section, cash a player section) | D-13 |
+| Reel-in Needle | A rarity spread wider than the full gear band (halve/double plus flats), or narrower per-key gear limits; whether difficulty rises between ponds or areas | D-04, D-16 |
+| Shade Sweet Spots | Whether open water carries any upside, or shade is simply always better | D-06 |
+| Chill Meter & Smoking | How often the YAK LOCK bonus can be earned (Gear OQ15); whether the YAK LOCKED blur may soften shade; `smoke` ignored while Boarding, Disembarking or Capsized and allowed In Bed; the Puff-Go means Player Controller's Kayak state | D-11, D-09, D-20, C-02 |
+| Chill Meter & Smoking, Multiplayer | Whether passing a joint passes the giver's strain tier | D-14 |
+| Hunger, Munchies & Drunk | An early sleep must not be a free full reset (Day, Night & Sleep OQ3); whether drinking (and so a blackout) is possible In Bed | D-12, SB |
+| Casting & Tangle | Ignore `fish` outside Player Controller's On foot and Kayak states | C-15, D-20 |
+| HUD & Catch Banner | The "Sam's in bed" line for players still up; a combined "head home" cue (clock and stringer); never celebrate a fish landed in the midnight grace as sellable | D-19, D-15, S2 |
+| Deliveries & Drop Box; level design | The 180 s first warning covers the longest trip home on each pond, or a drop-off on the dock | D-05 |
+| Fishing Log & Unc | Optional: a "top fisherman" title, so the core fantasy has a measure | 3g |
+| Art bible | Windows show only sky colour; a static pond picture per window is an option | D-21 |
+
 ## Progress Tracker
 
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 30 |
-| Design docs started | 8 |
-| Design docs reviewed | 7 |
-| Design docs approved | 7 |
-| MVP systems designed | 7/19 (Interaction (E): Designed 2026-11-17, lean, not yet reviewed; owner decisions: sphere cast along the view, reach 2.0 m, glyph + verb + name prompt with an object tint, the owner of each object answers usable and text; Player Controller: Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 1 blocker (the stuck rule), fixed the same day; Approved at the second review, 2026-11-17, lean, 0 blockers, 8 recommended items open; owner decisions: free look in the kayak with A/D turning, strafe on foot, co-op tip and bump defined provisionally, kayak steps Sit-on-Top +0.75 m/s / +1.5 and Pedal +1.5 m/s / +3.0; counts corrected 2026-11-17 to include Day, Night & Sleep; Day, Night & Sleep: Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 4 blockers (Formula 2 and AC-4 numbers, the grace's missing catch interface, no Paused path in the grace, the overnight cap), fixed the same day; Approved at the second review, 2026-11-17, lean, 0 blockers, 11 recommended items open (none of the first review's ten was applied); Retro Rendering: Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 1 blocker (CRT darkening counted in the wrong colour space), fixed the same day with all 9 recommended items; Approved at the second review, 2026-11-17, lean, 0 blockers; its 3 recommended items (dither margin on the load check, AC-12 capture times, rule 15 gap match) applied after approval, not re-reviewed; Settings & Input: Designed 2026-11-16, lean; five design reviews, all NEEDS REVISION (the fifth, 2026-11-17, found 1 blocker, the unconfirmed display mode being saved; fixed the same day with six recommended items); Approved at the sixth review, 2026-11-17, lean, 0 blockers, 8 recommended items open (review log entry not yet written); Fish Database: Approved at the fourth review, 2026-11-16, lean, 0 blockers; index rows, brief wording and Tuning Knobs done after approval; later the same day, owner decisions added a missing-rarity Chill term, the YAK split knob, rule 11 and AC-45 to AC-49, not re-reviewed; Gear & Item Database: Approved at the third review, 2026-11-16, lean, 0 blockers; recommended items 1–4 and Open Question 1 settled after approval) |
+| Design docs started | 10 |
+| Design docs reviewed | 10 |
+| Design docs approved | 10 |
+| MVP systems designed | 9/19 (Strains & Unlock Chain: Designed 2026-11-22, lean; Approved at the first review, 2026-11-22, lean, 0 blockers, 6 recommended items, 4 applied after approval, not re-reviewed (the milestone event is the unlock, `strain_unlocked` only on Locked to Unlocked, the silent load back-fill in Edge Cases and AC-10, AC-4 names the Chill states), plus nits and a Tuning Knobs table; not applied by owner's choice: closing OQ1 (Ask Unc's `highest_unlocked_tier`) and OQ6 (bookkeeping already done); owner decisions: concentrate is a form of each strain, a strain from another pond is fully sober (closes Fish Database OQ4 and Gear OQ4), unlocks are derived from the log so nothing is saved, The Guy teases the next locked strain as "???" with its goal; Fishing Log & Unc: Approved at the third review, 2026-11-22, lean, 0 blockers, 6 recommended items, 5 applied after approval, not re-reviewed (the Strains contract, Ask Unc reads `highest_unlocked_tier` and milestones back-fill silently on every load (owner decisions), `title_raised` only when the shown step rises, a strain story triggers on either form); Day, Night & Sleep now lists this system (designed 2026-11-22, lean; first design review 2026-11-22 NEEDS REVISION, 3 blockers (Lost Legends open per area not at 288, milestones remembered in the save, AC-11 fixture) and 9 recommended items, all applied the same day; second design review 2026-11-22 NEEDS REVISION, 1 blocker (a repeat Lost Legend's personal best: emitted if heavier, owner decision) and 7 recommended items, the 6 inside the GDD applied the same day (title steps keep their configured index, load-time catch-up for the title and stories, `is_night` in the phone's request)); owner decisions: logged only when landed, row keeps caught/sold/best/first day, Unc's title ladder, story strain counts on arrival, Ask Unc mostly fitting tips, ??? rows show rarity; Interaction (E): Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 6 blockers, fixed the same day; second review 2026-11-22 NEEDS REVISION, 4 blockers (the bed's verb mechanism, a stale "Get out" answer, stale Retro Rendering tint statements, AC-15 vs the MVP frame), fixed the same day; Approved at the third review, 2026-11-22, lean, 0 blockers, 9 recommended items applied after approval, not re-reviewed (Formula 3 levels in linear light, the cast's mask, the bed never dimmed, Inventory & Storage Hard at MVP, UI scale, AC-26); owner decisions: sphere cast along the view, a player's own kayak only, no prompt until a shared object's owner answers, reach 2.0 m, glyph + verb + name prompt with an object tint, the owner of each object answers usable and text; Player Controller: Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 1 blocker (the stuck rule), fixed the same day; Approved at the second review, 2026-11-17, lean, 0 blockers, 8 recommended items open; set to Needs Revision by `/review-all-gdds` 2026-11-17 (S4, In Bed); re-approved at the third review, 2026-11-22, lean, 0 blockers, 7 recommended items applied (co-op wake point per player slot by owner decision), 5 earlier recommended items still open; owner decisions: free look in the kayak with A/D turning, strafe on foot, co-op tip and bump defined provisionally, kayak steps Sit-on-Top +0.75 m/s / +1.5 and Pedal +1.5 m/s / +3.0; counts corrected 2026-11-17 to include Day, Night & Sleep; Day, Night & Sleep: Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 4 blockers (Formula 2 and AC-4 numbers, the grace's missing catch interface, no Paused path in the grace, the overnight cap), fixed the same day; Approved at the second review, 2026-11-17, lean, 0 blockers, 11 recommended items open (none of the first review's ten was applied); set to Needs Revision by `/review-all-gdds` 2026-11-17 (S4, SB, D-19, C-07 edits); re-approved at the third review, 2026-11-22, lean, 0 blockers, 17 recommended items, 14 applied the same day (5 as Open Questions 8–12), estimate S to L; Retro Rendering: Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 1 blocker (CRT darkening counted in the wrong colour space), fixed the same day with all 9 recommended items; Approved at the second review, 2026-11-17, lean, 0 blockers; its 3 recommended items (dither margin on the load check, AC-12 capture times, rule 15 gap match) applied after approval, not re-reviewed; set to Needs Revision by `/review-all-gdds` 2026-11-17 (C-01, fixed with Interior zones); re-approved at the third review, 2026-11-22, lean, 0 blockers; its 4 recommended items (lights belong to one profile, hiding surface blocks Interaction's cast, AC-32 frame log, per-object tint rule 18 and AC-33 answering Interaction OQ1) applied after approval, not re-reviewed; Settings & Input: Designed 2026-11-16, lean; five design reviews, all NEEDS REVISION (the fifth, 2026-11-17, found 1 blocker, the unconfirmed display mode being saved; fixed the same day with six recommended items); Approved at the sixth review, 2026-11-17, lean, 0 blockers, 8 recommended items open (review log entry not yet written); Fish Database: Approved at the fourth review, 2026-11-16, lean, 0 blockers; index rows, brief wording and Tuning Knobs done after approval; later the same day, owner decisions added a missing-rarity Chill term, the YAK split knob, rule 11 and AC-45 to AC-49, not re-reviewed; Gear & Item Database: Approved at the third review, 2026-11-16, lean, 0 blockers; recommended items 1–4 and Open Question 1 settled after approval) |
 | Vertical Slice systems designed | 1/6 (Save/Load (Repack): Designed 2026-11-17, lean; first design review 2026-11-17 NEEDS REVISION, 3 blockers (wake-up save timing, shack vs pond, Settings quit path), fixed the same day with the recommended items; Approved at the second review, 2026-11-17, lean, 0 blockers, its 8 recommended items applied the same day with owner decisions; third review 2026-11-17, lean: Approved, 0 blockers, all 8 verified, 4 recommended items open; owner decisions: 3 slots, saves at wake-up and Turn & Burn (window close counts), guest records by Steam ID in the host's save) |
 
 ---

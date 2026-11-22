@@ -126,12 +126,12 @@ The database itself has four states. A request made in any state but Ready is re
 
 ### Interactions with Other Systems
 
-None of these systems has a design doc yet, so every row is this system's side of a contract the other doc must confirm.
+Of these systems only Gear & Item Database has a design doc (Approved 2026-11-16), so every other row is this system's side of a contract the other doc must confirm.
 
 | System | Comes in | Goes out | Who owns the line between them |
 |---|---|---|---|
 | Bite Timing | A request for a catch, with the pond, effective tier, Chill state and flags | The catch result | Bite Timing decides *when*; this system decides *what* |
-| Strains & Unlock Chain | — | The list of entries per pond and rarity, so it can tell when a rarity is fully logged | Strains owns which tier is in effect and what is unlocked |
+| Strains & Unlock Chain | — | The ponds, each pond's entries by rarity (counts) and its Lost Legend entry, for the strain goals and Straight Fire (the Fishing Log, not this system, says when a rarity is fully logged) | Strains owns which tier is in effect and what is unlocked |
 | Chill Meter & Smoking | The Chill state; the YAK LOCK bonus flag (both arrive via Bite Timing's request) | — | Chill Meter owns the state and when the bonus is earned; this system only spends the flag. A contract, not a dependency: nothing is read from here |
 | Fishing Log & Unc | Which entries are logged (the logged set, via Bite Timing) | Entry and species facts for the log's rows | The Log owns the record; this system never writes to it |
 | Reel-in Needle | — | The catch's rarity (and trophy flag), which the needle uses to set its difficulty | The Needle owns every difficulty number |
@@ -312,7 +312,7 @@ The yak_bonus formula is defined as:
 | System | Hard or soft | What it needs from here |
 |---|---|---|
 | Bite Timing | Hard | A catch result for every bite |
-| Strains & Unlock Chain | Hard | The entries of each pond by rarity, to know when a rarity is fully logged |
+| Strains & Unlock Chain | Hard | The ponds, each pond's entries by rarity (counts) and its Lost Legend entry, for the strain goals and Straight Fire (the Fishing Log says when a rarity is fully logged) |
 | Fishing Log & Unc | Hard | Entry and species facts for its 320 rows; the definition of "an entry" |
 | Reel-in Needle | Hard | The rarity (and trophy flag) of the fish on the line |
 | Economy | Hard | Rarity, weight fraction and trophy flag to price a catch; junk value bands |
@@ -323,7 +323,7 @@ The yak_bonus formula is defined as:
 | Pond & Area Travel | Soft | Each pond's area, and the count of non-Lost-Legend entries per pond (9) and per area (36) |
 | HUD & Catch Banner | Soft | Name, rarity, weight and trophy flag to display |
 
-**One-directional for now.** None of those systems has a design doc yet. Each must list this system among its dependencies when it is written, and confirm or contest the contract in "Interactions with Other Systems" above. Until then every row is provisional.
+**One-directional for now.** Of those systems only Gear & Item Database has a design doc (Approved 2026-11-16); the others have none yet. Each must list this system among its dependencies when it is written, and confirm or contest the contract in "Interactions with Other Systems" above. Until then every row is provisional.
 
 **Change to the systems index needed:** the index lists six systems depending on this one. This doc adds Lost Legends, Pond & Area Travel, Gear & Item Database (already listed) and the HUD as direct or soft dependents. Chill Meter & Smoking is a contract, not a dependency (above).
 
@@ -381,11 +381,11 @@ How weight is displayed, and in what unit for very small fish, is an open questi
 |---|---|---|---|
 | Tier 0–4 decides which rarities can bite | The strain tiers and "effective tier" | Strains & Unlock Chain | Not written |
 | Chill state lifts the odds; the YAK LOCK bonus is a flag | Chill states; when the bonus is earned | Chill Meter & Smoking | Not written |
-| "Already logged" entries | The caught-entries record | Fishing Log & Unc | Not written |
+| "Already logged" entries | The caught-entries record | Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | Designed 2026-11-22 |
 | The catch is requested at a bite | Bite timing | Bite Timing | Not written |
 | Rarity and trophy flag set the fight's difficulty | Needle difficulty by rarity | Reel-in Needle | Not written |
 | Weight fraction and trophy flag are priced elsewhere | Fish prices, Appraise, trophy bonus, junk payout | Economy | Not written |
-| A lure may lean the pick within a rarity | Lure tags and bias sizes | Gear & Item Database | Not written |
+| A lure may lean the pick within a rarity | Lure tags and bias sizes | Gear & Item Database | Approved 2026-11-16 |
 | Lost Legend due flag | When a Lost Legend can be hooked | Lost Legends | Not written |
 | 9 entries per pond, 36 per area, gate travel | Pond and area unlock rules | Pond & Area Travel | Not written |
 | Pillar 1 and Pillar 3 | Game pillars | `design/gdd/game-concept.md`, Game Pillars | Written, In Review |
@@ -502,7 +502,7 @@ These are feel judgments and cannot be passed or failed by a test: does junk on 
 | 1 | **Unit for very small fish.** A Delta Smelt, a Maryland Darter or a Mosquitofish weighs a fraction of an ounce. Proposed: each species names its display unit (pounds, ounces, or length in inches), with the roll unchanged. | Owner, in the HUD & Catch Banner doc | Before the Mid Atlantic content is written (Pond 2-3 has the first one) |
 | 2 | **Weight ranges and tags for all 320 entries.** Lil' Puffin' Pond is done (owner 2026-11-16): ranges from the sketch, tags from the starting lure-family list, both in the content file under Pond 1-1. The other 310 entries list names and rarities only. | Owner and writer; North East's 40 first | Lil' Puffin' Pond before the MVP; the rest per area |
 | 3 | **Regional junk.** The owner chose shared junk plus regional junk; no regional items are written yet. | Owner and writer | North East before the Vertical Slice |
-| 4 | **Does a strain from another pond count as fully sober, junk included?** This doc assumes yes. | Strains & Unlock Chain doc | When that doc is written (10th) |
+| 4 | **Resolved 2026-11-22** (Strains & Unlock Chain rule 4; owner): a strain from another pond is fully sober, junk included; the effective tier is 0 (registry `effective_tier`). ~~**Does a strain from another pond count as fully sober, junk included?** This doc assumes yes.~~ | Strains & Unlock Chain doc | Done |
 | 5 | **Can a Lost Legend be caught again?** Settled 2026-11-16: Straight Fire does not include Lost Legends (they come only from the due flag), and the brief's wording was updated the same day. Whether a Legend can be caught again is still the Lost Legends doc's. | Lost Legends doc; owner updates the brief | When that doc is written (28th) |
 | 6 | **JSON or Godot resource files?** | Architecture decision | Technical Setup |
 | 7 | **Feasibility is unchecked.** `docs/engine-reference/godot/modules/` has no scripting or data reference, so this design was not checked against the pinned engine. | Technical director | Technical Setup |

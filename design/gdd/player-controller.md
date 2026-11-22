@@ -1,17 +1,17 @@
 # Player Controller
 
-> **Status**: In Review (first `/design-review` 2026-11-17: NEEDS REVISION, 1 blocker (the stuck rule), fixed the same day with 8 of the 9 recommended items; the ninth, Settings & Input's status mismatch, is noted in Dependencies; re-review pending)
+> **Status**: Approved 2026-11-22 (third `/design-review`, lean: APPROVED, 0 blockers; In Bed (rule 22) and the cross-GDD review fixes verified; 7 recommended items applied, the co-op wake point per slot by owner decision; see `design/gdd/reviews/player-controller-review-log.md`). Before that: Needs Revision (`/review-all-gdds` 2026-11-17 FAIL, blocker S4: no In Bed state; fixed the same day with rule 22 and AC-40; see `design/gdd/gdd-cross-review-2026-11-17.md`). Before that: Approved 2026-11-17 (second `/design-review`, lean: APPROVED, 0 blockers, first review's blocker and 8 recommended items verified fixed; 8 recommended items open, see `design/gdd/reviews/player-controller-review-log.md`. First `/design-review` 2026-11-17: NEEDS REVISION, 1 blocker (the stuck rule), fixed the same day)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-17
-> **Last Verified**: 2026-11-17
+> **Last Updated**: 2026-11-22
+> **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 5 (Better With Friends, Whole Alone)
 
 ## Summary
 
 Player Controller is the player's first-person body and camera: walking in the shack and on the dock, and paddling the kayak with free look on the pond. It turns the `move` and `look` inputs into calm, weighty movement copied from the browser sketch the owner played, gives every other system the one aim line it needs (where the player is looking), and places the player at wake-up and on a load. It owns the kayak's base speed and tip threshold that kayak gear adds to, and a soft capsize for co-op bumps that costs no items.
 
-> **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Settings & Input (hard); Gear & Item Database, Scene Flow & Loading, Multiplayer (soft)`
+> **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Settings & Input (hard); Gear & Item Database, Inventory & Storage, Scene Flow & Loading, Multiplayer (soft)`
 
 ## Overview
 
@@ -27,7 +27,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 **Body and camera**
 
-1. **One controller per player, two ways to move.** A player is either *on foot* (the shack, its porch and the dock) or *in the kayak* (the pond). Every other state in this document is a short stretch between those two or a reaction to a push (States and Transitions). The local player has exactly one camera, and this system owns it.
+1. **One controller per player, two ways to move.** A player is either *on foot* (the shack, its porch and the dock) or *in the kayak* (the pond). Every other state in this document is a short stretch between those two, a reaction to a push, or In Bed, where a co-op player waits for the others (rule 22; States and Transitions). The local player has exactly one camera, and this system owns it.
 
 2. **Movement runs only in the Gameplay context** (Settings & Input rule 6). Outside it, `move` and `look` read as zero: the camera holds still, an on-foot body stops (Formula 1) and a coasting kayak slows under its own drag (Formula 4). Nothing is queued: a key held when Gameplay comes back counts from that moment. In solo, `game_time_paused` stops this system's physics step altogether (Settings & Input rule 17); the kayak freezes where it is and resumes at the same speed.
 
@@ -37,7 +37,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 5. **Look.** `look` already carries deadzone, curve, sensitivity, invert and swap (Settings & Input Formulas 2 and 3); this system turns it into angles (Formula 2) and clamps them. Pitch is clamped between `pitch_min` and `pitch_max`, which have one pair of values on foot (−80° to +80°) and another in the kayak (−40° to +30°, the sketch's −40° to +29°, rounded; Formula 2). The camera never rolls except for the kayak's sway (rule 12). Mouse or stick, the view never snaps or recentres by itself.
 
-6. **`aim_ray` is the one thing other systems read from the camera.** It is the camera's position and its look direction **without** sway, bob or roll. Casting & Tangle casts along it ("straight ahead where you look", brief), Interaction casts it to find what the player faces, and nothing else needs the camera's transform. Sway therefore can never spoil a cast.
+6. **`aim_ray` is the one thing other systems read from the camera.** It is the camera's position and its look direction **without** sway, bob or roll. Casting & Tangle casts along it ("straight ahead where you look", brief), Interaction casts it to find what the player faces, Retro Rendering tests its origin to choose a scene's Interior zone (its rule 13), and nothing else reads the ray. The one exception to reading the camera at all is Retro Rendering drawing the frame from the full camera transform, sway included (Interactions with Other Systems). Sway therefore can never spoil a cast.
 
 **On foot**
 
@@ -65,7 +65,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 16. **Getting out.** `at_berth` is true when the kayak is within `berth_radius_m` of its berth and slower than `berth_max_speed_mps` (Formula 8). While it is true, Interaction offers "get out" on `interact` ("paddling back to the dock prompts E to get out", brief). Choosing it starts a short climb-out transition owned by Scene Flow; at its end the player is on foot at the dock's `disembark_point` and the kayak is tied at its berth.
 
-17. **`place(point)` puts a player somewhere and resets them.** The point names a position and a facing. Placing zeroes velocity, `head_yaw`, any capsize, and every hold on the paddle; sets pitch to 0; and puts the player on foot, with the kayak at the berth. It is how the wake-in-bed routine (Day, Night & Sleep rule 9, also used by the 10-beer blackout), a Repack load (Save/Load rule 7: the pond's shack) and arrival in a new area (the new shack) place a player, from any state: a drift-off in the kayak, a capsize or the middle of a cutscene included. **Position is never saved** (Save/Load); every load is a placement.
+17. **`place(point)` puts a player somewhere and resets them.** The point names a position and a facing. Placing zeroes velocity, `head_yaw`, any capsize, and every hold on the paddle; sets pitch to 0; and puts the player on foot, with the kayak at the berth. It is how the wake-in-bed routine (Day, Night & Sleep rule 9, also used by the 10-beer blackout), a Repack load (Save/Load rule 7: the saved area's shack) and arrival in a new area (the new shack) place a player, from any state: a drift-off in the kayak, a capsize or the middle of a cutscene included. **Position is never saved** (Save/Load); every load is a placement. **`place` itself never fades; its caller does**: Day, Night & Sleep's wake routine (its rule 9), Scene Flow's load and arrival, and this system's own `placeholder_fade_s` fade for `get_up` (rule 22) and the stuck placement (Edge Cases). **The bed's place point is one per player slot** (owner decision 2026-11-17, design review): slot 1 wakes at the bed, every other slot at its own `bedside_point` (rule 22), so co-op players never wake on one spot. In solo only slot 1 exists.
 
 **Pushes and tipping** (provisional until Multiplayer, Alpha; owner decision 2026-11-17)
 
@@ -77,7 +77,11 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 **Co-op**
 
-21. **A player's controller is a small plain state**: mode, position, heading, `head_yaw`, pitch, velocity, capsize timer and the paddle holds' count. That is all another peer needs to show them. The player's own look is applied on their own machine the same frame (the camera never waits on the network); the host decides what happens between kayaks (rules 18 to 20). How the state is sent and predicted belongs to Multiplayer and its ADR (Open Questions).
+21. **A player's controller is a small plain state**: mode, position, heading, `head_yaw`, pitch, velocity, capsize timer and the paddle holds' count, plus, In Bed, the player slot (which `lie_point`) and `bed_head_yaw`. That is all another peer needs to show them. The player's own look is applied on their own machine the same frame (the camera never waits on the network); the host decides what happens between kayaks (rules 18 to 20). How the state is sent and predicted belongs to Multiplayer and its ADR (Open Questions).
+
+**In bed** (co-op only; owner decision 2026-11-17, cross-GDD review S4)
+
+22. **`lie_down(bed)` and `get_up()`.** Day, Night & Sleep calls `lie_down(bed)` when a player uses the bed in co-op while another player is still up (its rule 7); `bed` names the shack's bed, whose four lie/bedside pairs are used. A `lie_down` while the state is not On foot is ignored. The player enters **In Bed** at their player slot's `lie_point`: velocity 0, every paddle hold cleared, the kayak at its berth, the camera at `lie_point`'s eye position and facing, through the `placeholder_fade_s` fade. `move` is ignored. `look` turns the head within ±`bed_yaw_max_deg` and between `bed_pitch_min` and `bed_pitch_max` around `lie_point`'s facing (Formula 2), and the view never recentres by itself (rule 5). The context stays Gameplay, so the phone stays live; `smoke` is allowed and `fish` is not (the published state, States and Transitions). When the player chooses "Get up", Day, Night & Sleep calls `get_up()`, which is `place(bedside_point)` (rule 17) through the same fade: on foot beside the bed, facing away from it. Any other `place` from In Bed (the overnight starting, a load) works as from any state. In solo the bed starts the overnight at once, so In Bed is never entered.
 
 ### States and Transitions
 
@@ -88,6 +92,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 | **Kayak** | the end of Boarding; the end of Capsized | `move`, `look` | Paddles, turns, looks (rules 10 to 14) |
 | **Capsized** | a push over the tip threshold while in the kayak | none | Dunked for `capsize_duration_s`, then righted |
 | **Disembarking** | `interact` while `at_berth` | none (as Boarding) | Held while Scene Flow plays the climb-out (at MVP, the `placeholder_fade_s` fade); at its end placed at `disembark_point` |
+| **In Bed** | `lie_down(bed)` (co-op only; Day, Night & Sleep rule 7) | `look`, limited (rule 22) | Lies still at the player slot's `lie_point` |
 
 | From | To | Trigger |
 |---|---|---|
@@ -97,9 +102,13 @@ Every number below is a **starting value, untuned**, defined with its range in F
 | Disembarking | On foot | Scene Flow finishes the climb-out |
 | Kayak | Capsized | `apply_push` over the tip threshold, and not within `capsize_grace_s` of the last capsize |
 | Capsized | Kayak | `capsize_duration_s` has passed |
+| On foot | In Bed | `lie_down(bed)` |
+| In Bed | On foot | `get_up()` (a `place` at the slot's `bedside_point`) |
 | Any | On foot | `place(point)` (rule 17) |
 
 Phone, Settings and the other contexts do not change this system's state: they only stop its input (rule 2), so a kayak with the phone open coasts to rest and stays a kayak.
+
+**This system publishes its state** (owner decision 2026-11-17, cross-GDD review C-02, C-15 and D-20). Interaction, Casting & Tangle, Chill Meter & Smoking and Day, Night & Sleep read it (Day, Night & Sleep stops counting a player as in bed when they leave In Bed by any route, its rule 7). Casting & Tangle ignores `fish` in every state but On foot and Kayak, so Boarding, Disembarking, Capsized and In Bed never start a cast, including during the MVP's `placeholder_fade_s` fade. Chill Meter & Smoking ignores `smoke` while Boarding, Disembarking or Capsized, and allows it In Bed. The Puff-Go's *usable while paddling* (Gear & Item Database) means the Kayak state. Each of those systems confirms its side when its GDD is written.
 
 ### Interactions with Other Systems
 
@@ -107,10 +116,11 @@ Phone, Settings and the other contexts do not change this system's state: they o
 |---|---|---|---|
 | Settings & Input | `move`, `look` (after deadzone, curve, sensitivity, invert, swap; Formulas 1 to 3), field of view, the active context, `game_time_paused` | — | Settings & Input owns the values; this system owns speeds, clamps and the camera |
 | Gear & Item Database | The equipped kayak's `paddle_speed` and `tip_resistance` (flat; stat stacking, Gear Formula 1) | The two base values (`paddle_max_base`, `tip_resistance_base`) and their units: m/s and m/s | This system owns the bases and units; Gear owns each kayak's step |
-| Interaction (E) *(not designed)* | `interact` on the kayak, and the "get out" choice | `aim_ray`; `at_berth`; the current state | Interaction owns prompts and reach; this system owns the ray and `at_berth` |
-| Casting & Tangle *(not designed)* | A paddle hold, by name, while a line is out | `aim_ray` | Casting & Tangle owns when the line is out and the cast's distance |
-| Retro Rendering | — | The camera transform (with sway) and the vertical field of view; `sway_scale` | This system owns the camera; Retro Rendering owns how the frame is drawn |
-| Day, Night & Sleep | `place(point)` for the bed at wake-up and the blackout | Nothing: the drift-off only cancels input (Settings & Input rule 7) | Day, Night & Sleep owns when; this system owns where the player stands |
+| Interaction (E) (`design/gdd/interaction.md`) | `interact` on the kayak, and the "get out" choice, relayed to this system's own boarding and getting-out callbacks | `aim_ray`; `at_berth`; the current state; the paddle holds' count; `query` for "Get out" (`kayak_get_out`): usable only while no paddle hold is up, so a stray press never ends a catch (Interaction rule 5); `query` for "Get in" on the player's own kayak: always usable (a player can only board their own kayak) | Interaction owns prompts and reach; this system owns the ray, `at_berth`, the holds and the answer for "Get out". A declared cycle, resolved by the relay (systems index, Circular Dependencies) |
+| Casting & Tangle *(not designed)* | A paddle hold, by name, while a line is out | `aim_ray`; the current state | Casting & Tangle owns when the line is out and the cast's distance |
+| Chill Meter & Smoking *(not designed)* | — | The current state (States and Transitions: published state) | Chill Meter owns when smoking is allowed; this system publishes the state |
+| Retro Rendering | — | The camera transform (with sway) and the vertical field of view; `sway_scale`; the `aim_ray` origin for its Interior zone test (its rule 13) | This system owns the camera; Retro Rendering owns how the frame is drawn |
+| Day, Night & Sleep | `place(point)` for the bed at wake-up and the blackout; `lie_down(bed)` and `get_up()` for a co-op player waiting in bed (rule 22) | Nothing: the drift-off only cancels input (Settings & Input rule 7) | Day, Night & Sleep owns when; this system owns where the player stands |
 | Save/Load (Repack) | `place(point)` for the shack on a load | Nothing: position is not saved | Save/Load; this system keeps no saved state |
 | Scene Flow & Loading *(not designed)* | The push-off and climb-out cutscene start and end; `place(point)` on a load or arrival | Requests the cutscene; reports Boarding / Disembarking | Scene Flow owns the cutscenes and fades |
 | Multiplayer *(not designed)* | `apply_push(impulse_mps, source)` | The player state (rule 21) | Multiplayer owns who pushes whom, the netcode and the capsize's look |
@@ -150,6 +160,7 @@ The look_angles formula is defined as:
 `pitch ← clamp(pitch − pitch_change_deg, pitch_min, pitch_max)`
 On foot: `yaw ← wrap(yaw + yaw_change_deg)`
 In the kayak: `head_yaw ← clamp(head_yaw + yaw_change_deg, −head_turn_max_deg, +head_turn_max_deg)`, and `camera_yaw = heading + head_yaw`
+In Bed: `bed_head_yaw ← clamp(bed_head_yaw + yaw_change_deg, −bed_yaw_max_deg, +bed_yaw_max_deg)`, `camera_yaw = lie_yaw + bed_head_yaw`; `pitch` uses `bed_pitch_min` and `bed_pitch_max`, measured from the horizontal as in every other state (`lie_point`'s facing is a yaw only); `bed_head_yaw` and `pitch` are 0 on `lie_down` (rule 22)
 
 `yaw_change_deg` and `pitch_change_deg` are Settings & Input Formula 2 (mouse) or 3 (stick). A positive `pitch_change_deg` is the mouse moving down, so it lowers the view. Applied every rendered frame, not every physics step, so the view never lags the hand. A change that would pass a clamp is cut at the clamp and the excess is **discarded**, so reversing direction responds at once.
 
@@ -159,9 +170,12 @@ In the kayak: `head_yaw ← clamp(head_yaw + yaw_change_deg, −head_turn_max_de
 | yaw_change_deg, pitch_change_deg | float | any | calculated (Settings & Input) | This frame's turn |
 | pitch_min, pitch_max | float | on foot −85 to −60 and +60 to +85°; in the kayak −60 to −20 and +15 to +45° | data file, defaults on foot −80 / +80°, in the kayak −40 / +30° | Pitch limits per mode (the kayak's are the sketch's −0.7 / +0.5 rad, rounded) |
 | head_turn_max_deg | float | 45–120° | data file, default 90 | How far the head turns from the kayak's heading either way |
+| bed_yaw_max_deg | float | 0–90° | data file, default 60 | How far a player In Bed turns the head from `lie_point`'s facing either way (rule 22) |
+| bed_pitch_min, bed_pitch_max | float | −45 to 0° and 0 to +80° | data file, defaults −20 / +40° | Pitch limits In Bed, from `lie_point`'s facing (rule 22) |
+| lie_yaw | float | any | scene marker (`lie_point`) | The facing (a yaw) of the player slot's `lie_point`, which also names the lying eye position |
 | heading | float | any, wrapped | calculated (Formula 3) | The kayak's heading |
 
-**Output Range:** `pitch` within its mode's limits; `head_yaw` within ±`head_turn_max_deg`; on-foot `yaw` unlimited (wrapped to −180°…180°).
+**Output Range:** `pitch` within its mode's limits; `head_yaw` within ±`head_turn_max_deg`; `bed_head_yaw` within ±`bed_yaw_max_deg`; on-foot `yaw` unlimited (wrapped to −180°…180°).
 **Example:** in the kayak, `head_yaw` 70°, mouse moves 500 counts right at sensitivity 1.0: change = 500 × 0.07 = 35° → 105° → clamped to **90°**; moving 100 counts back (7°) gives 83° at once. On foot, pitch 0, mouse down 300 counts: change 21° → pitch **−21°**.
 **Boundaries:** `head_turn_max_deg` below 45° makes free look too small to scan the shade (the lower limit); at 120° the player can look past their shoulder. Changing pitch limits to ±90° risks the camera flipping; the limits stop short of it.
 
@@ -301,9 +315,9 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 | `floor_max_angle_deg` | 40° | 30–50 | Rule 9 |
 | `kayak_radius_m` | 0.8 m (a circle on the water plane) | 0.5–1.2 | Rule 14, Edge Cases |
 | `stuck_timeout_s` | 2.0 s | 1–5 | Edge Cases (on foot; how long the wedged test must hold) |
-| `placeholder_fade_s` | 0.5 s (to black and back) | 0.2–1.0 | Boarding and Disembarking until Scene Flow exists; the stuck placement |
+| `placeholder_fade_s` | 0.5 s (to black and back) | 0.2–1.0 | Boarding and Disembarking until Scene Flow exists; the stuck placement, `lie_down` and `get_up` (rule 22), which stay this system's own fade after Scene Flow exists |
 
-`launch_point`, `disembark_point`, the berth marker and the bed's `place` point are placed in each scene, not tuned. Each `launch_point` is authored more than `berth_radius_m × berth_exit_factor` (3.75 m at the defaults) from its berth marker, so `at_berth` is false the moment boarding ends; the scene check in AC-31 verifies it.
+`launch_point`, `disembark_point`, the berth marker, the bed's `place` point (slot 1; rule 17) and each player slot's `lie_point` (the lying eye position and facing) and `bedside_point` are placed in each scene, not tuned. Each `launch_point` is authored more than `berth_radius_m × berth_exit_factor` (3.75 m at the defaults) from its berth marker, so `at_berth` is false the moment boarding ends; the scene check in AC-31 verifies it.
 
 ## Edge Cases
 
@@ -326,7 +340,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 - **If two pushes arrive in the same physics step**: they are added as vectors, and the tip test runs once on the sum (Formula 6). The host applies every push of a step together, so the order the pushes were sent in never matters.
 - **If a push arrives during a capsize**: it is ignored completely.
 - **If a push arrives during `capsize_grace_s`**: the velocity nudge applies (capped at `bump_velocity_cap_mps`), and it can never capsize.
-- **If a push arrives while the player is on foot, boarding or disembarking**: it is ignored, not queued. Only a kayak can be pushed.
+- **If a push arrives while the player is on foot, boarding, disembarking or In Bed**: it is ignored, not queued. Only a kayak can be pushed.
 - **If a push throws the kayak faster than `v_max`**: the speed is kept for that moment and eases back to the wanted speed (Formula 4); the bank still stops it (Formula 5).
 - **If the equipped kayak changes while the player is on the water** (impossible in the shipped game, because gear is changed on foot at the Tackle Box; a co-op sync or a debug command could do it): `v_max` and `tip_threshold` take the new values on the next step and velocity is not reset.
 - **If the equipped kayak has no `paddle_speed` or `tip_resistance` entry**: it adds 0, so it behaves as the Rental.
@@ -336,12 +350,14 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 - **If the midnight drift-off, a blackout or a load arrives during Boarding, Disembarking or a capsize**: `place` wins, Scene Flow cancels its cutscene, and the player wakes on foot in the bed with the kayak at its berth (rule 17).
 - **If `interact` on the kayak and a `place` happen in the same frame**: `place` wins and the `interact` is dropped.
 - **If two players in co-op paddle back to the dock**: every dock has four berth markers, one per player slot, and each player's kayak uses its own. In solo the first is used. Two kayaks never share a berth.
+- **If several players wait in bed in co-op**: every shack has four `lie_point` and `bedside_point` pairs, one per player slot (the bed, plus sleeping spots such as a couch or the floor), as every dock has four berths (owner decision 2026-11-17). In solo the first is the bed.
+- **If the overnight starts or a load arrives while a player is In Bed**: `place` wins as from any state (rule 17), and they wake on foot with everyone else.
 - **If a guest joins mid-day**: they are placed on foot at the shack's join point with their kayak at their own berth. Multiplayer decides when this happens (provisional: neither Save/Load nor any other GDD yet says where a joining guest stands).
 
 **On foot**
 
 - **If two players on foot meet**: they pass through each other. Bodies on foot do not collide, so nobody can block a doorway or the dock. Kayaks do collide, because the bump is the fun (rule 18).
-- **If the body is wedged**: *wedged* means the body capsule overlaps solid geometry it cannot depenetrate from, or all four horizontal directions relative to the body (forward, back, left, right) are blocked at once (a bad collider, or an object a bug left in a doorway). Pressing `move` against a wall, rail or dock edge is **not** wedged: one free direction is enough, so a player leaning on a rail with `move` held for any length of time stays where they are. When the wedged test has held continuously for `stuck_timeout_s` (the timer resets on any frame it fails), the player is placed at the scene's default place point (the shack door) through the same `placeholder_fade_s` fade as a `place`, so a player on foot can never be softlocked and the camera never cuts (design review 2026-11-17).
+- **If the body is wedged**: *wedged* means the body capsule overlaps solid geometry it cannot depenetrate from, or all four horizontal directions relative to the body (forward, back, left, right) are blocked at once (a bad collider, or an object a bug left in a doorway). Pressing `move` against a wall, rail or dock edge is **not** wedged: one free direction is enough, so a player leaning on a rail with `move` held for any length of time stays where they are. When the wedged test has held continuously for `stuck_timeout_s` (the timer resets on any frame it fails), the player is placed at the scene's default place point (the shack door) through this system's `placeholder_fade_s` fade (rule 17: `place` never fades by itself), so a player on foot can never be softlocked and the camera never cuts (design review 2026-11-17).
 - **If a step is taller than `step_height_m` or a slope steeper than `floor_max_angle_deg`**: the body cannot climb it, so it is a wall. Scenes are authored so no walkable route needs one (rule 9); a scene check verifies it (Acceptance Criteria).
 - **If the frame rate drops**: movement runs on the fixed physics step, so speeds and stopping distances do not change. At 6 m/s a step moves the kayak 0.1 m, less than `kayak_radius_m`, so it cannot pass through a post.
 
@@ -351,8 +367,9 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 
 | System | Hard / Soft | Interface | Without it |
 |---|---|---|---|
-| Settings & Input (`design/gdd/settings-input.md`; its own header says In Review, re-review pending, while the systems index lists it Approved: reconcile) | Hard | `move`, `look` (its Formulas 1 to 3); field of view; the active input context; `game_time_paused` | Nothing moves; there is no input |
+| Settings & Input (`design/gdd/settings-input.md`, Approved) | Hard | `move`, `look` (its Formulas 1 to 3); field of view; the active input context; `game_time_paused` | Nothing moves; there is no input |
 | Gear & Item Database (`design/gdd/gear-item-database.md`, Approved) | Soft | The equipped kayak's `paddle_speed` and `tip_resistance`; `stat_value` (its Formula 1) | Every kayak behaves as the Rental |
+| Inventory & Storage (MVP, not designed) | Soft | The equipped kayak: the loadout the caller passes to Gear's `stat_value` (Gear & Item Database, Detailed Design). Added 2026-11-17, cross-GDD review C-09 | Every kayak behaves as the Rental |
 | Scene Flow & Loading (Vertical Slice, not designed) | Soft | Plays the push-off and climb-out; calls `place` on a load or arrival | At MVP this system plays its own `placeholder_fade_s` fade (0.5 s to black and back) and drops `move`, `look` and `interact` itself; Scene Flow's cutscenes replace it |
 | Multiplayer (Alpha, not designed) | Soft | `apply_push(impulse_mps, source)`; when a guest is placed | Solo: nothing is pushed and nothing tips |
 
@@ -360,20 +377,22 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Interaction (E) (MVP, not designed) | Hard | `aim_ray`, the current state, `at_berth` |
-| Casting & Tangle (MVP, not designed) | Hard | `aim_ray`; the named paddle hold (rule 13) |
+| Interaction (E) (`design/gdd/interaction.md`, Approved) | Hard | `aim_ray`, the current state, `at_berth`, the paddle holds' count, and the `query` answers for "Get in" (own kayak) and "Get out" |
+| Casting & Tangle (MVP, not designed) | Hard | `aim_ray`; the named paddle hold (rule 13); the current state (it ignores `fish` outside On foot and Kayak) |
+| Chill Meter & Smoking (MVP, not designed) | Soft | The current state: the Puff-Go's *usable while paddling* means Kayak; `smoke` is ignored while Boarding, Disembarking or Capsized and allowed In Bed |
 | Multiplayer (Alpha, not designed) | Hard | The player state (rule 21); the push and capsize rules (rules 18 to 20) |
-| Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Soft | `place` for the bed (its rule 9; also the blackout) |
+| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Soft | `place` for the bed (its rule 9; also the blackout); `lie_down` and `get_up` for a co-op player waiting in bed (its rule 7; rule 22) |
 | Save/Load (Repack) (`design/gdd/save-load.md`) | Soft | `place` for the shack on a load (its rule 7); this system saves nothing |
-| Retro Rendering (`design/gdd/retro-rendering.md`, Approved) | Soft | The camera transform and the vertical field of view; `sway_scale` |
+| Retro Rendering (`design/gdd/retro-rendering.md`) | Soft | The camera transform and the vertical field of view; `sway_scale`; the `aim_ray` origin (Interior zones, its rule 13) |
 | Audio (Vertical Slice, not designed) | Soft | State, speed and capsize events |
 
-**Not a dependency:** Bite Timing, Reel-in Needle, Shade Sweet Spots and Chill Meter & Smoking read nothing from this system. Shade is a place on the water; the player finds it by paddling, and Bite Timing asks Shade whether the bobber is in it, not where the player is. Hunger, Munchies & Drunk reaches this system only through Day, Night & Sleep's wake-in-bed routine. Nothing in this GDD lets Chill or Drunk change movement (Open Questions).
+**Not a dependency:** Bite Timing, Reel-in Needle and Shade Sweet Spots read nothing from this system (Chill Meter & Smoking now reads the state, above). Shade is a place on the water; the player finds it by paddling, and Bite Timing asks Shade whether the bobber is in it, not where the player is. Hunger, Munchies & Drunk reaches this system only through Day, Night & Sleep's wake-in-bed routine. Nothing in this GDD lets Chill or Drunk change movement (Open Questions).
 
 **Bidirectional check:**
 - **Already listed correctly:** Settings & Input (hard downstream), Gear & Item Database (soft), Day, Night & Sleep (soft) and Retro Rendering (soft; it asked for this system to list it) all name this system.
 - **Updated 2026-11-17 with the owner's approval:** Save/Load now lists Player Controller as a soft dependent (the load places the player and saves no position). Systems index row 1 now adds Scene Flow & Loading (soft) and Multiplayer (soft, `apply_push`). Gear & Item Database's kayak ladder now holds the step values decided here, and its Open Question 3 is closed.
-- **Not designed yet:** Interaction (E), Casting & Tangle, Scene Flow & Loading, Multiplayer and Audio must each list this system when they are written.
+- **Interaction (E)** is designed and lists this system (updated 2026-11-17, Interaction design review C-05).
+- **Not designed yet:** Casting & Tangle, Chill Meter & Smoking, Inventory & Storage, Scene Flow & Loading, Multiplayer and Audio must each list this system when they are written.
 
 ## Visual/Audio Requirements
 
@@ -405,7 +424,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 **Response budgets**
 - **Look**: applied on the same rendered frame as the input, with no smoothing (Formula 2). Nothing in this system adds a frame.
 - **Move**: responds on the next physics step (16.7 ms at 60 Hz). Walking reaches two-thirds speed in 0.1 s and stops in 0.25 m, so walking up to the fridge or the Tackle Box never overshoots.
-- **No snap anywhere**: no state change moves the camera without a fade, except a capsize, which is a dip, not a cut. The stuck placement fades too (Edge Cases).
+- **No snap anywhere**: no state change moves the camera without a fade, except a capsize, which is a dip, not a cut. The stuck placement fades too (Edge Cases), and so do lying down and getting up (rule 22).
 - **Smooth above 60 Hz**: physics runs at 60 Hz, but the camera must not. Heading, body yaw and position are shown interpolated (the engine's 3D physics interpolation, or integration per rendered frame; the ADR in Open Question 5 picks), so a 90°/s turn on a 144 Hz display shows 144 distinct yaw values a second, not 60 repeated pairs (AC-36).
 
 **Comfort**: no head bob on foot; kayak roll capped at 3.5°; one `sway_scale` for the deferred camera-bob slider; the vertical field of view runs from 60° to 100°.
@@ -428,8 +447,8 @@ None of its own. The "Kayak" and "Get out" prompts belong to Interaction (E), wh
 |---|---|---|
 | Settings & Input (`design/gdd/settings-input.md`) | Rules 1, 6, 7, 8, 17; States and Transitions; Formulas 1 to 3; Open Question 2 | `move`, `look`, the contexts, held-action cancelling, the field of view row, `game_time_paused`; the deferred camera-bob slider (`sway_scale`) |
 | Gear & Item Database (`design/gdd/gear-item-database.md`) | Stat keys; Formula 1 (`stat_value`); the kayak ladder; Open Question 3 | `paddle_speed`, `tip_resistance`; the step values decided here (Sit-on-Top +0.75 / +1.5, Pedal +1.5 / +3.0) |
-| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Rules 6 and 9; Interactions | The drift-off cancels input; wake in bed places the player and returns the kayak |
-| Save/Load (Repack) (`design/gdd/save-load.md`) | Rule 7 | Position is never saved; a load places the player in the pond's shack |
+| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Rules 6, 7 and 9; Interactions | The drift-off cancels input; wake in bed places the player and returns the kayak |
+| Save/Load (Repack) (`design/gdd/save-load.md`) | Rule 7 | Position is never saved; a load places the player in the saved area's shack |
 | Retro Rendering (`design/gdd/retro-rendering.md`) | Interactions; Edge Cases (camera bob); Formula 4 (`cast_max_m`) | This system owns the camera and field of view; sway shows vertex wobble; casting range is why the field of view is vertical |
 | Game brief (`design/game-brief.md`) | Controls; Home; The Pond | WASD to walk and paddle; E to get in and out at the dock; casting "straight ahead where you look"; the push-off cutscene; kayak bump and tip in co-op |
 | Art bible (`design/art/art-bible.md`) | Principles 1 and 3; Section 3 (other kayaks) | One chunky paddle; nothing covers the water a cast can reach; the other-kayak silhouette |
@@ -474,7 +493,7 @@ Physics runs at the project's default 60 Hz. Numbers are checked to ±2% unless 
 - **AC-22** (Integration, rule 16) — **GIVEN** `at_berth` is true, **WHEN** `interact` is pressed, **THEN** the state goes Disembarking then On foot at `disembark_point`, and the kayak is at its berth.
 - **AC-23** (Logic, rule 17) — **GIVEN** a capsized kayak at 3 m/s with two holds up and `head_yaw` 60°, **WHEN** `place(bed)` is called, **THEN** the player is On foot at the bed's point and facing, speed 0, pitch 0, `head_yaw` 0, no hold, no capsize, and the kayak is at its berth.
 - **AC-24** (Integration, Day, Night & Sleep rule 9) — **GIVEN** a player paddling at 23:59, **WHEN** midnight arrives and the overnight runs, **THEN** they wake On foot in the shack bed and the kayak is at the dock. The same holds when the clock reaches midnight during Boarding.
-- **AC-25** (Integration, Save/Load rule 7) — **GIVEN** a Turn & Burn save made while paddling, **WHEN** it is loaded, **THEN** the player stands On foot at the pond's shack point and the kayak is at its berth.
+- **AC-25** (Integration, Save/Load rule 7) — **GIVEN** a Turn & Burn save made while paddling, **WHEN** it is loaded, **THEN** the player stands On foot at the saved area's shack point and the kayak is at its berth.
 
 **Pushes and capsize (rules 18 to 20; Formula 6)**
 
@@ -501,6 +520,7 @@ Physics runs at the project's default 60 Hz. Numbers are checked to ±2% unless 
 - **AC-37** (Integration, rule 20) — **GIVEN** a catch in progress, **WHEN** a capsize begins, **THEN** Casting & Tangle is told (a fake consumer until it exists) and the catch ends as failed; the stringer, Cooler, strains and gear are unchanged item for item.
 - **AC-38** (Logic, audio events) — **GIVEN** a player walking 7 m on the dock at 2.5 m/s, **THEN** `footstep` fires 10 times (±1) carrying the dock-wood surface.
 - **AC-39** (Logic, rule 14) — **GIVEN** a kayak at a steady 4.5 m/s, **WHEN** it is driven through a lily-pad patch and a reed bed, **THEN** no `hull_contact` event fires and its speed does not change.
+- **AC-40** (Logic + Integration, rule 22) — **GIVEN** a co-op player On foot in the shack, **WHEN** `lie_down(bed)` is called, **THEN** the state is In Bed at that slot's `lie_point` with velocity 0 and no paddle holds; **WHEN** `move` is held at full tilt for 2 s, **THEN** the player does not move; **WHEN** `look` is held right, **THEN** the head stops at `bed_yaw_max_deg` (60°); **WHEN** `look` is held down, then up, **THEN** pitch stops at −20°, then +40°; **WHEN** `get_up()` is called, **THEN** the state is On foot at the slot's `bedside_point` with that marker's facing, pitch 0. Both `lie_down` and `get_up` play the 0.5 s `placeholder_fade_s` fade and the camera transform does not change while the screen is not black (Integration). **GIVEN** a player In Bed, **WHEN** `place(bed)` is called by the overnight, **THEN** the state is On foot at the slot's wake point (rule 17). **GIVEN** a player in the Kayak, **WHEN** `lie_down(bed)` is called, **THEN** nothing changes.
 
 **Gaps found by the `qa-lead` lens**
 - Rule 21 (the co-op player state) has no criterion that can run before Multiplayer exists; AC-28 and AC-33 test the rules locally. Multiplayer's GDD must add the replicated version.
@@ -519,5 +539,5 @@ Physics runs at the project's default 60 Hz. Numbers are checked to ±2% unless 
 | 5 | **How the kayak is built.** A kinematic body on a flat water plane (what the formulas assume) or a physics body in Jolt; and whether to use the engine's 3D physics interpolation (rebuilt in 4.5; the engine reference only notes the move to `SceneTree` with the API unchanged, so how it behaves for a kayak and a camera is NOT SOURCEABLE there) or per-frame integration, so the camera is smooth on displays above 60 Hz (Game Feel, AC-36). It must be decided with the ADR. | Technical director (`/architecture-decision`) | Before the first Player Controller story |
 | 6 | **Pushes and capsizes in co-op.** How an impulse is computed from a collision, a deliberate "tip a friend" action, and what a capsize looks like to others. Formula 6's numbers are provisional until then. | Multiplayer GDD | Multiplayer design (Alpha) |
 | 7 | **Do Drunk or YAK LOCKED change movement?** This GDD gives neither a hook. If either wants one, it adds a named modifier here. | Hunger, Munchies & Drunk; Chill Meter & Smoking GDDs | When those GDDs are written |
-| 8 | **Four berths per dock and a guest join point** (Edge Cases). Every dock needs four berth markers and a join point; no GDD places a joining guest yet. | Level design; Multiplayer | Before the Vertical Slice dock is built |
+| 8 | **Four berths per dock, four lie/bedside pairs per shack, and a guest join point** (Edge Cases, rule 22). Every dock needs four berth markers and a join point, and every shack four `lie_point` and `bedside_point` pairs; no GDD places a joining guest yet. | Level design; Multiplayer | Before the Vertical Slice dock and shack are built |
 | 9 | **Is `sway_scale` exposed?** Settings & Input deferred a camera-bob slider (its Open Question 2). The hook exists here. | Owner, with Settings & Input | After the first playtest's comfort answer (Game Feel question 5) |
