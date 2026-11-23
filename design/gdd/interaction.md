@@ -51,14 +51,15 @@ Every number below is a **starting value, untuned**, defined with its range in F
 | Fridge | Shack | "Open" | Inventory & Storage and Hunger, Munchies & Drunk, through Home & Dock Menus |
 | Dresser | Shack | "Open" | Inventory & Storage, through Home & Dock Menus |
 | Computer | Shack | "Check FishMail" | Flip Phone & FishMail |
-| The Drop Box | Shack | "Open" | Deliveries & Drop Box |
+| The Drop Box | Shack | "Open", or "Collect" while the asking player has something waiting (the owner returns the current one as `text`, rule 6) | Deliveries & Drop Box |
+| Stand | Dock | "Call" (the MVP stand-in screen for The Guy and Quick Sell; usable on foot at the dock only) | Deliveries & Drop Box |
 | Map | Shack | "Open" | Pond & Area Travel |
 | Tackle Box | Dock | "Smoke & Tackle" (the brief's menu name) | Home & Dock Menus, with Inventory & Storage |
 | Cooler | Dock | "Stash" (the brief's menu name) | Home & Dock Menus, with Inventory & Storage |
 | Kayak (at its berth) | Dock | "Get in" | Player Controller (rule 15: starts Boarding). Its `query` is always usable. In co-op each player's own kayak is an interactable only for that player; a friend's kayak is solid to the cast and never their target (owner decision 2026-11-22, design review) |
 | "Get out" (not an object: rule 5) | On the water at the berth | "Get out" | Player Controller (rule 16: starts Disembarking) |
 
-   The list is the set the systems index names. A system added later adds a row, not a rule. **At MVP** (owner decision 2026-11-17, cross-GDD review C-14 and S1) the greybox shack has only the bed and The Drop Box, and the dock has the Tackle Box, the Cooler and the kayak. At MVP Inventory & Storage owns the Tackle Box and the Cooler directly, until Home & Dock Menus arrives (Vertical Slice). The fridge, the dresser and the Computer arrive with the Vertical Slice, and the Map with Pond & Area Travel (Alpha).
+   The list is the set the systems index names. A system added later adds a row, not a rule. **At MVP** (owner decision 2026-11-17, cross-GDD review C-14 and S1) the greybox shack has only the bed and The Drop Box, and the dock has the Tackle Box, the Cooler, the kayak and the stand (Deliveries & Drop Box's stand-in screen for The Guy and Quick Sell; owner decision 2026-11-23, replaced by the Flip Phone in the Vertical Slice). At MVP Inventory & Storage owns the Tackle Box and the Cooler directly, until Home & Dock Menus arrives (Vertical Slice). The fridge, the dresser and the Computer arrive with the Vertical Slice, and the Map with Pond & Area Travel (Alpha).
 
 **The prompt**
 
@@ -113,7 +114,7 @@ A press moves no state: Interaction sends `use` and the owner decides what chang
 | Player Controller (`design/gdd/player-controller.md`) | `aim_ray`; the current state; `at_berth`; the paddle holds' count (rules 13 and 21); `query` for "Get out" and for the player's own kayak (always usable) | `use` for the kayak (start Boarding) and for "Get out" (start Disembarking), relayed to Player Controller's own callbacks | Player Controller owns the ray, the state, `at_berth`, the holds and what boarding does; this system owns the prompt and the request |
 | Settings & Input (`design/gdd/settings-input.md`) | `interact` presses; the active device (for the glyph); the active context | — | Settings & Input owns the action and the glyph set; this system owns what the press does |
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | The bed's `usable` (always, outside Cutscene / Loading: its rule 5) and `text` ("Sleep", "Go to bed", "Get up") | `use` for the bed | Day, Night & Sleep owns whether the bed can be used and its words |
-| Deliveries & Drop Box *(not designed)* | `usable`, `text` for the Drop Box | `use` | Deliveries & Drop Box |
+| Deliveries & Drop Box (Designed 2026-11-23) | `usable`, `text` for the Drop Box and the dock stand | `use` | Deliveries & Drop Box |
 | Home & Dock Menus *(not designed)*; Inventory & Storage *(not designed)* | `usable`, `text` for the fridge, dresser, Tackle Box and Cooler | `use` | Those systems own the menus and their contents |
 | Flip Phone & FishMail *(not designed)* | `usable`, `text` for the Computer | `use` | Flip Phone & FishMail |
 | Pond & Area Travel *(not designed)* | `usable`, `text` for the Map | `use` | Pond & Area Travel |
@@ -275,7 +276,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Deliveries & Drop Box (MVP, not designed) | Hard | The Drop Box as an interactable: `query`, `use`, the prompt |
+| Deliveries & Drop Box (MVP, Designed 2026-11-23) | Hard | The Drop Box and the dock stand as interactables: `query`, `use`, the prompt |
 | Home & Dock Menus (Vertical Slice, not designed) | Hard (from Vertical Slice, when it arrives) | The fridge, dresser, Tackle Box and Cooler as interactables |
 | Inventory & Storage (MVP, not designed) | Hard at MVP | The Tackle Box and Cooler's `query` and `use`, which it owns directly at MVP until Home & Dock Menus arrives (rule 7); after that, what the menus hold (design review 2026-11-22) |
 | Flip Phone & FishMail (Vertical Slice, not designed) | Soft | The Computer as an interactable |
@@ -290,7 +291,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 **Bidirectional check:**
 - **Already listed correctly:** Player Controller (its Interactions and Dependencies tables name Interaction as a hard dependent: `aim_ray`, the state, `at_berth`; its Interactions row now also carries the holds' count and `query` for "Get out"), Settings & Input (Hard), Day, Night & Sleep (Soft both ways, settled 2026-11-17) and the systems index rows for Deliveries & Drop Box and Home & Dock Menus.
 - **Needs updating (design review 2026-11-22, for their owners):** Player Controller's Interactions row should add `query` for the player's own kayak (always usable; a friend's kayak is not their interactable), and its Dependencies row (l.380) still says "Designed" and lists only `aim_ray`, the state and `at_berth`; Day, Night & Sleep's Interactions row (l.83) still sends "Waiting for [names]" text to this system, though that is its HUD line and the bed is never dimmed; systems index row 19 lists Interaction as soft for Inventory & Storage, which is Hard at MVP. Retro Rendering lists Interaction as a soft dependent and defines the per-object tint (its rule 18, 2026-11-22), so Open Question 1 is closed. Player Controller publishes its state for Casting & Tangle (its States and Transitions). (Updated 2026-11-17, cross-GDD review C-13: the systems index lists Interaction on rows 14, 19 and 25, and Player Controller has its In Bed state.)
-- **Not designed yet:** Deliveries & Drop Box, Home & Dock Menus, Inventory & Storage, Flip Phone & FishMail, Pond & Area Travel, Audio and Multiplayer must each list this system when they are written.
+- **Not designed yet:** Home & Dock Menus, Inventory & Storage, Flip Phone & FishMail, Pond & Area Travel, Audio and Multiplayer must each list this system when they are written.
 
 ## Visual/Audio Requirements
 
@@ -374,7 +375,7 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 
 **The prompt and the tint (rules 6 to 9; Formula 3)**
 
-- **AC-15** (Integration, rule 6, rule 7) — **GIVEN** the home scene, **WHEN** it loads, **THEN** each interactable that exists at the current tier exists with a verb and a name from the data file: at MVP the bed, The Drop Box, the Tackle Box, the Cooler and the kayak (rule 7's MVP frame); the Vertical Slice adds the fridge, the dresser and the Computer; Alpha adds the Map. The test lists the tier's set, so an object that arrives later is not a failure now and an extra one is. **GIVEN** an interactable whose owner is absent, **THEN** it loads dimmed with no text, a warning is logged naming its `id`, and the game continues.
+- **AC-15** (Integration, rule 6, rule 7) — **GIVEN** the home scene, **WHEN** it loads, **THEN** each interactable that exists at the current tier exists with a verb and a name from the data file: at MVP the bed, The Drop Box, the Tackle Box, the Cooler, the kayak and the stand (rule 7's MVP frame); the Vertical Slice adds the fridge, the dresser and the Computer; Alpha adds the Map. The test lists the tier's set, so an object that arrives later is not a failure now and an extra one is. **GIVEN** an interactable whose owner is absent, **THEN** it loads dimmed with no text, a warning is logged naming its `id`, and the game continues.
 - **AC-16** (Logic, rule 9) — **GIVEN** a stub owner, **WHEN** it answers usable, **THEN** the state is Ready; **WHEN** it answers not usable with the text "Not yet", **THEN** Refused with that text; **WHEN** it has not answered, **THEN** the state is Idle with no prompt and no tint, and a press is dropped; **WHEN** the answer arrives, **THEN** the state is Ready or Refused on the next step. **GIVEN** a stub bed owner answering usable with the text "Go to bed", **THEN** the state is Ready and the prompt shows "Go to bed" in place of the row's verb; **WHEN** the stub then answers "Sleep", **THEN** the prompt shows "Sleep" (rule 6). The owner's answer is asked once per target change (and again when the owner signals a change), not every step; the one exception is `kayak_get_out`, asked every step it is the target (rule 9), which AC-25 tests.
 - **AC-17** (Visual, rule 8) — **GIVEN** a usable target, **WHEN** screenshots are captured at 16:9, 16:10 and 21:9 with keyboard and mouse, then gamepad active, **THEN** the prompt shows the glyph E, then A, the verb and the name, at the same fraction of the window height (0.62 ±0.02); **GIVEN** UI scale 80%, then 150%, at 16:10 and at 21:9, **THEN** it is still legible (the three items do not overlap or clip) and the plate lies wholly inside the window. **GIVEN** the YAK LOCKED blur on, then off, **THEN** the prompt's pixels are identical.
 - **AC-18** (Visual, rule 9) — **GIVEN** a dimmed prompt, **THEN** its opacity is 0.5 (±0.02 of the usable prompt) and the object has no tint.

@@ -383,8 +383,8 @@ How weight is displayed, and in what unit for very small fish, is an open questi
 | Chill state lifts the odds; the YAK LOCK bonus is a flag | Chill states; when the bonus is earned | Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, rules 11 and 15, Formula 4) | Approved |
 | "Already logged" entries | The caught-entries record | Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | Designed 2026-11-22 |
 | The catch is requested at a bite | Bite timing | Bite Timing | Not written |
-| Rarity and trophy flag set the fight's difficulty | Needle difficulty by rarity; a trophy adds `trophy_pulls` (Formulas 1 and 2) | Reel-in Needle | Written 2026-11-23 (Designed, not yet reviewed) |
-| Weight fraction and trophy flag are priced elsewhere | Fish prices, Appraise, trophy bonus, junk payout | Economy | Not written |
+| Rarity and trophy flag set the fight's difficulty | Needle difficulty by rarity; a trophy adds `trophy_pulls` (Formulas 1 and 2) | Reel-in Needle | Written 2026-11-23 (Reel-in Needle Approved 2026-11-23) |
+| Weight fraction and trophy flag are priced elsewhere | Fish prices, Appraise, trophy bonus, junk payout (Formulas 1–3) | Economy | Written 2026-11-23 (Designed, not yet reviewed) |
 | A lure may lean the pick within a rarity | Lure tags and bias sizes | Gear & Item Database | Approved 2026-11-16 |
 | Lost Legend due flag | When a Lost Legend can be hooked | Lost Legends | Not written |
 | 9 entries per pond, 36 per area, gate travel | Pond and area unlock rules | Pond & Area Travel | Not written |
@@ -508,4 +508,4 @@ These are feel judgments and cannot be passed or failed by a test: does junk on 
 | 7 | **Feasibility is unchecked.** `docs/engine-reference/godot/modules/` has no scripting or data reference, so this design was not checked against the pinned engine. | Technical director | Technical Setup |
 | 8 | ~~**No performance budget.**~~ **Closed 2026-11-16**: the owner set 60 fps on Steam Deck (a 16.6 ms frame); AC-49 tests a roll's cost against it. | Owner | Done |
 | 9 | ~~**Nine Lost Legends are unverified folklore.**~~ **Closed 2026-11-16 (owner)**: web-checked. Three are real and stay: Champ, the Buford Dam Brown and Paul Bunyan's Walleye. Three are replaced with real records or reputations from the same water: the '78 Hopatcong Cat, the Okeechobee Lunker and the '74 Wilson Cat. Whiskey Barrel and El Rey Sábalo are resized to real reports. Abuelo Guavina stays as a stated invention. Each line in the content file says which. The sources are fishing and tourism sites, so check against agency record lists before any marketing use. | Owner | Done |
-| 10 | **Is re-catching the Legendary for money acceptable?** | Economy doc | When that doc is written (18th) |
+| 10 | ~~**Is re-catching the Legendary for money acceptable?**~~ **Closed 2026-11-23:** yes, damped: a repeat sale of the same Legendary pays ×0.6 a sale, down to ×0.4 (Economy Formula 2, owner decision). | Economy doc | Closed |

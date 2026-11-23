@@ -184,7 +184,7 @@ The sums and the product run over every modifier on that stat key in the player'
 - Hook-set window with the Ultralight Spinner (+0.2 s flat): (1.5 + 0.2) × 1 = 1.7 s.
 - Hook-set window with three +0.2 s items and `flat_max` +0.5: 1.5 + min(0.6, 0.5) = 2.0 s.
 - Chill per hit, Gas Mask equipped and the smoking slot empty: no smoking item, so the mask's factor is not applied and the value is the base.
-- Needle speed with three items at −30%, −25% and −20% (sum −75%): clamped to −50%, so the needle runs at half its base speed.
+- Needle speed with three items at −30%, −25% and −20% (sum −75%): clamped to the per-key floor of −25%, so the needle runs at three quarters of its base speed (the global floor of −50% is overridden for this key, Reel-in Needle Formula 1).
 - Chill per hit, Dab Rig and Gas Mask: strain base × 3.0 × 2 = 6 times the strain's base, against the One Hitter's 1.0.
 
 **Boundaries checked:**
@@ -197,7 +197,7 @@ The sums and the product run over every modifier on that stat key in the player'
 
 **Loop check:** a stronger smoking item fills the meter faster, which reaches better rarity odds sooner (Fish Database Formula 1), which earns more money for better smoking items. That is the intended loop (Pillar 1). It is damped by grams per hit (more weed bought), by smoking draining Hunger faster, and by YAK LOCKED making fishing harder. A stronger smoking item also reaches YAK LOCKED sooner, and at tier 3 or 4 a raised YAK LOCK bonus is paid as a guaranteed Epic or Legendary (Fish Database, step 2): a reward inside rarities the strain has already opened. How often that bonus can be earned, and whether it lapses, is the Chill Meter's rule (Open Question 15). Gear cannot open a rarity, so the loop speeds progress up but cannot skip it.
 
-**Costs check:** gear is bought once and kept, so each ladder's top step is the dominant purchase for that ladder, a one-time sink Economy must price. Rods trade one stat for another (the Baitcaster: further casts, slower needle) except The Unc Stick, which is better at everything; that is acceptable only if its price is late-game (Economy, and Open Questions).
+**Costs check:** gear is bought once and kept, so each ladder's top step is the dominant purchase for that ladder, a one-time sink Economy must price. Rods trade one stat for another (the Baitcaster: further casts, faster needle; settled 2026-11-23 at the Reel-in Needle re-review) except The Unc Stick, which is better at everything; that is acceptable only if its price is late-game (Economy, and Open Questions).
 
 ### 2. Smoking item starting values
 
@@ -349,7 +349,7 @@ This system has no screen. It must supply what the Smoke & Tackle menu, the Stas
 | A lure carries a tag and a bias up to `lure_bias_cap` | The closed tag list, the cap, what bias may touch, the catch request | `design/gdd/fish-database-spawn-tables.md`, rule 9, "How a cast becomes a catch", Formula 2 | Approved 2026-11-16 |
 | No stat key touches rarity odds | Rarity odds | `design/gdd/fish-database-spawn-tables.md`, Formula 1 | Approved 2026-11-16 |
 | Each stat key's base value | Base values | Written: Player Controller (`design/gdd/player-controller.md`), Casting & Tangle (`design/gdd/casting-tangle.md`), Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`), Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`), Inventory & Storage (`design/gdd/inventory-storage.md`), Bite Timing (`design/gdd/bite-timing.md`, Formulas 1 and 3), Reel-in Needle (`design/gdd/reel-in-needle.md`, Formula 1; `line_forgiveness` base 0) | Approved for the written six (Bite Timing approved 2026-11-23); Reel-in Needle Designed 2026-11-23, not yet reviewed |
-| Item prices | Pricing | Economy | Not written |
+| Item prices | Pricing (Formula 5) | Economy | Written 2026-11-23 (Approved 2026-11-23) |
 | What is owned and equipped; capacity rules | Ownership | `design/gdd/inventory-storage.md` | Approved |
 | Starting kit; five Tackle Box slots; gas mask ×2; no lost gear in a blackout | Owner decisions | `design/game-brief.md`, Home and Smoking sections | Approved |
 | Item list, rarities, stat words, ladder values | Content | `design/catch-n-burn/content-areas-fish-strains.md`, Shop catalogue | Draft v0.2 |
@@ -390,7 +390,7 @@ Tests that load lure data use a fixture Fish Database (tag list `bass`, `panfish
 - **AC-18** — integration, needs Inventory — **GIVEN** the rod slot holds a rod, **WHEN** the player tries to empty it, **THEN** the request is refused and the same rod stays equipped.
 - **AC-19** — integration, needs Chill Meter & Smoking — **GIVEN** the smoking slot is empty and the Cooler holds weed, **WHEN** the player presses F on the water, **THEN** no hit happens and no weed is used.
 - **AC-20** — integration, needs Hunger and Inventory — **GIVEN** a player with non-starter gear owned and equipped, **WHEN** they drink a 10th beer and black out, **THEN** owned and equipped gear is identical before and after.
-- **AC-21** — automated — **GIVEN** two loadouts, one with the Baitcaster and one with Grandpa's Cane Pole, **WHEN** `needle_speed` is resolved for each with the same base, **THEN** the Baitcaster's is 10% lower and the Cane Pole's equals the base.
+- **AC-21** — automated — **GIVEN** two loadouts, one with the Baitcaster and one with Grandpa's Cane Pole, **WHEN** `needle_speed` is resolved for each with the same base, **THEN** the Baitcaster's is 10% higher (a faster needle, the price of further casts) and the Cane Pole's equals the base.
 - **AC-22** — automated — **GIVEN** the debug toggle is on, **WHEN** the Graphite Pro Rod is equipped through it, **THEN** `green_zone` resolves to 1.2 × base.
 
 **Across systems**
@@ -411,7 +411,7 @@ Tests that load lure data use a fixture Fish Database (tag list `bass`, `panfish
 
 **Co-op, load order and the resolve call** (added after the 2026-11-16 re-review and third review)
 
-- **AC-33** — automated — **GIVEN** two players' loadouts, player A with the Baitcaster and player B with Grandpa's Cane Pole, **WHEN** `needle_speed` is resolved for each with the same base, **THEN** A's is 10% lower and B's equals the base; and **WHEN** A also equips a −15% `bite_wait` lure, **THEN** B's `bite_wait` is unchanged.
+- **AC-33** — automated — **GIVEN** two players' loadouts, player A with the Baitcaster and player B with Grandpa's Cane Pole, **WHEN** `needle_speed` is resolved for each with the same base, **THEN** A's is 10% higher and B's equals the base; and **WHEN** A also equips a −15% `bite_wait` lure, **THEN** B's `bite_wait` is unchanged.
 - **AC-34** — automated — **GIVEN** the fixture Fish Database held in Unloaded, **WHEN** this database is told to load, **THEN** it stays Unloaded and checks nothing, and a `resolve` call is refused with an error naming the state; and **WHEN** the fixture reaches Ready, **THEN** this database moves to Checking.
 - **AC-35** — automated — **GIVEN** test data whose starting kit names an item id that does not exist, or puts the Lunchbox in the rod slot, **WHEN** it loads, **THEN** the state is Failed and the report names the starting-kit entry. (Data rule 6; AC-16 is its positive case.)
 - **AC-36** — automated — **GIVEN** the database is Ready, **WHEN** `resolve` is called with the stat key `luck`, **THEN** the call is refused with an error naming the key and no value is returned.
@@ -440,7 +440,7 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 | 8 | **JSON or Godot resource files?** Shared with the Fish Database. | Architecture decision | Technical Setup |
 | 9 | **Feasibility is unchecked**: `docs/engine-reference/godot/modules/` has no scripting reference. | Technical director | Technical Setup |
 | 10 | ~~**No performance budget.**~~ **Closed 2026-11-16**: 60 fps on Steam Deck (16.67 ms), in `project.yaml`. | Owner | Done |
-| 11 | **Item prices**, including The Unc Stick's late-game price. | Economy doc | When that doc is written (20th) |
+| 11 | **Item prices**, including The Unc Stick's late-game price. **Answered 2026-11-23** by Economy Formula 5 (rarity × kind, with a per-item override), except The Unc Stick's own price (Economy Open Question 2). | Economy doc | Unc Stick at Alpha |
 | 12 | ~~**A closed species-tag list.**~~ **Closed 2026-11-16**: Fish Database rule 9 defines one closed tag list, which data rule 4 and AC-5 check lure tags against. Writing the full list is content work (Fish Database Open Question 2; lure tags, Open Question 2 here). | Fish Database & Spawn Tables doc | Done |
 | 13 | **`flat_max` values** for `hookset_window` and `line_forgiveness`. The owner chose a per-key ceiling and its safe range (0.1–1.0 s and 1–4, 2026-11-16); the starting +0.5 s and +2 are proposals. **Closed 2026-11-23:** Bite Timing adopts `hookset_window` +0.5 s (its Formula 3, a 1.5–2.0 s window); Reel-in Needle adopts `line_forgiveness` +2 (its Formula 1; owner decision 2026-11-23). | Owner, with the Reel-in Needle doc | Closed |
 | 14 | ~~**Units of the meter keys** and the base behind `sweet_spot_bonus`.~~ **Closed 2026-11-16 (owner)**: each meter runs 0–100 points, and `sweet_spot_bonus` applies to the 3 s gap. The Hunger and Bite Timing docs must adopt both. | Owner | Done |

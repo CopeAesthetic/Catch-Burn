@@ -116,10 +116,10 @@ Of the systems below, only Fish Database & Spawn Tables, Fishing Log & Unc and S
 | Fish Database & Spawn Tables (`design/gdd/fish-database-spawn-tables.md`) | The ponds, each pond's entries by rarity (counts per rarity; which entry is the Lost Legend) | — (it receives the tier from Bite Timing, not from here) | Fish Database owns the entries and what a tier lets bite |
 | Bite Timing (Designed) | The strain in effect (from Chill Meter & Smoking) and the current pond, at FISH ON (Bite Timing rule 7) | `tier_for(strain, pond)` (0 to 4) | Bite Timing assembles the catch request; this system owns the tier |
 | Chill Meter & Smoking (Approved) | — | A strain's `id`, `pond`, `tier`; the form is on the item | Chill Meter owns which strain is in effect and every per-strain Chill and grams number |
-| Economy *(not designed)* | A purchase of an unlocked strain, in a form | The catalogue (`catalogue`, `can_buy`) for The Guy | Economy owns prices and the sale; this system owns what may be bought |
+| Economy (Approved 2026-11-23) | A purchase of an unlocked strain, in a form | The catalogue (`catalogue`, `can_buy`) for The Guy | Economy owns prices and the sale; this system owns what may be bought |
 | Inventory & Storage *(not designed)* | — | The strain and form identity of a stack | Inventory owns slots, stacks and the Cooler |
 | Lost Legends *(not designed)* | — | `strain_of(pond, tier)` (to name the Top Shelf its route needs) | Lost Legends owns the route and the hooking |
-| Deliveries & Drop Box *(not designed)* | — | — (an order arrives as an item; no data crosses here) | Deliveries owns delivery; it also tells the log when a strain arrives (Fishing Log rule 10) |
+| Deliveries & Drop Box (Designed 2026-11-23) | — | — (an order arrives as an item; no data crosses here) | Deliveries owns delivery; it also tells the log when a strain arrives (Fishing Log rule 10) |
 | HUD & Catch Banner *(not designed)*; Audio *(not designed)* | — | `strain_unlocked(player, strain)` | HUD owns the banner; Audio owns the sound |
 | Flip Phone & FishMail *(not designed)* | The Guy's screen reads the catalogue (at MVP a stand-in order screen does) | The catalogue | The phone owns the screen and the wording |
 | Save/Load (Repack) (`design/gdd/save-load.md`) | — | **Nothing: this system registers no section** (rule 6) | Save/Load's provisional per-player row for Strains is removed when this doc is approved |
@@ -240,7 +240,7 @@ The unlock_progress formula is defined as:
 |---|---|---|
 | Bite Timing (MVP, Designed 2026-11-23) | Hard | `tier_for(strain, pond)`: the effective tier for every catch request |
 | Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, Approved) | Hard | A strain's `id`, `pond`, `tier`; the form is on the item |
-| Economy (MVP, not designed) | Hard | `catalogue` and `can_buy`: what The Guy may sell; it owns prices |
+| Economy (Approved 2026-11-23) | Hard | `catalogue` and `can_buy`: what The Guy may sell; it owns prices (its Formula 4) |
 | Lost Legends (Alpha, not designed) | Hard | `strain_of(pond, tier)`, to name the Top Shelf its route needs; the Lost Legend's logging is what unlocks tier 4 |
 | Inventory & Storage (MVP, not designed) | Soft | A strain's `id` and form as an item identity |
 | Flip Phone & FishMail (Vertical Slice, not designed) | Soft | The catalogue, for The Guy's screen (at MVP a stand-in order screen reads it) |
@@ -369,7 +369,7 @@ Type tags follow the testing standards: **Logic** needs an automated unit test i
 | 1 | **Which tier Ask Unc wants.** Fishing Log rule 11 says only "their strain tier there". This doc offers `highest_unlocked_tier(player, pond)` (what the player can buy), not the strain in effect (0 when sober). Confirm it is the first, and that the phone passes it. | Fishing Log & Unc; Flip Phone & FishMail | The Fishing Log re-review |
 | 2 | **Passing a joint** (systems index D-14). `tier_for` counts whatever strain is in effect, however it reached the player, and an unlock never comes from a passed joint. Does a friend's Top Shelf let a guest hook Epics before they have unlocked it? | Chill Meter & Smoking; Multiplayer; owner | Chill Meter & Smoking design |
 | 3 | **Concentrate at The Guy.** It is sold for any unlocked strain (rule 2). Should the screen hide it until the player owns a smoking item that needs it? | Economy; the order screen | Economy design |
-| 4 | **Who owns the MVP order screen** (Economy or Home & Dock Menus), since this system only supplies the catalogue. | Economy; UX spec | With the UX spec |
+| 4 | ~~**Who owns the MVP order screen** (Economy or Home & Dock Menus), since this system only supplies the catalogue.~~ **Answered 2026-11-23:** Deliveries & Drop Box owns the stand-in screen (Inventory & Storage's Interactions); Economy owns the prices. | Deliveries & Drop Box; UX spec | Closed |
 | 5 | **Strain numbers.** This doc gives each strain a stable `id` and nothing numeric. Does Chill Meter & Smoking key its base Chill and grams by strain or by tier? | Chill Meter & Smoking | Its design |
 | 6 | **Bookkeeping on approval.** Close Fish Database Open Question 4 and fix its "to know when a rarity is fully logged" wording; close Gear & Item Database Open Question 4; remove Save/Load's provisional Strains row; update the brief's slice note (l.289); add the downstream list to systems index row 13. | Claude, with the owner's OK | When this doc is approved |
 | 7 | **Does a stale strain id in a save or an item need a visible note,** or is a logged warning enough (Edge Cases)? | Save/Load; Inventory & Storage | Their designs |

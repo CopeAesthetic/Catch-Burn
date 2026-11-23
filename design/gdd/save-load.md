@@ -79,11 +79,11 @@ A save request while Saving is already running joins the running save. It never 
 |---|---|---|---|
 | Day, Night & Sleep | `day_number`, `time_of_day` (world section); the overnight handover, whose last act (between steps 4 and 5) is the wake-up save; the overnight's start and end | On load: the saved `day_number` and `time_of_day` (it clamps a bad value itself) | Day, Night & Sleep owns its values; this system owns when they are written |
 | Gear & Item Database | Stable item ids; the retired flag; the starting kit for a new record | — | Gear owns ids and retirement; this system stores ids only |
-| Inventory & Storage (not designed) | Provisional: player sections for carried fish, Cooler, stash and loadout; a world section for The Drop Box | Restored contents on load | Inventory decides which are world and which are player state |
-| Economy (not designed) | Provisional: each player's cash (player section) | — | Economy owns cash |
+| Inventory & Storage (not designed) | Provisional: player sections for carried fish, Cooler, stash and loadout; The Drop Box is not Inventory's, it is Deliveries & Drop Box's world section (its row) | Restored contents on load | Inventory decides which are world and which are player state |
+| Economy (Approved 2026-11-23) | Each player's cash, whole cents (player section; Economy rule 1) | — | Economy owns cash |
 | Fishing Log & Unc | Provisional: per-player section | — | Each owns its section. A daily reset happens at the new-day step, before the wake-up save |
 | Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`, Approved) | A per-player section: `phase`, `hunger`, `munchies`, `drunk`, plain values (its rule 17) | — | It owns its section. Clamps on load and raises no events; its overnight charge and fridge top-up run at the new-day step, before the wake-up save |
-| Deliveries & Drop Box (not designed) | Provisional: pending orders (world section) | — | Deliveries owns orders |
+| Deliveries & Drop Box (Designed 2026-11-23) | One **Deliveries** world section: the box's catches, pending order lines, waiting payouts, arrivals and the drop counter `seq`, all keyed by player (its rules 1 and 16) | — | Deliveries owns what is in it |
 | Pond & Area Travel; Scene Flow & Loading (not designed) | The current area and pond (world section); when a load starts and ends (a queued quit waits for the end, rule 6) | On Repack: the saved area's home level and its shack, where players start (the saved pond does not place them, rule 7) | Scene Flow owns loading and the loading screen |
 | Main Menu & Intro (not designed) | New Sesh, Repack and Delete requests | Slot list with summaries; Damaged and newer-version states | Main Menu owns the screens; this system owns what they show |
 | Flip Phone & FishMail (not designed) | Turn & Burn | "Couldn't save" notice with Try again / Quit without saving | The phone owns the button |
@@ -308,7 +308,7 @@ Test types: **Logic** needs an automated unit test in `tests/unit/save_load/`; *
 
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
-| 1 | **Which sections are world and which are player state?** The Interactions table is provisional. The big ones are cash (one wallet per player or shared), The Drop Box and pending deliveries (shared or per player), and unlocked areas and ponds (host's or per player). | Inventory & Storage, Economy, Deliveries & Drop Box, Pond & Area Travel GDDs | When each is written (Inventory is 12th, Economy 18th) |
+| 1 | **Which sections are world and which are player state?** The Interactions table is provisional. The big ones are cash (**answered 2026-11-23**: one wallet per player, a player section; Economy rule 1), The Drop Box and pending deliveries (**answered 2026-11-23**: one world section, entries keyed by player; Deliveries & Drop Box rules 1 and 16), and unlocked areas and ponds (host's or per player). | Inventory & Storage, Economy, Deliveries & Drop Box, Pond & Area Travel GDDs | When each is written (Inventory is 12th, Economy 18th) |
 | 2 | **Steam Cloud and offline play.** Should slots sync through Steam Cloud, and what happens with no Steam user (the edge case uses a local "offline" folder)? | Owner with Multiplayer / release | Before the Vertical Slice build |
 | 3 | **Can a guest ever take progress home?** The brief lists "cross-save of guest progress" as a 1.0 proposal. If it ships, it needs a rule for copying a guest record into one of the guest's own slots without breaking rule 15. | Owner | 1.0 planning |
 | 4 | **Save format and write method** (text or binary, the checksum, writing off the main thread for rule 10's budget). | lead-programmer / engine-programmer: an ADR | Before the first Save/Load story |

@@ -89,7 +89,7 @@ The line's state, the charge fraction `c` and the tangle's progress share are pu
 | Gear & Item Database | Resolved `cast_distance` (base `cast_base_max_m`) and `tangle_escape` (base 1.0), from the loadout | The two bases, and the per-key limit on `cast_distance` (Formula 4) | Gear owns each item's modifier and how they stack; this system owns the bases |
 | Shade Sweet Spots | `is_water(point)` against the pond's water outline | `cast_max_m`, for its scene check | Shade Sweet Spots owns the outline and the function; this system calls it and keeps no copy |
 | Bite Timing (Designed) | `bite_started(player)` and `catch_ended(player)` | `line_landed(player, point)`, `line_reeled_in(player)`, `line_lost(player, reason)` | Bite Timing owns the wait, the bite, the hook-set and ending the catch; this system owns the line, its landing and the early reel-in |
-| Reel-in Needle *(not designed)* | — | Nothing directly: it hears of a lost line through Bite Timing | None. Not a dependency |
+| Reel-in Needle (Designed 2026-11-23) | — | Nothing directly: it hears of a lost line through Bite Timing | None. Not a dependency |
 | Hunger, Munchies & Drunk (Approved) | `can_fish(player)` | `cast_refused(player, reason)` | Hunger owns when fishing is blocked; this system owns the refusal feedback signal |
 | Day, Night & Sleep | — | `catch_in_progress` true while the line is Tangled (rule 6 of that GDD counts a tangle) | Day, Night & Sleep owns the midnight grace |
 | Interaction (E) | — | Nothing directly: the hold (rule 10) is what Player Controller reports and Interaction reads | Interaction owns the "Line is out" text |

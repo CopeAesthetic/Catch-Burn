@@ -37,7 +37,7 @@ Inventory & Storage covers everything a player holds and where it is kept. Each 
 
 1. **Everything here is per player.** In co-op each player's six containers sit in their own player record (Save/Load rule 9), and none of it is world state. The Drop Box and what is in it belong to Deliveries & Drop Box. Each player's Tackle Box and Cooler are answered on that player's own machine (Interaction rule 15). *Provisional, for Multiplayer to settle (Open Question 12):* the host applies landings, keep-the-best, spoilage, the blackout and `take_mg` / `take_food` to every player's containers, as it does for the Fishing Log, and a guest's Stash and equip changes are made on their own machine and sent to the host before the wake-up save.
 
-2. **Only plain values are saved** (Save/Load rule 9; Gear: stable ids only). A catch is saved as its pond-entry or junk id, its rarity, weight, weight fraction (0 to 1), trophy flag, spoiled flag and the day it was landed. **The stringer is saved as an ordered list, oldest landing first** (rule 3), so "earliest landed" survives a save and a load. A stack is saved compactly, as a strain `id`, a form (flower or concentrate) and its amount in whole milligrams (about 12 to 15 bytes), or as a food id and a count. The dresser holds one stack per strain and form, so at most 256 of them (128 strains in two forms; Strains & Unlock Chain rule 1). The compact format is what keeps the worst case inside AC-26. Gear is saved as the ids owned and the id in each Tackle Box slot.
+2. **Only plain values are saved** (Save/Load rule 9; Gear: stable ids only). A catch is saved as its pond-entry or junk id, its rarity, weight, weight fraction (0 to 1), trophy flag, spoiled flag, appraised flag (false when landed; Economy rule 10) and the day it was landed. **The stringer is saved as an ordered list, oldest landing first** (rule 3), so "earliest landed" survives a save and a load. A stack is saved compactly, as a strain `id`, a form (flower or concentrate) and its amount in whole milligrams (about 12 to 15 bytes), or as a food id and a count. The dresser holds one stack per strain and form, so at most 256 of them (128 strains in two forms; Strains & Unlock Chain rule 1). The compact format is what keeps the worst case inside AC-26. Gear is saved as the ids owned and the id in each Tackle Box slot.
 
 **The stringer**
 
@@ -69,7 +69,7 @@ Inventory & Storage covers everything a player holds and where it is kept. Each 
 
 **Home and the dock**
 
-13. **Deliveries reach home.** Deliveries & Drop Box adds delivered strains to the dresser and food and beer to the fridge with `add_home(player, kind, amount)`. At MVP the greybox shack has no dresser or fridge object (brief, MVP frame), but both stores still exist as data, and the Stash menu reads them directly.
+13. **Deliveries reach home, and the box lets catches go and come back.** Deliveries & Drop Box adds delivered strains to the dresser and food and beer to the fridge with `add_home(player, kind, amount)`, and gear to gear owned with `add_gear(player, id)`, when the player collects from the box (its rule 8), not at the overnight. A catch put in The Drop Box leaves with `remove_catch`; `return_catch(player, catch)` puts one back in a free stringer slot, and returns false and changes nothing if the stringer is full (a take-back is not a landing, so keep-the-best never bumps another catch). At MVP the greybox shack has no dresser or fridge object (brief, MVP frame), but both stores still exist as data, and the Stash menu reads them directly.
 
 14. **The dock objects at MVP.** This system answers `query` and `use` for the Tackle Box and the Cooler itself (Interaction rule 7), until Home & Dock Menus arrives at the Vertical Slice. `query` is always usable with no `text`; `use` opens Smoke & Tackle or Stash for that player. From the Vertical Slice on, Home & Dock Menus owns the screens and this system owns what they hold.
 
@@ -99,8 +99,8 @@ A forced exit closes the menu and keeps every move already made: a move is done 
 | Chill Meter & Smoking (Approved) | `take_mg(player, strain, form, mg)` | Milligrams removed; what the Cooler holds | Chill Meter decides whether a hit happens |
 | Hunger, Munchies & Drunk (Approved) | `take_food(player, food, source)`; `blackout_clear(player)`; `first_food(player)`; `top_up_home(player, food, floor)` | Food removed; the first food kind; the amount added | Hunger decides whether eating happens, and calls the blackout |
 | Day, Night & Sleep | Overnight step 1 trigger | Spoiled flag on every stringer fish, done before step 2 starts | Day, Night & Sleep owns when; this system owns which fish |
-| Deliveries & Drop Box *(not designed)* | `add_home(player, kind, amount)`; `remove_catch(player, slot)` when a catch is put in The Drop Box | The stringer's contents | Deliveries owns the box and its stand-in order screen |
-| Economy *(not designed)* | Quick Sell: `remove_catch` | Each catch's facts, for its price | Economy owns every price |
+| Deliveries & Drop Box (Designed 2026-11-23) | `add_home(player, kind, amount)` and `add_gear(player, id)` when the player collects; `remove_catch(player, slot)` when a catch is put in The Drop Box; `return_catch(player, catch)` when it is taken back | The stringer's contents | Deliveries owns the box and its stand-in order screen |
+| Economy (Approved 2026-11-23) | Quick Sell: `remove_catch`; Appraise sets a catch's appraised flag | Each catch's facts, for its price | Economy owns every price (its rules 5–10) |
 | Interaction (E) | `query` / `use` on the Tackle Box and the Cooler (MVP) | `usable` (always true), the menu opened | Interaction owns the prompt; this system answers it at MVP |
 | Home & Dock Menus *(VS, not designed)* | Menu requests | Container contents and moves | It owns the screens from the Vertical Slice on |
 | Settings & Input | `ui_*`, `menu`; forced exits (its rule 20) | A dock-menu context request (provisional, rule 15) | Settings & Input owns contexts |
@@ -285,8 +285,8 @@ The room formula is defined as:
 |---|---|---|
 | Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, Approved) | Hard | `take_mg`; what the Cooler holds; the loadout (smoking item, mask); the hit check in Formula 3 is its to pass |
 | Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`, Approved) | Hard | `take_food`; `blackout_clear`; `first_food`; `top_up_home` |
-| Deliveries & Drop Box *(not designed)* | Hard | `add_home`; `remove_catch` at The Drop Box; the stringer's contents |
-| Economy *(not designed)* | Hard | Each catch's facts (rarity, weight, weight fraction, trophy, spoiled) to price it; `remove_catch` for Quick Sell |
+| Deliveries & Drop Box (Designed 2026-11-23) | Hard | `add_home`, `add_gear`; `remove_catch` and `return_catch` at The Drop Box; the stringer's contents |
+| Economy (Approved 2026-11-23) | Hard | Each catch's facts (rarity, weight, weight fraction, trophy, spoiled, appraised) to price it; `remove_catch` for Quick Sell |
 | Shop (Jane) *(Alpha, not designed)* | Hard | `add_gear`; what is owned |
 | Home & Dock Menus *(VS, not designed)* | Hard | Every container's contents and moves |
 | Cosmetics *(Full Vision, not designed)* | Hard | The dresser as their store |
@@ -302,7 +302,7 @@ The room formula is defined as:
   1. **Settings & Input**: add a dock-menu context row that behaves as the Phone context does (`ui_*` and `menu` live, game time runs, character idle; rule 15; Open Question 2), and say whether `phone` is live there (it closes the Phone context). **AC-19, AC-20 and AC-21 cannot pass until it exists**, and the dock menus cannot be built without it.
   2. **Day, Night & Sleep**: AC-13 and its spoilage edge case (line 213) give a fish "in the Cooler" and "carried" apart from the stringer; with rule 11 the stringer is the only place a fish can be, so those cases are empty and the wording can be simplified (Open Question 4).
   3. **Save/Load**: its Interactions row (line 82) says "a world section for The Drop Box"; that section is Deliveries', not this system's, and every section here is player state (Open Question 5).
-- **Reel-in Needle** lists this system (designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Deliveries & Drop Box, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
+- **Reel-in Needle** lists this system (designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
 
 ## Visual/Audio Requirements
 
@@ -383,13 +383,13 @@ This system has no screen of its own after the Vertical Slice (Home & Dock Menus
 
 | # | Question | Who settles it | By when |
 |---|---|---|---|
-| 1 | **Sale value as the keep rank.** Formula 2 ranks spoiled-first, then rarity, trophy, weight. Should Economy's sale value (with Quick Sell for spoiled fish) replace it, so the stringer always keeps what sells best? | Economy doc, with the owner | When Economy is designed (18th) |
+| 1 | **Sale value as the keep rank.** Formula 2 ranks spoiled-first, then rarity, trophy, weight. Should Economy's sale value (with Quick Sell for spoiled fish) replace it, so the stringer always keeps what sells best? | Owner; Economy Formula 1 now gives every catch a full price (Economy Open Question 6) | Before Inventory is implemented |
 | 2 | **A dock-menu context.** Settings & Input's context table has no row for Smoke & Tackle and Stash. They need one that behaves as Phone does (`ui_*`, `menu`; game time runs; character idle), rule 15. | Settings & Input owner | Before the dock menus are built (MVP) |
 | 3 | **Real stack caps.** *`food_cap` closed 2026-11-22: Hunger, Munchies & Drunk keeps 5 (a full stack of Cheese Puffs is 125 Munchies of relief) and it is no longer provisional.* `flower_cap_mg` and `conc_cap_mg` **closed 2026-11-22: Chill Meter & Smoking sets grams per hit (flower 100 mg with the One Hitter, concentrate 80 mg with the Nectar Collector), the hit check passes at 70 and 25 hits, and both caps are no longer provisional.** The check asks Chill Meter for at most 350 mg per flower hit with the One Hitter and 100 mg per concentrate hit with the Nectar Collector (a 100 mg concentrate base). **The check bounds only the lightest loadout**: heavy gear (the Blunt Wrap or Full Leaf with the Gas Mask, ×3 grams, 6 times the One Hitter) would take a 7,000 mg flower stack in about 3 hits at the example 700 mg base. Chill Meter states the heaviest shipped loadout at 600 mg a flower hit (Full Leaf or Blunt Wrap with the Gas Mask), about 11 hits from a full 7,000 mg stack: the intended cost of heavy gear (Chill Meter & Smoking Formula 2). | Chill Meter & Smoking; Hunger, Munchies & Drunk | Closed 2026-11-22 |
 | 4 | **Day, Night & Sleep wording.** Its AC-13 and spoilage edge case name a fish "in the Cooler" and "carried" apart from the stringer; with rule 11 neither can happen. Simplify to the stringer. | Day, Night & Sleep owner | Its next revision |
 | 5 | **Save/Load's Inventory row** lists "a world section for The Drop Box"; the box is Deliveries & Drop Box's, and every Inventory section is player state. | Save/Load owner | Its next revision |
 | 6 | **Player record size.** AC-26 allows this section 8 KB in the compact stack format (worst case about 7 KB: 256 dresser stacks, 12 Cooler stacks, 18 catches, gear). At the 50 bytes per stack first assumed it would be 15 to 17 KB, so the format must stay compact. With the Fishing Log (its Open Question 4, about 22 KB) a record still exceeds Save/Load's 20 KB budget, so the overrun is the Log's and Save/Load's to settle. | Save/Load (its Open Question 4, the format decision) | Technical Setup |
-| 7 | **Co-op deliveries.** Whose dresser or fridge an order lands in when two players share a shack: proposed, the player who ordered (`add_home(player, …)`). | Deliveries & Drop Box; Multiplayer | When those docs are written |
+| 7 | ~~**Co-op deliveries.** Whose dresser or fridge an order lands in when two players share a shack.~~ **Answered 2026-11-23 (Deliveries & Drop Box rule 13):** an order arrives for the player who placed it, in their own stores (`add_home(player, …)`). | Deliveries & Drop Box; Multiplayer | Closed |
 | 8 | **Letting a fish go by hand** on the water, so a player can make room before a full stringer decides. Not at MVP. | Owner, after the first Godot playtest | First playtest |
 | 9 | **Handing items to a friend** in co-op (a snack, some weed). Related to cross-GDD review D-14 (passing a joint). | Multiplayer, with Chill Meter & Smoking | When Multiplayer is designed |
 | 10 | **Feasibility is unchecked:** `docs/engine-reference/godot/modules/` has no scripting reference (Gear Open Question 9). `NOT SOURCEABLE` for this system's engine side. | Technical director | Technical Setup |

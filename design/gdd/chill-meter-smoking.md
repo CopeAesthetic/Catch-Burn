@@ -159,7 +159,7 @@ Data flows are named in the sentence form of Formulas where they carry numbers; 
 | **Casting & Tangle** (Designed) | — | Nothing: a tangle never uses the bonus up (its rule 14) | None. A contract this system keeps by only lowering the flag on Bite Timing's report |
 | **HUD & Catch Banner** (not designed) | — | The meter, the state, the chosen kind, `smoked`, `smoke_refused`, `strain_next` changes, `yak_locked`, `bonus_raised`, `bonus_not_ready`, `bonus_lapsed` | The HUD draws them |
 | **Audio** (not designed) | — | The same events, for hit, state-change, YAK LOCKED and sober cues | Audio owns the mix |
-| **Economy** (not designed) | — | Nothing directly | Economy owns a damper on repeat Legendary prices; this system's re-arm is the other half of the YAK LOCK answer (D-11) |
+| **Economy** (Approved 2026-11-23) | — | Nothing directly | Economy owns a damper on repeat Legendary prices; this system's re-arm is the other half of the YAK LOCK answer (D-11) |
 | **Multiplayer** (Alpha, not designed) | — | The plain state (rule 17), `chill_state`, `yak_locked`, `apply_shared_hit` | Multiplayer owns who shares and how the weed is paid; provisional |
 
 ## Formulas
@@ -317,7 +317,7 @@ The yak_bonus_interval formula is defined as:
 **The hit hold and the line**
 
 - **If a hit is taken while a line is out**: both holds are up (`casting` and `smoking`). The kayak stays still until both are released. Each is released by its own owner.
-- **If a hit is taken while charging a cast, during a bite or during the needle**: it is allowed. `smoke` and `fish` are different actions. The hit's meter change applies at once. It does not change the fish already chosen at the bite. Whether a YAK LOCKED that starts mid-needle toughens that needle or only the next one is Reel-in Needle's call. Provisional recommendation: the next one, so a catch never gets harder under the player's hands.
+- **If a hit is taken while charging a cast, during a bite or during the needle**: it is allowed. `smoke` and `fish` are different actions. The hit's meter change applies at once. It does not change the fish already chosen at the bite. A YAK LOCKED that starts mid-needle does not toughen that fight, only the next one, so a catch never gets harder under the player's hands (Reel-in Needle rule 11 reads `yak_locked` once, at the hook-set).
 - **If the kayak capsizes during the hit hold**: the hold is released at once (rule 6). The hit has already happened.
 - **If "Get out" is asked for during the 1.2 s hit hold**: Interaction greys it out while any paddle hold is up (its rule 5). Its greyed-out text says "Line is out", which is wrong for a hit. This is an owed wording change (Dependencies).
 
@@ -369,7 +369,7 @@ The yak_bonus_interval formula is defined as:
 | HUD & Catch Banner *(not designed)* | Hard | The meter, the state, the chosen kind, every event in rule 3, 10, 11 and `smoke_refused` |
 | Reel-in Needle (Designed 2026-11-23) | Soft | `yak_locked(player)`, read once when a fight starts, to make the needle 1.25× faster |
 | Audio *(Vertical Slice, not designed)* | Soft | The same events, for its cues |
-| Economy *(not designed)* | Soft | Formula 5's pace, to size its damper on repeat Legendary prices (cross-GDD review D-11) |
+| Economy (Approved 2026-11-23) | Soft | Formula 5's pace, to size its damper on repeat Legendary prices (cross-GDD review D-11; Economy Formula 2) |
 | Multiplayer *(Alpha, not designed)* | Soft | The plain state (rule 17), `apply_shared_hit` (rule 16) |
 | Fish Database & Spawn Tables (Approved) | Contract | Spends the bonus flag and reads the Chill state, both through Bite Timing; neither lists the other as a dependency (Fish Database's Dependencies) |
 | Casting & Tangle (Designed) | Contract | This system never lowers the bonus except on Bite Timing's report (its rule 14) |
@@ -477,7 +477,7 @@ This system has no screen of its own. It needs the HUD and Catch Banner to show:
 | A tangle never uses the bonus | Rule 14 | `design/gdd/casting-tangle.md` | Designed |
 | `can_smoke`, Hunger's per-hit cost | Rules 7 and 8, Formula 1 | Hunger, Munchies & Drunk | Approved |
 | The catch request, the spent report | — | Bite Timing | Not written |
-| YAK LOCKED needle difficulty | Rule 11; Formula 1 (`yak_speed_mult` 1.25) | Reel-in Needle | Written 2026-11-23 (Designed, not yet reviewed) |
+| YAK LOCKED needle difficulty | Rule 11; Formula 1 (`yak_speed_mult` 1.25) | Reel-in Needle | Written 2026-11-23 (Reel-in Needle Approved 2026-11-23) |
 | D-09, D-11, D-14, D-20, C-02 | Cross-GDD findings | `design/gdd/gdd-cross-review-2026-11-17.md`; systems index constraints table | Answered here (rules 2, 6, 11, 15, 16) |
 | Sketch values | Per hit, drain, window, grams | `prototypes/catch-n-burn/config.js` | Reference |
 
@@ -558,8 +558,8 @@ Checked against the QA lens in this session: every core rule and every formula h
 | 2 | **Turn & Burn re-arms the bonus.** A load starts Sober and armed (rule 13), so quitting and reloading can beat the 161 s re-arm. Accept it (solo only, costs a load and the trip out), or save `armed` and the time since the last YAK LOCKED in a small player section. | Owner, with Save/Load | Before Alpha (Multiplayer makes saves shared) |
 | 3 | ~~**How much tougher is the needle in YAK LOCKED, and does a YAK LOCKED that starts mid-catch affect that catch?**~~ **Closed 2026-11-23 (owner, Reel-in Needle rule 11):** the needle is 1.25× faster for a fight that starts under YAK LOCKED, read once at the start; one that starts mid-fight does not touch that fight. | Reel-in Needle doc | Closed |
 | 4 | ~~**Does Hunger's cost per hit scale with `chill_gain` or `mg_taken`, or is it flat?**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk rule 8)**: it scales with `chill_gain` (0.7 Hunger or 1.0 Munchies per point), capped at 50 a hit. Original question: A flat cost would make the Dab Rig and Gas Mask (×6 chill) cheap in Hunger per point of Chill, weakening the anti-spam balance the Gear loop check counts on. | Hunger, Munchies & Drunk doc | Next design (15th) |
-| 5 | **Up to 7 YAK LOCK bonuses a day** with the defaults (Formula 5). Is the re-arm enough, or does Economy's repeat-price damper also need to bite? | Economy doc, with the owner | When Economy is written (cross-GDD review D-11) |
-| 6 | **Concentrate gives 2.5 to 3.75 times the chill per milligram of flower, and the Glass Pipe matches the One Hitter's chill per gram with a bigger hit** (Formula 2 table). Price them so the ladder still has a place for each (cross-GDD review D-02). | Economy doc | When Economy is written |
+| 5 | **Up to 7 YAK LOCK bonuses a day** with the defaults (Formula 5). Is the re-arm enough, or does Economy's repeat-price damper also need to bite? **Answered 2026-11-23:** both apply; a repeat Legendary pays ×0.6 a sale, down to ×0.4 (Economy Formula 2). | Economy doc, with the owner | Closed (playtest still checks the pace) |
+| 6 | **Concentrate gives 2.5 to 3.75 times the chill per milligram of flower, and the Glass Pipe matches the One Hitter's chill per gram with a bigger hit** (Formula 2 table). Price them so the ladder still has a place for each (cross-GDD review D-02). **Partly answered 2026-11-23:** concentrate costs ×3 flower per gram (Economy Formula 4), roughly even on chill per dollar; the smoking-item ladder stays open (Economy Open Question 3). | Economy doc | Alpha, with Jane's stock |
 | 7 | ~~**Gamepad layout.**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk rule 9)**: the D-pad is right = `strain_next`, left = `eat`. Multiplayer's emote takes a free slot when it is written. | Settings & Input owner | Done |
 | 8 | **What a friend sees of another player's high** beyond the item and smoke on their avatar (a nameplate state, the "YAK LOCKED" text over their head). | HUD & Catch Banner, Multiplayer docs | Alpha |
 | 9 | **Interaction's greyed-out "Line is out" text** during a hit hold (owed edit 4). Pick hold-specific text or none. | Interaction (E) owner | Next Interaction revision |

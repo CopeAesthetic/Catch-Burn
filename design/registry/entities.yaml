@@ -542,9 +542,9 @@ formulas:
       - green_zone
       - blue_zone
       - line_forgiveness
-    output_range: [0.33, 2.13]
+    output_range: [0.33, 2.34]
     expression: "speed_0 = stat(needle_speed, speed_base[c] * (junk ? junk_speed_mult : 1)) * (yak ? yak_speed_mult : 1); green = stat(green_zone, green_base[c]); blue = stat(blue_zone, blue_base[c]); spare = floor(stat(line_forgiveness, 0))"
-    notes: "Reel-in Needle Formula 1, fixed when the fight starts. output_range is speed_0 in sweeps/s at the starting values (junk best gear to a Lost Legend under YAK LOCKED). Per-rarity bases are the browser sketch's (speed 0.55-1.7, green 0.26-0.095, blue 0.07-0.035). Per-key Gear limits needle_speed pct_floor -0.25, green_zone/blue_zone pct_cap +0.25 keep gear worth under two rarity steps (owner decision 2026-11-23; cross-GDD review D-04)."
+    notes: "Reel-in Needle Formula 1, fixed when the fight starts. output_range is speed_0 in sweeps/s at the starting values (junk with a -25% needle to a Lost Legend under YAK LOCKED with the Baitcaster's +10%: 1.7 x 1.1 x 1.25 = 2.34; 2.13 with no gear). Per-rarity bases are the browser sketch's (speed 0.55-1.7, green 0.26-0.095, blue 0.07-0.035). Per-key Gear limits needle_speed pct_floor -0.25, green_zone/blue_zone pct_cap +0.25 keep gear worth a bit more than one rarity step and well under two (owner decision 2026-11-23; cross-GDD review D-04; wording corrected at the 2026-11-23 re-review)."
     added: 2026-11-23
     revised: ""
 
@@ -564,6 +564,94 @@ formulas:
     output_range: [2, 10]
     expression: "pulls_needed = (junk ? junk_pulls : pulls_base[c]) + (trophy ? trophy_pulls : 0); speed_n = speed_0 * min((1 + needle_ramp)^n, ramp_max_mult)"
     notes: "Reel-in Needle Formula 2. output_range is pulls_needed at the starting values (junk 2 to a trophy Legendary or any Lost Legend 10; a Lost Legend is never a trophy, Fish Database rule 7, so 12 cannot occur); pulls_base 3/4/5/6/8/10 by rarity (sketch). The trophy flag comes from the Fish Database catch result (+2 pulls, owner decision 2026-11-23). Speed rises 5% a stop, capped at 2x the starting speed."
+    added: 2026-11-23
+    revised: ""
+
+  - name: economy_full_price
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    variables:
+      - base_price
+      - area_mult
+      - weight_bonus
+      - wf
+      - trophy
+      - trophy_mult
+      - repeat_mult
+    output_range: [200, 66000]
+    expression: "full_price = round(base_price[r] * area_mult[a] * (1 + weight_bonus * wf) * (trophy ? trophy_mult : 1) * repeat_mult); junk_value = floor((junk_lo + junk_hi) / 2)"
+    notes: "Economy Formula 1, in cents: what The Drop Box pays for a fresh fish. base_price 200/500/1200/3000/8000 cents Common to Legendary (owner-approved 2026-11-23, untuned); area_mult 1.0 + 0.25 per area. Range $2.00 (Common, wf 0, first area) to $660 (trophy Legendary, top weight, eighth area). Junk pays the middle of its Fish Database value band."
+    added: 2026-11-23
+    revised: ""
+
+  - name: economy_quick_price
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    variables:
+      - quick_sell_pct
+      - base_price
+      - area_mult
+      - repeat_mult
+      - leg_repeat_decay
+      - leg_repeat_floor
+      - k
+    output_range: [100, 11000]
+    expression: "quick_price = floor(quick_sell_pct * base_price[r] * area_mult[a] * repeat_mult); repeat_mult = (r = Legendary) ? max(leg_repeat_floor, leg_repeat_decay ^ k) : 1"
+    notes: "Economy Formula 2, in cents: Quick Sell and any spoiled fish. Ignores weight and trophy, so Appraise has something to reveal (owner decision 2026-11-23). k = the seller Fishing Log sold count for the entry before this sale; the damper touches Legendaries only (D-11). Range $1.00 to $110."
+    added: 2026-11-23
+    revised: ""
+
+  - name: strain_price
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    variables:
+      - gram_price
+      - conc_mult
+      - area_mult
+      - mg
+    output_range: [500, 49500]
+    expression: "strain_price = round(gram_price[tier] * (concentrate ? conc_mult : 1) * area_mult[a] * mg / 1000)"
+    notes: "Economy Formula 4, in cents. gram_price flower 1000/1800/3500/6000 cents a gram for Reggie/Home Grown/Top Shelf/Straight Fire; orders in Inventory gram_step_mg steps. output_range is the smallest order ($5.00) to 1 g of Straight Fire concentrate in the eighth area ($495)."
+    added: 2026-11-23
+    revised: ""
+
+  - name: item_price
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    variables:
+      - rarity_price
+      - kind_mult
+      - price_override
+      - food_cents_per_point
+      - hunger
+      - munchies
+      - beer_price
+    output_range: [175, 200000]
+    expression: "item_price = price_override[item] if set, else round(rarity_price[r] * kind_mult[kind]); food_price = round(food_cents_per_point * (hunger + munchies) / 2)"
+    notes: "Economy Formula 5, in cents. rarity_price 2000/6000/15000/40000/100000; kind_mult rod 1.0, line 0.5, lure 0.3, smoking item 0.8, gas mask 1.0, cooler 1.2, stringer 1.0, kayak 2.0. output_range is gear by the table ($6 Common lure to $2,000 Legendary kayak); food from $1.75 (Sunflower Seeds) to $10, beer $2; The Unc Stick has its own price (open). Used from Alpha (Shop (Jane))."
+    added: 2026-11-23
+    revised: ""
+
+  - name: travel_price
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    variables:
+      - picture_base
+      - ticket_base
+      - area_mult
+    output_range: [25000, 275000]
+    expression: "picture_price = picture_base * area_mult[a]; ticket_price = ticket_base * area_mult[a_next]"
+    notes: "Economy Formula 6, in cents: the next pond picture on the Map and Joe area ticket. Picture $250 (first area) to $687.50; ticket $1,250 (to the second area) to $2,750. Eligibility is Pond & Area Travel."
     added: 2026-11-23
     revised: ""
 
@@ -630,6 +718,7 @@ constants:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/economy.md
     value: 0.05
     unit: share of weight range
     notes: "A catch in the top share of its range is a trophy (owner decision 2026-11-16: by weight alone)."
@@ -796,6 +885,9 @@ constants:
     source: design/gdd/save-load.md
     referenced_by:
       - design/gdd/save-load.md
+      - design/gdd/economy.md
+      - design/gdd/fishing-log-unc.md
+      - design/gdd/deliveries-drop-box.md
     value: 24
     unit: guest player records per save
     notes: "Owner decision 2026-11-17. In co-op the host's save holds one player record per guest Steam ID; past the cap, the not-present guest with the lowest last_seen_s (save play time) is removed, ties to the lower Steam ID. Range 3-64. The host's own record is never removed (Save/Load Formula 1)."
@@ -847,6 +939,7 @@ constants:
       - design/gdd/day-night-sleep.md
       - design/gdd/chill-meter-smoking.md
       - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/economy.md
     value: 1080
     unit: real seconds of running time, sunrise to midnight
     notes: "Starting value, to tune in the first Godot playtest (Day, Night & Sleep Open Question 6). Data range 720-1440; the load check refuses a value outside it. 1080 is 18 minutes, inside the brief's 15-20, and one real second is one in-game minute. clock_rate = (24 - sunrise_hour) / day_length_s. Economy, Hunger and Chill tune their per-day cadence against it and must re-check when it moves. Registered by /consistency-check 2026-11-17 (Day, Night & Sleep review item 5)."
@@ -1015,6 +1108,8 @@ constants:
     source: design/gdd/inventory-storage.md
     referenced_by:
       - design/gdd/inventory-storage.md
+      - design/gdd/economy.md
+      - design/gdd/deliveries-drop-box.md
     value: 500
     unit: mg per Stash move step
     notes: "Inventory & Storage Formula 3; safe range 100 mg up to the smaller of flower_cap_mg and conc_cap_mg. Registered at the 2026-11-22 design review (was unregistered)."
@@ -1543,5 +1638,149 @@ constants:
     value: 0.8
     unit: share of Common speed
     notes: "Junk needle speed as a share of the Common speed (sketch). Range 0.5-1.0."
+    added: 2026-11-23
+    revised: ""
+
+  - name: edge_margin
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 0.04
+    unit: share of the gauge
+    notes: "No needle zone comes closer than this to either end of the gauge (sketch 0.04). Range 0-0.1. Reel-in Needle Formula 3."
+    added: 2026-11-23
+    revised: ""
+
+  - name: zone_gap
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 0.02
+    unit: share of the gauge
+    notes: "The least space between the green and blue zones (sketch 0.02). Range 0-0.1. Reel-in Needle Formula 3."
+    added: 2026-11-23
+    revised: ""
+
+  - name: quick_sell_pct
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 0.5
+    unit: share of base price
+    notes: "Jimmy instant offer and the price of any spoiled fish, as a share of the rarity base price (owner decision 2026-11-23). Range 0.1-0.9. Economy Formula 2."
+    added: 2026-11-23
+    revised: ""
+
+  - name: weight_bonus
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 0.5
+    unit: multiplier
+    notes: "The most a top-weight fish adds to its full price (+50%). Range 0-2.0. Economy Formula 1."
+    added: 2026-11-23
+    revised: ""
+
+  - name: trophy_mult
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 2.0
+    unit: multiplier
+    notes: "Full-price multiplier for a trophy fish. Range 1.0-5.0. Economy Formula 1."
+    added: 2026-11-23
+    revised: ""
+
+  - name: leg_repeat_decay
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 0.6
+    unit: multiplier per repeat sale
+    notes: "Each earlier sale of the same Legendary entry by the same player multiplies its price by this (owner decision 2026-11-23; cross-GDD review D-11). Range 0.3-1.0. Economy Formula 2."
+    added: 2026-11-23
+    revised: ""
+
+  - name: leg_repeat_floor
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 0.4
+    unit: multiplier
+    notes: "The lowest a repeat Legendary price falls to (about an Epic). Range 0.1-1.0. Economy Formula 2."
+    added: 2026-11-23
+    revised: ""
+
+  - name: conc_mult
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 3.0
+    unit: multiple of flower price per gram
+    notes: "Concentrate price per gram against flower; roughly matches chill per dollar (Chill Meter & Smoking OQ6). Range 1.0-6.0. Economy Formula 4."
+    added: 2026-11-23
+    revised: ""
+
+  - name: food_cents_per_point
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 10
+    unit: cents per point
+    notes: "Food price per point of the average of its Hunger and Munchies amounts (answers Hunger, Munchies & Drunk OQ3). Range 1-100. Economy Formula 5."
+    added: 2026-11-23
+    revised: ""
+
+  - name: beer_price
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 200
+    unit: cents
+    notes: "A beer. Range 50-2000. Economy Formula 5."
+    added: 2026-11-23
+    revised: ""
+
+  - name: picture_base
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 25000
+    unit: cents
+    notes: "Next pond picture on the Map in the first area. Range 1000-1000000. Economy Formula 6."
+    added: 2026-11-23
+    revised: ""
+
+  - name: ticket_base
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+    value: 100000
+    unit: cents
+    notes: "Joe area ticket before the destination area_mult. Range 1000-10000000. Economy Formula 6."
+    added: 2026-11-23
+    revised: ""
+
+  - name: cash_max
+    status: active
+    source: design/gdd/economy.md
+    referenced_by:
+      - design/gdd/economy.md
+      - design/gdd/deliveries-drop-box.md
+    value: 99999999
+    unit: cents
+    notes: "The most a wallet can hold ($999,999.99). One wallet per player, whole cents, never below 0 (Economy rule 1)."
     added: 2026-11-23
     revised: ""

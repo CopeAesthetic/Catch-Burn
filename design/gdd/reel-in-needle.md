@@ -1,6 +1,6 @@
 # Reel-in Needle
 
-> **Status**: Designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); awaiting re-review
+> **Status**: Designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); re-review 2026-11-23 NEEDS REVISION (1 blocking and 9 recommended, all revised the same day); second re-review 2026-11-23 **APPROVED** (lean, 0 blocking, 6 recommended items open; log: `design/gdd/reviews/reel-in-needle-review-log.md`)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
 > **Last Updated**: 2026-11-23
@@ -9,13 +9,13 @@
 
 ## Summary
 
-Reel-in Needle is the fight after the hook-set: a needle sweeps a gauge and each press of `fish` stops it, with blue +3 pulls, green +1 and a miss −1, until the fish is landed or falls below 0 and escapes. Rarity sets the speed, the zone widths and the pulls needed; gear loosens the fight by just under two rarity steps at most, and YAK LOCKED makes it 1.25× faster. It is where the loop's skill lives and the concept's Mastery goal (a Legendary on a faster needle), while a lost fish costs one cast and nothing else (Pillar 2).
+Reel-in Needle is the fight after the hook-set: a needle sweeps a gauge and each press of `fish` stops it, with blue +3 pulls, green +1 and a miss −1, until the fish is landed or falls below 0 and escapes. Rarity sets the speed, the zone widths and the pulls needed; gear loosens the speed and the zones by a bit more than one rarity step at most (and adds spare misses), and YAK LOCKED makes it 1.25× faster. It is where the loop's skill lives and the concept's Mastery goal (a Legendary on a faster needle), while a lost fish costs one cast and nothing else (Pillar 2).
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Bite Timing; Fish Database & Spawn Tables; Gear & Item Database; Settings & Input` (soft: Chill Meter & Smoking; Day, Night & Sleep)
 
 ## Overview
 
-Reel-in Needle is the fight: the third beat of every catch, after the cast and the bite. Once Bite Timing reports the hook set (`fish_hooked`), a needle sweeps back and forth across a gauge with a green zone and a smaller blue zone on it, and each press of `fish` stops it. Stopping on blue pulls the fish 3 closer, green 1, anything else lets it pull 1 away; reach the pulls the fish needs and it is landed, fall below 0 and it escapes. After each stop the zones move and the needle gets a little faster. The fish's rarity, set by the Fish Database at the bite, decides how fast the needle runs, how wide the zones are and how many pulls it takes; the player's gear (rod, line) loosens all three, and YAK LOCKED tightens them. When the fight ends, this system announces the landing to the Fishing Log and the stringer and tells Bite Timing how the catch ended.
+Reel-in Needle is the fight: the third beat of every catch, after the cast and the bite. Once Bite Timing reports the hook set (`fish_hooked`), a needle sweeps back and forth across a gauge with a green zone and a smaller blue zone on it, and each press of `fish` stops it. Stopping on blue pulls the fish 3 closer, green 1, anything else lets it pull 1 away; reach the pulls the fish needs and it is landed, fall below 0 and it escapes. After each stop the zones move and the needle gets a little faster. The fish's rarity, set by the Fish Database at the bite, decides how fast the needle runs, how wide the zones are and how many pulls it takes; the player's gear (rod, line) loosens the speed and the zones and can add spare misses (it never changes the pulls needed, rule 13), and YAK LOCKED makes the needle faster. When the fight ends, this system announces the landing to the Fishing Log and the stringer and tells Bite Timing how the catch ended.
 
 It is where the loop's skill lives (systems index: "the owner played it in the sketch and said it felt great") and the game's one real test of hands: the hook-set checks that you are watching, the needle checks that you can time it. It serves the concept's Mastery goal, landing a Legendary on a faster needle, while keeping Pillar 2: a lost fish costs one cast and nothing else, a miss is a step back rather than a fail state, and the player always has at least one miss to spare. Without it there would be no fight at all, no reason for rarer fish to feel rarer in the hand, and nothing for rods and lines to improve.
 
@@ -40,7 +40,7 @@ Four owner decisions were made on 2026-11-23 and are marked in the rules: junk p
 
    Nothing that happens during the fight changes these: not a hit, not YAK LOCKED starting or ending, not the sun, not a change of gear (gear cannot be changed mid-fight anyway).
 3. **The needle sweeps on game time.** The gauge runs from 0 (left) to 1 (right). The needle moves at its current speed in sweeps per second (one sweep is end to end) and bounces off each end. It stops while `game_time_paused` is true (Settings & Input rule 17, the solo pause; Settings' edge case allows opening Settings mid-fight, with no penalty) and resumes from the same place and direction. In co-op, game time never pauses.
-4. **The zones.** The gauge carries one green zone and one smaller blue zone, each a share of the gauge's width (Formula 1). They never overlap, and a gap of at least `zone_gap` separates them. Where they sit is drawn from the session's **needle dice**, a random stream of its own, separate from Bite Timing's wait dice and the Fish Database's catch dice (a test passes a fixed seed); Formula 3 defines the draw. They are placed at the start and again after every stop.
+4. **The zones.** The gauge carries one green zone and one smaller blue zone, each a share of the gauge's width (Formula 1). They never overlap, and a gap of at least `zone_gap` separates them. Where they sit is drawn from the player's own **needle dice**, a random stream per player, separate from Bite Timing's wait dice and the Fish Database's catch dice (a test passes a fixed seed for each); Formula 3 defines the draw. They are placed when the fight starts and again each time the pause after a stop ends (rule 6); a deciding stop ends the fight and places nothing. One player's fight never changes where another's zones sit.
 
 **Stopping the needle**
 
@@ -60,25 +60,26 @@ Four owner decisions were made on 2026-11-23 and are marked in the rules: junk p
 **Ending the fight**
 
 8. **Landed.** In the step of the stop that reaches the pulls needed, this system emits, in this order:
-   1. `fish_landed(player, catch_result)`: Fishing Log & Unc logs it (its rule 3; it ignores junk) and Inventory & Storage puts it on the stringer (its rule 3; a Lost Legend never goes on it);
-   2. `catch_resolved(player, landed)` to Bite Timing, which ends the catch, lowers `catch_in_progress` and sends any landed-only bonus report (Bite Timing rules 10 and 11).
+   1. `needle_stop(player, result, pulls, pulls_needed)` for the deciding stop (rule 5), for the HUD and Audio;
+   2. `fish_landed(player, catch_result)`: Fishing Log & Unc logs it (its rule 3; it ignores junk) and Inventory & Storage puts it on the stringer (its rule 3; a Lost Legend never goes on it);
+   3. `catch_resolved(player, landed)` to Bite Timing, which ends the catch, lowers `catch_in_progress` and sends any landed-only bonus report (Bite Timing rules 10 and 11).
 
    The landing is announced before the catch ends, so every system that hears `fish_landed` has the catch before Bite Timing reports a bonus flag as spent.
-9. **Lost.** In the step of the stop that takes pulls below 0, this system emits `fish_escaped(player)` for the HUD and Audio ("It got away."), then `catch_resolved(player, lost)` to Bite Timing. Nothing else is lost: no gear, no bait, no money (Pillar 2). A bonus flag on the catch stays raised for the next bite (Bite Timing rule 11).
+9. **Lost.** In the step of the stop that takes pulls below 0, this system emits `needle_stop` for that stop, then `fish_escaped(player)` for the HUD and Audio ("It got away."), then `catch_resolved(player, lost)` to Bite Timing. Nothing else is lost: no gear, no bait, no money (Pillar 2). A bonus flag on the catch stays raised for the next bite (Bite Timing rule 11).
 10. **Cancelled.** `catch_cancelled(player)` from Bite Timing (sent when `line_lost` ends a Hooked catch: a capsize, the midnight drift-off or blackout, a scene load; Bite Timing rule 12) closes the gauge at once, in any state. Nothing is emitted: no `fish_landed`, no `fish_escaped`, no `catch_resolved` (Bite Timing has already ended the catch).
 
 **Modifiers**
 
 11. **YAK LOCKED makes the needle faster** (owner decision 2026-11-23; answers Chill Meter & Smoking Open Question 3). If `yak_locked(player)` is true when the fight starts, the starting speed is multiplied by `yak_speed_mult` (1.25) for the whole fight (Formula 1). A YAK LOCKED that starts after the hook-set does not touch this fight, and one that ends mid-fight does not ease it. Zones and pulls are unchanged. YAK LOCKED's blur falls on the world only, and the gauge stays crisp (art bible, Vibrance rule 1), so on the needle the speed is all of "tougher". No other Chill state touches the needle.
 12. **Junk plays a short, easy fight** (owner decision 2026-11-23; the sketch's). Junk uses the Common zones and `junk_pulls` (2) pulls needed, at `junk_speed_mult` (0.8) of the Common speed. Gear and YAK LOCKED apply to it as to a fish. Junk has no trophy flag. A landed junk catch is announced with `fish_landed` like a fish.
-13. **Gear loosens the fight through four stat keys only** (Gear & Item Database's stat table): `needle_speed` (slower is easier), `green_zone` and `blue_zone` (wider is easier), and `line_forgiveness` (spare misses). Gear never changes the pulls needed, `pulls_start` or the scoring. Each key's per-key limits are in Formula 1 (cross-GDD review D-04).
+13. **Gear loosens the fight through four stat keys only** (Gear & Item Database's stat table): `needle_speed` (slower is easier), `green_zone` and `blue_zone` (wider is easier), and `line_forgiveness` (spare misses). Gear never changes the pulls needed, `pulls_start` or the scoring. Each key's per-key limits are in Formula 1 (cross-GDD review D-04). **This steps away from the brief and the concept**, which say gear modifies "all of" speed, zones and pulls required: the owner chose on 2026-11-23 (re-review) that spare misses (`line_forgiveness`, already in Gear) take the place of cheaper pulls, so a fish's pulls needed depend on the fish alone.
 
 **Limits**
 
 14. **What this system does not do.** It never changes what was caught, its rarity, weight or trophy flag, and never decides when a bite happens. It reads no Chill state other than `yak_locked`, nothing from Hunger, Munchies & Drunk, money or the time of day, and difficulty does not rise between ponds or areas at the MVP (Open Questions). It does not own `catch_in_progress`: Bite Timing raises it at FISH ON and lowers it when the catch ends (Day, Night & Sleep rule 6). There is no line tension, no stamina and no reeling-in by holding (Anti-pillar: not a simulation).
 15. **What the player sees.** The needle shows the fish's rarity by feel: a Legendary is visibly faster with smaller zones. That is intended (the brief: "rarer fish = faster needle") and Bite Timing accepts the consequence that a player can let a bonus fish go to reroll it (Bite Timing Edge Cases).
 16. **One fight per player.** A `fish_hooked` for a player who already has a fight is ignored and a debug build logs it; the same for `catch_cancelled` with no fight. This system never moves state on a stale message.
-17. **Co-op** (provisional until Multiplayer is designed). Each player has their own fight, gauge, dice draws and outcome. The host runs every fight and places every zone; how a guest's stop is timed against network delay is Multiplayer's to settle (Bite Timing Open Question 2 asks the same of the hook-set).
+17. **Co-op** (provisional until Multiplayer is designed). Each player has their own fight, gauge, needle-dice stream and outcome. The host runs every fight and places every zone; how a guest's stop is timed against network delay is Multiplayer's to settle (Bite Timing Open Question 2 asks the same of the hook-set).
 
 ### States and Transitions
 
@@ -148,11 +149,11 @@ The fight_setup formula is defined as:
 | `green_zone`, `blue_zone` percent | float | per-key clamp −0.5 to **+0.25** | Gear data | **Per-key cap +0.25** (owner decision 2026-11-23; Gear's global cap is +1.0): gear widens a zone by at most a quarter |
 | `line_forgiveness` flat | int | 0 to `flat_max` | Gear data | Spare misses. Base 0: with no gear, the first miss costs a pull |
 | flat_max (`line_forgiveness`) | int | 1–4 (start **+2**) | Gear data | Gear's ceiling on summed `line_forgiveness` (its data rule 10). This doc adopts +2 (owner decision 2026-11-23; closes Gear Open Question 13's second half) |
-| speed_0 | float (sweeps/s) | 0.33–2.13 at the starts | calculated | Starting speed of this fight |
+| speed_0 | float (sweeps/s) | 0.33–2.34 at the starts | calculated | Starting speed of this fight. The top is a Lost Legend under YAK LOCKED with the Baitcaster (1.7 × 1.1 × 1.25) |
 | green, blue | float (share of gauge) | green 0.048–0.325, blue 0.018–0.088 at the starts | calculated | This fight's zone widths; they do not change during the fight (only their place does) |
 | spare | int | 0–2 at the starts | calculated | Misses the line absorbs this fight (rule 5) |
 
-**Output Range:** at the starting values, `speed_0` runs from 0.33 (junk, best gear: 0.44 × 0.75) to 2.13 sweeps/s (Lost Legend under YAK LOCKED, no gear: 1.7 × 1.25). With no gear and no YAK LOCKED: 0.44 (junk) to 1.7 (Lost Legend). Zones are never below half their base (Gear's global floor) and never above 1.25× it. `spare` is 0 with no gear and at most 2.
+**Output Range:** at the starting values, `speed_0` runs from 0.33 (junk, a −25% needle: 0.44 × 0.75) to 2.34 sweeps/s (Lost Legend under YAK LOCKED with the Baitcaster: 1.7 × 1.1 × 1.25; 2.13 with no gear). With no gear and no YAK LOCKED: 0.44 (junk) to 1.7 (Lost Legend). A hypothetical +100% `needle_speed` item would give 4.25 under YAK LOCKED; none is planned. At the time of writing the Baitcaster is the only item with a `needle_speed` number, so the "best gear" columns below are the per-key limits, not a shipped loadout. Zones are never below half their base (Gear's global floor) and never above 1.25× it. `spare` is 0 with no gear and at most 2.
 
 **How hard each fight is.** What the player has to hit is a *time window*: a zone's width divided by the needle's speed, the time the needle spends inside it on one pass. At the starting values:
 
@@ -166,17 +167,31 @@ The fight_setup formula is defined as:
 | Legendary | 8 | 0.079 s | 0.13 s | 0.028 s | 0.046 s | 0.063 s |
 | Lost Legend | 10 | 0.056 s | 0.093 s | 0.021 s | 0.034 s | 0.045 s |
 
-Rarity spreads the green window about 6× from Common to Legendary (8.4× to the Lost Legend). Best gear widens it by at most 1.25 ÷ 0.75 ≈ 1.67×, so **gear is worth just under two rarity steps**: a fully geared Legendary (0.13 s) is still harder than a Rare with no gear (0.18 s), and a fully geared Rare (0.30 s) is still harder than a Common with no gear (0.47 s). The data check holds this for any data that loads (AC-17). YAK LOCKED narrows every window by 20%, a little less than one rarity step.
+Rarity spreads the green window about 6× from Common to Legendary (8.4× to the Lost Legend); one rarity step is a factor of 1.4 to 1.7 (Common to Uncommon 1.69, Epic to Legendary 1.47). Best gear widens a window by at most 1.25 ÷ 0.75 ≈ 1.67×, so **gear is worth a bit more than one rarity step and well under two**: a fully geared Legendary (0.13 s) is a little easier than an ungeared Epic (0.12 s) but still harder than an ungeared Rare (0.18 s), and a fully geared Rare (0.30 s) is a little easier than an ungeared Uncommon (0.28 s) but still harder than an ungeared Common (0.47 s). The data check holds the "under two steps" bound for any data that loads (AC-17). YAK LOCKED narrows every window by 20%, a little less than one rarity step.
+
+**What the player actually gets.** Swept scoring (Formula 4) adds 1/60 s (16.7 ms) to every window, which the table above leaves out. The effective windows, in seconds:
+
+| Class | Green, no gear | Green, best gear | Blue, no gear | Blue, best gear |
+|---|---|---|---|---|
+| Junk | 0.61 | 1.00 | 0.18 | 0.28 |
+| Common | 0.49 | 0.80 | 0.14 | 0.23 |
+| Uncommon | 0.30 | 0.48 | 0.097 | 0.15 |
+| Rare | 0.20 | 0.31 | 0.069 | 0.10 |
+| Epic | 0.13 | 0.21 | 0.054 | 0.079 |
+| Legendary | 0.096 | 0.15 | 0.044 | 0.063 |
+| Lost Legend | 0.073 | 0.11 | 0.037 | 0.051 |
+
+The extra 16.7 ms helps a hard fight most (a Lost Legend's blue grows by 80%, a Common's green by 4%), so the effective spread is narrower than the raw one: Common to Legendary about 5×, not 6×. YAK LOCKED shrinks the raw window by 20% but the effective one by less (a Legendary's green goes from 0.096 s to about 0.080 s, 17%). Playtest question 1 and Open Question 6 use the effective figures.
 
 **Examples:**
 - Common, no gear, no YAK: speed 0.55, green 0.26, blue 0.07, spare 0.
-- Legendary with the Baitcaster (`needle_speed` −10%, Gear AC-21): speed 1.45 × 0.9 = 1.305; green 0.115; green window 0.088 s.
+- Legendary with the Baitcaster (`needle_speed` +10%, a faster needle for further casts, Gear AC-21; settled at the re-review of 2026-11-23): speed 1.45 × 1.1 = 1.595; green 0.115; raw green window 0.072 s.
 - Common with the Graphite Pro Rod (`green_zone` +20%, Gear AC-22): green 0.26 × 1.2 = 0.312.
 - Items summing `needle_speed` −40%: clamped to −25%; Epic speed 1.2 × 0.75 = 0.9.
 - Junk under YAK LOCKED: 0.55 × 0.8 × 1.25 = 0.55.
 - Lines summing `line_forgiveness` +3: held at `flat_max` 2; spare 2.
 
-**Boundaries checked:** with Gear's global band (speed to half, zones to double) best gear widened the window 4×, and a geared Legendary (0.32 s) was easier than a no-gear Uncommon (0.28 s), which is cross-GDD review D-04; the per-key limits remove that. A zone cannot reach 0 (Gear never takes a stat below half its base). Speed cannot reach 0 for the same reason, and the slowest legal needle (0.2 × 0.75 = 0.15 sweeps/s, 6.7 s a sweep) is slow but works. `yak_speed_mult` 1.0 makes YAK LOCKED do nothing to the needle (legal for tests). Both per-key limits are owed edits to Gear's data (Dependencies).
+**Boundaries checked:** with Gear's global band (speed to half, zones to double) best gear widened the window 4×, and a geared Legendary (0.32 s) was easier than a no-gear Uncommon (0.28 s), which is cross-GDD review D-04; the per-key limits remove that. A zone cannot reach 0 (Gear never takes a stat below half its base). Speed cannot reach 0 for the same reason, and the slowest legal needle (0.2 × 0.75 = 0.15 sweeps/s, 6.7 s a sweep) is slow but works. `yak_speed_mult` 1.0 makes YAK LOCKED do nothing to the needle (legal for tests). Both per-key limits were made in Gear's data (Dependencies).
 
 ### Formula 2: Pulls needed and the speed-up
 
@@ -200,7 +215,7 @@ The pulls formula is defined as:
 | pulls_needed | int | 2–10 at the starts | calculated | Pulls at which the fish is landed |
 | speed_n | float (sweeps/s) | `speed_0` to 2 × `speed_0` | calculated | Speed after `n` stops |
 
-**Output Range:** `pulls_needed` is 2 (junk) to 10 (a trophy Legendary, or any Lost Legend) at the starting values; a Lost Legend is never a trophy, so 12 cannot occur. `speed_n` rises 5% a stop and reaches the 2× cap after 15 stops; a Legendary landed on clean greens takes 7 stops and ends at 1.41×, a Lost Legend at 9 stops and 1.55×. The cap is reached only in long see-saw fights (green, miss, green), and there it keeps the needle readable instead of letting it blur. With `needle_ramp` 0 the speed never changes.
+**Output Range:** `pulls_needed` is 2 (junk) to 10 (a trophy Legendary, or any Lost Legend) at the starting values; a Lost Legend is never a trophy, so 12 cannot occur. `speed_n` rises 5% a stop and reaches the 2× cap after 15 stops; a Legendary landed on clean greens takes 7 stops and ends at 1.34× (the deciding stop is never followed by a ramp, so 6 ramps, 1.05⁶), a Lost Legend at 9 stops and 1.48× (1.05⁸). The cap is reached only in long see-saw fights (green, miss, green), and there it keeps the needle readable instead of letting it blur. With `needle_ramp` 0 the speed never changes.
 
 **Examples:**
 - A Rare, no trophy: 5 pulls needed. From 1: blue (4), green (5): landed in 2 stops.
@@ -211,7 +226,7 @@ The pulls formula is defined as:
 
 ### Formula 3: Where the zones sit
 
-Drawn at the start and after every stop, from the needle dice (rule 4).
+Drawn when the fight starts and each time the pause after a stop ends, from the player's own needle dice (rule 4).
 
 The zone_place formula is defined as:
 
@@ -256,11 +271,11 @@ The stop_score formula is defined as:
 
 **Output Range:** one of `blue`, `green`, `held`, `miss`. The needle is drawn stopped where it scored: on a blue or green, at the point of that zone inside `S` nearest to where the needle is now; on a miss, where it is now. **The drawn point is the needle's position from then on** (first design review, 2026-11-23): the needle's position is set to it, it keeps the direction it had at the end of the step, and it moves on from it when the pause ends, so the next stop's `S` is measured from that point and the needle never jumps. On a miss the drawn point is the position it already has.
 
-**Why swept, and what it costs** (owner decision 2026-11-23): scoring only where the needle sits at the step would let a fast needle jump over a zone between two steps (a Lost Legend under YAK LOCKED at the 2× cap moves 0.071 of the gauge a step, twice the 0.035 blue), so some zones could never be hit. Scoring everything the needle passed over makes every zone hittable at any speed and gives the same result at any frame rate, because the step is fixed. It is generous on purpose (Pillar 2): it widens each zone by one step of travel, from 0.009 of the gauge (a Common at the start) to 0.024 (a Legendary at the start), and up to 0.071 at the very top. Measured in time, that is the same for every needle: one step of travel at speed `v` is `v × step`, which the needle crosses in exactly one step, so **every time window gains 1/60 s (16.7 ms)**, whatever the speed. A faster needle therefore never becomes easier than a slower one, and YAK LOCKED stays harder. The windows table in Formula 1 leaves this 16.7 ms out.
+**Why swept, and what it costs** (owner decision 2026-11-23): scoring only where the needle sits at the step would let a fast needle jump over a zone between two steps (a Lost Legend under YAK LOCKED at the 2× cap moves 0.071 of the gauge a step, twice the 0.035 blue; 0.078 with the Baitcaster), so some zones could never be hit. Scoring everything the needle passed over makes every zone hittable at any speed and gives the same result at any frame rate, because the step is fixed. It is generous on purpose (Pillar 2): it widens each zone by one step of travel, from 0.009 of the gauge (a Common at the start) to 0.024 (a Legendary at the start), and up to 0.071 at the very top. Measured in time, that is the same for every needle: one step of travel at speed `v` is `v × step`, which the needle crosses in exactly one step, so **every time window gains 1/60 s (16.7 ms)**, whatever the speed. A faster needle therefore never becomes easier than a slower one, and YAK LOCKED stays harder. The raw windows table in Formula 1 leaves this 16.7 ms out; its effective-windows table puts it back.
 
 **Example:** a Legendary at speed 1.45 sweeps/s moves 0.0242 a step. It is at 0.500 at the end of one step and 0.524 at the end of the next, when `fish` is pressed; blue covers 0.52–0.56, so `S` (0.500–0.524) touches it: **blue**, +3, and the needle is drawn at 0.524 (already inside). Had blue covered 0.525–0.565, `S` would miss it by 0.001, and the stop scores green if green is touched, else `held` or `miss`.
 
-**Feedback loops:** one, mild and intended: easier needles (gear) land more fish, which earns money, which buys more gear. It is bounded: the per-key limits cap gear at just under two rarity steps, gear never changes the pulls needed, and nothing here feeds back into what bites.
+**Feedback loops:** one, mild and intended: easier needles (gear) land more fish, which earns money, which buys more gear. It is bounded: the per-key limits cap gear at a bit more than one rarity step, gear never changes the pulls needed, and nothing here feeds back into what bites.
 
 ## Edge Cases
 
@@ -273,7 +288,8 @@ The stop_score formula is defined as:
 - **If a `fish` press arrives in the step the pause ends**: it counts. The pause is checked first, the needle moves on from where it stopped, and the stop is scored against what it passed over since (Formula 4).
 - **If `catch_cancelled` and a `fish` press arrive in the same step**: the cancel is handled first. No stop is scored and nothing is emitted.
 - **If the deciding stop and `catch_cancelled` arrive in the same step**: the cancel comes from a `line_lost` that Bite Timing has already handled, so the catch is over and the stop is not scored. Nothing is emitted. One step later, the stop would already have ended the fight (rule 6) and the cancel would find no fight (rule 16).
-- **If two players stop in the same step** (co-op): each is scored on its own, in player order. Zone draws after their stops come from the shared needle dice in the same order, so a fixed seed gives the same result every time.
+- **If two players stop in the same step** (co-op): each is scored on its own, in player order. Each player's zones come from that player's own needle dice (rule 4), so the order of the two stops changes nothing and a fixed seed per player gives the same result every time.
+- **If a new zone is placed where the stationary needle already sits** (the pause ended, the zones were drawn, the needle is drawn at its stop point): allowed. The next press in the first step after the pause scores it, because the stop is scored on what the needle passed over in that step (Formula 4). The player gets a free hit only by pressing in that one step, so it is a gift of luck, not a tactic.
 
 **Timing and pauses**
 
@@ -286,7 +302,7 @@ The stop_score formula is defined as:
 **Midnight and lost lines**
 
 - **If midnight comes during a fight**: the catch is in progress (Bite Timing raised `catch_in_progress` at FISH ON), so the clock holds for up to `midnight_grace_s` (20 s, Day, Night & Sleep rule 6). A fight that ends inside the grace ends normally.
-- **If the grace runs out mid-fight**: the drift-off moves the player, Casting sends `line_lost`, Bite Timing ends the catch as `line_lost`, and this system gets `catch_cancelled` (rule 10). The fish is not caught and no bonus flag is spent. Typical fights end well inside 20 s (a Legendary on clean greens is 7 stops, about 6 to 8 s); a long see-saw fight on a Lost Legend can run past it.
+- **If the grace runs out mid-fight**: the drift-off moves the player, Casting sends `line_lost`, Bite Timing ends the catch as `line_lost`, and this system gets `catch_cancelled` (rule 10). The fish is not caught and no bonus flag is spent. A Legendary on clean greens is 7 stops, about 6 to 8 s, well inside 20 s. At a 70% hit rate it is about 17 stops and about 19 s (Game Feel), so a middling player's Legendary or Lost Legend fight can run into the cut-off, and a long see-saw fight can run past it; playtest question 5 asks whether 20 s is enough.
 - **If the kayak capsizes or a scene loads mid-fight**: the same, through `line_lost` and `catch_cancelled`.
 
 **Catch results**
@@ -349,7 +365,7 @@ Day, Night & Sleep: the midnight grace reaches this system only as `catch_cancel
 
 ### Edits owed to Approved GDDs (bidirectional check)
 
-**All eight made 2026-11-23** (owner request, the same session). They were applied to Approved GDDs after those GDDs' approvals and have not been re-reviewed. The Baitcaster question in item 1 was not settled; it is Open Question 5. The list below is kept as the record.
+**All ten made 2026-11-23** (owner request; items 9 and 10 at the re-review, the same day). They were applied to Approved GDDs after those GDDs' approvals and have not been re-reviewed. The Baitcaster question in item 1 was settled at the re-review (item 9, Open Question 5 closed). The list below is kept as the record.
 
 1. **Gear & Item Database.** Add the per-key percent limits: `needle_speed` pct_floor −0.25, `green_zone` pct_cap +0.25, `blue_zone` pct_cap +0.25 (owner decision 2026-11-23; Formula 1). Close Open Question 13: `line_forgiveness` `flat_max` +2 is adopted. In Cross-References, the Needle's base values are now written. Flag to the owner: Gear's costs check calls the Baitcaster's "slower needle" a trade-off, but its stat table says a slower needle is easier and AC-21 gives the Baitcaster −10%, so as written the Baitcaster has no downside on the needle.
 2. **Chill Meter & Smoking.** Close Open Question 3: YAK LOCKED makes the needle 1.25× faster, read once when the fight starts, so only fights that start under YAK LOCKED are harder (rule 11). The Reel-in Needle rows lose "not designed" and "provisional"; the "YAK LOCKED needle difficulty" cross-reference row is now written.
@@ -359,6 +375,8 @@ Day, Night & Sleep: the midnight grace reaches this system only as `catch_cancel
 6. **Fish Database & Spawn Tables.** The "Needle difficulty by rarity" cross-reference row is now written; the trophy flag adds `trophy_pulls`.
 7. **Day, Night & Sleep.** Its interface rows list Reel-in Needle as raising `catch_in_progress`. Bite Timing raises it at FISH ON and lowers it when the catch ends, so the Needle never touches it; reword those rows.
 8. **Systems index.** Row 10 gains Chill Meter & Smoking (soft, `yak_locked`). Cross-GDD review D-04 is answered by the per-key limits; D-16 stays open (Open Questions).
+9. **Gear & Item Database** (re-review, owner decision 2026-11-23). The Baitcaster's `needle_speed` becomes **+10%** (a faster needle, the price of further casts): the costs check now reads "further casts, faster needle", AC-21 and AC-33 say "10% higher", and the stale example of three needle items summing −75% now clamps at −25% (the per-key floor), not −50%. The source list `design/catch-n-burn/content-areas-fish-strains.md` (Baitcaster: "needle speed −10%") is the owner's original and was not edited; it now disagrees with Gear and should be corrected by the owner.
+10. **Casting & Tangle.** The Reel-in Needle row in its interactions table read "not designed"; it now reads "Designed 2026-11-23".
 
 Lost Legends, HUD & Catch Banner, Audio and Multiplayer must list this system, with the interfaces above, when they are written.
 
@@ -395,17 +413,18 @@ The art-director lens was applied using the art bible (`design/art/art-bible.md`
 
 - **A stop is felt at once.** The needle is drawn stopped no more than 3 frames (50 ms) after the press at 60 fps, which is Settings & Input's budget for the whole chain. The stop's sound starts in the same frame. A press is read as an event, so none is lost at 30 fps (Settings & Input).
 - **What you see is what is scored.** The needle is drawn where the game has it each step, and a scoring stop is drawn inside its zone (Formula 4). The player never sees the needle in green and gets a miss.
-- **The rarity is felt in the hand.** A Common is slow and roomy and lands in 2 or 3 stops, about 3 to 5 s. A Legendary is fast and tight and takes about 7 stops, 6 to 10 s. The difference should be obvious from the first sweep.
+- **The rarity is felt in the hand.** A Common is slow and roomy and lands in 1 or 2 stops on clean play (a blue lands it in one, two greens do too), a few seconds. A Legendary is fast and tight: on all-green play it takes 7 stops, 6 to 10 s; at a 70% hit rate about 17 stops and about 19 s (an estimate: pulls drift up 0.4 a stop, about 1.1 s a stop, before the ramp, to be checked in the Godot prototype). The difference should be obvious from the first sweep.
 - **The 0.4 s pause after a stop is a breath, not a wait.** It lets the player see where they stopped and read the result before the zones move.
 - **A lost fish costs one cast cycle** (about 10 to 20 s with the cast, wait and fight) and nothing else.
 - **Weight comes from the sound, the segments and FISH ON's colour, never the camera** (Player Controller owns the camera).
 
 **Playtest questions** (these go to the owner at the Godot prototype)
 
-1. Is a Legendary's green window (0.079 s with no gear) hard in a good way, or too tight for a chill game?
+1. Is a Legendary's green window (0.079 s raw, 0.096 s effective with swept scoring, no gear) hard in a good way, or too tight for a chill game?
 2. Under YAK LOCKED, is 60 s of a 1.25× needle funny or a slog (Chill Meter & Smoking Open Question 1)?
 3. Does the 5% per-stop speed-up read as the fish fighting harder, or as noise?
 4. Do players go for blue, or play safe on green? Should blue be worth more or less?
+5. How long does a Legendary fight take for a typical player, and does the 20 s midnight grace cover it (the estimate is about 19 s at a 70% hit rate)?
 
 ## UI Requirements
 
@@ -431,7 +450,7 @@ This system publishes what the HUD needs and draws nothing itself. HUD & Catch B
 
 | Source | Section | What this doc takes from it | Where used |
 |---|---|---|---|
-| Game brief (`design/game-brief.md`) | The Pond: reel-in mini-game | Green +1, blue +3 and smaller, miss −1, below 0 escapes; rarer is faster, smaller, more pulls; gear modifies all three; FISH ON red to green, rainbow on a catch | Rules 5–9; Formulas 1–2; Visual/Audio |
+| Game brief (`design/game-brief.md`) | The Pond: reel-in mini-game | Green +1, blue +3 and smaller, miss −1, below 0 escapes; rarer is faster, smaller, more pulls; FISH ON red to green, rainbow on a catch. The brief also says gear modifies speed, zones and pulls required; this doc keeps pulls fixed and gives gear spare misses instead (rule 13, owner decision 2026-11-23) | Rules 5–9, 13; Formulas 1–2; Visual/Audio |
 | Game concept (`design/gdd/game-concept.md`) | Mastery; difficulty scaling | "Landing a Legendary on a faster needle" | Overview; Formula 1 (gear limits) |
 | Browser sketch (`prototypes/catch-n-burn/config.js`, `index.html`) | Needle tunables; `newZones`; the reel step | Every per-rarity starting value, `needle_start` 1, the 5% ramp, the 0.4 s pause, the 0.04 margin and 0.02 gap, junk's 2 pulls at 0.8× | Formulas 1–3; rules 4–6, 12 |
 | Bite Timing (`design/gdd/bite-timing.md`) | Rules 8–12; Edge Cases; Open Question 5 | `fish_hooked`, the consumed hook-set press, `catch_resolved`, `catch_cancelled`; landed-only bonus reports; the accepted reroll | Rules 1, 8–10, 15 |
@@ -444,6 +463,25 @@ This system publishes what the HUD needs and draws nothing itself. HUD & Catch B
 | Inventory & Storage (`design/gdd/inventory-storage.md`) | Rule 3 | The landed catch goes to the stringer; a Lost Legend never does | Rule 8; Edge Cases |
 | Cross-GDD review (`design/gdd/gdd-cross-review-2026-11-17.md`) | D-04, D-16 | Gear vs rarity spread; no ramp between ponds | Formula 1; Open Questions |
 | Art bible (`design/art/art-bible.md`) | "The fight" and "The catch"; UI shape grammar; semantic colours; colourblind backups; Vibrance rule 1 | Gauge colours and shapes, FISH ON ramp, crisp HUD under YAK LOCKED | Visual/Audio; UI Requirements |
+
+## Tuning Knobs
+
+Every knob is a value in the data file, never in code; starting values are the sketch's unless marked. Ranges are what AC-17 enforces at load. Gear's own limits are listed last because they live in Gear's data.
+
+| Knob | Start | Safe range | Too low | Too high |
+|---|---|---|---|---|
+| `speed_base[c]` (sweeps/s) | 0.55 / 0.75 / 0.95 / 1.2 / 1.45 / 1.7 | 0.2–3.0 each, never falling with rarity | A slow needle is a wait, not a test | Windows too short to read |
+| `green_base[c]`, `blue_base[c]` (share of the gauge) | green 0.26 → 0.095; blue 0.07 → 0.035 | green 0.03–0.5; blue 0.01–0.2 and below that rarity's green; never growing with rarity | Zones too small to hit | Too easy; zones may not fit (Formula 3) |
+| `pulls_base[c]` | 3 / 4 / 5 / 6 / 8 / 10 | 2–15, above `pulls_start`, never falling with rarity | Fish land in one stop | Fights drag past the midnight grace |
+| `junk_pulls`, `junk_speed_mult` | 2, 0.8 | 2–5; 0.5–1.0 | Junk is a free catch | Junk is a chore |
+| `trophy_pulls` | 2 | 0–5 | A trophy feels like any fish | A trophy fight is a slog |
+| `yak_speed_mult` | 1.25 | 1.0–2.0 | YAK LOCKED does nothing to the needle | Sixty seconds of a needle that punishes (Pillar 2) |
+| `pulls_start` | 1 | 1–3 | (floor 1: the first miss must not lose the fish) | Fights are short and forgiving |
+| `pulls_green`, `pulls_blue`, `pulls_miss` | 1, 3, 1 | 1–3; 1–5 (above green); 1–3 (not above `pulls_start`) | Blue no longer worth the risk | A miss loses fish too fast |
+| `needle_ramp`, `ramp_max_mult` | 0.05, 2.0 | 0–0.3; 1.0–3.0 | The fish never fights harder | A long fight becomes a blur |
+| `stop_pause_s` | 0.4 s | 0.1–1.0 s | The result flashes by unread | Fights feel slow |
+| `edge_margin`, `zone_gap` (share of the gauge) | 0.04, 0.02 | 0–0.1 each | Zones at the ends are easier (the needle passes them twice) | Zones may not fit (Formula 3) |
+| Gear per-key limits (Gear data) | `needle_speed` floor −0.25; `green_zone`, `blue_zone` cap +0.25; `line_forgiveness` `flat_max` +2 | per Formula 1 and Gear rules 8 and 10 | Gear does too little | Gear is worth two rarity steps or more (AC-17) |
 
 ## Acceptance Criteria
 
@@ -464,17 +502,21 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-13** (Logic, rule 16) — **GIVEN** a fight, **WHEN** a second `fish_hooked` arrives, **THEN** it is ignored and the fight goes on unchanged; **GIVEN** Idle, **WHEN** `catch_cancelled` arrives, **THEN** nothing changes and nothing is emitted.
 - **AC-14** (Logic, Formula 1) — **GIVEN** no gear: Common speed 0.55, green 0.26, blue 0.07, spare 0; Lost Legend speed 1.7, green 0.095, blue 0.035. **GIVEN** `needle_speed` −0.40 (clamped −0.25), Epic: 0.9. **GIVEN** `green_zone` +0.5 (clamped +0.25), Common: 0.325. **GIVEN** `line_forgiveness` flats summing 3 (held at `flat_max` 2): spare 2. **GIVEN** junk under YAK LOCKED: 0.55.
 - **AC-15** (Logic, Formula 2) — **GIVEN** no trophy: Rare 5 pulls needed; **GIVEN** a trophy: Epic 8, Legendary 10; **GIVEN** a Lost Legend with a trophy flag set by test data: 10 (the flag is ignored, as junk's is). **GIVEN** a Legendary after 4 stops: speed 1.7625 (1.45 × 1.05⁴); after 14 stops 2.8709; after 15 and after 30 stops: 2.9, the 2× cap. **GIVEN** `needle_ramp` 0: the speed never changes.
-- **AC-16** (Logic, Formula 4) — **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.52–0.56, **WHEN** `fish` is pressed in the next step (the needle reaches 0.5242), **THEN** the result is `blue` and the needle is drawn at 0.5242; **GIVEN** blue at 0.525–0.565, no green touched and spare 0, **THEN** `miss`. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left) and a zone placed by the test at 0.995–1.0, **THEN** the zone is scored and the needle is drawn at 0.995. **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.510–0.520, **WHEN** `fish` is pressed in the next step (the needle would be at 0.5242), **THEN** the result is `blue`, the needle is drawn at 0.5200 and its position is set to 0.5200 moving right; **WHEN** the pause ends and one step passes, **THEN** it is at 0.5442 (not 0.5484).
-- **AC-17** (Config, Formulas 1–3) — **WHEN** data loads, **THEN** it fails, naming the knob, for each of: any knob outside its range; a `speed_base` that falls, or a `green_base`, `blue_base` or `pulls_base` that moves the easy way, as rarity rises; a `blue_base` not below its rarity's `green_base`; `pulls_blue` not above `pulls_green`; a `pulls_miss` above `pulls_start` (e.g. `pulls_start` 1 and `pulls_miss` 2); a `pulls_needed` (any class, trophy or not) not above `pulls_start`; the widest geared zones with `green + 2 × blue + 2 × zone_gap + 2 × edge_margin` of 1 or more (e.g. `green_base` 0.5 and `blue_base` 0.2 for Common); and any rarity whose best-geared green window, using the loaded per-key limits, is not below the no-gear green window two rarities lower (e.g. a `needle_speed` per-key floor of −0.5). **GIVEN** the shipped data, **THEN** it loads.
-- **AC-18** (Integration, Gear & Item Database) — **GIVEN** the real Gear with the shipped data, **WHEN** a Legendary fight starts with the Baitcaster equipped, **THEN** its speed is 1.305; with the Graphite Pro Rod, a Common's green is 0.312; with Grandpa's Cane Pole and no line, the Common values of AC-14.
+- **AC-16** (Logic, Formula 4) — **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.52–0.56, **WHEN** `fish` is pressed in the next step (the needle reaches 0.5242), **THEN** the result is `blue` and the needle is drawn at 0.5242; **GIVEN** blue at 0.525–0.565, no green touched and spare 0, **THEN** `miss`. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left) and a zone placed by the test at 0.995–1.0, **THEN** the zone is scored and the needle is drawn at 0.995. **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.510–0.520, **WHEN** `fish` is pressed in the next step (the needle would be at 0.5242), **THEN** the result is `blue`, the needle is drawn at 0.5200 and its position is set to 0.5200 moving right; **WHEN** the pause ends and one step passes, **THEN** the speed is 1.5225 (the 5% speed-up of rule 6, the stop being a non-deciding one: pulls 4 of 8) and the needle is at 0.5454 (0.5200 + 1.5225 ÷ 60); it is not at 0.5496, which would mean it jumped to 0.5242 first.
+- **AC-17** (Config, Formulas 1–3) — **WHEN** data loads, **THEN** it fails, naming the knob, in each of these cases, each its own test on a fixture with that one fault: (a) any knob outside the range in the Tuning Knobs table (e.g. `stop_pause_s` 1.5); (b) a `speed_base` that falls as rarity rises; (c) a `green_base`, `blue_base` or `pulls_base` that moves the easy way as rarity rises; (d) a `blue_base` not below its rarity's `green_base`; (e) `pulls_blue` not above `pulls_green`; (f) a `pulls_miss` above `pulls_start` (`pulls_start` 1, `pulls_miss` 2); (g) a `pulls_needed` (any class, trophy or not) not above `pulls_start`; (h) the widest geared zones with `green + 2 × blue + 2 × zone_gap + 2 × edge_margin` of 1 or more (`green_base` 0.5 and `blue_base` 0.2 for Common); (i) any rarity whose best-geared green window, using the loaded per-key limits, is not below the no-gear green window two rarities lower (a `needle_speed` per-key floor of −0.5). **GIVEN** the shipped data, **THEN** it loads.
+- **AC-18** (Integration, Gear & Item Database) — **GIVEN** the real Gear with the shipped data, **WHEN** a Legendary fight starts with the Baitcaster equipped, **THEN** its speed is 1.595 (+10%); with the Graphite Pro Rod, a Common's green is 0.312; with Grandpa's Cane Pole and no line, the Common values of AC-14.
 - **AC-19** (Integration, Bite Timing) — **GIVEN** the real Bite Timing and this system with a fake Fish Database whose result spent the YAK LOCK bonus, **WHEN** the hook is set in the FISH ON step and the fish is landed, **THEN** the hook-set press scored no stop, Bite Timing emits `catch_over(landed)`, `catch_in_progress` is false, and Chill receives `yak_bonus_spent` once, after `fish_landed`; **WHEN** the same fish is lost, **THEN** Chill receives nothing.
-- **AC-20** (Integration, Settings & Input) — **GIVEN** Hold mode on and `fish` held through a fight, **THEN** no stop is scored after the first press; **GIVEN** the phone open during a fight, **THEN** no stop is scored, the needle keeps moving and no outcome is emitted; **WHEN** the phone closes and `fish` is pressed, **THEN** a stop is scored.
+- **AC-20** (Integration, Settings & Input) — **GIVEN** Hold mode on and `fish` held down from the hook-set press onwards, **THEN** no stop is scored however long it is held (Hold mode's assist presses belong to the tangle); **WHEN** it is released and pressed again, **THEN** exactly one stop is scored; **GIVEN** the phone open during a fight, **THEN** no stop is scored, the needle keeps moving and no outcome is emitted; **WHEN** the phone closes and `fish` is pressed, **THEN** a stop is scored.
 - **AC-21** (Integration, Day, Night & Sleep) — **GIVEN** the real clock, a fight under way at 24:00 and `midnight_grace_s` 20, **WHEN** the fight is landed at 15 s, **THEN** `fish_landed` is emitted and the drift-off follows; **WHEN** instead no deciding stop comes by 20 s, **THEN** `catch_cancelled` arrives, nothing is emitted, and no fish reaches the stringer or the log.
 - **AC-22** (Logic, edge cases) — **GIVEN** the stop pause ending in a step, **WHEN** `fish` is pressed in that step, **THEN** a stop is scored; **GIVEN** two presses in one step, **THEN** one stop is scored; **GIVEN** `catch_cancelled` and a press in the same step, **THEN** no stop is scored and nothing is emitted; **GIVEN** `yak_locked` turning true in the same step as `fish_hooked`, **THEN** the fight is not under YAK LOCKED.
-- **AC-23** (Logic, rule 17, edge case) — **GIVEN** two players' fights and a fixed seed, **WHEN** both stop in the same step, **THEN** each is scored on its own in player order, the next zone places are the same on every run, and when one fish escapes the other fight is unchanged.
+- **AC-23** (Logic, rule 17, edge case) — **GIVEN** two players' fights, each with its own fixed seed, **WHEN** both stop in the same step, **THEN** each is scored on its own in player order and each player's next zone places are the same on every run, whichever player is scored first; **WHEN** one fish escapes, **THEN** the other fight, and every later draw of its zones, is the same as in a run where the first player never fought.
 - **AC-24** (Logic, edge cases) — **GIVEN** a catch result with rarity 7 from test data, **THEN** the fight uses rarity 5's numbers and a debug build logs it; **GIVEN** a Lost Legend, **THEN** its fight uses rarity 5's numbers and a landing emits `fish_landed` like any fish.
 - **AC-25** (Visual, Visual/Audio and UI Requirements) — **GIVEN** fights at Common and Legendary, at Sober and under YAK LOCKED, **THEN** retained screenshots show the gauge with green and blue zones, the needle, the pulls bar, and, after a scoring stop, the needle drawn inside the zone it scored. *Waits on HUD & Catch Banner.*
 - **AC-26** (Feel, Game Feel) — **GIVEN** the Godot prototype at 60 fps, **THEN** a retained frame capture shows the needle drawn stopped no more than 3 frames (50 ms) after the `fish` press (Settings & Input's budget for the whole chain), and the stop's sound starts in the same frame as the drawn stop.
+
+- **AC-27** (Logic, rule 5, Formula 4) — **GIVEN** zones placed by the test (green 0.50–0.60, blue 0.61–0.64) and a needle at 0.5900 moving right at 1.7 sweeps/s (a Lost Legend's speed, used as a test value; the step is 0.0283), **WHEN** `fish` is pressed in the next step, **THEN** `S` (0.5900–0.6183) touches both zones, the result is `blue` (+3, not +1), and the needle is drawn at 0.6183. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left), green placed at 0.97–0.99 and blue at 0.995–1.0, **THEN** both are touched and the result is `blue`.
+- **AC-28** (Logic, Formula 2, rule 6) — **GIVEN** a Lost Legend fight (10 pulls needed, spare 0) and a scripted player who alternates a green stop and a miss, **THEN** pulls goes 2, 1, 2, 1… with no outcome emitted; the speed after the 14th stop is 1.7 × 1.05¹⁴ = 3.3659, and after the 15th, 16th and 30th stops it is 3.4 (2 × `speed_0`), unchanged.
+- **AC-29** (Logic, rules 6 and 10, Edge Cases) — **GIVEN** a stop that lands the fish, **WHEN** `catch_cancelled(p)` arrives one step later, **THEN** `needle_stop`, `fish_landed` and `catch_resolved(landed)` were already emitted in the step of the stop, and the cancel finds no fight and emits nothing. **GIVEN** the same deciding stop and `catch_cancelled(p)` in the same step, **THEN** the cancel is handled first: no stop is scored and nothing is emitted.
 
 **Gaps found by the `qa-lead` lens:** the guest's stop timing waits on Multiplayer (AC-23 covers only the host's own per-player handling); AC-25 needs the HUD; whether the windows feel fair at each rarity, and whether 60 s of a 1.25× needle under YAK LOCKED is funny or a slog, are playtest questions, not criteria (Game Feel); there is no project performance budget to give this system a per-step cost limit.
 
@@ -486,5 +528,5 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 | 2 | **Guest stop timing in co-op.** Is a guest's stop scored on the guest's screen (fair under lag, trusts the guest) or the host's (strict, punishes lag)? The same question as Bite Timing Open Question 2. | Multiplayer GDD, owner | When Multiplayer is designed |
 | 3 | **Timing assist** (Settings & Input Open Question 2). A slower needle as an accessibility option would multiply `speed_0`; it must sit outside Formula 1's gear-limit check, or that check would refuse it. | Owner, Settings & Input | After the first Godot playtest |
 | 4 | **Lost Legend fight.** Rarity 5's numbers are the sketch's and provisional. Should a Lost Legend fight differ in kind (no blue, a moving zone), not just in size? | Lost Legends GDD | When that GDD is written |
-| 5 | **The Baitcaster's trade-off.** Gear's costs check calls its "slower needle" a cost, but a slower needle is easier (Gear's stat table, AC-21). Either the Baitcaster's `needle_speed` should be +10% (harder), or the costs check's wording is wrong. | Owner, Gear & Item Database | Before Gear's item numbers are final (Gear Open Question 2) |
-| 6 | **Is the windows spread right?** The sketch's values give a Legendary 0.079 s green window with no gear. The first Godot playtest checks whether that is a fair test for a chill game (Game Feel, playtest question 1). | Owner | First Godot playtest |
+| 5 | ~~**The Baitcaster's trade-off.**~~ **Closed 2026-11-23 (re-review, owner decision):** the Baitcaster's `needle_speed` is **+10%**, a faster needle as the price of further casts. Gear's costs check, AC-21 and AC-33 are edited to match (Dependencies, item 9). Consequence to watch: the Baitcaster is now the only item with a `needle_speed` number, so no shipped item slows the needle until the line and rod ladders are written. | Owner, Gear & Item Database | Closed |
+| 6 | **Is the windows spread right?** The sketch's values give a Legendary a 0.079 s raw green window with no gear, 0.096 s effective with swept scoring. The first Godot playtest checks whether that is a fair test for a chill game (Game Feel, playtest question 1). | Owner | First Godot playtest |

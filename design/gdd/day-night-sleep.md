@@ -37,8 +37,8 @@ Day, Night & Sleep is the game's clock and its bed. It runs one in-game day from
 
 8. **The overnight handover** runs once whenever a day ends, by bed or by midnight. The screen fades to black and the Cutscene / Loading context begins (held actions are cancelled, Settings & Input rule 7). On the frame the handover begins, the context changes **before input is read**, so an action pressed in that frame (a 10th `drink`) is dropped (Hunger, Munchies & Drunk rule 12 and AC-18). Until Scene Flow & Loading exists (Vertical Slice), this system enters and leaves that context itself, with its own fade (owner decision 2026-11-17, cross-GDD review C-07). The steps run in this fixed order, each finishing before the next starts:
    1. **Spoilage.** Every fish the player holds outside The Drop Box is marked spoiled (Inventory & Storage carries it out). A spoiled fish stays in the inventory and sells only at the Quick Sell price, even in The Drop Box (brief). Only fish are touched: gear, weed, food and the Cooler's other contents are unchanged.
-   2. **Payout.** Every fish in The Drop Box is sold to Jimmy, and the cash is placed in the box (Economy sets the value, Deliveries & Drop Box moves the cash).
-   3. **Deliveries.** Every order now due arrives in the box (The Guy's and Jane's). The first strain arrives after the first sleep.
+   2. **Payout.** Every fish in The Drop Box is sold to Jimmy, and the cash is placed in the box (this step calls Deliveries & Drop Box, which hands the box to Economy to price; Economy sets the value, Deliveries & Drop Box keeps the payout and moves the cash). Each catch is credited to the player who dropped it, and the cash waits in the box until that player collects it (Economy rule 8).
+   3. **Deliveries.** Every order now due arrives in the box (The Guy's and Jane's); this step calls Deliveries & Drop Box, and the player collects the arrivals from the box (its rule 8). The first strain arrives after the first sleep.
    4. **New day.** `day_number` goes up by 1, the clock returns to sunrise, and `day_started` is emitted. Hunger, Chill and any other system with a daily reset decides its own reset.
    After step 4 and before step 5, **Save/Load's wake-up save** is written (Save/Load rule 5). It is not a numbered step: it changes no game state, and step 5 waits for it. If a quit request is waiting, the game exits after the save without waking the player (Save/Load rule 6).
    5. **Wake.** The player is placed in the shack bed (rule 9) and the screen fades up into Gameplay.
@@ -85,8 +85,8 @@ The clock reads 06:00 to 24:00 only. There is no 00:00 to 06:00 state, because t
 | Scene Flow & Loading (VS) | Whether time runs in a cutscene (rule 2) | Asks it to start and end the Cutscene / Loading context and play the overnight's fade (rule 8). Until it exists (MVP) this system enters and leaves that context itself, with its own fade (cross-GDD review C-07). The wake's placement is Player Controller's `place`, not Scene Flow's | Scene Flow |
 | Shade Sweet Spots | — | `time_of_day`, `phase`, `is_night` | Shade Sweet Spots owns where shade is; none at night |
 | Bite Timing, Casting & Tangle | Per-player `catch_in_progress` flag: Bite Timing raises it at the bite and lowers it when the catch ends, through Reel-in Needle's fight; Casting raises it while Tangled | `is_night` (Bite Timing lengthens waits) | Bite Timing owns the wait and the flag for the whole catch; Reel-in Needle reports only how the fight ended, to Bite Timing |
-| Economy (Jimmy) | The payout total | Rule 8 step 2 trigger | Economy owns fish value and the Quick Sell price |
-| Deliveries & Drop Box | The delivered items and cash | Rule 8 steps 2 and 3 triggers; `day_number` | Deliveries & Drop Box owns the box |
+| Economy (Jimmy; Approved 2026-11-23) | Per-player payout totals | Rule 8 step 2 trigger | Economy owns fish value and the Quick Sell price |
+| Deliveries & Drop Box (Designed 2026-11-23) | The delivered items and cash | Rule 8 steps 2 and 3 triggers; `day_number` | Deliveries & Drop Box owns the box |
 | Inventory & Storage | The spoiled flag on fish | Rule 8 step 1 trigger | Inventory & Storage owns which fish are held where |
 | Hunger, Munchies & Drunk; Chill Meter & Smoking | — | `day_started`; the wake-in-bed routine for the blackout | Each owns its own daily reset |
 | Retro Rendering | — | `time_of_day`, `phase` (sun direction, tint and fog colour, never fog density); the phase-boundary hours `dawn_end_hour`, `dusk_start_hour`, `night_start_hour` (Formula 2), so its light keys and sun path line up with the phases (added 2026-11-17 for `design/gdd/retro-rendering.md`) | Retro Rendering draws it and owns the sun's path |
@@ -240,7 +240,7 @@ The overnight_start rule is defined as:
 | System | Hard / soft | Interface |
 |---|---|---|
 | Shade Sweet Spots | Hard | `time_of_day`, `phase`, `is_night`; no sweet spots at night |
-| Deliveries & Drop Box | Hard | Rule 8 steps 2 and 3; `day_number`; the box as the one place fish are safe |
+| Deliveries & Drop Box (Designed 2026-11-23) | Hard | Rule 8 steps 2 and 3; `day_number`; the box as the one place fish are safe |
 | Economy (Jimmy) | Hard | Rule 8 step 2: the payout runs inside the handover |
 | Inventory & Storage | Hard | Rule 8 step 1: the spoiled flag on every fish outside the box |
 | Interaction (E) | Soft | The bed as an `interact` object, and getting up (settled soft both ways with the owner 2026-11-17, Interaction design review C-06: every other object works without the bed) |

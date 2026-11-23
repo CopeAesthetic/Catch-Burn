@@ -28,20 +28,22 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Reel-in Needle GDD (design/gdd/reel-in-needle.md)
-Task: /design-system reel-in-needle - Designed 2026-11-23 (lean, guided; CD-GDD-ALIGN skipped; not yet reviewed)
+Feature: Economy GDD (design/gdd/economy.md)
+Task: /design-system economy - Designed 2026-11-23 (lean, guided; CD-GDD-ALIGN skipped; not yet reviewed)
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-23: Reel-in Needle GDD complete, Designed (lean, guided; CD-GDD-ALIGN skipped). Index row 10 Designed; tracker 17 started / 16 reviewed / 16 approved; MVP 17/19. Bite Timing Approved (3rd review); /consistency-check PASS before the Needle
-- Sections: Summary, Overview, Detailed Design (rules 1-17, states Idle/Fighting/Settling, interactions), Formulas (4: fight setup, pulls + speed-up, zone placement, swept stop scoring), Edge Cases, Dependencies (+8 owed edits, MADE), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..26), Open Questions (6)
-- Owner decisions 2026-11-23: junk short easy fight (2 pulls, 0.8x); YAK LOCKED x1.25 speed read at fight start (closes Chill OQ3); trophy +2 pulls; no pond ramp (D-16 open, OQ1); per-key Gear limits needle_speed floor -0.25, green/blue cap +0.25 (D-04); swept scoring; ramp cap 2x; line_forgiveness flat_max +2 (closes Gear OQ13). Also: a deciding stop ends the fight at once (pause is visual)
-- Registry: +2 formulas (needle_fight_setup, needle_pulls), +14 constants; referenced_by on stat_value, pct_floor, pct_cap, midnight_grace_s; validate clean (105 entries)
-- Owed edits MADE 2026-11-23 (NOT re-reviewed): Gear (per-key limits in stat table + Formula 1 note, base-values row, OQ13 closed); Chill (rule 10 line, 2 rows, cross-ref row, QA gap, OQ3 closed); Bite Timing (3 rows, OQ5 closed); Fishing Log row; Inventory (2 rows + list); Fish Database cross-ref row; DNS catch_in_progress rows (Bite Timing owns it)
-- Open for owner: Needle OQ5 Baitcaster "slower needle" is not a trade-off as written in Gear
-- Next: /design-review design/gdd/reel-in-needle.md in a FRESH session; /consistency-check; then next MVP system in design order
-- Git: NOT committed (reel-in-needle.md new; bite-timing.md + review log; registry; systems-index; 6 other GDDs touched by owed edits; earlier Hunger batch)
+- Status 2026-11-23: Economy GDD complete, Designed (lean, guided, standard tier; CD-GDD-ALIGN skipped). Index row 20 Designed; tracker 18 started / 17 reviewed / 17 approved; MVP 18/19
+- File: design/gdd/economy.md
+- Sections: Summary, Overview, Detailed Design (rules 1-15, catch price states, interactions), Formulas (6: full price, quick price + repeat Legendary, Appraise fee, strain price, item price, travel price), Edge Cases, Dependencies (+10 owed edits, MADE), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..21), Open Questions (6)
+- Owner decisions 2026-11-23: price = rarity base x weight (up to +50%) x trophy (x2); Quick Sell = 50% of rarity BASE (also the spoiled price) so Appraise (flat fee by rarity) reveals the weight/trophy premium; repeat Legendary x0.6 a sale, floor x0.4 (D-11); one wallet per player, dropper paid (D-13); starting prices approved: fish 2/5/12/30/80 $, flower 10/18/35/60 $/g, concentrate x3, picture $250, ticket $1,000 base, +25% per area, gear by rarity x kind, food 10 cents per point
+- Registry: +5 formulas, +11 constants (123 entries); referenced_by on day_length_s, gram_step_mg, trophy_band; validate clean
+- Owed edits MADE 2026-11-23 (NOT re-reviewed): Inventory (appraised flag, 2 rows, OQ1), Fishing Log (row + sold read, OQ6 closed), Day-Night (step 2 + row), Save/Load (row, OQ1 cash), Strains (2 rows, OQ4 answered), Gear (cross-ref row, OQ11), Fish Database (cross-ref row, OQ10 closed), Chill (2 rows, OQ5, OQ6), Hunger (row, OQ3 closed); index D-11, D-13 answered
+- Self-check: scripted structure check (6 required sections present, no placeholders); not a full read-back
+- Before this: Reel-in Needle APPROVED (3rd review); /consistency-check PASS; 4 stale wordings fixed
+- Next: /design-review design/gdd/economy.md in a FRESH session; /consistency-check; then Deliveries & Drop Box (next in design order, #19)
+- Git: NOT committed (economy.md new; Needle + review log; index; registry; owed edits in 9+ GDDs; Hunger batch)
 <!-- /CHECKPOINT -->
 
 ---
@@ -267,3 +269,33 @@ Task: /design-system reel-in-needle - Designed 2026-11-23 (lean, guided; CD-GDD-
 <!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 16 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
 
 <!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 17 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+<!-- 2026-11-23: /design-review reel-in-needle (lean, re-review): NEEDS REVISION, 1 blocking + 9 recommended, all revised same session. Owner decisions: spare misses stand in for cheaper pulls (brief deviation, rule 13); Baitcaster needle_speed +10% (Gear costs check, AC-21, AC-33 + clamp example edited; content-areas doc still says -10%, not edited); one needle-dice stream per player. Added: effective-windows table, Tuning Knobs, AC-27..29; registry +edge_margin, +zone_gap, needle_fight_setup output_range 0.33-2.34. Index row 10 stays In Review. Needs: second re-review in a FRESH session (hash of the GDD deliberately not stamped); Gear and Casting edits not re-reviewed. -->
+
+<!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 17 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+<!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 18 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+## Designing: Deliveries & Drop Box (2026-11-23)
+- Task: Designing deliveries-drop-box GDD (lean, guided, standard)
+- Current section: Starting (skeleton created)
+- File: design/gdd/deliveries-drop-box.md
+- Context: Economy review done (NEEDS REVISION, revised, In Review; /consistency-check PASS 2026-11-23); contracts this GDD owes are in Economy rules 8/11, Day-Night rule 8 steps 2-3, Inventory add_home/remove_catch, Fishing Log item_received, Interaction row
+- Written: Overview, Core Rules (16), States and Transitions, Interactions. Next: Formulas (none, invariants only), Edge Cases, Dependencies, ACs, optional sections, Summary
+- Written: Formulas (none, 5 conservation rules), Edge Cases. Next: Dependencies, Acceptance Criteria (read lens-qa-lead), optional sections, Summary, registry, index
+- Written: Dependencies (8 owed edits NOT made), Acceptance Criteria (AC-1..22). Next: optional sections (Visual/Audio, Game Feel, UI Req, Cross-Refs, Open Questions), Summary, registry check, index
+- Status 2026-11-23: Deliveries & Drop Box GDD complete, Designed (lean, guided, standard; CD-GDD-ALIGN skipped). Index row 22 Designed; tracker 19 started / 18 reviewed / 17 approved; MVP 19/19. File: design/gdd/deliveries-drop-box.md
+- Sections authored: Summary, Overview, Detailed Design (16 rules, states, interactions), Formulas (none: 5 conservation rules), Edge Cases, Dependencies (+8 owed edits NOT made), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..22), Open Questions (7)
+- Owner decisions: new dock stand for MVP order/Quick Sell screen ("Call"); one Collect all press; take back own dropped catches until the overnight; cancel an order for full refund until the overnight; one box per save (OQ1)
+- Registry: no new entries (no numeric rule); referenced_by added on gram_step_mg, cash_max, guest_record_cap; validate clean
+- Owed edits NOT made: Inventory (return_catch, rule 13), Economy (rule 11 arrival into box, order_strain, price_box seq/payout), Interaction (dock stand row, MVP frame, Drop Box text), Day-Night, Save/Load, Fishing Log, Strains, index circular dep (made)
+- Next: /design-review design/gdd/deliveries-drop-box.md and /design-review design/gdd/economy.md in FRESH sessions; make the owed edits; then Shop (Jane)/next in design order
+- Git: NOT committed
+<!-- CONSISTENCY-CHECK: 2026-11-23 (2nd run, after Deliveries & Drop Box) | GDDs checked: 19 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+- 2026-11-23: all 8 owed edits from Deliveries & Drop Box MADE (Inventory return_catch/rule 13/OQ7, Economy rules 8+11 and rows, Interaction stand + MVP frame + AC-15, Day-Night steps 2-3 + rows, Save/Load rows 82/86 + OQ1, Fishing Log row 98, Strains row 122); NOT re-reviewed. save-load.md:189 still lists Deliveries under "(not designed)" (pre-existing stale label)
+
+- Update 2026-11-23 (later): Economy re-reviewed (/design-review, lean): APPROVED, 0 blocking, 4 recommended (stringer-capacity pace assumption, AC-18(f)/Edge Cases fee wording, Appraise OQ, refund AC). Index row 20 Approved; tracker approved 18. Review log appended with receipt. NOT committed. Next: /design-review design/gdd/deliveries-drop-box.md in a fresh session.
+- 2026-11-23 Deliveries & Drop Box first /design-review (lean, standard): NEEDS REVISION, 1 blocking (guest-eviction vs Economy: owner chose boxed catches paid to host) + 6 recommended + 3 nice-to-have, all applied; stale-order refund = refund line (owner); index row 22 In Review; review log created (target not hash-stamped, revised after review); NOT committed. Next: re-review deliveries-drop-box.md in a FRESH session.
+- 2026-11-23 Deliveries & Drop Box re-review (lean): APPROVED, 0 blocking; all 7 first-review fixes confirmed; 1 recommended (conservation rule 1 + stale-arrival refund) and 1 nice-to-have (owed edit 3: sixth MVP object) applied; GDD Status header updated; review log appended with receipt (GDD 11251ce); index row 22 LEFT In Review (owner did not select the index update); Economy's own Status header still says 're-review pending'; next: /consistency-check; NOT committed
+<!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 19 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+- 2026-11-23 /consistency-check (standard, required sections): PASS, 123 entries x 19 GDDs, 0 conflicts, 0 stale registry; then (owner request) stale labels fixed: 'Economy (Designed 2026-11-23)' -> Approved in 11 rows of 8 GDDs, Economy Status header -> APPROVED, index tracker line 294 (Economy + Deliveries reviews). Label-only edits change review receipts: economy.md and 7 stamped neighbours will read CHANGED on the next Deliveries/Economy re-review check (no values changed). Index row 22 still In Review. NOT committed
+- 2026-11-23 (owner) systems-index row 22 Deliveries & Drop Box -> Approved; tracker 19 started / 19 reviewed / 19 approved; Last Updated line updated. NOT committed
