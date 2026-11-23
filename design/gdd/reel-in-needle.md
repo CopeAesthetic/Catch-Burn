@@ -1,6 +1,6 @@
 # Reel-in Needle
 
-> **Status**: Designed 2026-11-23 (lean, guided); awaiting an independent `/design-review`
+> **Status**: Designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); awaiting re-review
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
 > **Last Updated**: 2026-11-23
@@ -34,7 +34,7 @@ Four owner decisions were made on 2026-11-23 and are marked in the rules: junk p
    - takes the **class** from the catch result: the rarity (Common 0 to Lost Legend 5) for a fish, or **junk** (rule 12);
    - reads `yak_locked(player)` from Chill Meter & Smoking once (rule 11);
    - asks Gear & Item Database for the player's resolved `needle_speed`, `green_zone`, `blue_zone` and `line_forgiveness`, with this system's bases for the class (Gear Formula 1; this doc's Formula 1);
-   - works out the **pulls needed** from the class, plus `trophy_pulls` if the catch result's trophy flag is set (owner decision 2026-11-23; Formula 2);
+   - works out the **pulls needed** from the class, plus `trophy_pulls` if the catch result's trophy flag is set, except for junk and a Lost Legend, whose flag is ignored (owner decision 2026-11-23; Formula 2; Fish Database rule 7);
    - sets **pulls** to `pulls_start` (1) and **spare misses** to the resolved `line_forgiveness`;
    - places the zones (rule 4) and puts the needle at the left end of the gauge, moving right.
 
@@ -54,7 +54,7 @@ Four owner decisions were made on 2026-11-23 and are marked in the rules: junk p
    - **pulls below 0** → the fish escapes: the fight ends as `lost` (rule 9);
    - **pulls at or above the pulls needed** → the fish is landed: the fight ends as `landed` (rule 8).
 
-   The needle stays drawn where it stopped while the HUD plays the result, but nothing is left to decide, so a capsize or the midnight cut-off a moment later can never take a fish already won (Pillar 2). **Any other stop holds the needle still for `stop_pause_s` (0.4 s)**, so the player sees where it stopped. Presses during the pause are ignored, not buffered, so mashing never queues stops. When the pause ends, the zones are placed again (rule 4), the speed is multiplied by 1 + `needle_ramp` (5%), never past `ramp_max_mult` (2×) the fight's starting speed (owner decision 2026-11-23; Formula 2), and the needle moves on from where it stopped, in the same direction.
+   The needle stays drawn where it stopped while the HUD plays the result, but nothing is left to decide, so a capsize or the midnight cut-off a moment later can never take a fish already won (Pillar 2). **Any other stop holds the needle still for `stop_pause_s` (0.4 s)**, so the player sees where it stopped. Presses during the pause are ignored, not buffered, so mashing never queues stops. When the pause ends, the zones are placed again (rule 4), the speed is multiplied by 1 + `needle_ramp` (5%), never past `ramp_max_mult` (2×) the fight's starting speed (owner decision 2026-11-23; Formula 2), and the needle moves on from the point it is drawn at, in the direction it was going. A scoring stop sets the needle's position to that drawn point (Formula 4), so it never jumps when it moves on.
 7. **There is no clock on the fish.** A fish never escapes because time passes: only misses lose it, and a player may watch the needle as long as they like before pressing. The fight ends only through rules 8 to 10.
 
 **Ending the fight**
@@ -190,24 +190,24 @@ The pulls formula is defined as:
 |----------|------|-------|--------|-------------|
 | pulls_base[c] | int | 2–15 each, above `pulls_start`; start 3 / 4 / 5 / 6 / 8 / 10 | data file | Pulls to land a fish with no trophy, by rarity (sketch). Must not fall as rarity rises |
 | junk_pulls | int | 2–5 (start 2) | data file | Pulls to land junk (sketch) |
-| trophy | bool | true / false | the catch result's trophy flag | False for junk and, by Fish Database data, rare (about 1 catch in 32) |
+| trophy | bool | true / false | the catch result's trophy flag, ignored for junk and for a Lost Legend | Never true for junk or a Lost Legend (Fish Database rule 7; this doc ignores the flag on both even if bad data sets it); about 1 other fish in 32 |
 | trophy_pulls | int | 0–5 (start 2) | data file | Extra pulls for a trophy (owner decision 2026-11-23) |
-| pulls_start | int | 1–3 (start 1) | data file | Pulls at the start of the fight (sketch). At least 1, so the first miss never loses the fish (Pillar 2) |
-| pulls_green / pulls_blue / pulls_miss | int | 1–3 / 1–5 / 1–3 (start 1 / 3 / 1) | data file | The brief's +1, +3 and −1. `pulls_blue` must be above `pulls_green` |
+| pulls_start | int | 1–3 (start 1) | data file | Pulls at the start of the fight (sketch). At least 1 and at least `pulls_miss`, so the first miss never loses the fish, whatever the spares (Pillar 2; data check, AC-17) |
+| pulls_green / pulls_blue / pulls_miss | int | 1–3 / 1–5 / 1–3 (start 1 / 3 / 1) | data file | The brief's +1, +3 and −1. `pulls_blue` must be above `pulls_green`, and `pulls_miss` must not exceed `pulls_start` |
 | n | int | 0 or more | calculated | Stops made so far in this fight |
 | needle_ramp | float | 0–0.3 (start 0.05) | data file | How much faster the needle gets after each stop (sketch) |
 | ramp_max_mult | float | 1.0–3.0 (start 2.0) | data file | The most the speed-up can multiply `speed_0` by (owner decision 2026-11-23) |
-| pulls_needed | int | 2–12 at the starts | calculated | Pulls at which the fish is landed |
+| pulls_needed | int | 2–10 at the starts | calculated | Pulls at which the fish is landed |
 | speed_n | float (sweeps/s) | `speed_0` to 2 × `speed_0` | calculated | Speed after `n` stops |
 
-**Output Range:** `pulls_needed` is 2 (junk) to 12 (a trophy Lost Legend) at the starting values. `speed_n` rises 5% a stop and reaches the 2× cap after 15 stops; a Legendary landed on clean greens takes 7 stops and ends at 1.41×, a Lost Legend at 9 stops and 1.55×. The cap is reached only in long see-saw fights (green, miss, green), and there it keeps the needle readable instead of letting it blur. With `needle_ramp` 0 the speed never changes.
+**Output Range:** `pulls_needed` is 2 (junk) to 10 (a trophy Legendary, or any Lost Legend) at the starting values; a Lost Legend is never a trophy, so 12 cannot occur. `speed_n` rises 5% a stop and reaches the 2× cap after 15 stops; a Legendary landed on clean greens takes 7 stops and ends at 1.41×, a Lost Legend at 9 stops and 1.55×. The cap is reached only in long see-saw fights (green, miss, green), and there it keeps the needle readable instead of letting it blur. With `needle_ramp` 0 the speed never changes.
 
 **Examples:**
 - A Rare, no trophy: 5 pulls needed. From 1: blue (4), green (5): landed in 2 stops.
 - A trophy Epic: 6 + 2 = 8.
 - A Legendary after 4 stops: 1.45 × 1.05⁴ = 1.76 sweeps/s.
 
-**Boundaries checked:** `pulls_base` equal to `pulls_start` would land a fish on any first scoring stop and give one free miss before even that; the data check refuses any `pulls_needed` that is not above `pulls_start` (AC-17). `pulls_start` 0 would lose the fish on the first miss with no gear, against Pillar 2, so its floor is 1. A player who never scores loses the fish: each miss spends a spare (spares run out) or costs a pull, so after the spares are gone they fall below 0 in at most `pulls_start` + 1 stops. A see-saw fight (green, miss, green, miss) can go on as long as the player keeps it level; it is the player's choice, the ramp cap keeps it readable, and the midnight grace or a capsize can still end it (rule 10).
+**Boundaries checked:** `pulls_base` equal to `pulls_start` would land a fish on any first scoring stop and give one free miss before even that; the data check refuses any `pulls_needed` that is not above `pulls_start` (AC-17). `pulls_start` 0 would lose the fish on the first miss with no gear, against Pillar 2, so its floor is 1. For the same reason a `pulls_miss` above `pulls_start` (2 against 1, say) would lose the fish on the first miss with no spare, even though both values are in range; the data check refuses it (AC-17). A player who never scores loses the fish: each miss spends a spare (spares run out) or costs a pull, so after the spares are gone they fall below 0 in at most `pulls_start` + 1 stops. A see-saw fight (green, miss, green, miss) can go on as long as the player keeps it level; it is the player's choice, the ramp cap keeps it readable, and the midnight grace or a capsize can still end it (rule 10).
 
 ### Formula 3: Where the zones sit
 
@@ -254,7 +254,7 @@ The stop_score formula is defined as:
 | step | float (s) | 1/60 | constant (the physics step) | The fixed gameplay step, whatever the frame rate |
 | spare | int | 0–2 at the starts | Formula 1 | Spare misses left |
 
-**Output Range:** one of `blue`, `green`, `held`, `miss`. The needle is drawn stopped where it scored: on a blue or green, at the point of that zone inside `S` nearest to where the needle is now; on a miss, where it is now.
+**Output Range:** one of `blue`, `green`, `held`, `miss`. The needle is drawn stopped where it scored: on a blue or green, at the point of that zone inside `S` nearest to where the needle is now; on a miss, where it is now. **The drawn point is the needle's position from then on** (first design review, 2026-11-23): the needle's position is set to it, it keeps the direction it had at the end of the step, and it moves on from it when the pause ends, so the next stop's `S` is measured from that point and the needle never jumps. On a miss the drawn point is the position it already has.
 
 **Why swept, and what it costs** (owner decision 2026-11-23): scoring only where the needle sits at the step would let a fast needle jump over a zone between two steps (a Lost Legend under YAK LOCKED at the 2× cap moves 0.071 of the gauge a step, twice the 0.035 blue), so some zones could never be hit. Scoring everything the needle passed over makes every zone hittable at any speed and gives the same result at any frame rate, because the step is fixed. It is generous on purpose (Pillar 2): it widens each zone by one step of travel, from 0.009 of the gauge (a Common at the start) to 0.024 (a Legendary at the start), and up to 0.071 at the very top. Measured in time, that is the same for every needle: one step of travel at speed `v` is `v × step`, which the needle crosses in exactly one step, so **every time window gains 1/60 s (16.7 ms)**, whatever the speed. A faster needle therefore never becomes easier than a slower one, and YAK LOCKED stays harder. The windows table in Formula 1 leaves this 16.7 ms out.
 
@@ -292,7 +292,7 @@ The stop_score formula is defined as:
 **Catch results**
 
 - **If the catch is junk**: the junk fight (rule 12). Its trophy flag is ignored even if bad data sets one (the Fish Database says junk has none).
-- **If the catch is a Lost Legend**: it fights with rarity 5's numbers (provisional until Lost Legends is designed) and is announced with `fish_landed` like any fish. Inventory & Storage never puts it on the stringer (its rule 3), and Bite Timing reports the Lost Legend flag as spent (its rule 11).
+- **If the catch is a Lost Legend**: it fights with rarity 5's numbers (provisional until Lost Legends is designed) and is announced with `fish_landed` like any fish. Its trophy flag is ignored even if bad data sets one (Fish Database rule 7: a Lost Legend is never a trophy), so its fight is 10 pulls, never 12. Inventory & Storage never puts it on the stringer (its rule 3), and Bite Timing reports the Lost Legend flag as spent (its rule 11).
 - **If the catch result carries a rarity outside 0 to 5**: it is clamped into range and a debug build logs it. The Fish Database never sends one.
 - **If the stringer is full when a fish is landed**: this system announces the landing as usual. Inventory & Storage's keep-the-best decides what stays (its rule 3); the fight does not care.
 
@@ -301,7 +301,7 @@ The stop_score formula is defined as:
 - **If the player has no line equipped**: `line_forgiveness` resolves to 0, so there are no spare misses.
 - **If summed `needle_speed` percents pass −25%, or `green_zone` / `blue_zone` percents pass +25%**: Gear holds them at the per-key limit (Formula 1). Every percent point up to the limit stays live.
 - **If `line_forgiveness` flats pass `flat_max`**: held at `flat_max` (2) by Gear.
-- **If loaded data would give overlapping zones, a `pulls_needed` not above `pulls_start`, a rarity easier than the one below it, or gear worth two rarity steps or more**: the load fails and names the knob (AC-17).
+- **If loaded data would give overlapping zones, a `pulls_needed` not above `pulls_start`, a `pulls_miss` above `pulls_start`, a rarity easier than the one below it, or gear worth two rarity steps or more**: the load fails and names the knob (AC-17).
 
 **Degenerate strategies checked**
 
@@ -463,9 +463,9 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-12** (Logic, rule 12) — **GIVEN** a junk catch result, with no gear, **THEN** the pulls needed are 2, the speed is 0.44 and the zones are 0.26 and 0.07; **GIVEN** the same with a trophy flag set by test data, **THEN** the pulls needed are still 2.
 - **AC-13** (Logic, rule 16) — **GIVEN** a fight, **WHEN** a second `fish_hooked` arrives, **THEN** it is ignored and the fight goes on unchanged; **GIVEN** Idle, **WHEN** `catch_cancelled` arrives, **THEN** nothing changes and nothing is emitted.
 - **AC-14** (Logic, Formula 1) — **GIVEN** no gear: Common speed 0.55, green 0.26, blue 0.07, spare 0; Lost Legend speed 1.7, green 0.095, blue 0.035. **GIVEN** `needle_speed` −0.40 (clamped −0.25), Epic: 0.9. **GIVEN** `green_zone` +0.5 (clamped +0.25), Common: 0.325. **GIVEN** `line_forgiveness` flats summing 3 (held at `flat_max` 2): spare 2. **GIVEN** junk under YAK LOCKED: 0.55.
-- **AC-15** (Logic, Formula 2) — **GIVEN** no trophy: Rare 5 pulls needed; **GIVEN** a trophy: Epic 8, Lost Legend 12. **GIVEN** a Legendary after 4 stops: speed 1.7625 (1.45 × 1.05⁴); after 14 stops 2.8709; after 15 and after 30 stops: 2.9, the 2× cap. **GIVEN** `needle_ramp` 0: the speed never changes.
-- **AC-16** (Logic, Formula 4) — **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.52–0.56, **WHEN** `fish` is pressed in the next step (the needle reaches 0.5242), **THEN** the result is `blue` and the needle is drawn at 0.5242; **GIVEN** blue at 0.525–0.565, no green touched and spare 0, **THEN** `miss`. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left) and a zone placed by the test at 0.995–1.0, **THEN** the zone is scored and the needle is drawn at 0.995.
-- **AC-17** (Config, Formulas 1–3) — **WHEN** data loads, **THEN** it fails, naming the knob, for each of: any knob outside its range; a `speed_base` that falls, or a `green_base`, `blue_base` or `pulls_base` that moves the easy way, as rarity rises; a `blue_base` not below its rarity's `green_base`; `pulls_blue` not above `pulls_green`; a `pulls_needed` (any class, trophy or not) not above `pulls_start`; the widest geared zones with `green + 2 × blue + 2 × zone_gap + 2 × edge_margin` of 1 or more (e.g. `green_base` 0.5 and `blue_base` 0.2 for Common); and any rarity whose best-geared green window, using the loaded per-key limits, is not below the no-gear green window two rarities lower (e.g. a `needle_speed` per-key floor of −0.5). **GIVEN** the shipped data, **THEN** it loads.
+- **AC-15** (Logic, Formula 2) — **GIVEN** no trophy: Rare 5 pulls needed; **GIVEN** a trophy: Epic 8, Legendary 10; **GIVEN** a Lost Legend with a trophy flag set by test data: 10 (the flag is ignored, as junk's is). **GIVEN** a Legendary after 4 stops: speed 1.7625 (1.45 × 1.05⁴); after 14 stops 2.8709; after 15 and after 30 stops: 2.9, the 2× cap. **GIVEN** `needle_ramp` 0: the speed never changes.
+- **AC-16** (Logic, Formula 4) — **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.52–0.56, **WHEN** `fish` is pressed in the next step (the needle reaches 0.5242), **THEN** the result is `blue` and the needle is drawn at 0.5242; **GIVEN** blue at 0.525–0.565, no green touched and spare 0, **THEN** `miss`. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left) and a zone placed by the test at 0.995–1.0, **THEN** the zone is scored and the needle is drawn at 0.995. **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.510–0.520, **WHEN** `fish` is pressed in the next step (the needle would be at 0.5242), **THEN** the result is `blue`, the needle is drawn at 0.5200 and its position is set to 0.5200 moving right; **WHEN** the pause ends and one step passes, **THEN** it is at 0.5442 (not 0.5484).
+- **AC-17** (Config, Formulas 1–3) — **WHEN** data loads, **THEN** it fails, naming the knob, for each of: any knob outside its range; a `speed_base` that falls, or a `green_base`, `blue_base` or `pulls_base` that moves the easy way, as rarity rises; a `blue_base` not below its rarity's `green_base`; `pulls_blue` not above `pulls_green`; a `pulls_miss` above `pulls_start` (e.g. `pulls_start` 1 and `pulls_miss` 2); a `pulls_needed` (any class, trophy or not) not above `pulls_start`; the widest geared zones with `green + 2 × blue + 2 × zone_gap + 2 × edge_margin` of 1 or more (e.g. `green_base` 0.5 and `blue_base` 0.2 for Common); and any rarity whose best-geared green window, using the loaded per-key limits, is not below the no-gear green window two rarities lower (e.g. a `needle_speed` per-key floor of −0.5). **GIVEN** the shipped data, **THEN** it loads.
 - **AC-18** (Integration, Gear & Item Database) — **GIVEN** the real Gear with the shipped data, **WHEN** a Legendary fight starts with the Baitcaster equipped, **THEN** its speed is 1.305; with the Graphite Pro Rod, a Common's green is 0.312; with Grandpa's Cane Pole and no line, the Common values of AC-14.
 - **AC-19** (Integration, Bite Timing) — **GIVEN** the real Bite Timing and this system with a fake Fish Database whose result spent the YAK LOCK bonus, **WHEN** the hook is set in the FISH ON step and the fish is landed, **THEN** the hook-set press scored no stop, Bite Timing emits `catch_over(landed)`, `catch_in_progress` is false, and Chill receives `yak_bonus_spent` once, after `fish_landed`; **WHEN** the same fish is lost, **THEN** Chill receives nothing.
 - **AC-20** (Integration, Settings & Input) — **GIVEN** Hold mode on and `fish` held through a fight, **THEN** no stop is scored after the first press; **GIVEN** the phone open during a fight, **THEN** no stop is scored, the needle keeps moving and no outcome is emitted; **WHEN** the phone closes and `fish` is pressed, **THEN** a stop is scored.

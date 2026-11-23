@@ -561,9 +561,9 @@ formulas:
       - needle_ramp
       - ramp_max_mult
       - n
-    output_range: [2, 12]
+    output_range: [2, 10]
     expression: "pulls_needed = (junk ? junk_pulls : pulls_base[c]) + (trophy ? trophy_pulls : 0); speed_n = speed_0 * min((1 + needle_ramp)^n, ramp_max_mult)"
-    notes: "Reel-in Needle Formula 2. output_range is pulls_needed at the starting values (junk 2 to a trophy Lost Legend 12); pulls_base 3/4/5/6/8/10 by rarity (sketch). The trophy flag comes from the Fish Database catch result (+2 pulls, owner decision 2026-11-23). Speed rises 5% a stop, capped at 2x the starting speed."
+    notes: "Reel-in Needle Formula 2. output_range is pulls_needed at the starting values (junk 2 to a trophy Legendary or any Lost Legend 10; a Lost Legend is never a trophy, Fish Database rule 7, so 12 cannot occur); pulls_base 3/4/5/6/8/10 by rarity (sketch). The trophy flag comes from the Fish Database catch result (+2 pulls, owner decision 2026-11-23). Speed rises 5% a stop, capped at 2x the starting speed."
     added: 2026-11-23
     revised: ""
 
