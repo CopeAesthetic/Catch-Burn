@@ -351,6 +351,7 @@ formulas:
     source: design/gdd/chill-meter-smoking.md
     referenced_by:
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/hunger-munchies-drunk.md
     variables:
       - s
       - tier(s)
@@ -409,6 +410,64 @@ formulas:
     notes: "Chill Meter & Smoking Formula 5. About 161 s with the defaults (60 + 100 + t_refill 0.6, the hit_gap_s): at most 7 YAK LOCK bonuses in a 1080 s day. Economy owns the price damper for repeat Legendaries (cross-GDD review D-11)."
     added: 2026-11-22
     revised: 2026-11-22
+
+  - name: hit_cost
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/chill-meter-smoking.md
+      - design/gdd/gear-item-database.md
+    variables:
+      - chill_gain
+      - phase
+      - hit_hunger_per_chill
+      - hit_munchies_per_chill
+      - hit_cost_cap
+    output_range: [0.35, 50]
+    expression: "hit_cost = min(hit_cost_cap, k * chill_gain), with k = hit_hunger_per_chill in the Hunger phase and k = hit_munchies_per_chill in the Munchies phase; Hunger phase: hunger -= hit_cost (flip at 0, remainder discarded); Munchies phase: munchies = min(100, munchies + hit_cost)"
+    notes: "Hunger, Munchies & Drunk Formula 1 (owner decision 2026-11-22, answers Chill Meter OQ4). 0.7 x 13 = 9.1 and 1.0 x 13 = 13 reproduce the browser sketch's flat 9 and 13 at the starter kit. The cap binds above chill_gain 71.4 (Hunger) and 50 (Munchies). mg_taken is not used. Load check: hit_munchies_per_chill >= hit_hunger_per_chill."
+    added: 2026-11-22
+    revised: ""
+
+  - name: eat_effect
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/gear-item-database.md
+      - design/gdd/inventory-storage.md
+    variables:
+      - hunger
+      - munchies
+      - phase
+      - food.munchies
+      - food.hunger
+    output_range: [0, 100]
+    expression: "Hunger phase: hunger = min(100, hunger + food.hunger). Munchies phase: m = munchies - food.munchies; if m <= 0 then phase = Hunger, munchies = 0, hunger = min(100, food.hunger), else munchies = m"
+    notes: "Hunger, Munchies & Drunk Formula 3. Food ladder (owner decision 2026-11-22, closes Gear OQ6): tiny 10, small 25, medium 45, large 70, huge 90, full 100, one ladder for both columns. Each food's munchies and hunger amounts are 1-100 (0 breaks the Munchies phase or flips straight back). A food's hunger amount is not banked while Munchies stays above 0."
+    added: 2026-11-22
+    revised: ""
+
+  - name: overnight_meters
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/day-night-sleep.md
+      - design/gdd/save-load.md
+    variables:
+      - hunger
+      - munchies
+      - phase
+      - overnight_hunger_cost
+      - overnight_hunger_floor
+      - overnight_munchies_cost
+    output_range: [0, 100]
+    expression: "Hunger phase: hunger = min(hunger, max(overnight_hunger_floor, hunger - overnight_hunger_cost)). Munchies phase: munchies = min(100, munchies + overnight_munchies_cost). Run once at day_started, before the wake-up save; drunk = 0"
+    notes: "Hunger, Munchies & Drunk Formula 4 (owner decision 2026-11-22: the sketch's rule). Sleep never refills and never starts the Munchies; answers Day, Night & Sleep OQ3 and cross-GDD review D-12. A load and a blackout's wake do not run it."
+    added: 2026-11-22
+    revised: ""
 
 constants:
   - name: entries_per_pond
@@ -684,6 +743,7 @@ constants:
     referenced_by:
       - design/gdd/day-night-sleep.md
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/hunger-munchies-drunk.md
     value: 1080
     unit: real seconds of running time, sunrise to midnight
     notes: "Starting value, to tune in the first Godot playtest (Day, Night & Sleep Open Question 6). Data range 720-1440; the load check refuses a value outside it. 1080 is 18 minutes, inside the brief's 15-20, and one real second is one in-game minute. clock_rate = (24 - sunrise_hour) / day_length_s. Economy, Hunger and Chill tune their per-day cadence against it and must re-check when it moves. Registered by /consistency-check 2026-11-17 (Day, Night & Sleep review item 5)."
@@ -826,11 +886,12 @@ constants:
     source: design/gdd/inventory-storage.md
     referenced_by:
       - design/gdd/inventory-storage.md
+      - design/gdd/hunger-munchies-drunk.md
     value: 5
     unit: items of one food per Cooler slot
-    notes: "Inventory & Storage Formula 3; safe range 1-20. Provisional until Hunger, Munchies & Drunk sets food amounts. Beer never goes in the Cooler."
+    notes: "Inventory & Storage Formula 3; safe range 1-20. No longer provisional: Hunger, Munchies & Drunk keeps 5 (a full stack of Cheese Puffs is 125 Munchies of relief; 15 foods fit a Lunchbox beside one slot of weed). Beer never goes in the Cooler."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-11-22
 
   - name: min_hits_per_stack
     status: active
@@ -990,5 +1051,139 @@ constants:
     value: 80
     unit: mg per hit of a x1.0 item
     notes: "Chill Meter & Smoking Formula 2. Nectar Collector (x1.0) gives 25 hits per 2000 mg stack. Inventory's hit check caps it at 100. Safe range 20-100."
+    added: 2026-11-22
+    revised: ""
+
+  - name: hunger_drain
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/day-night-sleep.md
+    value: 0.14
+    unit: Hunger points per second of game time
+    notes: "The browser sketch's value, untuned. Safe range 0.02-1.0. A full bar lasts 714 s of a 1080 s day. Hunger, Munchies & Drunk Formula 2."
+    added: 2026-11-22
+    revised: ""
+
+  - name: munchies_fill
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/day-night-sleep.md
+    value: 0.22
+    unit: Munchies points per second of game time
+    notes: "The browser sketch's value, untuned. Safe range 0.02-1.0. An empty Munchies bar maxes in 455 s. Hunger, Munchies & Drunk Formula 2."
+    added: 2026-11-22
+    revised: ""
+
+  - name: hit_hunger_per_chill
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/chill-meter-smoking.md
+    value: 0.7
+    unit: Hunger points lost per point of chill_gain
+    notes: "Owner decision 2026-11-22 (answers Chill Meter OQ4). 0.7 x 13 = 9.1, the sketch's flat 9. Safe range 0.1-2.0, and never above hit_munchies_per_chill. Hunger, Munchies & Drunk Formula 1."
+    added: 2026-11-22
+    revised: ""
+
+  - name: hit_munchies_per_chill
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/chill-meter-smoking.md
+    value: 1.0
+    unit: Munchies points gained per point of chill_gain
+    notes: "Owner decision 2026-11-22. 1.0 x 13 = 13, the sketch's flat 13. Safe range 0.1-3.0, at least hit_hunger_per_chill. Hunger, Munchies & Drunk Formula 1."
+    added: 2026-11-22
+    revised: ""
+
+  - name: hit_cost_cap
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/chill-meter-smoking.md
+      - design/gdd/gear-item-database.md
+    value: 50
+    unit: bar points per hit
+    notes: "Owner decision 2026-11-22. The most one hit costs in either phase, so a Dab Rig with the Gas Mask (chill_gain 210) cannot empty a clean bar in one hit. Safe range 10-100. Open Question 6 asks whether a flat 50 flattens the top of the gear ladder."
+    added: 2026-11-22
+    revised: ""
+
+  - name: eat_gap_s
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+    value: 0.5
+    unit: s of game time
+    notes: "Presses of the eat action inside this gap after a real eat are ignored silently (owner decision 2026-11-22, with the instant, no-hold eat). Safe range 0.1-2.0. The fridge screen has no gap."
+    added: 2026-11-22
+    revised: ""
+
+  - name: overnight_hunger_cost
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/day-night-sleep.md
+    value: 20
+    unit: Hunger points per night
+    notes: "The browser sketch's value (owner decision 2026-11-22). Safe range 0-60. 0 makes sleep a free way to skip the idle drain."
+    added: 2026-11-22
+    revised: ""
+
+  - name: overnight_hunger_floor
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/day-night-sleep.md
+    value: 12
+    unit: Hunger points
+    notes: "The lowest the night alone can leave hunger, so sleep never starts the Munchies (sketch value, owner decision 2026-11-22). Safe range 1-50; a floor of 0 would let a night end the Hunger phase."
+    added: 2026-11-22
+    revised: ""
+
+  - name: overnight_munchies_cost
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/day-night-sleep.md
+    value: 12
+    unit: Munchies points per night
+    notes: "The browser sketch's value (owner decision 2026-11-22). Safe range 0-40. A player who sleeps without eating wakes Maxed about 34 s in (Formula 2 example; Open Question 2)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: fridge_topup_each
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/inventory-storage.md
+      - design/gdd/gear-item-database.md
+    value: 2
+    unit: items of each Common-rarity food
+    notes: "At day_started, and at a new player record, the fridge is topped up to at least this many of every Common food; never removes anything (owner decision 2026-11-22). It is the MVP's only food source. Safe range 1-10. Owed: Inventory & Storage top_up_home(player, food, floor)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: blackout_at
+    status: active
+    source: design/gdd/hunger-munchies-drunk.md
+    referenced_by:
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/inventory-storage.md
+      - design/gdd/gear-item-database.md
+    value: 100
+    unit: Drunk points
+    notes: "The Drunk level that is a blackout: 10 beers at beer.drunk 10 (the brief, Gear's drunk key). A constant, not a knob. Hunger, Munchies & Drunk Formula 5."
     added: 2026-11-22
     revised: ""

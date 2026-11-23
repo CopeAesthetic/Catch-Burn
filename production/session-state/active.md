@@ -28,19 +28,19 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Chill Meter & Smoking GDD (design/gdd/chill-meter-smoking.md)
-Task: /design-system chill-meter-smoking - Complete (Designed 2026-11-22, lean, guided; not reviewed). Sections: Summary, Overview, Player Fantasy, Detailed Design (17 rules, states, interactions), Formulas (5), Edge Cases, Dependencies, Tuning Knobs, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..31), Open Questions (9)
+Feature: Hunger, Munchies & Drunk GDD (design/gdd/hunger-munchies-drunk.md)
+Task: /design-system hunger-munchies-drunk - Complete (Designed 2026-11-22, lean, guided; not reviewed). Sections: Summary, Overview, Player Fantasy, Detailed Design (18 rules, states, interactions), Formulas (5 + Worked day), Edge Cases, Dependencies, Tuning Knobs, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..31), Open Questions (10)
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-22: Chill Meter & Smoking DESIGNED (14th GDD, not reviewed; CD-GDD-ALIGN skipped, lean). Systems index row 11 Designed, tracker 14 started / 13 reviewed / 13 approved, MVP 14/19; cross-review constraints D-09, D-11, D-14, D-20, C-02 marked answered
-- Registry +9 (formulas chill_gain, grams_per_hit_mg, chill_state, yak_bonus_interval; constants yak_s 60, yak_rearm_pct 50, hit_hold_s 1.2, grams_base_mg_flower 200, grams_base_mg_concentrate 80) and referenced_by on 11 entries; registry.sh validate clean (62)
-- Owner decisions 2026-11-22: new `strain_next` action (Q / D-pad right); every item but the Puff-Go holds the paddle 1.2 s per hit (hold `smoking`); YAK bonus re-arms below 50 (<=7/day); no cough stun; YAK LOCKED 60 s over the sketch's 18 s
-- Owed edits to Approved GDDs (not made; listed in the GDD's Dependencies): Settings & Input (`strain_next` row), Gear (usable-while-paddling = no hold, AC-31 rewrite, drop cough, close OQ5 and OQ15), Player Controller (hold `smoking`), Interaction ("Line is out" text), Inventory (caps no longer provisional), Save/Load (drop Chill section row), Retro Rendering (D-09, v_target confirmed), Fish Database (lapse rule pointer). Earlier owed edits from Casting & Tangle still stand
-- Provisional contracts: Hunger `can_smoke` and `smoked(player, strain, chill_gain, mg_taken)`; Bite Timing reads chill_state / strain / yak_bonus_due and reports the bonus spent; Needle reads `yak_locked`
-- Next: /design-review design/gdd/chill-meter-smoking.md in a FRESH session (never inline); then 15 Hunger, Munchies & Drunk (settles can_smoke, per-hit hunger cost OQ4, food_cap)
-- Git: NOT committed (chill-meter-smoking.md new; systems-index.md, entities.yaml, active.md edited; casting-tangle review log new)
+- Status 2026-11-22: Hunger, Munchies & Drunk DESIGNED (15th GDD, not reviewed; CD-GDD-ALIGN skipped, lean). Systems index row 12 Designed, tracker 15 started / 14 reviewed / 14 approved, MVP 15/19; constraints D-12 and SB marked answered
+- Registry +14 (formulas hit_cost, eat_effect, overnight_meters; constants hunger_drain 0.14, munchies_fill 0.22, hit_hunger_per_chill 0.7, hit_munchies_per_chill 1.0, hit_cost_cap 50, eat_gap_s 0.5, overnight_hunger_cost 20, _floor 12, overnight_munchies_cost 12, fridge_topup_each 2, blackout_at 100), referenced_by on chill_gain, day_length_s, food_cap (note no longer provisional); registry.sh validate clean (77)
+- Owner decisions 2026-11-22: hit cost 0.7 / 1.0 x chill_gain capped 50; overnight = sketch (Hunger -20 floor 12, Munchies +12), never a refill; morning top-up of Common foods to 2 each (MVP's only food); Drunk clears daily, no effect before the blackout; new `eat` action (R / D-pad left), first Cooler food, instant, 0.5 s gap; ladder 10/25/45/70/90/100
+- NOT asked of the owner (confirm at review): blackout wakes in bed, same time of day, no overnight steps; hit overflow past 0 discarded at the flip; `stuffed` only at hunger 100; no drinking In Bed. At MVP no fridge object, so no beer is reachable until the Vertical Slice
+- Owed edits to Approved GDDs (NOT made; listed in the GDD's Dependencies): Settings & Input (`eat` row), Inventory (`first_food`, `top_up_home`, food_cap not provisional), Gear (OQ6, data rules), Chill Meter (can_smoke real, OQ4, OQ7), Casting (can_fish real, OQ5), Day-Night (OQ2, OQ3, named `wake_in_bed`), Player Controller (soft reader, OQ7), Save/Load (real section), Retro Rendering (OQ8). Chill's earlier owed edits still stand
+- Next: /design-review design/gdd/hunger-munchies-drunk.md in a FRESH session (never inline); then /consistency-check; then 16 Bite Timing (or HUD & Catch Banner) per the design order
+- Git: NOT committed (hunger-munchies-drunk.md new; systems-index.md, entities.yaml, active.md edited)
 <!-- /CHECKPOINT -->
 
 ---
