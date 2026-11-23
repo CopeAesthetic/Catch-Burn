@@ -93,7 +93,7 @@ A forced exit closes the menu and keeps every move already made: a move is done 
 |---|---|---|---|
 | Gear & Item Database | Item records, slot rules, ladders, the starting kit; resolved `stringer_slots` and `stash_slots` | `loadout(player)` (the caller passes it to `resolve`) | Gear owns what each item is; this system owns what is owned and equipped, and capacity rules |
 | Fish Database & Spawn Tables | The catch result (fish or junk, entry, rarity, weight, weight fraction, trophy) | — | The Fish Database owns the catch; this system holds it |
-| Reel-in Needle *(not designed)* | "Fish landed" with the catch result | `catch_kept` / `catch_let_go` | The Needle announces the landing (systems index: the needle announces it as an event) |
+| Reel-in Needle (Designed 2026-11-23) | `fish_landed(player, catch_result)` | `catch_kept` / `catch_let_go` | The Needle announces the landing (its rule 8) |
 | Fishing Log & Unc | — (it hears the same "fish landed" event) | — | The log logs every landed fish, kept or let go |
 | Strains & Unlock Chain | A strain's `id` and form as a stack's identity | — | Strains own the strain; this system owns the stack |
 | Chill Meter & Smoking (Approved) | `take_mg(player, strain, form, mg)` | Milligrams removed; what the Cooler holds | Chill Meter decides whether a hit happens |
@@ -274,7 +274,7 @@ The room formula is defined as:
 | Fish Database & Spawn Tables | Hard | The catch result a stringer slot holds | No catch to hold |
 | Day, Night & Sleep | Hard | The overnight's step 1 trigger (rule 11) | Fish never spoil |
 | Interaction (E) | Hard at MVP | `query` / `use` routed to this system for the Tackle Box and the Cooler (its rule 7) | The dock menus cannot be opened |
-| Reel-in Needle *(not designed)* | Hard | The "fish landed" event with the catch result (provisional; systems index: the needle announces it) | Nothing reaches the stringer |
+| Reel-in Needle (Designed 2026-11-23) | Hard | `fish_landed(player, catch_result)` (its rule 8) | Nothing reaches the stringer |
 | Strains & Unlock Chain | Soft | A strain's `id` and form as a stack's identity (its rule 2) | Stacks have no strain to name |
 | Settings & Input | Soft | A dock-menu context that behaves as the Phone context does (rule 15; provisional, not in its table yet) | The menus have no context to open in |
 | Save/Load (Repack) | Soft | Player sections (its rule 9) | Nothing persists between sessions |
@@ -302,7 +302,7 @@ The room formula is defined as:
   1. **Settings & Input**: add a dock-menu context row that behaves as the Phone context does (`ui_*` and `menu` live, game time runs, character idle; rule 15; Open Question 2), and say whether `phone` is live there (it closes the Phone context). **AC-19, AC-20 and AC-21 cannot pass until it exists**, and the dock menus cannot be built without it.
   2. **Day, Night & Sleep**: AC-13 and its spoilage edge case (line 213) give a fish "in the Cooler" and "carried" apart from the stringer; with rule 11 the stringer is the only place a fish can be, so those cases are empty and the wording can be simplified (Open Question 4).
   3. **Save/Load**: its Interactions row (line 82) says "a world section for The Drop Box"; that section is Deliveries', not this system's, and every section here is player state (Open Question 5).
-- **Not designed yet:** Reel-in Needle, Chill Meter & Smoking, Deliveries & Drop Box, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
+- **Reel-in Needle** lists this system (designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Deliveries & Drop Box, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
 
 ## Visual/Audio Requirements
 

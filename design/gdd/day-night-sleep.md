@@ -84,7 +84,7 @@ The clock reads 06:00 to 24:00 only. There is no 00:00 to 06:00 state, because t
 | Player Controller | Its published state: a player leaving In Bed by any route (rule 7, cross-GDD review SB) | Wake placement in the bed; the drift-off (input cancelled); `lie_down` and `get_up` for a co-op player waiting in bed (its rule 22) | Player Controller owns movement |
 | Scene Flow & Loading (VS) | Whether time runs in a cutscene (rule 2) | Asks it to start and end the Cutscene / Loading context and play the overnight's fade (rule 8). Until it exists (MVP) this system enters and leaves that context itself, with its own fade (cross-GDD review C-07). The wake's placement is Player Controller's `place`, not Scene Flow's | Scene Flow |
 | Shade Sweet Spots | — | `time_of_day`, `phase`, `is_night` | Shade Sweet Spots owns where shade is; none at night |
-| Bite Timing, Reel-in Needle, Casting & Tangle | Per-player `catch_in_progress` flag, raised at the bite | `is_night` (Bite Timing lengthens waits) | Bite Timing owns the wait; the others report their state |
+| Bite Timing, Casting & Tangle | Per-player `catch_in_progress` flag: Bite Timing raises it at the bite and lowers it when the catch ends, through Reel-in Needle's fight; Casting raises it while Tangled | `is_night` (Bite Timing lengthens waits) | Bite Timing owns the wait and the flag for the whole catch; Reel-in Needle reports only how the fight ended, to Bite Timing |
 | Economy (Jimmy) | The payout total | Rule 8 step 2 trigger | Economy owns fish value and the Quick Sell price |
 | Deliveries & Drop Box | The delivered items and cash | Rule 8 steps 2 and 3 triggers; `day_number` | Deliveries & Drop Box owns the box |
 | Inventory & Storage | The spoiled flag on fish | Rule 8 step 1 trigger | Inventory & Storage owns which fish are held where |
@@ -156,7 +156,7 @@ The drift_off rule is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| catch_in_progress | bool, per player | true / false | Casting & Tangle, Bite Timing, Reel-in Needle | True from the bite (FISH ON) until the fish is landed or lost; false when no catch is under way |
+| catch_in_progress | bool, per player | true / false | Casting & Tangle (while Tangled), Bite Timing (from FISH ON to the end of the catch, including the needle) | True from the bite (FISH ON) until the fish is landed or lost; false when no catch is under way |
 | midnight_grace_s | float | 5–45 | data file, default 20 | The longest the overnight waits for catches to finish |
 | midnight_hold_s | float | 0–`midnight_grace_s` | calculated | Game-time seconds the overnight has waited since 24:00; stops while `game_time_paused` is true |
 
@@ -232,7 +232,7 @@ The overnight_start rule is defined as:
 | Settings & Input | Soft | `game_time_paused` and the input context (rule 2) | The clock never pauses for Settings, the pad disconnect or focus loss |
 | Scene Flow & Loading (VS) | Soft | The Cutscene / Loading context and the overnight's fade (rule 8); the wake's placement is Player Controller's `place` (rule 9) | At MVP this system enters and leaves the Cutscene / Loading context itself, with its own fade to black and back (rule 8) |
 | Multiplayer (Alpha) | Soft | Players connected; who is in bed; the host-authoritative clock (rule 7, Formula 4) | Treated as solo: one player, no waiting in bed |
-| Casting & Tangle, Bite Timing, Reel-in Needle | Soft | A per-player `catch_in_progress` flag, raised at the bite (rule 6, Formula 3) | No grace: midnight cuts in at once |
+| Casting & Tangle, Bite Timing | Soft | A per-player `catch_in_progress` flag, raised at the bite (rule 6, Formula 3); Reel-in Needle's fight is covered by Bite Timing's flag | No grace: midnight cuts in at once |
 | Player Controller (`design/gdd/player-controller.md`) | Soft | Its `place` for the wake in bed (rule 9; also the blackout), and `lie_down` / `get_up` for a co-op player waiting in bed (rule 7; its rule 22). Moved from Downstream 2026-11-17 (cross-GDD review C-04): this system calls Player Controller, not the reverse | No placement: the player wakes where they drifted off |
 
 **Downstream (depends on this system):**

@@ -1,6 +1,6 @@
 # Bite Timing
 
-> **Status**: Revised 2026-11-23 after its first `/design-review` (lean, NEEDS REVISION, 2 blocking, all fixed); awaiting re-review
+> **Status**: Revised 2026-11-23 after its second `/design-review` (lean, NEEDS REVISION, 2 blocking, all fixed; the first had 2 blocking, also fixed); awaiting re-review
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
 > **Last Updated**: 2026-11-23
@@ -34,7 +34,7 @@ Three owner decisions were made on 2026-11-22 and are marked in the rules: a bon
    - asks Shade Sweet Spots `in_shade(point)` once (its rule 7);
    - reads `is_night` from Day, Night & Sleep once;
    - asks Gear & Item Database for the player's resolved `bite_wait` and `sweet_spot_bonus` (Gear Formula 1, with this system's bases);
-   - computes the average wait (Formula 1) and draws the actual wait from it (Formula 2), using the session's **wait dice**: a random stream of its own, separate from the catch dice of rule 7, so a wait draw can never move any player's catch sequence (a test passes a fixed seed to each).
+   - computes the average wait (Formula 1) and draws the actual wait from it (Formula 2), using the session's **wait dice**: a random stream of its own, separate from the catch dice of rule 7, so a wait draw can never move any player's catch sequence (a test passes a fixed seed to each). Every landing takes exactly one wait draw, whatever the jitter or the floor do with it, and lines that land in the same step draw in player order, so a fixed wait seed always gives the same waits.
 
    Nothing that happens during the wait changes it: not the sun moving the shade, not night beginning, not a smoke or a change in Chill. The shade answer is published once as `line_in_shade(player, bool)` for the HUD's hint ("Line in the SHADE: quick bites"), and that is all the player is told.
 3. **The wait runs on game time.** It stops while `game_time_paused` is true (Settings & Input rule 17, the solo pause) and resumes where it was. In co-op, game time never pauses, so an open phone does not stop it.
@@ -66,7 +66,7 @@ Three owner decisions were made on 2026-11-22 and are marked in the rules: a bon
 8. **The hook-set window.** For `hookset_window` seconds of game time from FISH ON (Formula 3; 1.5 s base), the first `fish` *pressed* signal sets the hook. A press in the same step as FISH ON counts (Casting edge case: the bite is first, the press is the hook-set). Holding `fish` from before FISH ON does not count; only a new press does. Any press in the window counts, so there is no "too early" and no penalty for mashing (before FISH ON, a press already means "reel in", which is its own small cost).
    - **Hook set** → `fish_hooked(player, catch_result)` goes to Reel-in Needle, and the catch is Hooked.
    - **The window closes with no press** → the catch ends as `hook_missed` (rule 10). The fish is gone ("Too slow. It spat the hook."), and nothing else is lost.
-9. **Hooked belongs to Reel-in Needle.** This system does not run, read or judge the needle. It waits for the Needle to say how it ended: `catch_resolved(player, landed)` or `catch_resolved(player, lost)` (provisional names until that GDD exists). Junk goes the same way. Whether junk plays the needle, and how, is the Needle's call; this system treats every catch result alike.
+9. **Hooked belongs to Reel-in Needle.** The press that set the hook is consumed here: Reel-in Needle reads only `fish` presses that come after `fish_hooked`, so the hook-set press is never also the needle's first press, including when it arrives in the FISH ON step (provisional contract; Open Question 5). This system does not run, read or judge the needle. It waits for the Needle to say how it ended: `catch_resolved(player, landed)` or `catch_resolved(player, lost)` (provisional names until that GDD exists). Junk goes the same way. Whether junk plays the needle, and how, is the Needle's call; this system treats every catch result alike.
 
 **Ending a catch**
 
@@ -126,7 +126,7 @@ While the clock is held at midnight, a Waiting line stays Waiting with its wait 
 | Fishing Log & Unc (Approved) | The player's logged set in this pond | — | The Log owns the record; it hears landings from the Needle, not from here |
 | Fish Database & Spawn Tables (Approved) | The catch result (with which flag it spent) | The catch request | This system decides *when*; Fish Database decides *what* |
 | Lost Legends *(Alpha, not designed)* | `lost_legend_due(player)` | `lost_legend_spent(player)`, only for a landed fish | Lost Legends owns when the flag is raised; provisional |
-| Reel-in Needle *(not designed)* | `catch_resolved(player, landed or lost)` | `fish_hooked(player, catch_result)`; `catch_cancelled(player)` | The Needle owns everything after the hook-set; provisional names |
+| Reel-in Needle (Designed 2026-11-23) | `catch_resolved(player, landed or lost)` | `fish_hooked(player, catch_result)`; `catch_cancelled(player)` | The Needle owns everything after the hook-set (its rules 1 and 8–10) |
 | Settings & Input (Approved) | `fish` pressed (the hook-set); `game_time_paused` | — | Settings owns the binding and the pause |
 | HUD & Catch Banner *(not designed)* | — | `line_in_shade`, `fish_on`, the window's time left, `catch_over(player, outcome)` | The HUD owns how it looks |
 | Audio *(not designed)* | — | `fish_on`, `catch_over` | Audio owns the sounds |
@@ -151,16 +151,16 @@ The mean_wait formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | bite_open_base | float (s) | 3–10 (start 5) | data file | The average wait on open water with no gear (brief) |
-| bite_shade_base | float (s) | 0.5 to `bite_open_base` − 1 (start 2) | data file | The average wait in shade with no gear (brief). The data check refuses a value that is not at least 1 s below `bite_open_base` |
+| bite_shade_base | float (s) | above `bite_open_base` × `cap` ÷ (1 + `cap`) (a third of `bite_open_base` at the +0.5 cap) up to `bite_open_base` − 1 (start 2) | data file | The average wait in shade with no gear (brief). The data check refuses a value that is not at least 1 s below `bite_open_base`, and one at or below that floor, so that the largest gap, (1 + `cap`) × (`bite_open_base` − `bite_shade_base`), stays under `bite_open_base`. `cap` is the loaded `sweet_spot_bonus` pct_cap (AC-17) |
 | gap | float (s) | 1.5–4.5 at the starts | calculated | The time shade saves. `sweet_spot_bonus` scales it, never the whole wait (Gear, owner decision 2026-11-16) |
 | shaded | bool | true / false | Shade Sweet Spots `in_shade(point)`, at landing | Always false at night (Shade Sweet Spots) |
 | night | bool | true / false | Day, Night & Sleep `is_night`, at landing | |
 | night_bite_mult | float | 1.0–3.0 (start 1.5) | data file | How much slower night bites are (sketch) |
-| `sweet_spot_bonus` percent | float | per-key clamp −0.5 to **+0.5** | Gear data | **Per-key cap +0.5** (owner decision 2026-11-22; Gear's global cap is +1.0): the gap can reach 4.5 s, never 5, so a shaded base wait is never 0 |
+| `sweet_spot_bonus` percent | float | per-key clamp −0.5 to **+0.5** | Gear data | **Per-key cap +0.5** (owner decision 2026-11-22; Gear's global cap is +1.0): the gap can reach 4.5 s at the starting values, and the data check on `bite_shade_base` keeps it below `bite_open_base` for any data that loads, so a shaded base wait is never 0 |
 | `bite_wait` percent | float | per-key clamp **−0.3** to +1.0 | Gear data | **Per-key floor −0.3** (owner decision 2026-11-22; Gear's global floor is −0.5): gear can shorten a wait by at most 30% |
 | mean_wait | float (s) | 0.35–15 | calculated | The average the actual wait is drawn around |
 
-**Output Range:** at the starting values, open water 3.5 s (best gear) to 10 s (`bite_wait` +100%); shade 0.35 s (`sweet_spot_bonus` +50% and `bite_wait` −30%) to 7 s (`sweet_spot_bonus` −50% and `bite_wait` +100%); night 5.25 to 15 s. With no gear: 5 s open, 2 s shade, 7.5 s night. The `max(0, …)` is a guard only: with the per-key cap, `gap` cannot reach `bite_open_base`.
+**Output Range:** at the starting values, open water 3.5 s (best gear) to 10 s (`bite_wait` +100%); shade 0.35 s (`sweet_spot_bonus` +50% and `bite_wait` −30%) to 7 s (`sweet_spot_bonus` −50% and `bite_wait` +100%); night 5.25 to 15 s. With no gear: 5 s open, 2 s shade, 7.5 s night. The `max(0, …)` is a guard only: the data check on `bite_shade_base` (AC-17) keeps `gap` below `bite_open_base` for any data that loads, so it never fires. The ranges above are at the starting values; other legal data moves them, and a `bite_shade_base` just above its floor allows a shaded mean close to 0, where Formula 2's floor applies.
 
 **Examples:**
 - No gear, shade, day: gap = 3; base_wait = 5 − 3 = 2; mean_wait = 2 s.
@@ -169,7 +169,7 @@ The mean_wait formula is defined as:
 - No gear, open water, night: 5 × 1.5 = 7.5 s.
 - `sweet_spot_bonus` items summing +90%: clamped to +50%; gap = 4.5; base_wait = 0.5.
 
-**Boundaries checked:** with Gear's global cap of +1.0, `sweet_spot_bonus` above +67% made the gap pass 5 s and was inert; the per-key cap removes that, so every percent point stays live. With Gear's global floor of −0.5, the best shaded wait was 0.25 s and spent every bite on the floor (Formula 2); the per-key floor of −0.3 keeps typical geared shade waits near 1 s. Both caps are owed edits to Gear's data (Dependencies).
+**Boundaries checked:** with Gear's global cap of +1.0, `sweet_spot_bonus` above +67% made the gap pass 5 s and was inert; the per-key cap removes that, so every percent point stays live. With Gear's global floor of −0.5, the best shaded wait was 0.25 s and spent every bite on the floor (Formula 2); the per-key floor of −0.3 keeps typical geared shade waits near 1 s. Both caps are owed edits to Gear's data (Dependencies). The cap alone is not enough: with `bite_open_base` 10 s and `bite_shade_base` 2 s the capped gap would be 12 s and the guard would pin every shaded wait at 0, so the floor on `bite_shade_base` above ties the two data values together (second design review, 2026-11-23).
 
 ### Formula 2: Actual wait
 
@@ -191,11 +191,11 @@ The wait formula is defined as:
 | j | float (s) | 0 to `bite_jitter_s` | calculated | The jitter used for this wait |
 | wait | float (s) | 0.6–16 | calculated | Seconds of game time until FISH ON |
 
-**Output Range:** with no gear: open 4–6 s, shade 1–3 s, night 6.5–8.5 s, exactly the brief's ±1 s. With a 1.4 s shaded mean: j = 0.7, so 0.7–2.1 s. The fastest geared shade (mean 0.35 s, j 0.175) is always 0.6 s on the floor. The slowest (mean 15 s) is 14–16 s. **Where the floor bites:** with `j = min(1, 0.5 × mean)` the lowest draw is `mean / 2`, so any mean **below 1.2 s** touches the 0.6 s floor sometimes (a mean of 1.19 s has a lowest raw draw of 0.595 s), and any mean of 0.4 s or less is always on it. The floor lifts the effective average by a hair (1.19 s becomes about 1.1906 s).
+**Output Range:** with no gear: open 4–6 s, shade 1–3 s, night 6.5–8.5 s, exactly the brief's ±1 s. With a 1.4 s shaded mean: j = 0.7, so 0.7–2.1 s. The fastest geared shade (mean 0.35 s, j 0.175) is always 0.6 s on the floor. The slowest (mean 15 s) is 14–16 s. **Where the floor bites:** with `j = min(1, 0.5 × mean)` the lowest draw is `mean / 2`, so any mean **below 1.2 s** touches the 0.6 s floor sometimes (a mean of 1.19 s has a lowest raw draw of 0.595 s), and any mean of 0.4 s or less is always on it. The floor lifts the effective average by a hair (1.19 s becomes about 1.19001 s).
 
 **Example:** open water, no gear, u = 0.25: j = min(1, 2.5) = 1; wait = 5 + 1 × (−0.5) = 4.5 s.
 
-**Why uniform, and why it cannot be gamed:** a uniform draw on mean ± j has no memoryless tail. Once a line has waited t seconds, the expected time left is at most mean − t (before the band) or at most j (inside it), and both are less than a fresh mean because j ≤ mean / 2. Reeling in and recasting only to reroll the wait therefore never pays, before counting the cast's own time. Recasting to *reach shade* is the intended move.
+**Why uniform, and why it cannot be gamed:** a uniform draw on mean ± j has no memoryless tail. Once a line has waited t seconds, the expected time left is at most mean − t (before the band) or at most j (inside it), and both are less than a fresh mean because j < mean (j is at most half the mean at the start values and at most 0.8 of it across the data range). Reeling in and recasting only to reroll the wait therefore never pays, before counting the cast's own time. Recasting to *reach shade* is the intended move.
 
 ### Formula 3: Hook-set window
 
@@ -203,19 +203,21 @@ Resolved once, at FISH ON.
 
 The hookset_window formula is defined as:
 
-`hookset_window = stat(hookset_window, hookset_window_base) = hookset_window_base + min(Σflat, flat_max)`
+`resolved = stat(hookset_window, hookset_window_base) = hookset_window_base + min(Σflat, flat_max)`
+`hookset_window = max(hookset_window_base, resolved)`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | hookset_window_base | float (s) | 1.0–2.0 (start 1.5) | data file | Time to press `fish` after FISH ON, no gear (brief) |
-| Σflat | float (s) | 0 or more | Gear data | Summed flat modifiers on `hookset_window`. **Never negative** (owner decision 2026-11-23): gear only ever widens the window. Gear's load check must refuse a negative flat on this key (owed edit 8, Dependencies); a percent modifier on this key already fails it (its AC-3) |
+| Σflat | float (s) | 0 or more | Gear data | Summed flat modifiers on `hookset_window`. **Never negative** (owner decision 2026-11-23): gear only ever widens the window. Gear's load check must refuse a negative flat on this key (owed edit 8, Dependencies); a percent modifier on this key already fails it (its AC-3). Until that check exists, and as a safety net after it, this system holds the result at `hookset_window_base` or more (the `max` above), so a bad flat can never narrow the window |
 | flat_max | float (s) | 0.1–1.0 (start +0.5) | Gear data | Gear's ceiling on summed flats (its data rule 10; this doc adopts the +0.5 start, Gear Open Question 13) |
+| resolved | float (s) | 1.5–2.0 at the starts | Gear Formula 1 | What Gear's resolve returns for this loadout, before this system's floor |
 | hookset_window | float (s) | 1.5–2.0 at the starts | calculated | The window for this bite |
 
-**Output Range:** 1.5 s with no gear to 2.0 s with the most gear can add; across the safe ranges 1.1–3.0 s. Never below the base, so gear only ever helps (Pillar 2).
+**Output Range:** 1.5 s with no gear to 2.0 s with the most gear can add; across the safe ranges 1.0–3.0 s (`hookset_window_base` 1.0 with no gear, up to 2.0 plus a `flat_max` of 1.0). Never below the base, so gear only ever helps (Pillar 2).
 
-**Example:** the Ultralight Spinner (+0.2 s): 1.5 + 0.2 = 1.7 s. Three +0.2 s items: 1.5 + min(0.6, 0.5) = 2.0 s (Gear AC-27).
+**Example:** the Ultralight Spinner (+0.2 s): 1.5 + 0.2 = 1.7 s. Three +0.2 s items: 1.5 + min(0.6, 0.5) = 2.0 s (Gear AC-27). A stray −0.3 s flat: resolved 1.2 s, held at 1.5 s.
 
 **Feedback loops:** one, mild and intended. Faster bites (Formula 1 gear) mean more catches an hour, so more money, so more gear. It is bounded: no gear makes a wait more than 30% shorter, the 0.6 s floor holds, and the cast, the hook-set and the needle take the same time whatever the gear. Nothing in this system feeds back into what bites.
 
@@ -229,6 +231,7 @@ The hookset_window formula is defined as:
 - **If `line_lost` arrives in the same step the wait reaches 0**: the lost line is handled first. There is no FISH ON, no request, and nothing is reported.
 - **If a `fish` press arrives in the step the hook-set window runs out**: it counts. The window is checked before it closes, which is the generous reading (Pillar 2).
 - **If two players reach FISH ON in the same step**: each one is handled on its own, with its own request, its own draws from the shared catch dice and its own window. They are taken in player order so that a fixed seed gives the same result every time.
+- **If two lines land in the same step**: each gets its own wait, one draw each from the shared wait dice, taken in player order (rule 2).
 
 **Timing**
 
@@ -242,6 +245,7 @@ The hookset_window formula is defined as:
 - **If night begins during a wait**: the wait does not change (rule 2). The shade answer it holds stays as it was (Shade Sweet Spots AC-7).
 - **If a line lands in the same step night begins**: `is_night` is read at landing, so this is a night wait, and Shade answers "not in shade".
 - **If the clock reaches 24:00 with a line Waiting**: the wait freezes (rule 14). In solo, nothing is in progress, so the drift-off comes at once and `line_lost` ends the wait silently. In co-op, the wait stays frozen until another player's catch ends or the grace runs out, and then the drift-off ends it the same way.
+- **If a wait reaches 0 in the same step the clock reaches 24:00**: rule 14 holds from that step, so there is no FISH ON. The line stays Waiting with its wait frozen, and solo drift-off or co-op grace then proceed as above. A wait that reached 0 one step earlier was a bite, and the catch holds the clock.
 - **If the clock reaches 24:00 during a hook-set window**: the catch is already in progress, so the window runs on. A hook-set leads to the Needle, and the grace covers the whole catch, up to `midnight_grace_s`.
 - **If the grace runs out while a catch is Hooked or Biting**: the drift-off moves the player, Casting sends `line_lost`, and the catch ends as `line_lost`. The Needle gets `catch_cancelled`. The fish is not caught and no flag is spent.
 
@@ -258,7 +262,7 @@ The hookset_window formula is defined as:
 - **If the strain in effect is from another pond, or there is none**: `tier_for` returns 0 and the request is sober, junk included. This system does not check it.
 - **If a strain is in effect but the meter reads Sober**: the request passes `chill_state` 0 as published, and Fish Database treats it as 1 when the tier is above 0 (its Edge Cases).
 - **If no lure is equipped**: the request carries no lure bias.
-- **If Fish Database refuses the request** (it is not Ready, which cannot happen once the game has started): a debug build stops with the error. A release build ends the catch as `hook_missed`, so the line is never left Busy.
+- **If Fish Database refuses the request** (it is not Ready, which cannot happen once the game has started): a debug build stops with the error. A release build ends the catch as `hook_missed`, so the line is never left Busy. Rule 6 stops after the request: no window opens and `fish_on` is not emitted, so the HUD never announces a bite it cannot offer; `catch_over(hook_missed)` still goes out, and the HUD shows the miss line only after a `fish_on`.
 - **If the Needle never reports the end of a Hooked catch** (a bug): this system has no timeout of its own. `line_lost` (the drift-off, a capsize or a scene load) still ends it. A debug build logs any Hooked catch older than 120 s.
 - **If Hold mode is on** (Settings & Input): the presses Hold mode adds while `fish` is held belong to Casting's tangle and never count as a hook-set. Only a real `fish` press does.
 
@@ -286,7 +290,7 @@ The hookset_window formula is defined as:
 | Fishing Log & Unc (Approved) | Hard (the Log's own Dependencies list it this way) | The player's logged set in the current pond | The request carries an empty set and the catch-up bias does nothing |
 | Day, Night & Sleep (Approved) | Soft | `is_night` at landing; `time_of_day` for the midnight hold | No night slowdown and no midnight freeze |
 | Lost Legends *(Alpha, not designed)* | Soft, provisional | `lost_legend_due(player)` | Lost Legend due is always false |
-| Reel-in Needle *(not designed)* | Soft, by contract | `catch_resolved(player, landed or lost)` | A Hooked catch only ends through `line_lost`. Tested with a fake until the Needle exists |
+| Reel-in Needle (Designed 2026-11-23) | Soft, by contract | `catch_resolved(player, landed or lost)` | A Hooked catch only ends through `line_lost`. Tested with a fake until the Needle is built |
 | Pond & Area Travel *(not designed)* | Soft, provisional | The pond the player is fishing in | The scene's own pond id |
 | Multiplayer *(Alpha, not designed)* | Soft, provisional | Host authority, and how a guest's hook-set is timed | Solo only |
 
@@ -294,7 +298,7 @@ The hookset_window formula is defined as:
 
 | System | Type | What it uses |
 |---|---|---|
-| Reel-in Needle *(not designed)* | Hard | `fish_hooked(player, catch_result)`; `catch_cancelled(player)` |
+| Reel-in Needle (Designed 2026-11-23) | Hard | `fish_hooked(player, catch_result)`; `catch_cancelled(player)` |
 | Casting & Tangle (Approved) | Soft, by contract | `bite_started(player)`, `catch_ended(player)` (its rules 8 and 9) |
 | Day, Night & Sleep (Approved) | Soft | `catch_in_progress(player)` from FISH ON to the end of the catch (its rule 6) |
 | Chill Meter & Smoking (Approved) | Soft | `yak_bonus_spent(player)`, sent only when the fish is landed |
@@ -422,18 +426,20 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-13** (Logic, rule 16) — **GIVEN** 10,000 fixed-seed waits with a fake Fish Database returning a Common for half and a Legendary for half, **THEN** the two groups get the same waits, draw for draw (the wait is drawn before and independent of the catch); **GIVEN** the real Fish Database consuming the catch dice between landings, **THEN** the sequence of waits for a fixed wait seed is unchanged (the streams are separate, rule 2); **GIVEN** `chill_state` 0 vs 4 or `yak_locked` true, **THEN** the mean wait and the window are unchanged.
 - **AC-14** (Logic, Formula 1) — **GIVEN** no gear: open day 5.0, shade 2.0, night 7.5. **GIVEN** `sweet_spot_bonus` +0.2 in shade: 1.4. **GIVEN** that plus `bite_wait` −0.15: 1.19. **GIVEN** `sweet_spot_bonus` +0.9 (clamped +0.5) in shade: 0.5. **GIVEN** `bite_wait` −0.5 (clamped −0.3) on open water: 3.5. **GIVEN** `bite_wait` +1.0 at night: 15.0.
 - **AC-15** (Logic, Formula 2) — **GIVEN** mean 5 and u 0, 0.5 and 0.999999: waits 4.0, 5.0 and ≈6.0. **GIVEN** mean 1.4 and u 0: 0.7. **GIVEN** mean 0.35 and any u: 0.6. **GIVEN** mean 1.2 and u 0: 0.6 (the floor is not touched); mean 1.19 and u 0: 0.6 (raw 0.595, floor applied); mean 0.4 and u 1 (just under): 0.6. **GIVEN** `bite_jitter_s` 0: every wait equals the mean.
-- **AC-16** (Logic, Formula 3) — **GIVEN** no gear: 1.5; one +0.2 flat: 1.7; three +0.2 flats with `flat_max` 0.5: 2.0. **GIVEN** a negative flat reaches this system (a test passes −0.3), **THEN** the window is still 1.5 (summed flats are held at 0 or more), and the Gear load check refuses such data (Gear's AC).
-- **AC-17** (Config, Formulas) — **GIVEN** data with `bite_shade_base` not at least 1 s below `bite_open_base`, or any knob outside its range, **WHEN** it loads, **THEN** the load fails naming the knob.
+- **AC-16** (Logic, Formula 3) — **GIVEN** no gear: 1.5; one +0.2 flat: 1.7; three +0.2 flats with `flat_max` 0.5: 2.0. **GIVEN** a negative flat reaches this system (a test passes −0.3), **THEN** the window is still 1.5 (the result is held at `hookset_window_base` or more, Formula 3), and the Gear load check refuses such data (Gear's AC).
+- **AC-17** (Config, Formulas) — **GIVEN** data with `bite_shade_base` not at least 1 s below `bite_open_base`, or any knob outside its range, **WHEN** it loads, **THEN** the load fails naming the knob. **GIVEN** `bite_shade_base` at or below `bite_open_base` × `cap` ÷ (1 + `cap`) (with `cap` +0.5: open 10 with shade 2, open 5 with shade 1.6, open 6 with shade 2), **THEN** the load fails naming `bite_shade_base`; **GIVEN** open 5 with shade 2 (above the floor of 1.667), **THEN** it loads, and at `sweet_spot_bonus` +0.5 the shaded `base_wait` is 0.5, so the `max(0, …)` guard is never reached for data that loads.
 - **AC-18** (Integration, Shade Sweet Spots AC-11; Day, Night & Sleep AC-7) — **GIVEN** the real Shade and a fake clock at 10:00, a bobber in a wedge and one in open water, **THEN** 1,000 fixed-seed waits average 2.0 ± 0.05 s and 5.0 ± 0.05 s; **GIVEN** `is_night`, **THEN** open water averages 7.5 ± 0.05 s.
 - **AC-19** (Integration, Strains AC-15) — **GIVEN** the real Strains and Fish Database, Bluegill Dream in effect at Lil' Puffin' Pond, **WHEN** 1,000 fixed-seed bites are rolled, **THEN** every catch is Common or Uncommon.
 - **AC-20** (Integration, Casting AC-25; Chill rule 11) — **GIVEN** the YAK LOCK bonus raised, **WHEN** a cast tangles, **THEN** no request is built and the bonus is still raised; **WHEN** the next cast lands and bites at tier 3 and the fish is landed, **THEN** the bonus is lowered once.
 - **AC-21** (Visual, Visual/Audio) — **GIVEN** a FISH ON at Sober and at YAK LOCKED vibrance, **THEN** a retained screenshot shows the headline at `#D8342B`, brighter than any world pixel, the bar in Label Cream on Plate, and the ripple inside 1.2 m of the bobber.
-- **AC-22** (Feel, Game Feel) — **GIVEN** the Godot prototype, **THEN** FISH ON's sound and headline appear in the same frame as the wait ends (frame capture, retained), and a retained playtest note records each tester's misses while looking at the screen: **pass** when attentive testers miss at most 1 FISH ON in 20 (a starting target, untuned; the owner confirms or changes it at the first playtest). The note also answers playtest questions 1–3, which are findings, not criteria.
+- **AC-22** (Feel, Game Feel) — **GIVEN** the Godot prototype, **THEN** FISH ON's sound and headline appear in the same frame as the wait ends (frame capture, retained), and a retained playtest note records each tester's misses while looking at the screen: **pass** when attentive testers miss at most 1 FISH ON in 20 (a starting target, untuned; the owner confirms or changes it at the first playtest). An attentive tester is one told to watch the screen, with the phone closed and no second task; the build logs each FISH ON as hooked or missed, and a miss counts only when the tester confirms they were looking. The note also answers playtest questions 1–3, which are findings, not criteria.
 - **AC-23** (Logic, rule 8, edge case) — **GIVEN** Biting with a 1.5 s window, **WHEN** `fish` is pressed in the step the window runs out, **THEN** the state is Hooked; **WHEN** it is pressed one step later, **THEN** the outcome is `hook_missed`.
 - **AC-24** (Logic, edge case) — **GIVEN** a wait reaching 0 and `line_lost` arriving in the same step, **THEN** there is no FISH ON, no request, no `catch_in_progress`, no `catch_over` and no flag report; the wait ends silently.
 - **AC-25** (Integration, edge cases) — **GIVEN** Hold mode on and `fish` held through FISH ON, **THEN** the presses Hold mode adds never hook and the outcome is `hook_missed`, while a real new press hooks; **GIVEN** the phone open at FISH ON, **THEN** the window runs on (`game_time_paused` false) and with no press the outcome is `hook_missed`.
 - **AC-26** (Integration, edge cases) — **GIVEN** Lost Legend due and the YAK LOCK bonus both raised and a fake Fish Database that gives the cast to the Legend, **WHEN** the fish is landed, **THEN** only `lost_legend_spent` is sent and `yak_bonus_due` is still raised for the next request; **GIVEN** a Fish Database that refuses the request, **THEN** a release build ends the catch as `hook_missed` and sends `catch_ended` (the line is never left Busy), and a debug build stops with the error.
-- **AC-27** (Logic, rule 17, edge case) — **GIVEN** two players reaching FISH ON in the same step, **THEN** each gets its own request, window and outcome, taken in player order, so a fixed seed gives the same result every run; **WHEN** one misses the hook-set, **THEN** the other's catch is unaffected.
+- **AC-27** (Logic, rule 17, edge case) — **GIVEN** two players reaching FISH ON in the same step, **THEN** each gets its own request, window and outcome, taken in player order, so a fixed seed gives the same result every run; **WHEN** one misses the hook-set, **THEN** the other's catch is unaffected. **GIVEN** two lines landing in the same step, **THEN** their waits are drawn in player order, one wait draw each, and a fixed wait seed gives the same two waits every run.
+- **AC-28** (Logic, rule 14, edge case) — **GIVEN** a Waiting line whose wait reaches 0 in the same step the fake clock reaches 24.0, **THEN** there is no FISH ON, no request, no `bite_started`, `catch_in_progress` stays false and the line stays Waiting with its wait frozen; **GIVEN** the wait reached 0 one step earlier, **THEN** FISH ON happened and `catch_in_progress` is true when the clock reaches 24.0.
+- **AC-29** (Logic, rule 9) — **GIVEN** a press that sets the hook (including one in the FISH ON step), **WHEN** `fish_hooked` reaches a fake Needle, **THEN** that press is not delivered to it as a `fish` press, and the next press is.
 
 **Gaps found by the `qa-lead` lens:** the guest's hook-set timing waits on Multiplayer (AC-27 tests only the host's own per-player handling); the Needle's `catch_resolved` and Lost Legends' flag are tested with fakes until those GDDs exist; whether the shade gap is worth the paddle is a playtest question, not a criterion.
 
@@ -445,6 +451,6 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 | 2 | **Guest hook-set timing in co-op.** Is a guest's window timed on the guest's screen (fair under lag, trusts the guest) or the host's (strict, punishes lag)? | Multiplayer GDD, owner | When Multiplayer is designed |
 | 3 | **Fake nibbles.** Should the bobber sometimes twitch before FISH ON for tension? Allowed only if random and independent of the real wait and the catch (rule 4). Not in the MVP. | Owner | After the first Godot playtest |
 | 4 | **Timing assist** (Settings & Input OQ2). A longer hook-set window as an accessibility option would add to Formula 3's base. | Owner, Settings & Input | After the first Godot playtest |
-| 5 | **The Needle's names.** `fish_hooked`, `catch_resolved`, `catch_cancelled` are provisional. | Reel-in Needle GDD | When that GDD is written |
+| 5 | ~~**The Needle's names and press contract.**~~ **Closed 2026-11-23 (Reel-in Needle rules 1 and 8–10):** `fish_hooked`, `catch_resolved` and `catch_cancelled` are confirmed, and so is the consumed hook-set press (rule 9, AC-29). | Reel-in Needle GDD | Closed |
 | 6 | **The current pond.** Read from Pond & Area Travel (provisional); the scene's pond id until then. | Pond & Area Travel GDD | When that GDD is written |
 | 7 | **Spent report for a lowered flag** (Edge Cases). Lost Legends must treat it as a no-op. Chill already does (its rule 11, made 2026-11-23). | Lost Legends | Lost Legends GDD |

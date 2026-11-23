@@ -383,7 +383,7 @@ How weight is displayed, and in what unit for very small fish, is an open questi
 | Chill state lifts the odds; the YAK LOCK bonus is a flag | Chill states; when the bonus is earned | Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, rules 11 and 15, Formula 4) | Approved |
 | "Already logged" entries | The caught-entries record | Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | Designed 2026-11-22 |
 | The catch is requested at a bite | Bite timing | Bite Timing | Not written |
-| Rarity and trophy flag set the fight's difficulty | Needle difficulty by rarity | Reel-in Needle | Not written |
+| Rarity and trophy flag set the fight's difficulty | Needle difficulty by rarity; a trophy adds `trophy_pulls` (Formulas 1 and 2) | Reel-in Needle | Written 2026-11-23 (Designed, not yet reviewed) |
 | Weight fraction and trophy flag are priced elsewhere | Fish prices, Appraise, trophy bonus, junk payout | Economy | Not written |
 | A lure may lean the pick within a rarity | Lure tags and bias sizes | Gear & Item Database | Approved 2026-11-16 |
 | Lost Legend due flag | When a Lost Legend can be hooked | Lost Legends | Not written |

@@ -72,9 +72,9 @@ The stat keys are this system's list, and a modifier naming any other key fails 
 | `bite_wait` | percent | Bite Timing | The average wait before FISH ON (5 s open, 2 s shade). Carries its own `pct_floor` −0.3: gear shortens a wait by at most 30% (Bite Timing Formula 1; owner decision 2026-11-22) |
 | `sweet_spot_bonus` | percent | Bite Timing | How much shade shortens the wait. The percent applies to the 3 s that shade saves (5 s open − 2 s shade): +20% makes the gap 3.6 s, so the shade wait becomes 1.4 s (owner decision 2026-11-16). Carries its own `pct_cap` +0.5, so the gap (at most 4.5 s) stays below the 5 s open wait (Bite Timing Formula 1; owner decision 2026-11-22) |
 | `hookset_window` | flat | Bite Timing | The 1.5 s window to press `fish` on FISH ON |
-| `needle_speed` | percent | Reel-in Needle | How fast the needle sweeps (negative is slower, easier) |
-| `green_zone` | percent | Reel-in Needle | Width of the green (+1) zone |
-| `blue_zone` | percent | Reel-in Needle | Width of the blue (+3) zone |
+| `needle_speed` | percent | Reel-in Needle | How fast the needle sweeps (negative is slower, easier). Carries its own `pct_floor` −0.25: gear slows the needle by at most a quarter (Reel-in Needle Formula 1; owner decision 2026-11-23) |
+| `green_zone` | percent | Reel-in Needle | Width of the green (+1) zone. Carries its own `pct_cap` +0.25 (Reel-in Needle Formula 1; owner decision 2026-11-23) |
+| `blue_zone` | percent | Reel-in Needle | Width of the blue (+3) zone. Carries its own `pct_cap` +0.25 (Reel-in Needle Formula 1; owner decision 2026-11-23) |
 | `line_forgiveness` | flat | Reel-in Needle | Misses absorbed before a miss costs −1 |
 | `chill_per_hit` | factor | Chill Meter & Smoking | Meter gained per hit of a strain |
 | `grams_per_hit` | factor | Chill Meter & Smoking | Weed used per hit |
@@ -175,7 +175,7 @@ The sums and the product run over every modifier on that stat key in the player'
 | `pct_cap` | float | 0 to 3 (start +1.0) | data file | The highest the summed percent may reach. |
 | `factor` | float | 0.25 to 4 | data file | Multipliers, from the smoking item and the mask only. |
 
-`pct_floor` and `pct_cap` are global, and a stat key may carry its own pair in the data to override them. Two keys do: `sweet_spot_bonus` (`pct_cap` +0.5) and `bite_wait` (`pct_floor` −0.3), both set by Bite Timing (its Formula 1; owner decision 2026-11-22).
+`pct_floor` and `pct_cap` are global, and a stat key may carry its own pair in the data to override them. Five keys do: `sweet_spot_bonus` (`pct_cap` +0.5) and `bite_wait` (`pct_floor` −0.3), both set by Bite Timing (its Formula 1; owner decision 2026-11-22); and `needle_speed` (`pct_floor` −0.25), `green_zone` and `blue_zone` (`pct_cap` +0.25 each), set by Reel-in Needle so gear is worth under two rarity steps on the needle (its Formula 1; owner decision 2026-11-23; answers cross-GDD review D-04).
 
 **Output Range:** for percent-stacked stats, from half the base to twice the base before factors, at the starting floor and cap (owner decision 2026-11-16: no gear combination more than halves or doubles a stat). For the stackable flat stats, from the base up to the base plus `flat_max`. Never below 0. With the shipped smoking data, factors reach at most ×6 (Dab Rig 3.0 × Gas Mask 2).
 
@@ -348,7 +348,7 @@ This system has no screen. It must supply what the Smoke & Tackle menu, the Stas
 |---|---|---|---|
 | A lure carries a tag and a bias up to `lure_bias_cap` | The closed tag list, the cap, what bias may touch, the catch request | `design/gdd/fish-database-spawn-tables.md`, rule 9, "How a cast becomes a catch", Formula 2 | Approved 2026-11-16 |
 | No stat key touches rarity odds | Rarity odds | `design/gdd/fish-database-spawn-tables.md`, Formula 1 | Approved 2026-11-16 |
-| Each stat key's base value | Base values | Written: Player Controller (`design/gdd/player-controller.md`), Casting & Tangle (`design/gdd/casting-tangle.md`), Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`), Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`), Inventory & Storage (`design/gdd/inventory-storage.md`), Bite Timing (`design/gdd/bite-timing.md`, Formulas 1 and 3). Not written: Reel-in Needle | Approved for the written five; Bite Timing Designed 2026-11-23, not yet reviewed; Reel-in Needle not written |
+| Each stat key's base value | Base values | Written: Player Controller (`design/gdd/player-controller.md`), Casting & Tangle (`design/gdd/casting-tangle.md`), Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`), Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`), Inventory & Storage (`design/gdd/inventory-storage.md`), Bite Timing (`design/gdd/bite-timing.md`, Formulas 1 and 3), Reel-in Needle (`design/gdd/reel-in-needle.md`, Formula 1; `line_forgiveness` base 0) | Approved for the written six (Bite Timing approved 2026-11-23); Reel-in Needle Designed 2026-11-23, not yet reviewed |
 | Item prices | Pricing | Economy | Not written |
 | What is owned and equipped; capacity rules | Ownership | `design/gdd/inventory-storage.md` | Approved |
 | Starting kit; five Tackle Box slots; gas mask ×2; no lost gear in a blackout | Owner decisions | `design/game-brief.md`, Home and Smoking sections | Approved |
@@ -442,6 +442,6 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 | 10 | ~~**No performance budget.**~~ **Closed 2026-11-16**: 60 fps on Steam Deck (16.67 ms), in `project.yaml`. | Owner | Done |
 | 11 | **Item prices**, including The Unc Stick's late-game price. | Economy doc | When that doc is written (20th) |
 | 12 | ~~**A closed species-tag list.**~~ **Closed 2026-11-16**: Fish Database rule 9 defines one closed tag list, which data rule 4 and AC-5 check lure tags against. Writing the full list is content work (Fish Database Open Question 2; lure tags, Open Question 2 here). | Fish Database & Spawn Tables doc | Done |
-| 13 | **`flat_max` values** for `hookset_window` and `line_forgiveness`. The owner chose a per-key ceiling and its safe range (0.1–1.0 s and 1–4, 2026-11-16); the starting +0.5 s and +2 are proposals. **Narrowed 2026-11-23:** Bite Timing adopts `hookset_window` +0.5 s (its Formula 3, a 1.5–2.0 s window); `line_forgiveness` +2 waits on Reel-in Needle. | Owner, with the Reel-in Needle doc | When Reel-in Needle is written |
+| 13 | **`flat_max` values** for `hookset_window` and `line_forgiveness`. The owner chose a per-key ceiling and its safe range (0.1–1.0 s and 1–4, 2026-11-16); the starting +0.5 s and +2 are proposals. **Closed 2026-11-23:** Bite Timing adopts `hookset_window` +0.5 s (its Formula 3, a 1.5–2.0 s window); Reel-in Needle adopts `line_forgiveness` +2 (its Formula 1; owner decision 2026-11-23). | Owner, with the Reel-in Needle doc | Closed |
 | 14 | ~~**Units of the meter keys** and the base behind `sweet_spot_bonus`.~~ **Closed 2026-11-16 (owner)**: each meter runs 0–100 points, and `sweet_spot_bonus` applies to the 3 s gap. The Hunger and Bite Timing docs must adopt both. | Owner | Done |
 | 15 | ~~**Can fast smoking gear farm the YAK LOCK bonus?**~~ **Closed 2026-11-22 (owner, Chill Meter & Smoking rule 11 and Formula 5)**: after a YAK LOCKED the meter must fall below `yak_rearm_pct` (50) before the next bonus can be paid, so even the Dab Rig with the Gas Mask earns at most one every ~161 s, at most 7 in a 1,080 s day. Economy owns any price damper for repeat Legendaries. | Chill Meter & Smoking doc | Closed |

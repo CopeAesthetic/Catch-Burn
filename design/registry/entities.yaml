@@ -185,6 +185,7 @@ formulas:
       - design/gdd/player-controller.md
       - design/gdd/inventory-storage.md
       - design/gdd/bite-timing.md
+      - design/gdd/reel-in-needle.md
     variables:
       - base
       - flat
@@ -520,8 +521,49 @@ formulas:
       - flat
       - flat_max
     output_range: [1.5, 2.0]
-    expression: "hookset_window_base + min(sum(flat), flat_max)"
-    notes: "Seconds of game time to press fish after FISH ON (Bite Timing Formula 3; Gear Formula 1 with flats only). Adopts Gear's flat_max +0.5 s start. Summed flats are never negative (owner decision 2026-11-23; Gear load check owed)."
+    expression: "max(hookset_window_base, hookset_window_base + min(sum(flat), flat_max))"
+    notes: "Seconds of game time to press fish after FISH ON (Bite Timing Formula 3; Gear Formula 1 with flats only). Adopts Gear's flat_max +0.5 s start. Summed flats are never negative (owner decision 2026-11-23; Gear load check owed); the result is held at hookset_window_base or more as a safety net (max, second design review 2026-11-23)."
+    added: 2026-11-23
+    revised: ""
+
+  - name: needle_fight_setup
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    variables:
+      - speed_base
+      - green_base
+      - blue_base
+      - junk_speed_mult
+      - yak
+      - yak_speed_mult
+      - needle_speed
+      - green_zone
+      - blue_zone
+      - line_forgiveness
+    output_range: [0.33, 2.13]
+    expression: "speed_0 = stat(needle_speed, speed_base[c] * (junk ? junk_speed_mult : 1)) * (yak ? yak_speed_mult : 1); green = stat(green_zone, green_base[c]); blue = stat(blue_zone, blue_base[c]); spare = floor(stat(line_forgiveness, 0))"
+    notes: "Reel-in Needle Formula 1, fixed when the fight starts. output_range is speed_0 in sweeps/s at the starting values (junk best gear to a Lost Legend under YAK LOCKED). Per-rarity bases are the browser sketch's (speed 0.55-1.7, green 0.26-0.095, blue 0.07-0.035). Per-key Gear limits needle_speed pct_floor -0.25, green_zone/blue_zone pct_cap +0.25 keep gear worth under two rarity steps (owner decision 2026-11-23; cross-GDD review D-04)."
+    added: 2026-11-23
+    revised: ""
+
+  - name: needle_pulls
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    variables:
+      - pulls_base
+      - junk_pulls
+      - trophy
+      - trophy_pulls
+      - needle_ramp
+      - ramp_max_mult
+      - n
+    output_range: [2, 12]
+    expression: "pulls_needed = (junk ? junk_pulls : pulls_base[c]) + (trophy ? trophy_pulls : 0); speed_n = speed_0 * min((1 + needle_ramp)^n, ramp_max_mult)"
+    notes: "Reel-in Needle Formula 2. output_range is pulls_needed at the starting values (junk 2 to a trophy Lost Legend 12); pulls_base 3/4/5/6/8/10 by rarity (sketch). The trophy flag comes from the Fish Database catch result (+2 pulls, owner decision 2026-11-23). Speed rises 5% a stop, capped at 2x the starting speed."
     added: 2026-11-23
     revised: ""
 
@@ -660,6 +702,7 @@ constants:
       - design/gdd/gear-item-database.md
       - design/gdd/chill-meter-smoking.md
       - design/gdd/bite-timing.md
+      - design/gdd/reel-in-needle.md
     value: -0.5
     unit: summed percent
     notes: "Lowest the summed percent modifiers on one stat may reach: no gear combination more than halves a stat (owner decision 2026-11-16). Data range -0.9 to 0."
@@ -673,6 +716,7 @@ constants:
       - design/gdd/gear-item-database.md
       - design/gdd/chill-meter-smoking.md
       - design/gdd/bite-timing.md
+      - design/gdd/reel-in-needle.md
     value: 1.0
     unit: summed percent
     notes: "Highest the summed percent modifiers on one stat may reach: no gear combination more than doubles a stat (owner decision 2026-11-16). Data range 0 to 3."
@@ -837,6 +881,7 @@ constants:
     referenced_by:
       - design/gdd/day-night-sleep.md
       - design/gdd/bite-timing.md
+      - design/gdd/reel-in-needle.md
     value: 20
     unit: game-time seconds
     notes: "The longest the midnight drift-off waits for a catch in progress to finish (Day, Night & Sleep rule 6, Formula 3). Data range 5-45. Counted in game time, so it stops while game_time_paused is true. A catch still going at the cap is cut off like any held action. Registered by /consistency-check 2026-11-17."
@@ -1266,7 +1311,7 @@ constants:
       - design/gdd/bite-timing.md
     value: 2
     unit: seconds
-    notes: "Average wait in shade, no gear (brief). Data range 0.5 to bite_open_base - 1; the 3 s gap is what sweet_spot_bonus scales. Bite Timing Formulas."
+    notes: "Average wait in shade, no gear (brief). Data range: above bite_open_base * cap / (1 + cap) (a third of it at the +0.5 sweet_spot_bonus cap) up to bite_open_base - 1, so the capped gap stays under bite_open_base (second design review 2026-11-23); the 3 s gap is what sweet_spot_bonus scales. Bite Timing Formulas."
     added: 2026-11-23
     revised: ""
 
@@ -1344,5 +1389,159 @@ constants:
     value: -0.3
     unit: summed percent
     notes: "Per-key override of Gear pct_floor for bite_wait: gear shortens a wait by at most 30% (owner decision 2026-11-22). Lives in Gear data; owed edit to the Gear GDD. Bite Timing Formulas."
+    added: 2026-11-23
+    revised: ""
+
+  - name: needle_speed_pct_floor
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: -0.25
+    unit: summed percent
+    notes: "Per-key override of Gear pct_floor for needle_speed: gear slows the needle by at most a quarter (owner decision 2026-11-23; D-04). Lives in Gear data. Reel-in Needle Formula 1."
+    added: 2026-11-23
+    revised: ""
+
+  - name: needle_zone_pct_cap
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 0.25
+    unit: summed percent
+    notes: "Per-key override of Gear pct_cap for green_zone and blue_zone: gear widens a zone by at most a quarter (owner decision 2026-11-23; D-04). Lives in Gear data. Reel-in Needle Formula 1."
+    added: 2026-11-23
+    revised: ""
+
+  - name: line_forgiveness_flat_max
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 2
+    unit: spare misses
+    notes: "Gear flat_max for line_forgiveness (Gear data rule 10, range 1-4); adopted by Reel-in Needle, closing Gear Open Question 13 (owner decision 2026-11-23)."
+    added: 2026-11-23
+    revised: ""
+
+  - name: yak_speed_mult
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 1.25
+    unit: multiplier
+    notes: "Needle speed multiplier when yak_locked is true at the start of a fight; read once, next fight only (owner decision 2026-11-23; closes Chill Meter Open Question 3). Range 1.0-2.0."
+    added: 2026-11-23
+    revised: ""
+
+  - name: trophy_pulls
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 2
+    unit: pulls
+    notes: "Extra pulls needed when the catch result's trophy flag is set (owner decision 2026-11-23). Range 0-5. Reel-in Needle Formula 2."
+    added: 2026-11-23
+    revised: ""
+
+  - name: pulls_start
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 1
+    unit: pulls
+    notes: "Pulls at the start of a fight (sketch needle_start). Range 1-3; at least 1 so the first miss never loses the fish (Pillar 2)."
+    added: 2026-11-23
+    revised: ""
+
+  - name: pulls_green
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 1
+    unit: pulls
+    notes: "Pulls for a green stop (brief: +1). Range 1-3."
+    added: 2026-11-23
+    revised: ""
+
+  - name: pulls_blue
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 3
+    unit: pulls
+    notes: "Pulls for a blue stop (brief: +3). Range 1-5, above pulls_green."
+    added: 2026-11-23
+    revised: ""
+
+  - name: pulls_miss
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 1
+    unit: pulls
+    notes: "Pulls lost on a miss with no spare left (brief: -1). Range 1-3."
+    added: 2026-11-23
+    revised: ""
+
+  - name: needle_ramp
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 0.05
+    unit: fraction per stop
+    notes: "Needle speed-up after each stop (sketch). Range 0-0.3. Reel-in Needle Formula 2."
+    added: 2026-11-23
+    revised: ""
+
+  - name: ramp_max_mult
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 2.0
+    unit: multiplier of the starting speed
+    notes: "Cap on the per-stop speed-up (owner decision 2026-11-23). Range 1.0-3.0; reached after 15 stops at the start values."
+    added: 2026-11-23
+    revised: ""
+
+  - name: stop_pause_s
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 0.4
+    unit: s of game time
+    notes: "Needle hold after a non-deciding stop; presses during it are ignored (sketch). Range 0.1-1.0."
+    added: 2026-11-23
+    revised: ""
+
+  - name: junk_pulls
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 2
+    unit: pulls
+    notes: "Pulls to land junk (sketch; owner decision 2026-11-23: junk plays a short, easy fight). Range 2-5."
+    added: 2026-11-23
+    revised: ""
+
+  - name: junk_speed_mult
+    status: active
+    source: design/gdd/reel-in-needle.md
+    referenced_by:
+      - design/gdd/reel-in-needle.md
+    value: 0.8
+    unit: share of Common speed
+    notes: "Junk needle speed as a share of the Common speed (sketch). Range 0.5-1.0."
     added: 2026-11-23
     revised: ""

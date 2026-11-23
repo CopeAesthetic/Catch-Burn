@@ -83,7 +83,7 @@ Four design decisions were made by the owner on 2026-11-22 and are marked in the
 10. **YAK LOCKED** (brief, decided: 60 seconds, a blur, a tougher needle). The extra hit starts it: `yak_left_s` becomes `yak_s` (60 by the brief; the sketch tested 18, see Open Questions). While it runs:
     - the meter is held at 100 and the Chill state counts as 4 for the odds (Fish Database), the strain in effect unchanged;
     - `yak_blur` is on and the vibrance target is the YAK value (Retro Rendering rule 7);
-    - `yak_locked(player)` is true, for Reel-in Needle to make fishing harder (the size of "tougher" is the Needle's, provisional) and for the HUD's "YAK LOCKED" text;
+    - `yak_locked(player)` is true, for Reel-in Needle to make fishing harder (a 1.25× faster needle for a fight that starts under YAK LOCKED, Reel-in Needle rule 11) and for the HUD's "YAK LOCKED" text;
     - **no hit can be taken** (check 3): the weed is not wasted on a player who cannot feel it.
 
     It ends when `yak_left_s` reaches 0 (game time; it stops with the solo pause). The player is then at 100 with **no** full window and the meter drains from 100 through Zonked. A second YAK LOCKED straight after needs a fresh fill (one hit to start a new window) and another extra hit; it blurs and toughens the needle again but pays no bonus until the bonus re-arms (rule 11). `yak_ended(player)` is raised. YAK LOCKED never costs a fish, weed, money or a save; it only makes the needle harder and the picture mush (Pillar 2).
@@ -155,7 +155,7 @@ Data flows are named in the sentence form of Formulas where they carry numbers; 
 | **Hunger, Munchies & Drunk** (Approved) | `can_smoke(player)` | `smoked(player, strain, chill_gain, mg_taken)` | Hunger owns the meters and what a hit costs (rule 12) |
 | **Bite Timing** (Designed) | `yak_bonus_spent(player)`, sent only for a landed fish (its rule 11) | `chill_state`, `strain_in_effect`, `yak_bonus_due` for the catch request | Bite Timing assembles the request; this system never touches a cast |
 | **Fish Database & Spawn Tables** (Approved) | — | Nothing directly: its inputs arrive through Bite Timing | A contract, not a dependency: it spends the flag and uses the state (its Interactions row) |
-| **Reel-in Needle** (not designed) | — | `yak_locked(player)` | The Needle owns how much tougher it gets; provisional |
+| **Reel-in Needle** (Designed 2026-11-23) | — | `yak_locked(player)`, read once when a fight starts | The Needle owns how much tougher it gets (1.25× speed, its rule 11) |
 | **Casting & Tangle** (Designed) | — | Nothing: a tangle never uses the bonus up (its rule 14) | None. A contract this system keeps by only lowering the flag on Bite Timing's report |
 | **HUD & Catch Banner** (not designed) | — | The meter, the state, the chosen kind, `smoked`, `smoke_refused`, `strain_next` changes, `yak_locked`, `bonus_raised`, `bonus_not_ready`, `bonus_lapsed` | The HUD draws them |
 | **Audio** (not designed) | — | The same events, for hit, state-change, YAK LOCKED and sober cues | Audio owns the mix |
@@ -367,7 +367,7 @@ The yak_bonus_interval formula is defined as:
 | Hunger, Munchies & Drunk (Approved) | Hard | `smoked(player, strain, chill_gain, mg_taken)` |
 | Retro Rendering (Approved) | Hard (its side) | `vibrance` and `yak_blur` for the local player; Retro Rendering lists this system as a Hard dependent of its drawing |
 | HUD & Catch Banner *(not designed)* | Hard | The meter, the state, the chosen kind, every event in rule 3, 10, 11 and `smoke_refused` |
-| Reel-in Needle *(not designed)* | Soft | `yak_locked(player)`, to make the needle tougher |
+| Reel-in Needle (Designed 2026-11-23) | Soft | `yak_locked(player)`, read once when a fight starts, to make the needle 1.25× faster |
 | Audio *(Vertical Slice, not designed)* | Soft | The same events, for its cues |
 | Economy *(not designed)* | Soft | Formula 5's pace, to size its damper on repeat Legendary prices (cross-GDD review D-11) |
 | Multiplayer *(Alpha, not designed)* | Soft | The plain state (rule 17), `apply_shared_hit` (rule 16) |
@@ -388,7 +388,7 @@ The yak_bonus_interval formula is defined as:
   6. **Save/Load**: remove this system from its provisional per-player sections row (line 84) and from the "register a world or player section" row (line 188). It saves nothing (rule 13).
   7. **Retro Rendering**: cross-GDD review D-09 is answered (the YAK LOCKED blur may soften shade edges, rule 15). Its `v_target` values are confirmed, so the "provisional: Chill is not designed" notes in its Interactions table and Formula 6 can go.
   8. **Fish Database & Spawn Tables**: its "Whether and when the flag lapses is the Chill Meter's rule" points to rule 11. Its Cross-References row "Chill states; when the bonus is earned … Not written" becomes this doc.
-- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Not designed yet:** Reel-in Needle, HUD & Catch Banner, Audio, Economy and Multiplayer must each list this system when they are written, with the interfaces above.
+- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Reel-in Needle** lists this system (Soft; designed 2026-11-23). **Not designed yet:** HUD & Catch Banner, Audio, Economy and Multiplayer must each list this system when they are written, with the interfaces above.
 
 ## Tuning Knobs
 
@@ -477,7 +477,7 @@ This system has no screen of its own. It needs the HUD and Catch Banner to show:
 | A tangle never uses the bonus | Rule 14 | `design/gdd/casting-tangle.md` | Designed |
 | `can_smoke`, Hunger's per-hit cost | Rules 7 and 8, Formula 1 | Hunger, Munchies & Drunk | Approved |
 | The catch request, the spent report | — | Bite Timing | Not written |
-| YAK LOCKED needle difficulty | — | Reel-in Needle | Not written |
+| YAK LOCKED needle difficulty | Rule 11; Formula 1 (`yak_speed_mult` 1.25) | Reel-in Needle | Written 2026-11-23 (Designed, not yet reviewed) |
 | D-09, D-11, D-14, D-20, C-02 | Cross-GDD findings | `design/gdd/gdd-cross-review-2026-11-17.md`; systems index constraints table | Answered here (rules 2, 6, 11, 15, 16) |
 | Sketch values | Per hit, drain, window, grams | `prototypes/catch-n-burn/config.js` | Reference |
 
@@ -548,7 +548,7 @@ Checked against the QA lens in this session: every core rule and every formula h
 
 **Playtest questions (not pass/fail):** does three hits to Zonked on Top Shelf feel like the right effort; does the 5 s window make the extra hit a choice rather than an accident; is 60 s of YAK LOCKED funny or a slog (the sketch tested 18 s); does `strain_next` stay out of the way; is 1.2 s of hit hold noticeable without being a nag.
 
-**Gaps found by the QA lens, left open:** AC-29 cannot pass until the Settings & Input `strain_next` row exists. The size of "a tougher needle" in YAK LOCKED has no criterion here because Reel-in Needle owns it. AC-31's 0.05 ms budget is an estimate with no project performance budget to source it from.
+**Gaps found by the QA lens, left open:** AC-29 cannot pass until the Settings & Input `strain_next` row exists. The size of "a tougher needle" in YAK LOCKED has no criterion here because Reel-in Needle owns it (its AC-11). AC-31's 0.05 ms budget is an estimate with no project performance budget to source it from.
 
 ## Open Questions
 
@@ -556,7 +556,7 @@ Checked against the QA lens in this session: every core rule and every formula h
 |---|---|---|---|
 | 1 | **YAK LOCKED's length.** 60 s is the brief's decision (owner confirmed 2026-11-22); the sketch the owner played used 18 s. Check whether 60 s of a harder needle is funny or a slog. | Owner | First Godot playtest |
 | 2 | **Turn & Burn re-arms the bonus.** A load starts Sober and armed (rule 13), so quitting and reloading can beat the 161 s re-arm. Accept it (solo only, costs a load and the trip out), or save `armed` and the time since the last YAK LOCKED in a small player section. | Owner, with Save/Load | Before Alpha (Multiplayer makes saves shared) |
-| 3 | **How much tougher is the needle in YAK LOCKED, and does a YAK LOCKED that starts mid-catch affect that catch?** Recommendation: the next catch only. | Reel-in Needle doc | When that doc is written |
+| 3 | ~~**How much tougher is the needle in YAK LOCKED, and does a YAK LOCKED that starts mid-catch affect that catch?**~~ **Closed 2026-11-23 (owner, Reel-in Needle rule 11):** the needle is 1.25× faster for a fight that starts under YAK LOCKED, read once at the start; one that starts mid-fight does not touch that fight. | Reel-in Needle doc | Closed |
 | 4 | ~~**Does Hunger's cost per hit scale with `chill_gain` or `mg_taken`, or is it flat?**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk rule 8)**: it scales with `chill_gain` (0.7 Hunger or 1.0 Munchies per point), capped at 50 a hit. Original question: A flat cost would make the Dab Rig and Gas Mask (×6 chill) cheap in Hunger per point of Chill, weakening the anti-spam balance the Gear loop check counts on. | Hunger, Munchies & Drunk doc | Next design (15th) |
 | 5 | **Up to 7 YAK LOCK bonuses a day** with the defaults (Formula 5). Is the re-arm enough, or does Economy's repeat-price damper also need to bite? | Economy doc, with the owner | When Economy is written (cross-GDD review D-11) |
 | 6 | **Concentrate gives 2.5 to 3.75 times the chill per milligram of flower, and the Glass Pipe matches the One Hitter's chill per gram with a bigger hit** (Formula 2 table). Price them so the ladder still has a place for each (cross-GDD review D-02). | Economy doc | When Economy is written |

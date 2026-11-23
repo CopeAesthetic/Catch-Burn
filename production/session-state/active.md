@@ -28,20 +28,20 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Bite Timing GDD (design/gdd/bite-timing.md)
-Task: /design-system Bite Timing - Designed 2026-11-23 (lean, guided; not yet reviewed)
+Feature: Reel-in Needle GDD (design/gdd/reel-in-needle.md)
+Task: /design-system reel-in-needle - Designed 2026-11-23 (lean, guided; CD-GDD-ALIGN skipped; not yet reviewed)
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-23: Bite Timing GDD complete, Designed (CD-GDD-ALIGN skipped, lean). Index row 9 Designed; tracker 16 started / 15 reviewed / 15 approved; MVP 16/19
-- Sections: Summary, Overview, Detailed Design (rules 1-17, states, interactions), Formulas (3), Edge Cases, Dependencies (+7 owed edits), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..22), Open Questions (7)
-- Owner decisions 2026-11-22/23: bonus flags (YAK LOCK, Lost Legend) spent only when the fish is LANDED; no wait reaches FISH ON while the clock is held at 24:00 (answers DNS OQ12); jitter +-1 s capped at half the mean; per-key Gear clamps sweet_spot_bonus pct_cap +0.5, bite_wait pct_floor -0.3
-- Registry: +3 formulas (bite_mean_wait, bite_wait_draw, bite_hookset_window), +9 constants; referenced_by on 9 entries; validate clean
-- Owed edits MADE 2026-11-23 (applied after approvals, NOT re-reviewed): Gear per-key caps (stat table, Formula 1 note) + OQ13 narrowed (line_forgiveness waits on Needle) + base-values row; DNS rule 6 no bites after midnight, AC-7, OQ12 second half closed (first half -> HUD); Casting OQ6 closed + 3 rows; Chill rule 11 spent-on-landed + no-op on lowered flag + 3 rows; Shade, Strains, Fishing Log rows
-- Still owed from earlier: Chill's (Settings `strain_next` row; Player Controller table calls Casting and Chill "not designed")
-- Next: /design-review design/gdd/bite-timing.md in a FRESH session; /consistency-check; then 17 Reel-in Needle (it must adopt fish_hooked / catch_resolved / catch_cancelled)
-- Git: NOT committed (bite-timing.md new, registry, systems-index, plus the earlier Hunger batch)
+- Status 2026-11-23: Reel-in Needle GDD complete, Designed (lean, guided; CD-GDD-ALIGN skipped). Index row 10 Designed; tracker 17 started / 16 reviewed / 16 approved; MVP 17/19. Bite Timing Approved (3rd review); /consistency-check PASS before the Needle
+- Sections: Summary, Overview, Detailed Design (rules 1-17, states Idle/Fighting/Settling, interactions), Formulas (4: fight setup, pulls + speed-up, zone placement, swept stop scoring), Edge Cases, Dependencies (+8 owed edits, MADE), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..26), Open Questions (6)
+- Owner decisions 2026-11-23: junk short easy fight (2 pulls, 0.8x); YAK LOCKED x1.25 speed read at fight start (closes Chill OQ3); trophy +2 pulls; no pond ramp (D-16 open, OQ1); per-key Gear limits needle_speed floor -0.25, green/blue cap +0.25 (D-04); swept scoring; ramp cap 2x; line_forgiveness flat_max +2 (closes Gear OQ13). Also: a deciding stop ends the fight at once (pause is visual)
+- Registry: +2 formulas (needle_fight_setup, needle_pulls), +14 constants; referenced_by on stat_value, pct_floor, pct_cap, midnight_grace_s; validate clean (105 entries)
+- Owed edits MADE 2026-11-23 (NOT re-reviewed): Gear (per-key limits in stat table + Formula 1 note, base-values row, OQ13 closed); Chill (rule 10 line, 2 rows, cross-ref row, QA gap, OQ3 closed); Bite Timing (3 rows, OQ5 closed); Fishing Log row; Inventory (2 rows + list); Fish Database cross-ref row; DNS catch_in_progress rows (Bite Timing owns it)
+- Open for owner: Needle OQ5 Baitcaster "slower needle" is not a trade-off as written in Gear
+- Next: /design-review design/gdd/reel-in-needle.md in a FRESH session; /consistency-check; then next MVP system in design order
+- Git: NOT committed (reel-in-needle.md new; bite-timing.md + review log; registry; systems-index; 6 other GDDs touched by owed edits; earlier Hunger batch)
 <!-- /CHECKPOINT -->
 
 ---
@@ -263,3 +263,7 @@ Task: /design-system Bite Timing - Designed 2026-11-23 (lean, guided; not yet re
 <!-- 2026-11-22: stale Chill "(not designed)" labels fixed in casting-tangle:97, strains-unlock-chain:118/242; Fish DB Strains Cross-Ref row 382 now Approved. Not re-reviewed, not committed -->
 <!-- 2026-11-22: Gear Cross-References rows 351/353 updated to the written GDDs. Not re-reviewed, not committed -->
 <!-- 2026-11-23: /design-review bite-timing (lean): NEEDS REVISION, 2 blocking + 3 recommended, all revised same session (floor threshold 1.2 s; hookset flats >= 0 with Gear load check OWED; separate wait/catch dice; bonus-fish reroll accepted; AC-23..27 added). Index row 9 = Needs Revision, log at design/gdd/reviews/bite-timing-review-log.md. Needs a re-review in a fresh session. Not committed -->
+
+<!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 16 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+<!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 17 | Conflicts found: 0 | Log: docs/consistency-failures.md -->

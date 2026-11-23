@@ -92,7 +92,7 @@ The log has no paused, saving or co-op state of its own: game time, saving and r
 | System | Flows in | Flows out | Owner of the interface |
 |---|---|---|---|
 | Fish Database & Spawn Tables (Approved) | Entry facts: pond, area, species, rarity, short name, whether it is a Lost Legend; the catch result inside `fish_landed` (entry, weight in lb, trophy flag); the fixed table of rarities each tier opens (for tip conditions) | Nothing (Fish Database never reads the log; Bite Timing carries the logged set) | Fish Database owns entries; this system owns the record |
-| Reel-in Needle *(not designed)* | `fish_landed(player, catch_result)` (provisional) | — | Reel-in Needle owns when a fish is landed; this system only hears it |
+| Reel-in Needle (Designed 2026-11-23) | `fish_landed(player, catch_result)`, also sent for junk, which this system ignores (rule 3; Reel-in Needle rule 8) | — | Reel-in Needle owns when a fish is landed; this system only hears it |
 | Bite Timing (Designed) | — | The logged set of the current pond, read at FISH ON for each catch request (Bite Timing rule 7) | Bite Timing assembles the request |
 | Economy *(not designed)* | `fish_sold(player, entry)` for the overnight payout and Quick Sell (provisional) | — | Economy owns sales and who is credited |
 | Deliveries & Drop Box *(not designed)* | `item_received(player, item)` each time an item arrives in the player's Drop Box (provisional; for story triggers; the log keeps only the first, rule 10) | — | Deliveries owns what arrives |
