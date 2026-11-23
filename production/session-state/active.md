@@ -28,19 +28,19 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Casting & Tangle GDD (design/gdd/casting-tangle.md)
-Task: /design-system casting-tangle — Complete (Designed 2026-11-22, lean; not reviewed). Sections authored: Summary, Overview, Detailed Design (15 rules, states, interactions), Formulas (5), Edge Cases, Dependencies, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..34), Open Questions (10). Player Fantasy and Tuning Knobs omitted at standard tier
+Feature: Chill Meter & Smoking GDD (design/gdd/chill-meter-smoking.md)
+Task: /design-system chill-meter-smoking - Complete (Designed 2026-11-22, lean, guided; not reviewed). Sections: Summary, Overview, Player Fantasy, Detailed Design (17 rules, states, interactions), Formulas (5), Edge Cases, Dependencies, Tuning Knobs, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..31), Open Questions (9)
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-22: Casting & Tangle DESIGNED (13th GDD, not reviewed). Registry +8 (cast_distance, tangle_presses_needed, cast_max_m 29.9, cast_min_m 5, cast_base_max_m 23, cast_distance_cap 0.30, tangle_presses_base 15, tangle_escape_base 1.0), assist_mash_rate and fog_start_m updated; registry.sh validate clean. Systems index row 8 Designed, tracker 13 started / 12 reviewed / 12 approved, MVP 12/19, two circular-dependency bullets added
-- Owner decisions 2026-11-22: base cast 23 m + gear cap +30% (cast_max_m 29.9, provisional); tangle = 15 counted presses, no loss over time (sketch had 9 + decay); casting kayak-only (fish ignored On foot)
-- Owed edits to Approved GDDs (not made, listed in the GDD's Dependencies): Player Controller (kayak-only wording, hold name `casting`), Day, Night & Sleep (catch_in_progress also while Tangled), Retro Rendering and Shade (cast_max_m 30 -> 29.9, is_water settled), Gear (per-key cast_distance band, two bases), plus earlier owed: Settings & Input dock-menu row, DNS AC-13 wording, Save/Load Drop Box row
-- Provisional contracts: Hunger `can_fish`; Bite Timing `bite_started` / `catch_ended` and not leaking the bite; YAK LOCK bonus untouched by a tangle
-- Approved (12 systems): Fish Database, Gear, Settings & Input, DNS, Retro Rendering, Save/Load, Player Controller, Interaction (E), Fishing Log & Unc, Strains & Unlock Chain, Shade Sweet Spots, Inventory & Storage. Designed, not reviewed: Casting & Tangle
-- Next: /design-review design/gdd/casting-tangle.md in a FRESH session (never inline); then 14 Chill Meter & Smoking + 15 Hunger, Munchies & Drunk back to back (they settle stack caps, the beer take and `can_fish`)
-- Git: NOT committed (casting-tangle.md new; systems-index.md, entities.yaml, active.md edited)
+- Status 2026-11-22: Chill Meter & Smoking DESIGNED (14th GDD, not reviewed; CD-GDD-ALIGN skipped, lean). Systems index row 11 Designed, tracker 14 started / 13 reviewed / 13 approved, MVP 14/19; cross-review constraints D-09, D-11, D-14, D-20, C-02 marked answered
+- Registry +9 (formulas chill_gain, grams_per_hit_mg, chill_state, yak_bonus_interval; constants yak_s 60, yak_rearm_pct 50, hit_hold_s 1.2, grams_base_mg_flower 200, grams_base_mg_concentrate 80) and referenced_by on 11 entries; registry.sh validate clean (62)
+- Owner decisions 2026-11-22: new `strain_next` action (Q / D-pad right); every item but the Puff-Go holds the paddle 1.2 s per hit (hold `smoking`); YAK bonus re-arms below 50 (<=7/day); no cough stun; YAK LOCKED 60 s over the sketch's 18 s
+- Owed edits to Approved GDDs (not made; listed in the GDD's Dependencies): Settings & Input (`strain_next` row), Gear (usable-while-paddling = no hold, AC-31 rewrite, drop cough, close OQ5 and OQ15), Player Controller (hold `smoking`), Interaction ("Line is out" text), Inventory (caps no longer provisional), Save/Load (drop Chill section row), Retro Rendering (D-09, v_target confirmed), Fish Database (lapse rule pointer). Earlier owed edits from Casting & Tangle still stand
+- Provisional contracts: Hunger `can_smoke` and `smoked(player, strain, chill_gain, mg_taken)`; Bite Timing reads chill_state / strain / yak_bonus_due and reports the bonus spent; Needle reads `yak_locked`
+- Next: /design-review design/gdd/chill-meter-smoking.md in a FRESH session (never inline); then 15 Hunger, Munchies & Drunk (settles can_smoke, per-hit hunger cost OQ4, food_cap)
+- Git: NOT committed (chill-meter-smoking.md new; systems-index.md, entities.yaml, active.md edited; casting-tangle review log new)
 <!-- /CHECKPOINT -->
 
 ---
@@ -245,3 +245,12 @@ Task: /design-system casting-tangle — Complete (Designed 2026-11-22, lean; not
 - Done: systems-index row 7 Approved + tracker line; review log entry appended (hash receipts stamped; shade GDD header Status line deliberately NOT edited so the receipt stays UNCHANGED).
 - Not committed: shade GDD, systems-index, review log, this file.
 - Next (owner's pick): /design-system Inventory & Storage (#12 in design order) in a FRESH session.
+<!-- CONSISTENCY-CHECK: 2026-11-22 | GDDs checked: 14 | Conflicts found: 1 | Log: docs/consistency-failures.md -->
+<!-- CONSISTENCY-CHECK: 2026-11-22 | cast_max_m conflict resolved (retro-rendering, shade-sweet-spots edited) | Log: docs/consistency-failures.md -->
+
+## Status 2026-11-22 (later): Chill Meter & Smoking APPROVED
+- Second `/design-review` (lean): APPROVED, 0 blocking, 7 recommended open. All 4 first-review blockers verified fixed; no registry conflicts.
+- Updated: GDD Status line, systems-index row 11 (Approved), tracker (14 approved), review log entry with hash receipt (verified UNCHANGED).
+- Open recommended: Pond & Area Travel owner for current pond (rule 11); shared-hit checks and `smoked` for receiver (rule 16); named blackout-wake signal (rule 13 / DNS); Formula 3 drain range 0.40 not 0.35; the 8 owed edits to Approved GDDs (Gear AC-31 and Player Controller rule 13 contradict now); AC gaps (AC-30 measured contrast, shared hit in YAK LOCKED, `strain_next` states); register `chill_drain_base`, `full_hold_s`, `chill_base_pct`.
+- Not committed.
+- Next: `/design-system` for #15 Hunger, Munchies & Drunk in a fresh session (settles `can_smoke`, per-hit hunger cost OQ4, `food_cap`, the blackout-wake signal).

@@ -131,6 +131,7 @@ formulas:
       - design/gdd/fish-database-spawn-tables.md
       - design/gdd/fishing-log-unc.md
       - design/gdd/strains-unlock-chain.md
+      - design/gdd/chill-meter-smoking.md
     variables:
       - base_weight
       - state_bonus
@@ -276,6 +277,7 @@ formulas:
     referenced_by:
       - design/gdd/strains-unlock-chain.md
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/chill-meter-smoking.md
     variables:
       - s
       - pond
@@ -344,6 +346,70 @@ formulas:
     added: 2026-11-22
     revised: ""
 
+  - name: chill_gain
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+    variables:
+      - s
+      - tier(s)
+      - chill_base_pct
+      - loadout(player)
+    output_range: [0.5, 480]
+    expression: "chill_gain = resolve(chill_per_hit, chill_base_pct[tier(s)], loadout(player)); meter = min(100, meter + chill_gain)"
+    notes: "Chill Meter & Smoking Formula 1. chill_base_pct 13 / 19 / 26 / 35 by the strain's own tier (the sketch's, untuned). Shipped data 13-210 (Straight Fire, Dab Rig or Puff-Go with the Gas Mask, x6). Raised unclamped in smoked(player, strain, chill_gain, mg_taken) for Hunger, Munchies & Drunk."
+    added: 2026-11-22
+    revised: ""
+
+  - name: grams_per_hit_mg
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+      - design/gdd/inventory-storage.md
+    variables:
+      - form
+      - grams_base_mg
+      - loadout(player)
+    output_range: [1, 5600]
+    expression: "grams_per_hit_mg = max(1, round(resolve(grams_per_hit, grams_base_mg[form], loadout(player))))"
+    notes: "Chill Meter & Smoking Formula 2; the input of Inventory & Storage Formula 3's hit check. Shipped data: flower 100-600 mg, concentrate 80-160 mg. Hit check passes: flower 7000 / 100 = 70 hits, concentrate 2000 / 80 = 25 hits (min 20)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: chill_state
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+      - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/retro-rendering.md
+    variables:
+      - meter
+      - vibrance_by_state
+    output_range: [0, 4]
+    expression: "YAK if YAK LOCKED; else Sober if meter <= 0; Chill < 25; High < 50; Stoned < 75; else Zonked. chill_state 0/1/2/3/4/4; vibrance = vibrance_by_state[state] (0, 0.15, 0.30, 0.45, 0.60, 1.0)"
+    notes: "Chill Meter & Smoking Formula 4. Band edges 25/50/75 are constants (brief). Fish Database takes 1-4 (Sober is tier 0 and never sends 0); Retro Rendering takes the vibrance as v_target."
+    added: 2026-11-22
+    revised: ""
+
+  - name: yak_bonus_interval
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+    variables:
+      - yak_s
+      - yak_rearm_pct
+      - drain_max
+      - t_refill
+    output_range: [15, 2000]
+    expression: "yak_bonus_interval_min = yak_s + (100 - yak_rearm_pct) / drain_max + t_refill"
+    notes: "Chill Meter & Smoking Formula 5. About 161 s with the defaults (60 + 100 + t_refill 0.6, the hit_gap_s): at most 7 YAK LOCK bonuses in a 1080 s day. Economy owns the price damper for repeat Legendaries (cross-GDD review D-11)."
+    added: 2026-11-22
+    revised: 2026-11-22
+
 constants:
   - name: entries_per_pond
     status: active
@@ -395,6 +461,7 @@ constants:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/chill-meter-smoking.md
     value: 0.3
     unit: per Chill state
     notes: "Extra weight for boosted rarities per Chill state above the first. Floor 0.05. Starting value, untuned."
@@ -463,6 +530,7 @@ constants:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/chill-meter-smoking.md
     value: 0.5
     unit: share of paid YAK LOCK bonuses
     notes: "Share of paid YAK LOCK bonuses (tier 3 or 4) that bring the Legendary rather than the Epic. Safe range 0.2-0.8 (owner decision 2026-11-16)."
@@ -474,6 +542,7 @@ constants:
     source: design/gdd/gear-item-database.md
     referenced_by:
       - design/gdd/gear-item-database.md
+      - design/gdd/chill-meter-smoking.md
     value: -0.5
     unit: summed percent
     notes: "Lowest the summed percent modifiers on one stat may reach: no gear combination more than halves a stat (owner decision 2026-11-16). Data range -0.9 to 0."
@@ -485,6 +554,7 @@ constants:
     source: design/gdd/gear-item-database.md
     referenced_by:
       - design/gdd/gear-item-database.md
+      - design/gdd/chill-meter-smoking.md
     value: 1.0
     unit: summed percent
     notes: "Highest the summed percent modifiers on one stat may reach: no gear combination more than doubles a stat (owner decision 2026-11-16). Data range 0 to 3."
@@ -496,6 +566,7 @@ constants:
     source: design/gdd/gear-item-database.md
     referenced_by:
       - design/gdd/gear-item-database.md
+      - design/gdd/chill-meter-smoking.md
     value: 2
     unit: multiplier
     notes: "The Gas Mask doubles both chill_per_hit and grams_per_hit of the equipped smoking item (brief, Smoking section). Chill Meter and Smoking owns each strain's base."
@@ -612,6 +683,7 @@ constants:
     source: design/gdd/day-night-sleep.md
     referenced_by:
       - design/gdd/day-night-sleep.md
+      - design/gdd/chill-meter-smoking.md
     value: 1080
     unit: real seconds of running time, sunrise to midnight
     notes: "Starting value, to tune in the first Godot playtest (Day, Night & Sleep Open Question 6). Data range 720-1440; the load check refuses a value outside it. 1080 is 18 minutes, inside the brief's 15-20, and one real second is one in-game minute. clock_rate = (24 - sunrise_hour) / day_length_s. Economy, Hunger and Chill tune their per-day cadence against it and must re-check when it moves. Registered by /consistency-check 2026-11-17 (Day, Night & Sleep review item 5)."
@@ -730,9 +802,10 @@ constants:
     source: design/gdd/inventory-storage.md
     referenced_by:
       - design/gdd/inventory-storage.md
+      - design/gdd/chill-meter-smoking.md
     value: 7000
     unit: mg of one strain's flower per Cooler slot
-    notes: "Inventory & Storage Formula 3; safe range 1,000-28,000. Provisional until Chill Meter & Smoking sets grams per hit: a full stack must give at least min_hits_per_stack hits with the reference loadout, the starting kit for flower (load check)."
+    notes: "Inventory & Storage Formula 3; safe range 1,000-28,000. A full stack must give at least min_hits_per_stack hits with the reference loadout, the starting kit for flower (load check). Chill Meter & Smoking set grams per hit 2026-11-22 (grams_base_mg_flower 200, One Hitter x0.5 = 100 mg): 70 hits, passes; no longer provisional."
     added: 2026-11-22
     revised: ""
 
@@ -741,9 +814,10 @@ constants:
     source: design/gdd/inventory-storage.md
     referenced_by:
       - design/gdd/inventory-storage.md
+      - design/gdd/chill-meter-smoking.md
     value: 2000
     unit: mg of one strain's concentrate per Cooler slot
-    notes: "Inventory & Storage Formula 3; safe range 250-14,000. Provisional until Chill Meter & Smoking sets concentrate grams per hit (same hit check, reference loadout = the lightest 'needs concentrate' item, so at most 100 mg a hit at the start)."
+    notes: "Inventory & Storage Formula 3; safe range 250-14,000. Same hit check, reference loadout = the lightest 'needs concentrate' item (Nectar Collector x1.0). Chill Meter & Smoking set grams_base_mg_concentrate 80 on 2026-11-22: 25 hits, passes; no longer provisional."
     added: 2026-11-22
     revised: ""
 
@@ -763,9 +837,10 @@ constants:
     source: design/gdd/inventory-storage.md
     referenced_by:
       - design/gdd/inventory-storage.md
+      - design/gdd/chill-meter-smoking.md
     value: 20
     unit: hits from one full stack with the reference loadout
-    notes: "Inventory & Storage Formula 3 load check: stack_cap(form) / grams_per_hit_mg(strain, form, reference loadout) >= this, per form. Reference loadout: flower = starting kit (One Hitter, no mask); concentrate = the lightest 'needs concentrate' item, no mask (the starting kit cannot smoke concentrate). Chill Meter & Smoking's grams-per-hit numbers must pass it; the check runs once that doc exists. Safe range 5-100."
+    notes: "Inventory & Storage Formula 3 load check: stack_cap(form) / grams_per_hit_mg(strain, form, reference loadout) >= this, per form. Reference loadout: flower = starting kit (One Hitter, no mask); concentrate = the lightest 'needs concentrate' item, no mask (the starting kit cannot smoke concentrate). Chill Meter & Smoking's grams-per-hit numbers pass it (2026-11-22: flower 70 hits, concentrate 25 hits). Safe range 5-100."
     added: 2026-11-22
     revised: 2026-11-22
 
@@ -789,7 +864,7 @@ constants:
       - design/gdd/shade-sweet-spots.md
     value: 29.9
     unit: m
-    notes: "The longest cast any player can make: cast_base_max_m 23 x (1 + cast_distance_cap 0.30) (Casting & Tangle Formula 4, derived; owner decision 2026-11-22). Retro Rendering and Shade Sweet Spots carried a provisional 30 m from the browser sketch; their wording is owed an edit to 29.9. Load check: cast_max_m + fog_margin_m <= fog_start_m (32 holds with 0.1 m to spare)."
+    notes: "The longest cast any player can make: cast_base_max_m 23 x (1 + cast_distance_cap 0.30) (Casting & Tangle Formula 4, derived; owner decision 2026-11-22). Retro Rendering and Shade Sweet Spots carried a provisional 30 m from the browser sketch; both now read 29.9 (edited 2026-11-22 by /consistency-check). Load check: cast_max_m + fog_margin_m <= fog_start_m (32 holds with 0.1 m to spare)."
     added: 2026-11-22
     revised: ""
 
@@ -847,5 +922,73 @@ constants:
     value: 1.0
     unit: progress per counted press
     notes: "The base Gear's tangle_escape percent applies to: one counted press is one unit of progress, so w = 1.0 + the summed percent (default band 0.5-2.0). Casting & Tangle Formula 5."
+    added: 2026-11-22
+    revised: ""
+
+  - name: yak_s
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+    value: 60
+    unit: s of game time
+    notes: "How long YAK LOCKED lasts (brief, decided; owner confirmed 2026-11-22 over the browser sketch's 18 s). Safe range 15-90. Reel-in Needle's YAK difficulty and the art bible's YAK LOCKED mood row ('Peak, for 60 s') assume it."
+    added: 2026-11-22
+    revised: ""
+
+  - name: yak_rearm_pct
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+    value: 50
+    unit: meter points
+    notes: "The meter must fall below this after a YAK LOCKED before the next one can pay the YAK LOCK bonus (owner decision 2026-11-22, answers Gear OQ15 and cross-GDD review D-11). Safe range 5-95; 0 and 100 break the rule and refuse to load."
+    added: 2026-11-22
+    revised: ""
+
+  - name: hit_hold_s
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+    value: 1.2
+    unit: s of game time
+    notes: "Every smoking item except one flagged usable while paddling (the Puff-Go) holds the paddle this long per hit, through Player Controller's named hold `smoking` (owner decision 2026-11-22, answers cross-GDD review C-02). Safe range 0.3-3.0. Owed: Player Controller rule 13 and Gear AC-31 wording."
+    added: 2026-11-22
+    revised: ""
+
+  - name: hit_gap_s
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+    value: 0.6
+    unit: s of game time
+    notes: "Shortest time between two hits by one player, for every smoking item including the Puff-Go; a press inside it is ignored silently (rule 2 check 7). A hit after the gap restarts the smoking hold (hit_hold_s). Sets t_refill in Formula 5. Safe range 0.2-2.0 (owner decision 2026-11-22, design review)."
+    added: 2026-11-22
+    revised: ""
+
+  - name: grams_base_mg_flower
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+      - design/gdd/inventory-storage.md
+    value: 200
+    unit: mg per hit of a x1.0 item
+    notes: "Chill Meter & Smoking Formula 2. One Hitter (x0.5) takes 100 mg, the sketch's 0.1 g. Inventory's hit check caps it at 700 (flower_cap_mg 7000 / 20 hits / 0.5). Safe range 50-700."
+    added: 2026-11-22
+    revised: ""
+
+  - name: grams_base_mg_concentrate
+    status: active
+    source: design/gdd/chill-meter-smoking.md
+    referenced_by:
+      - design/gdd/chill-meter-smoking.md
+      - design/gdd/inventory-storage.md
+    value: 80
+    unit: mg per hit of a x1.0 item
+    notes: "Chill Meter & Smoking Formula 2. Nectar Collector (x1.0) gives 25 hits per 2000 mg stack. Inventory's hit check caps it at 100. Safe range 20-100."
     added: 2026-11-22
     revised: ""

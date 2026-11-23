@@ -92,7 +92,7 @@ A profile changes when a scene loads (Scene Flow & Loading), behind its fade, or
 | Shade Sweet Spots | Shade shapes on the water plane (none at night) | `sun_direction(time_of_day)` (Formula 2) and the pond's north heading | Shade owns where shade is; this system owns the sun path and how shade looks (`design/gdd/shade-sweet-spots.md`, Designed 2026-11-22) |
 | Chill Meter & Smoking | The local player's `vibrance` (0–1.0) and `yak_blur` (on/off) | — | Chill owns how much per state; this system owns how it is drawn (provisional: Chill is not designed; the brief's values stand in) |
 | Settings & Input | Brightness, Vertex wobble, CRT filter (its rule 8) | — | Settings & Input owns the rows and the settings file; this system applies them |
-| Casting & Tangle | The longest possible cast, `cast_max_m` | — | Casting owns the cast; Formula 4 uses it to place fog (provisional: 30 m from the browser sketch) |
+| Casting & Tangle | The longest possible cast, `cast_max_m` | — | Casting owns the cast; Formula 4 uses it to place fog (29.9 m: Casting & Tangle Formula 4, base 23 m × 1.30; was a provisional 30 m from the browser sketch) |
 | Player Controller | Camera position and field of view; the `aim_ray` origin, for the Interior zone test (rule 13) | — | Player Controller owns the camera |
 | Interaction (E) | Per object: `tint_colour` and weight `w` for the local player's target (rule 18) | The UI layer for its prompt (rule 1, step 4); hiding surfaces at Interior zones that block its cast (rule 13) | Interaction owns which object is tinted and how strongly (its rule 8, Formula 3); this system owns how the tint is drawn |
 | Scene Flow & Loading | Which scene and its light profile; the region (Interior zones are part of the scene, never loaded) | — | Scene Flow owns loading and the fades. Fades are drawn in the UI layer |
@@ -191,7 +191,7 @@ Constraint: `fog_start_m ≥ cast_max_m + fog_margin_m`
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | d | float | 0+ m | calculated | Distance from the camera to the surface (radial; a depth-based fog is never denser, so it also passes) |
-| cast_max_m | float | 8–60 | Casting & Tangle (provisional: 30, the browser sketch) | The longest possible cast |
+| cast_max_m | float | 8–60 | Casting & Tangle Formula 4 (29.9 at its defaults) | The longest possible cast |
 | fog_margin_m | float | 0–10 | data file, default 2 | Clear water past the longest cast |
 | fog_start_m | float | ≥ cast_max_m + fog_margin_m | data file, default 32 | Where fog begins. Never changes with time of day |
 | fog_end_m | float | fog_start_m + 40 to 400 | data file, default 180 | Where fog is total. The camera's far plane sits here, so nothing beyond it is drawn |
@@ -364,7 +364,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 |---|---|---|---|
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Soft | `time_of_day`, `phase`; the phase-boundary hours `dawn_end_hour`, `dusk_start_hour`, `night_start_hour` | The Day key and a noon sun |
 | Settings & Input (`design/gdd/settings-input.md`, Approved) | Soft | Brightness, Vertex wobble, CRT filter (its rule 8) | The defaults: 1.0, On, Off |
-| Casting & Tangle (not designed) | Soft | `cast_max_m` for Formula 4's fog constraint | The provisional 30 m |
+| Casting & Tangle (`design/gdd/casting-tangle.md`, Approved) | Soft | `cast_max_m` for Formula 4's fog constraint | The sketch's 30 m |
 | Player Controller (`design/gdd/player-controller.md`) | Soft | Camera transform and field of view (vertical, its rule 4); the `aim_ray` origin for the Interior zone test (rule 13; its rule 6) | — (the camera always exists) |
 | Scene Flow & Loading (not designed) | Soft | The scene's light profile and region on load | Outdoor profile, North East |
 
@@ -483,7 +483,7 @@ Story types: **Logic** needs an automated unit test; **Visual** and **UI** need 
 
 **Fog and the shade gap**
 
-- **AC-10** (Logic, Formula 4) — **GIVEN** the defaults, **WHEN** `f` is computed, **THEN** it is 0 at 0, 30 and 32 m, 0.5 at 106 m, and 1 at 180 and 500 m. The load check refuses `fog_start_m` 31 (with `cast_max_m` 30 and `fog_margin_m` 2) and `fog_end_m` 60 (with `fog_start_m` 32), and each message names the rule broken.
+- **AC-10** (Logic, Formula 4) — **GIVEN** the defaults, **WHEN** `f` is computed, **THEN** it is 0 at 0, 30 and 32 m, 0.5 at 106 m, and 1 at 180 and 500 m. The load check refuses `fog_start_m` 31 (with `cast_max_m` 29.9 and `fog_margin_m` 2) and `fog_end_m` 60 (with `fog_start_m` 32), and each message names the rule broken.
 - **AC-11** (Logic, Formula 5, rules 6 and 15) — **GIVEN** the shade-gap check tool and every region's profile, **WHEN** it evaluates the Sunrise, Day and Sunset keys at Brightness 0.8, 1.0 and 1.2 with CRT off (`m` 1.0) and on (`m` 0.92), **THEN** every case gives C ≥ 3.03 (`gap_check`).
   - Known values: North East at Day, Brightness 1.0, CRT off gives 3.47 (± 0.01); at Brightness 0.8 with CRT on it gives 3.13.
   - A test profile with untinted Sunset `water_light` at `k` 0.85 is refused, with a message naming the region, the key and 2.94. One at `k` 0.90 is refused naming 3.01, and one at `k` 0.92 passes.
@@ -549,7 +549,7 @@ Story types: **Logic** needs an automated unit test; **Visual** and **UI** need 
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
 | 2 | **Engine gaps, narrowed.** Verified in the Godot 4.7 docs on 2026-11-17 and recorded in `docs/engine-reference/godot/modules/rendering.md`: Viewport `SCALING_3D_MODE_NEAREST` (the 3D buffer renders low while the 2D UI stays native, the likely route for rule 1 steps 1–4); `FOG_MODE_DEPTH` with `fog_depth_begin`, `fog_depth_end` and `fog_depth_curve`; `TONE_MAPPER_LINEAR` ("does not modify color data"); glow, SSAO, SSR, SSIL and SDFGI off by default; `SHADING_MODE_PER_VERTEX` and `render_mode vertex_lighting`. **Still unproven, for the engine prototype:** (a) whether per-vertex shading is honoured under Forward+ (the docs don't say); (b) whether `scaling_3d_scale` accepts 270 / window height at every size (0.25 at 1080p, 0.1875 at 1440p, non-whole ratios on the Deck), and whether Compositor effects (the post pass) run at the internal resolution; (c) whether depth fog is radial or view-depth (either passes Formula 4); (d) affine mapping, where the shading language has only `flat` and `smooth`, so it needs the UV × w trick; (e) that HDR output is off by default (`display/window/hdr/request_hdr_output`). Then write the ADR. | godot-shader-specialist / technical-artist with the owner | Before the first rendering story and before art production |
-| 4 | **`cast_max_m` is provisional at 30 m** (the browser sketch). Formula 4 puts the fog start just past it, so a longer cast pushes the mist out. | Casting & Tangle GDD | When that GDD is written |
+| 4 | ~~**`cast_max_m` is provisional at 30 m** (the browser sketch).~~ **Closed 2026-11-22**: Casting & Tangle sets it to 29.9 m (its Formula 4); `fog_start_m` 32 still satisfies `cast_max_m + fog_margin_m` with 0.1 m to spare. | Casting & Tangle GDD | Done |
 | 6 | **Does Dusk still feel like dusk?** The starting Sunset key keeps water light at 0.93 and puts the mood in the amber horizon, slate zenith and Ember sun. Check in the prototype. If Dusk reads as flat, revisit the every-setting promise (owner decision 2026-11-17), not the 3:1 rule. | Owner | Engine prototype |
 | 7 | **Screen-effect intensity slider** (Settings & Input Open Question 2, deferred). If it ships, it would scale `vibrance`, blur and wobble here; Formula 5 is unaffected because vibrance keeps luminance. | Owner | After the first Godot playtest |
 | 8 | **Drunk or Munchies screen effects.** The art bible says Munchies changes nothing in the world, and the brief gives Drunk no visual. If Hunger, Munchies & Drunk wants one, it arrives as a new post-pass input here and must still pass Formula 5. | Hunger, Munchies & Drunk GDD | When that GDD is written |

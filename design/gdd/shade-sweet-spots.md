@@ -73,7 +73,7 @@ The transition is driven only by Day, Night & Sleep's `is_night`. During the ove
 | Day, Night & Sleep (Approved) | `time_of_day`; `is_night` | — | Day, Night & Sleep owns the clock and when night begins |
 | Retro Rendering (Approved) | `sun_direction(time_of_day)` and the pond's `pond_north_deg` (its Formula 2) | The raw wedges (at most `max_casters` quads, rule 3) each frame, none at night | Retro Rendering owns the sun path and how shade looks (its rules 5 and 6: drawn exactly, 3:1 at casting range); this system owns where shade is |
 | Bite Timing *(not designed)* | `in_shade(point)` asked once when a line lands (provisional) | true or false | Bite Timing owns how much faster a shaded bite comes; this system only answers |
-| Casting & Tangle *(not designed)* | The landing point (through Bite Timing); `cast_max_m`, for the reach check (Formula 3); the pond's water outline, shared (rule 3, provisional) | — | Casting owns where the line lands and how far it can go; the pond's scene owns the outline |
+| Casting & Tangle (Approved) | The landing point (through Bite Timing); `cast_max_m` (29.9 m), for the reach check (Formula 3); the pond's water outline, shared (rule 3, provisional) | — | Casting owns where the line lands and how far it can go; the pond's scene owns the outline |
 | HUD & Catch Banner *(not designed)* | — | Nothing directly; Bite Timing may pass the shade answer on for a hint ("Line in the shade") | The HUD owns hints |
 | Multiplayer *(not designed)* | The host's clock (through Day, Night & Sleep) | Nothing: each peer computes the same shapes; the host's `in_shade` counts | Multiplayer carries the clock |
 | Level design (scenes) | Each pond's shade casters (bank and in the water), its water outline and any threshold overrides | The water plane is built from the outline (rule 3) | Level design places casters; this system's scene check (rule 9) verifies them |
@@ -136,7 +136,7 @@ The shade_check formula is defined as, for every sample hour `t` from `sunrise_h
 |----------|------|-------|--------|-------------|
 | check_step_h | float | 0.25–1 h | data file, default 0.5 | How often across the day the check samples |
 | min_shade_area_m2 | float | 50–2,000 m² | data file, default 300; a pond's scene data may override, within this range | Least shade a pond must have on its water at any daytime hour |
-| max_shade_distance_m | float | 20–100 m | data file, default 45; a pond's scene data may override, within this range | Farthest any water may be from shade: a 30 m cast (`cast_max_m`, provisional) plus about 3 s of paddling at the Rental's 4.5 m/s (`paddle_max_base`). A rationale only: this check reads no Player Controller data |
+| max_shade_distance_m | float | 20–100 m | data file, default 45; a pond's scene data may override, within this range | Farthest any water may be from shade: a 29.9 m cast (`cast_max_m`, Casting & Tangle Formula 4) plus about 3 s of paddling at the Rental's 4.5 m/s (`paddle_max_base`). A rationale only: this check reads no Player Controller data |
 | reachable_grid | set of points | 2 m spacing | calculated from the pond's water outline | Every grid point on the water. This is conservative: it includes water by the bank a kayak cannot reach, so the check is never looser than the game |
 | sunrise_hour, night_start_hour | float | 6.0; 16.5–22.5 | Day, Night & Sleep | The daytime the check covers |
 
@@ -190,7 +190,7 @@ The shade_check formula is defined as, for every sample hour `t` from `sunrise_h
 |---|---|---|---|
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Hard | `time_of_day`; `is_night`; `sunrise_hour` and `night_start_hour` for the scene check | No clock: the shade cannot move or end at night |
 | Retro Rendering (`design/gdd/retro-rendering.md`, Approved) | Hard | `sun_direction(time_of_day)` with `pond_north_deg` (its Formula 2) | No sun: no wedges |
-| Casting & Tangle (MVP, not designed) | Soft | `cast_max_m` for the scene check's distance (provisional 30 m, as Retro Rendering uses); the shared water outline (rule 3, provisional) | The provisional 30 m; the pond scene's outline alone |
+| Casting & Tangle (`design/gdd/casting-tangle.md`, Approved) | Soft | `cast_max_m` for the scene check's distance (29.9 m, its Formula 4); the shared water outline (rule 3, provisional) | The provisional 30 m; the pond scene's outline alone |
 
 **Downstream (other systems depend on this):**
 

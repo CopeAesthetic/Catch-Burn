@@ -104,3 +104,29 @@ Reviewed-Content-Hash: design/gdd/fishing-log-unc.md 0f0134d9bc196bab7322bfe63b8
 Reviewed-Content-Hash: design/gdd/shade-sweet-spots.md da9749932fea37b319bae969a7a6e381bf632a30
 Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0
 Reviewed-Content-Hash: design/game-brief.md c20444d780da67b6fff24028d1cac1b9b82e481d
+
+## Review — 2026-11-22 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean, single-session analysis)
+Blocking items: 0 | Recommended: 7
+Summary: Re-verification only. The GDD and this skill are byte-identical to the approved review; only the entity registry changed (Casting & Tangle added 8 entries and updated `assist_mash_rate` and `fog_start_m`). A whole-document search for those names, casting and tangle printed no lines, the six entries this GDD owns are unchanged, and the Casting & Tangle and Chill Meter & Smoking drafts agree with this GDD's contracts (`take_mg`, whole milligrams, the hit check, "nothing crosses" for a cancelled line). The prior verdict stands; the seven recommended items from the approved review are still open and not blocking.
+Prior verdict resolved: Yes (no new findings; prior recommended items unchanged)
+Findings:
+- none new (the 7 recommended items of the previous APPROVED entry stand)
+- [NOTE] Open Question 3: the Chill Meter & Smoking draft states flower 100 to 600 mg a hit and concentrate 80 to 160 mg, which passes the hit check with the starting caps; the floor for heavy gear is that doc's review to confirm.
+Reviewed-Content-Hash: design/gdd/inventory-storage.md 621ed06c9d1bb7bdc01733e9687d26ff49df3ccb
+Reviewed-Content-Hash: design/registry/entities.yaml 636c135ac3b64ba439855885afd3d21b8698a383
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/gear-item-database.md a5d9c0c430f41169a32ff257d2b7e748cde3c020
+Reviewed-Content-Hash: design/gdd/fish-database-spawn-tables.md 0ee7654e6a3a9f60153c60116227c9652534f34c
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md 39ec5f52299fa895636dd9488950d2be35e697e7
+Reviewed-Content-Hash: design/gdd/interaction.md 2577e8b8fe6088e1b848533e755f425008e6684a
+Reviewed-Content-Hash: design/gdd/strains-unlock-chain.md 344ea534855e06054e56ddbdacccca1794ffcdc8
+Reviewed-Content-Hash: design/gdd/settings-input.md 5d0c052a3bdeecc5d3e4fad013fb8ec7c3452e9e
+Reviewed-Content-Hash: design/gdd/save-load.md a70f8a74b1d6807c94829d6897ab94f2272b8a59
+Reviewed-Content-Hash: design/gdd/player-controller.md 88f2748753b32401af45e99a02bbcbc9920c0e3d
+Reviewed-Content-Hash: design/gdd/fishing-log-unc.md 0f0134d9bc196bab7322bfe63b887e27abbf5468
+Reviewed-Content-Hash: design/gdd/shade-sweet-spots.md da9749932fea37b319bae969a7a6e381bf632a30
+Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0
+Reviewed-Content-Hash: design/game-brief.md c20444d780da67b6fff24028d1cac1b9b82e481d
