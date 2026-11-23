@@ -93,7 +93,7 @@ The log has no paused, saving or co-op state of its own: game time, saving and r
 |---|---|---|---|
 | Fish Database & Spawn Tables (Approved) | Entry facts: pond, area, species, rarity, short name, whether it is a Lost Legend; the catch result inside `fish_landed` (entry, weight in lb, trophy flag); the fixed table of rarities each tier opens (for tip conditions) | Nothing (Fish Database never reads the log; Bite Timing carries the logged set) | Fish Database owns entries; this system owns the record |
 | Reel-in Needle *(not designed)* | `fish_landed(player, catch_result)` (provisional) | — | Reel-in Needle owns when a fish is landed; this system only hears it |
-| Bite Timing *(not designed)* | — | The logged set of the current pond, for each catch request | Bite Timing assembles the request |
+| Bite Timing (Designed) | — | The logged set of the current pond, read at FISH ON for each catch request (Bite Timing rule 7) | Bite Timing assembles the request |
 | Economy *(not designed)* | `fish_sold(player, entry)` for the overnight payout and Quick Sell (provisional) | — | Economy owns sales and who is credited |
 | Deliveries & Drop Box *(not designed)* | `item_received(player, item)` each time an item arrives in the player's Drop Box (provisional; for story triggers; the log keeps only the first, rule 10) | — | Deliveries owns what arrives |
 | Day, Night & Sleep (Approved) | `day_number` (for `first_day`); `is_night` reaches this system only inside the phone's Ask Unc request (rule 11) | — | Day, Night & Sleep owns the clock |
@@ -240,7 +240,7 @@ The new_best formula is defined as:
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Bite Timing (MVP, not designed) | Hard | The logged set of the current pond, put in every catch request (Fish Database Formulas 1 and 2 read it) |
+| Bite Timing (MVP, Designed 2026-11-23) | Hard | The logged set of the current pond, put in every catch request (Fish Database Formulas 1 and 2 read it) |
 | Strains & Unlock Chain (MVP, Designed) | Hard | `has_reached` the rarity keys; `rarity_completed`; a Lost Legend's `entry_logged` and whether it is logged; logged counts per pond and rarity; whether a pond has any logged entry |
 | Pond & Area Travel (Alpha, not designed) | Hard | `pond_completed`, `area_completed` and the completion queries |
 | Lost Legends (Alpha, not designed) | Hard | `area_completed` (or `has_reached` the area's key): an area's four Lost Legends open at its 36; whether each pond's Lost Legend is logged |
@@ -255,7 +255,7 @@ The new_best formula is defined as:
 - Save/Load lists Fishing Log & Unc among the systems that register a player section, and rule 13 starts a guest with an empty fishing log. This matches.
 - Strains & Unlock Chain (Designed 2026-11-22) lists this system as a Hard upstream with `has_reached`, `rarity_completed`, `entry_logged`, the per-rarity counts and the logged queries. This matches the rows above; its question on which tier Ask Unc wants is answered by rule 11 (`highest_unlocked_tier`), and its Open Questions should be closed to say so.
 - Day, Night & Sleep (re-approved 2026-11-22) lists Fishing Log & Unc as a soft dependent (`day_number`; `is_night` in the phone's Ask Unc request, added 2026-11-22). This matches.
-- The systems index row 16 now lists Fish Database & Spawn Tables, Save/Load (Repack) and Day, Night & Sleep (soft). Rows 13, 14, 15 and 23 already list Fishing Log & Unc; row 9 (Bite Timing) and row 26 (HUD) do not, and should when those GDDs are written.
+- The systems index row 16 now lists Fish Database & Spawn Tables, Save/Load (Repack) and Day, Night & Sleep (soft). Rows 13, 14, 15 and 23 already list Fishing Log & Unc; row 9 (Bite Timing) lists it since 2026-11-23; row 26 (HUD) does not, and should when that GDD is written.
 - The brief (Lost Legends, `[DECIDED]`), the concept (l.131), the systems index (l.40) and the registry note on `non_legend_entries_per_pond` all say an area's Lost Legends open at its 36; this GDD now agrees with them.
 
 ## Visual/Audio Requirements

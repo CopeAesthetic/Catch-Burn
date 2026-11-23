@@ -81,7 +81,8 @@ A save request while Saving is already running joins the running save. It never 
 | Gear & Item Database | Stable item ids; the retired flag; the starting kit for a new record | — | Gear owns ids and retirement; this system stores ids only |
 | Inventory & Storage (not designed) | Provisional: player sections for carried fish, Cooler, stash and loadout; a world section for The Drop Box | Restored contents on load | Inventory decides which are world and which are player state |
 | Economy (not designed) | Provisional: each player's cash (player section) | — | Economy owns cash |
-| Fishing Log & Unc; Chill Meter & Smoking; Hunger, Munchies & Drunk (not designed) | Provisional: per-player sections | — | Each owns its section. A daily reset happens at the new-day step, before the wake-up save |
+| Fishing Log & Unc | Provisional: per-player section | — | Each owns its section. A daily reset happens at the new-day step, before the wake-up save |
+| Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`, Approved) | A per-player section: `phase`, `hunger`, `munchies`, `drunk`, plain values (its rule 17) | — | It owns its section. Clamps on load and raises no events; its overnight charge and fridge top-up run at the new-day step, before the wake-up save |
 | Deliveries & Drop Box (not designed) | Provisional: pending orders (world section) | — | Deliveries owns orders |
 | Pond & Area Travel; Scene Flow & Loading (not designed) | The current area and pond (world section); when a load starts and ends (a queued quit waits for the end, rule 6) | On Repack: the saved area's home level and its shack, where players start (the saved pond does not place them, rule 7) | Scene Flow owns loading and the loading screen |
 | Main Menu & Intro (not designed) | New Sesh, Repack and Delete requests | Slot list with summaries; Damaged and newer-version states | Main Menu owns the screens; this system owns what they show |
@@ -185,7 +186,7 @@ The play_time formula is defined as:
 | Scene Flow & Loading (not designed) | Hard | Which area Repack loads (rule 3); "no save during a load", and a queued quit that waits for the load to finish (rule 6) |
 | Main Menu & Intro (not designed) | Hard | Slots, summaries, New Sesh / Repack / Delete (rules 1–4), Damaged and newer-version states |
 | Multiplayer (Alpha, not designed) | Hard | The co-op state rules (rules 12–18): the host's save holds the session; guest records by Steam ID |
-| Inventory & Storage; Economy; Fishing Log & Unc; Chill Meter & Smoking; Hunger, Munchies & Drunk; Deliveries & Drop Box; Pond & Area Travel (not designed) | Hard | Register a world or player section (rule 9); stable ids only |
+| Inventory & Storage; Economy; Fishing Log & Unc; Hunger, Munchies & Drunk; Deliveries & Drop Box; Pond & Area Travel (not designed) | Hard | Register a world or player section (rule 9); stable ids only |
 | Flip Phone & FishMail (not designed) | Soft | Turn & Burn's save and its failure notice (rules 5, 10) |
 
 **Bidirectional check** (2026-11-17):

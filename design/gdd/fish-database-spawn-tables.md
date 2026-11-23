@@ -73,7 +73,7 @@ The system is asked for a catch by Bite Timing at the moment a bite happens. **B
 It answers in this order, stopping at the first that applies:
 
 1. **Lost Legend due** → the pond's Lost Legend entry.
-2. **YAK LOCK bonus due, and the effective tier is 3 or 4** → the pond's Legendary with chance `yak_legendary_share`, otherwise its Epic (Formula 5; start 0.5, owner decision 2026-11-16: a tuning knob). At a lower tier (Sober, a strain from another pond, Reggie, Home Grown) the flag is ignored: the cast is rolled by the rules below and reported as not spent, so a bonus earned at Top Shelf can never hand out a rarity the strain in effect has not opened (owner decision 2026-11-16; Pillar 1). Whether and when such a flag lapses is the Chill Meter's rule.
+2. **YAK LOCK bonus due, and the effective tier is 3 or 4** → the pond's Legendary with chance `yak_legendary_share`, otherwise its Epic (Formula 5; start 0.5, owner decision 2026-11-16: a tuning knob). At a lower tier (Sober, a strain from another pond, Reggie, Home Grown) the flag is ignored: the cast is rolled by the rules below and reported as not spent, so a bonus earned at Top Shelf can never hand out a rarity the strain in effect has not opened (owner decision 2026-11-16; Pillar 1). Whether and when such a flag lapses is the Chill Meter's rule (Chill Meter & Smoking rule 11: it lapses at Sober, on a drop below tier 3, on leaving the pond, or at a reset).
 3. **Tier 0 (Sober)** → a Common. If all three of the pond's Commons are logged, the catch is junk with probability `junk_chance`, otherwise a Common.
 4. **Tier 1 to 4** → roll a rarity from the ones that tier opens, then an entry of that rarity:
 
@@ -280,7 +280,7 @@ The yak_bonus formula is defined as:
 *`systems-designer` not consulted — Lean mode. Review manually before production.*
 
 - **If Lost Legend due and YAK LOCK bonus due are both raised**: the catch is the Lost Legend. The YAK LOCK bonus flag is not spent and applies to the next cast it is still raised for.
-- **If YAK LOCK bonus due is raised and the effective tier is below 3** (Sober, a strain from another pond, Reggie or Home Grown): the flag is ignored, the cast is rolled by the ordinary rules for its tier, and the result reports the bonus as not spent. At tier 3 or 4 the bonus is paid. Whether and when the flag lapses is the Chill Meter's rule, not this system's.
+- **If YAK LOCK bonus due is raised and the effective tier is below 3** (Sober, a strain from another pond, Reggie or Home Grown): the flag is ignored, the cast is rolled by the ordinary rules for its tier, and the result reports the bonus as not spent. At tier 3 or 4 the bonus is paid. Whether and when the flag lapses is the Chill Meter's rule, not this system's (Chill Meter & Smoking rule 11).
 - **If Lost Legend due is raised for a pond whose Lost Legend is already logged**: the Lost Legend is returned again. Whether the flag may be raised a second time is the Lost Legends system's rule.
 - **If the strain in effect is from another pond**: the caller passes tier 0, so the sober rules apply in full, junk included.
 - **If the effective tier is above 0 and the Chill state arrives as 0 or below**: it is treated as 1. If it arrives above 4, it is treated as 4.
@@ -379,8 +379,8 @@ How weight is displayed, and in what unit for very small fish, is an open questi
 
 | This document says | It relies on | Where | State |
 |---|---|---|---|
-| Tier 0–4 decides which rarities can bite | The strain tiers and "effective tier" | Strains & Unlock Chain | Not written |
-| Chill state lifts the odds; the YAK LOCK bonus is a flag | Chill states; when the bonus is earned | Chill Meter & Smoking | Not written |
+| Tier 0–4 decides which rarities can bite | The strain tiers and "effective tier" | Strains & Unlock Chain (`design/gdd/strains-unlock-chain.md`, Formula 2) | Approved |
+| Chill state lifts the odds; the YAK LOCK bonus is a flag | Chill states; when the bonus is earned | Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, rules 11 and 15, Formula 4) | Approved |
 | "Already logged" entries | The caught-entries record | Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | Designed 2026-11-22 |
 | The catch is requested at a bite | Bite timing | Bite Timing | Not written |
 | Rarity and trophy flag set the fight's difficulty | Needle difficulty by rarity | Reel-in Needle | Not written |

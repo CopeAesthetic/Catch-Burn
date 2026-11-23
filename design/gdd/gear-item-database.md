@@ -69,8 +69,8 @@ The stat keys are this system's list, and a modifier naming any other key fails 
 |---|---|---|---|
 | `cast_distance` | percent | Casting & Tangle | How far a full charge throws |
 | `tangle_escape` | percent | Casting & Tangle | How fast mashing frees a tangle |
-| `bite_wait` | percent | Bite Timing | The average wait before FISH ON (5 s open, 2 s shade) |
-| `sweet_spot_bonus` | percent | Bite Timing | How much shade shortens the wait. The percent applies to the 3 s that shade saves (5 s open − 2 s shade): +20% makes the gap 3.6 s, so the shade wait becomes 1.4 s (owner decision 2026-11-16) |
+| `bite_wait` | percent | Bite Timing | The average wait before FISH ON (5 s open, 2 s shade). Carries its own `pct_floor` −0.3: gear shortens a wait by at most 30% (Bite Timing Formula 1; owner decision 2026-11-22) |
+| `sweet_spot_bonus` | percent | Bite Timing | How much shade shortens the wait. The percent applies to the 3 s that shade saves (5 s open − 2 s shade): +20% makes the gap 3.6 s, so the shade wait becomes 1.4 s (owner decision 2026-11-16). Carries its own `pct_cap` +0.5, so the gap (at most 4.5 s) stays below the 5 s open wait (Bite Timing Formula 1; owner decision 2026-11-22) |
 | `hookset_window` | flat | Bite Timing | The 1.5 s window to press `fish` on FISH ON |
 | `needle_speed` | percent | Reel-in Needle | How fast the needle sweeps (negative is slower, easier) |
 | `green_zone` | percent | Reel-in Needle | Width of the green (+1) zone |
@@ -83,7 +83,7 @@ The stat keys are this system's list, and a modifier naming any other key fails 
 | `tip_resistance` | flat | Player Controller | How hard the kayak is to tip in co-op, added to the Controller's base (the Rental Kayak adds 0) |
 | `stash_slots` | flat | Inventory & Storage | Cooler capacity |
 | `stringer_slots` | flat | Inventory & Storage | Fish carried on the water |
-| `munchies` | flat | Hunger, Munchies & Drunk | Change to Munchies when eaten (negative lowers it) |
+| `munchies` | flat | Hunger, Munchies & Drunk | Munchies the food removes when eaten, stored as a **positive** amount (1–100) that Hunger subtracts (Hunger, Munchies & Drunk Formula 3) |
 | `hunger` | flat | Hunger, Munchies & Drunk | Change to Hunger when eaten |
 | `drunk` | flat | Hunger, Munchies & Drunk | Change to the Drunk meter (beer +10 points). Munchies, Hunger and Drunk each run 0–100 points (owner decision 2026-11-16) |
 
@@ -105,6 +105,7 @@ No stat key reads or changes which rarities or entries are open, and none touche
 8. The stacking knobs are in range: `pct_floor` from −0.9 to 0, `pct_cap` from 0 to 3, and any per-key override pair of them in the same ranges (Formula 1).
 9. Every percent modifier is between −0.5 and +1.0.
 10. Each stackable flat key (`hookset_window`, `line_forgiveness`) has a `flat_max` inside its safe range (`hookset_window` 0.1–1.0 s, `line_forgiveness` 1–4; owner decision 2026-11-16), and no single item's flat on it is above that `flat_max`.
+11. Each food's `munchies` and `hunger` amounts are between 1 and 100, and the beer's `drunk` amount is between 1 and 100 (a negative `munchies` fails). The data holds at least one Common-rarity food, and every Common food joins Hunger's morning fridge top-up (Hunger, Munchies & Drunk rules 15 and 18). Food amounts follow Hunger's ladder: tiny 10, small 25, medium 45, large 70, huge 90, full 100 (its Formula 3).
 
 **Equipping and owning (decided 2026-11-16)**
 
@@ -174,7 +175,7 @@ The sums and the product run over every modifier on that stat key in the player'
 | `pct_cap` | float | 0 to 3 (start +1.0) | data file | The highest the summed percent may reach. |
 | `factor` | float | 0.25 to 4 | data file | Multipliers, from the smoking item and the mask only. |
 
-`pct_floor` and `pct_cap` are global, and a stat key may carry its own pair in the data to override them.
+`pct_floor` and `pct_cap` are global, and a stat key may carry its own pair in the data to override them. Two keys do: `sweet_spot_bonus` (`pct_cap` +0.5) and `bite_wait` (`pct_floor` −0.3), both set by Bite Timing (its Formula 1; owner decision 2026-11-22).
 
 **Output Range:** for percent-stacked stats, from half the base to twice the base before factors, at the starting floor and cap (owner decision 2026-11-16: no gear combination more than halves or doubles a stat). For the stackable flat stats, from the base up to the base plus `flat_max`. Never below 0. With the shipped smoking data, factors reach at most ×6 (Dab Rig 3.0 × Gas Mask 2).
 
@@ -221,12 +222,12 @@ Not a new formula: the `chill_per_hit` and `grams_per_hit` factors that Formula 
 | Full Leaf | 1.75 | 1.5 | `chill_drain` −20% ("slow burn") |
 | Bubbler | 1.75 | 1.0 | — |
 | Beaker Bong | 2.0 | 1.0 | — |
-| Scientific Bong | 2.0 | 1.0 | reduces cough stun (see Open Questions) |
+| Scientific Bong | 2.0 | 1.0 | — (no cough stun: Open Question 5 closed) |
 | Heady Bong | 2.5 | 1.0 | cosmetic glow |
 | Nectar Collector | 2.0 | 1.0 of concentrate | needs concentrate |
 | Mini Rig | 2.5 | 1.0 of concentrate | needs concentrate |
 | Dab Rig | 3.0 | 1.0 of concentrate | needs concentrate |
-| Puff-Go | 3.0 | 1.0 of concentrate | needs concentrate; usable while paddling (Player Controller's Kayak state) |
+| Puff-Go | 3.0 | 1.0 of concentrate | needs concentrate; usable while paddling (takes no paddle hold when smoked in Player Controller's Kayak state) |
 | Gas Mask (mask slot) | ×2 | ×2 | doubles whatever item is equipped (brief) |
 
 ### 3. Ladder values
@@ -255,8 +256,8 @@ Not a new formula: each ladder step carries one flat modifier, and only the best
 - **If the player is given a lower ladder step than one they own** (debug, or a future gift): they own it, but the best step stays in use.
 - **If a bigger stringer is bought while fish are on the stringer**: capacity only grows, so nothing is dropped. Ladders never step down, so capacity never shrinks.
 - **If the player blacks out or drifts off**: gear is untouched. Fish and Cooler contents follow the brief's rules (Inventory and Day, Night & Sleep).
-- **If a smoking item needs concentrate and the Cooler holds none of the current strain's concentrate**: the player cannot smoke with it. Concentrate is a form of each strain (Strains & Unlock Chain rule 2, 2026-11-22), so the check is whether the Cooler holds concentrate of the strain in effect; the Strains doc's (Open Questions).
-- **If the player tries to smoke while paddling**: only an item flagged *usable while paddling* (the Puff-Go) allows it. When smoking is allowed belongs to Chill Meter & Smoking; this system supplies the flag. *Paddling* means Player Controller's Kayak state, which it publishes (owner decision 2026-11-17, cross-GDD review C-02).
+- **If a smoking item needs concentrate and the Cooler holds no concentrate**: the player cannot smoke with it. Concentrate is a form of each strain (Strains & Unlock Chain rule 2, 2026-11-22), so the check is whether the Cooler holds any usable kind (concentrate of any strain) for the equipped item; which kind is smoked is Chill Meter & Smoking's (its rule 4, the chosen kind and `strain_next`).
+- **If the player tries to smoke while paddling**: every smoking item can be smoked in Player Controller's Kayak state; only an item flagged *usable while paddling* (the Puff-Go) takes **no paddle hold** while it does, and every other item holds the paddle for `hit_hold_s` per hit (owner decision 2026-11-22, Chill Meter & Smoking rule 6, answering cross-GDD review C-02; it replaces the 2026-11-17 reading that other items cannot be smoked while paddling). When smoking is allowed and the hold belong to Chill Meter & Smoking; this system supplies the flag.
 - **If an item is removed from the game after release**: its id is marked retired and never reused. A save holding a retired id keeps it as an inert item. How the save shows it is Save/Load's.
 - **In co-op**: each player's stats resolve from their own loadout. One player's gear never changes another's numbers. Sharing a smoke ("puff puff pass") is Multiplayer's rule; this system only flags which items are shareable.
 
@@ -337,7 +338,7 @@ This system has no screen. It must supply what the Smoke & Tackle menu, the Stas
 - Name, short name, kind, slot or ladder, and rarity (as a word and a colour).
 - Each modifier as a readable line ("+10% cast distance", "+0.2 s hook-set window", "×2 chill per hit"), built from the stat key and amount, never typed by hand.
 - For a lure, its target tag as a word ("bass", "trout").
-- Flags as short tags ("Needs concentrate", "Use while paddling", "Shareable").
+- Flags as short tags ("Needs concentrate", "No paddle stop", "Shareable"). The *usable while paddling* tag says the item takes no paddle hold (Chill Meter & Smoking rule 6); every item can be smoked while paddling.
 
 > **📌 UX Flag — Gear & Item Database**: this system has UI requirements. In Pre-Production, run `/ux-design` for the Smoke & Tackle menu and the item card before writing epics.
 
@@ -347,9 +348,9 @@ This system has no screen. It must supply what the Smoke & Tackle menu, the Stas
 |---|---|---|---|
 | A lure carries a tag and a bias up to `lure_bias_cap` | The closed tag list, the cap, what bias may touch, the catch request | `design/gdd/fish-database-spawn-tables.md`, rule 9, "How a cast becomes a catch", Formula 2 | Approved 2026-11-16 |
 | No stat key touches rarity odds | Rarity odds | `design/gdd/fish-database-spawn-tables.md`, Formula 1 | Approved 2026-11-16 |
-| Each stat key's base value | Base values | Casting, Bite Timing, Reel-in Needle, Chill Meter, Hunger, Inventory | Not written (Player Controller's kayak bases are written: `design/gdd/player-controller.md`) |
+| Each stat key's base value | Base values | Written: Player Controller (`design/gdd/player-controller.md`), Casting & Tangle (`design/gdd/casting-tangle.md`), Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`), Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`), Inventory & Storage (`design/gdd/inventory-storage.md`), Bite Timing (`design/gdd/bite-timing.md`, Formulas 1 and 3). Not written: Reel-in Needle | Approved for the written five; Bite Timing Designed 2026-11-23, not yet reviewed; Reel-in Needle not written |
 | Item prices | Pricing | Economy | Not written |
-| What is owned and equipped; capacity rules | Ownership | Inventory & Storage | Not written |
+| What is owned and equipped; capacity rules | Ownership | `design/gdd/inventory-storage.md` | Approved |
 | Starting kit; five Tackle Box slots; gas mask ×2; no lost gear in a blackout | Owner decisions | `design/game-brief.md`, Home and Smoking sections | Approved |
 | Item list, rarities, stat words, ladder values | Content | `design/catch-n-burn/content-areas-fish-strains.md`, Shop catalogue | Draft v0.2 |
 | Gear makes fish easier, never available | Pillar 1 | `design/gdd/game-concept.md`, Game Pillars | Approved 2026-11-16 |
@@ -405,7 +406,7 @@ Tests that load lure data use a fixture Fish Database (tag list `bass`, `panfish
 - **AC-28** — automated — **GIVEN** test data with a percent modifier of −0.6 or +1.1, or a per-key `pct_floor` of −1.0, **WHEN** it loads, **THEN** the state is Failed and the report names the item or key.
 - **AC-29** — automated — **GIVEN** the Gas Mask equipped and the smoking slot empty, **WHEN** `chill_per_hit` is resolved with base 1, **THEN** the value is 1.0; and with the One Hitter also equipped, 2.0.
 - **AC-30** — integration, needs Chill Meter & Smoking and Strains — **GIVEN** the Dab Rig equipped and no concentrate in the Cooler, **WHEN** the player presses F on the water, **THEN** no hit happens and nothing is used up.
-- **AC-31** — integration, needs Chill Meter & Smoking and Player Controller — **GIVEN** the player is in Player Controller's Kayak state, **WHEN** they press `smoke` with the Puff-Go equipped, **THEN** a hit happens; and **WHEN** they press `smoke` with any other smoking item, **THEN** none does.
+- **AC-31** — integration, needs Chill Meter & Smoking and Player Controller — **GIVEN** the player is in Player Controller's Kayak state, **WHEN** they press `smoke` with the Puff-Go equipped, **THEN** a hit happens and the paddle is not held; and **WHEN** they press `smoke` with any other smoking item, **THEN** a hit happens and the paddle is held for `hit_hold_s`.
 - **AC-32** — automated — **GIVEN** a save holding an item id the data has marked retired, **WHEN** the save loads, **THEN** the game starts, the item is held as an inert item, and no stat changes.
 
 **Co-op, load order and the resolve call** (added after the 2026-11-16 re-review and third review)
@@ -433,14 +434,14 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 | 2 | **Numbers for lines, lures and The Unc Stick.** The content file gives words ("line strength", "species bias", "all rod stats"). Lures also need their tags; only Topwater = bass is named. | Owner and content work | Starter items before the MVP; the rest before Jane (Alpha) |
 | 3 | ~~**Kayak numbers** for `paddle_speed` and `tip_resistance`.~~ **Closed 2026-11-17**: the owner chose Sit-on-Top +0.75 m/s / +1.5 and Pedal +1.5 m/s / +3.0 with the Player Controller doc, which owns the bases (4.5 m/s, 5.0). | Owner, with the Player Controller doc | Done |
 | 4 | **Resolved 2026-11-22** (Strains & Unlock Chain rule 2; owner): concentrate is a form of each strain, not a separate item; a stack is a strain `id` plus a form. ~~**Concentrate**: is it a separate item, or a version of each strain? Four smoking items need it.~~ | Strains & Unlock Chain doc | Done |
-| 5 | **Cough stun**: the Scientific Bong reduces it, but the brief has no cough mechanic. Add one, or drop the line. | Owner, in the Chill Meter doc | When that doc is written |
-| 6 | **Food amounts**: small, medium, large and "full reset" need numbers. | Hunger, Munchies & Drunk doc | When that doc is written |
+| 5 | ~~**Cough stun**~~ **Closed 2026-11-22 (owner, Chill Meter & Smoking)**: there is no cough stun, so the Scientific Bong's line is dropped. It now matches the Beaker Bong's numbers; giving it a distinct trait is content work. | Owner, in the Chill Meter doc | Closed |
+| 6 | ~~**Food amounts**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk Formula 3)**: the ladder is tiny 10, small 25, medium 45, large 70, huge 90, full 100, one ladder for both columns; each shipped food's amounts are in that GDD's food table. Data rule 11 checks them. | Hunger, Munchies & Drunk doc | Done |
 | 7 | **Regional legendary snacks**: sold only in their region, or everywhere once that region is open? | Shop and Economy docs | Alpha |
 | 8 | **JSON or Godot resource files?** Shared with the Fish Database. | Architecture decision | Technical Setup |
 | 9 | **Feasibility is unchecked**: `docs/engine-reference/godot/modules/` has no scripting reference. | Technical director | Technical Setup |
 | 10 | ~~**No performance budget.**~~ **Closed 2026-11-16**: 60 fps on Steam Deck (16.67 ms), in `project.yaml`. | Owner | Done |
 | 11 | **Item prices**, including The Unc Stick's late-game price. | Economy doc | When that doc is written (20th) |
 | 12 | ~~**A closed species-tag list.**~~ **Closed 2026-11-16**: Fish Database rule 9 defines one closed tag list, which data rule 4 and AC-5 check lure tags against. Writing the full list is content work (Fish Database Open Question 2; lure tags, Open Question 2 here). | Fish Database & Spawn Tables doc | Done |
-| 13 | **`flat_max` values** for `hookset_window` and `line_forgiveness`. The owner chose a per-key ceiling and its safe range (0.1–1.0 s and 1–4, 2026-11-16); the starting +0.5 s and +2 are proposals. | Owner, with the Bite Timing and Reel-in Needle docs | When those docs are written |
+| 13 | **`flat_max` values** for `hookset_window` and `line_forgiveness`. The owner chose a per-key ceiling and its safe range (0.1–1.0 s and 1–4, 2026-11-16); the starting +0.5 s and +2 are proposals. **Narrowed 2026-11-23:** Bite Timing adopts `hookset_window` +0.5 s (its Formula 3, a 1.5–2.0 s window); `line_forgiveness` +2 waits on Reel-in Needle. | Owner, with the Reel-in Needle doc | When Reel-in Needle is written |
 | 14 | ~~**Units of the meter keys** and the base behind `sweet_spot_bonus`.~~ **Closed 2026-11-16 (owner)**: each meter runs 0–100 points, and `sweet_spot_bonus` applies to the 3 s gap. The Hunger and Bite Timing docs must adopt both. | Owner | Done |
-| 15 | **Can fast smoking gear farm the YAK LOCK bonus?** The Dab Rig with the Gas Mask reaches YAK LOCKED fastest, and each bonus pays an Epic or Legendary at tier 3 or 4. How often the bonus is earned, and whether it lapses, bounds this. | Chill Meter & Smoking doc | When that doc is written |
+| 15 | ~~**Can fast smoking gear farm the YAK LOCK bonus?**~~ **Closed 2026-11-22 (owner, Chill Meter & Smoking rule 11 and Formula 5)**: after a YAK LOCKED the meter must fall below `yak_rearm_pct` (50) before the next bonus can be paid, so even the Dab Rig with the Gas Mask earns at most one every ~161 s, at most 7 in a 1,080 s day. Economy owns any price damper for repeat Legendaries. | Chill Meter & Smoking doc | Closed |

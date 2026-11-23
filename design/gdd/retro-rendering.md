@@ -90,7 +90,7 @@ A profile changes when a scene loads (Scene Flow & Loading), behind its fade, or
 |---|---|---|---|
 | Day, Night & Sleep | `time_of_day`, `phase`; the phase-boundary hours `dawn_end_hour`, `dusk_start_hour`, `night_start_hour` (its Formula 2) | — | Day, Night & Sleep owns the clock and publishes the three boundary hours to this system (added to its Interactions table 2026-11-17); this system owns how it looks |
 | Shade Sweet Spots | Shade shapes on the water plane (none at night) | `sun_direction(time_of_day)` (Formula 2) and the pond's north heading | Shade owns where shade is; this system owns the sun path and how shade looks (`design/gdd/shade-sweet-spots.md`, Designed 2026-11-22) |
-| Chill Meter & Smoking | The local player's `vibrance` (0–1.0) and `yak_blur` (on/off) | — | Chill owns how much per state; this system owns how it is drawn (provisional: Chill is not designed; the brief's values stand in) |
+| Chill Meter & Smoking | The local player's `vibrance` (0–1.0) and `yak_blur` (on/off) | — | Chill owns how much per state (its rule 15 and Formula 4); this system owns how it is drawn |
 | Settings & Input | Brightness, Vertex wobble, CRT filter (its rule 8) | — | Settings & Input owns the rows and the settings file; this system applies them |
 | Casting & Tangle | The longest possible cast, `cast_max_m` | — | Casting owns the cast; Formula 4 uses it to place fog (29.9 m: Casting & Tangle Formula 4, base 23 m × 1.30; was a provisional 30 m from the browser sketch) |
 | Player Controller | Camera position and field of view; the `aim_ray` origin, for the Interior zone test (rule 13) | — | Player Controller owns the camera |
@@ -250,7 +250,7 @@ The vibrance formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| v_target | float | 0–2.0 (clamped) | Chill Meter & Smoking (provisional: 0, 0.15, 0.30, 0.45, 0.60 and 1.0 for Sober to YAK LOCKED, from the brief) | The vibrance the player's state calls for |
+| v_target | float | 0–2.0 (clamped) | Chill Meter & Smoking (Formula 4: 0, 0.15, 0.30, 0.45, 0.60 and 1.0 for Sober to YAK LOCKED, the brief's values, confirmed 2026-11-22) | The vibrance the player's state calls for |
 | v_shown | float | 0–2.0 | calculated | The vibrance on screen now |
 | vibrance_ramp | float | 0.05–2.0 per s | data file, default 0.3 | How fast vibrance eases toward its target |
 | dt | float | 0–0.1 s | calculated (frame time, capped as in Day, Night & Sleep Formula 1) | Time since the last frame |
@@ -336,7 +336,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 - **If a shade shape extends past the shoreline**: only the part on the water plane is drawn. Land under a tree shadow stays as vertex lighting draws it, with no shadow, because the game has no real-time shadows (rule 3).
 - **If a shade shape lies beyond casting range**: it is drawn and fogged like any surface (Formula 4). The 3:1 guarantee applies only out to `cast_max_m`.
 - **If Shade Sweet Spots provides shapes while `is_night` is true**: this system draws what it receives, and debug builds log a warning. "No shade at night" is Shade Sweet Spots' rule, and its own acceptance criteria test it.
-- **If the YAK LOCKED blur is on**: shade edges soften over `yak_blur_px` internal pixels, but shape interiors keep the 3:1 gap. Whether that softening is part of "fishing gets harder" is Chill Meter & Smoking's call (art bible, Open points).
+- **If the YAK LOCKED blur is on**: shade edges soften over `yak_blur_px` internal pixels, but shape interiors keep the 3:1 gap. It is part of "fishing gets harder", so the blur is not changed to protect the shade (Chill Meter & Smoking rule 15, answering cross-GDD review D-09, 2026-11-22).
 
 **Effects and settings**
 
@@ -373,7 +373,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 | System | Depends on this for | Feeds back | Hard / Soft for them |
 |---|---|---|---|
 | Shade Sweet Spots (`design/gdd/shade-sweet-spots.md`, Designed) | `sun_direction(time_of_day)` and `pond_north_deg` (Formula 2); the guarantee that its shapes are drawn as readable shade (rules 5–6) | Shade shapes on the water plane, none at night | Hard |
-| Chill Meter & Smoking (not designed) | Drawing vibrance and the YAK LOCKED blur (rule 7, Formula 6) | `vibrance` 0–1.0 and `yak_blur` for the local player | Hard |
+| Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, Approved) | Drawing vibrance and the YAK LOCKED blur (rule 7, Formula 6) | `vibrance` 0–1.0 and `yak_blur` for the local player | Hard |
 
 **Downstream (other systems depend on this):**
 
@@ -552,4 +552,4 @@ Story types: **Logic** needs an automated unit test; **Visual** and **UI** need 
 | 4 | ~~**`cast_max_m` is provisional at 30 m** (the browser sketch).~~ **Closed 2026-11-22**: Casting & Tangle sets it to 29.9 m (its Formula 4); `fog_start_m` 32 still satisfies `cast_max_m + fog_margin_m` with 0.1 m to spare. | Casting & Tangle GDD | Done |
 | 6 | **Does Dusk still feel like dusk?** The starting Sunset key keeps water light at 0.93 and puts the mood in the amber horizon, slate zenith and Ember sun. Check in the prototype. If Dusk reads as flat, revisit the every-setting promise (owner decision 2026-11-17), not the 3:1 rule. | Owner | Engine prototype |
 | 7 | **Screen-effect intensity slider** (Settings & Input Open Question 2, deferred). If it ships, it would scale `vibrance`, blur and wobble here; Formula 5 is unaffected because vibrance keeps luminance. | Owner | After the first Godot playtest |
-| 8 | **Drunk or Munchies screen effects.** The art bible says Munchies changes nothing in the world, and the brief gives Drunk no visual. If Hunger, Munchies & Drunk wants one, it arrives as a new post-pass input here and must still pass Formula 5. | Hunger, Munchies & Drunk GDD | When that GDD is written |
+| 8 | ~~**Drunk or Munchies screen effects.**~~ **Closed 2026-11-22 (Hunger, Munchies & Drunk)**: no. Munchies and Drunk change nothing on screen; a mild Drunk sway is a post-Vertical Slice idea in that GDD's Open Question 7, and would arrive here as a new post-pass input that must still pass Formula 5. | Hunger, Munchies & Drunk GDD | Done |

@@ -32,6 +32,8 @@ Settings & Input is the layer between the player's hands and every other system.
    | `fish` | Button (press and hold) | Hold to charge a cast, release to cast; press to set the hook; press to stop the needle; repeated presses free a tangle | Space | Right trigger |
    | `interact` | Button | Use the prompted object (bed, fridge, Tackle Box, kayak, getting out at the dock) | E | A (bottom face) |
    | `smoke` | Button | Smoke the equipped smoking item | F | Y (top face) |
+   | `eat` | Button | Eat the first food in the Cooler (Hunger, Munchies & Drunk rule 9; live only On foot and in the Kayak) | R | D-pad left |
+   | `strain_next` | Button | Choose the next strain in the Cooler (Chill Meter & Smoking rule 4) | Q | D-pad right |
    | `phone` | Button | Open or close the Flip Phone | Tab | View |
    | `menu` | Button | In play, open the Flip Phone on its Menu page; in the phone, Settings and the main menu, back one level, then close (rule 19) | Esc | Menu |
    | `ui_up` / `ui_down` / `ui_left` / `ui_right` | Button | Move the highlight in the phone and menus | Arrow keys | D-pad and left stick |
@@ -148,7 +150,7 @@ The input contexts. Gameplay systems still decide whether a live action does any
 | Context | Live actions | Cursor | Game time |
 |---|---|---|---|
 | **Main Menu** | `ui_*`, `menu` | Shown on keyboard & mouse | — |
-| **Gameplay** | `move`, `look`, `fish`, `interact`, `smoke`, `phone`, `menu` | Captured | Runs |
+| **Gameplay** | `move`, `look`, `fish`, `interact`, `smoke`, `eat`, `strain_next`, `phone`, `menu` | Captured | Runs |
 | **Phone** | `ui_*`, `phone` (close), `menu` (back, then close; rule 19) | Shown on keyboard & mouse | Runs; the character stands idle (owner decision 2026-11-16) |
 | **Settings** | `ui_*`, `menu` (back) | Shown on keyboard & mouse | Paused in solo, runs in co-op |
 | **Rebind Capture** | raw input from the family being edited; `menu` cancels | Hidden | As Settings |
@@ -180,7 +182,7 @@ Every transition out of a context applies rule 7: held actions are cancelled.
 | Casting & Tangle | — | `fish` pressed / held / released / cancelled; Cast charge and Tangle modes; `assist_mash_rate` and the Formula 6 function | Casting & Tangle carries out the modes and keeps the tangle's hold timer and count |
 | Bite Timing | — | `fish` pressed (the hook-set) | Bite Timing |
 | Reel-in Needle | — | `fish` pressed (stop the needle) | Reel-in Needle |
-| Chill Meter & Smoking | — | `smoke` pressed | Chill Meter decides whether it is allowed |
+| Chill Meter & Smoking | — | `smoke` and `strain_next` pressed | Chill Meter decides whether a hit is allowed and which kind is chosen |
 | Interaction (E) | — | `interact` pressed; the active device, for the prompt glyph | Interaction owns the prompts |
 | Flip Phone & FishMail | Opens Settings from Menu → Tackle-box | `phone`, `menu`, `ui_*`; the Phone context; current bindings for the Weather Report | The phone owns its screens |
 | HUD & Catch Banner | — | Active device (glyphs), Subtitles and size, UI scale | The HUD draws them |
@@ -445,7 +447,7 @@ The bus_volume_db formula is defined as:
 | Casting & Tangle | Hard | `fish` pressed / held / released / cancelled; Cast charge and Tangle modes; `assist_mash_rate` and the Formula 6 function (Casting & Tangle keeps the hold timer and count) |
 | Bite Timing | Hard | `fish` pressed (the hook-set) |
 | Reel-in Needle | Hard | `fish` pressed (stop the needle) |
-| Chill Meter & Smoking | Hard | `smoke` pressed |
+| Chill Meter & Smoking | Hard | `smoke` and `strain_next` pressed |
 | Flip Phone & FishMail | Hard | `phone`, `menu`, `ui_*`; the Phone context; the Settings screen behind Menu → Tackle-box; current bindings for the Weather Report |
 | Main Menu & Intro | Hard | The Settings screen behind the settings icon; `ui_*` |
 | HUD & Catch Banner | Soft | The active device (glyphs), Subtitles and size, UI scale (Formula 5). With defaults, the HUD still works |
@@ -619,5 +621,5 @@ Test types: **Logic** = automated unit test in `tests/unit/settings_input/`. **U
 | 4 | **Gamepad glyph sets** beyond Xbox-style (PlayStation, Steam Deck). Tied to Open Question 1. | Owner | Vertical Slice |
 | 5 | **Gyro aiming** (available in Godot 4.7) for look on the Deck. | Owner | Post-MVP |
 | 6 | **Language setting.** No localization scope is set yet. | Owner | Before Alpha |
-| 7 | **Eating on the water**: which action eats from the Cooler, an existing one (`interact`, the phone) or a new one? Belongs to Hunger, Munchies & Drunk; a new action would be added here under rule 2. | Hunger, Munchies & Drunk GDD | When that GDD is written |
+| 7 | ~~**Eating on the water**: which action eats from the Cooler?~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk rule 9)**: a new `eat` action (R; D-pad left) eats the first food in the Cooler, added to rule 1's table. The gamepad D-pad map is right = `strain_next` (Chill Meter & Smoking), left = `eat`. | Hunger, Munchies & Drunk GDD | Done |
 | 8 | **Phone keypad shortcuts**: should number keys pick phone items, flip-phone style? Belongs to Flip Phone & FishMail; new actions would be added here under rule 2. | Flip Phone & FishMail GDD | When that GDD is written |

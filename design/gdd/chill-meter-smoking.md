@@ -91,13 +91,13 @@ Four design decisions were made by the owner on 2026-11-22 and are marked in the
 11. **The YAK LOCK bonus** (owner decision 2026-11-22, answering Gear & Item Database Open Question 15 and cross-GDD review D-11). The bonus is a flag, **`yak_bonus_due(player)`**, that Fish Database & Spawn Tables spends on a cast (Fish Database, "How a cast becomes a catch", step 2).
     - **Raised** when YAK LOCKED starts, **if** the strain in effect's tier is 3 or 4 (asked of Strains & Unlock Chain's `tier_for(strain, pond)` for the player's current pond; Fish Database pays at tier 3 or 4 and ignores the flag below) **and** the bonus is **armed**. `bonus_raised(player)` is raised.
     - **Armed** is true at the start of every day and after every reset (rule 13). **Every** YAK LOCKED **disarms** it, whether it raised the flag or not (a YAK LOCKED under a tier below 3 uses up the arming too, so one YAK LOCKED spends one arming). It **re-arms** when the meter has fallen **below `yak_rearm_pct`** (50 by default, Stoned's lower edge) since. A YAK LOCKED that starts while the bonus is not armed still blurs the screen and toughens the needle, raises no flag, and raises `bonus_not_ready(player)` once, for the HUD (a soft hint, never a refusal).
-    - **Spent** when Bite Timing reports a catch result whose spent flag is the YAK LOCK bonus (Fish Database catch result), at which point it is lowered. **Bite Timing, not this system, decides when to ask.** A tangle never reaches here (Casting & Tangle rule 14), and a bonus flag Fish Database reports as not spent (a Lost Legend took the cast, or the tier was below 3) stays raised.
+    - **Spent** when Bite Timing reports `yak_bonus_spent(player)`, at which point it is lowered. Bite Timing sends it **only when the fish is landed** and the catch result's spent flag is the YAK LOCK bonus (Bite Timing rule 11; owner decision 2026-11-22): a missed hook-set, a fish lost on the needle or a lost line keeps the flag raised, and the next bite rolls it fresh. A report for a flag that is already lowered (it lapsed while the bonus fish was on the needle) does nothing. **Bite Timing, not this system, decides when to ask.** A tangle never reaches here (Casting & Tangle rule 14), and a bonus flag Fish Database reports as not spent (a Lost Legend took the cast, or the tier was below 3) stays raised.
     - **Lapses**, with `bonus_lapsed(player, reason)`, when: the meter reaches 0 (Sober); the strain in effect changes to one whose tier is below 3 (a lower strain, or one from another pond); the player leaves the pond; or a reset happens (rule 13). It does **not** lapse with time alone while the player is high, and it does not lapse when the player takes more hits of the same or a better strain.
-    - Because the flag is read when Bite Timing assembles the catch request at the bite, a line already waiting when the flag is raised gets the bonus at its bite. "The next cast" means the next fish chosen.
+    - Because the flag is read when Bite Timing assembles the catch request at the bite, a line already waiting when the flag is raised gets the bonus at its bite. "The next cast" means the next fish chosen, and it is used up only when that fish is landed.
 
     The pace this allows is one bonus per descent from 100 to `yak_rearm_pct` plus the 60 s of YAK LOCKED itself (Formula 5); Economy still owns a damper on repeat Legendary prices (cross-GDD review D-11, Economy's side).
 
-12. **The contract with Hunger, Munchies & Drunk** (provisional: Hunger is not designed). This system raises `smoked(player, strain, chill_gain, mg_taken)` after every hit, and asks `can_smoke(player)` before one. What a hit costs in Hunger or adds to Munchies, and what it does at Munchies 100, belongs to Hunger (systems index: "Chill announces 'smoked' with the hit's size; Hunger exposes 'can act'"). Until Hunger exists `can_smoke` is always true. Neither system reads the other's internals. A hit already taken is never undone by Munchies; Munchies filling while the player is high changes nothing about the meter (Pillar 2).
+12. **The contract with Hunger, Munchies & Drunk** (Approved 2026-11-22). This system raises `smoked(player, strain, chill_gain, mg_taken)` after every hit, and asks `can_smoke(player)` before one. What a hit costs in Hunger or adds to Munchies, and what it does at Munchies 100, belongs to Hunger (systems index: "Chill announces 'smoked' with the hit's size; Hunger exposes 'can act'"). Hunger defines `can_smoke` as false exactly while Munchies is maxed (its rule 7), and a hit costs Hunger or Munchies in proportion to `chill_gain`, capped at 50 (its rule 8 and Formula 1); `mg_taken` is not used. Neither system reads the other's internals. A hit already taken is never undone by Munchies; Munchies filling while the player is high changes nothing about the meter (Pillar 2).
 
 13. **Resets.** The meter returns to 0, the strain in effect is cleared, YAK LOCKED and the full window end, the bonus is lowered and armed, and the `smoking` hold is released when **Day, Night & Sleep's `day_started`** is raised (the overnight's step 4, by bed or by midnight) and when **the wake-in-bed routine** runs for a blackout (Hunger, Munchies & Drunk's 10-beer blackout; Day, Night & Sleep rule 9). A sleeping player is therefore always Sober on waking. **This system saves nothing** (it registers no Save/Load section): the wake-up save is written after the reset, and a Turn & Burn mid-day save reloads Sober in the shack, which is where a load places the player (Save/Load rule 7). The chosen kind is re-derived from the Cooler (rule 4).
 
@@ -152,8 +152,8 @@ Data flows are named in the sentence form of Formulas where they carry numbers; 
 | **Retro Rendering** (Approved) | — | `vibrance` and `yak_blur` for the local player | This system owns how much per state; Retro Rendering owns how it is drawn and eased |
 | **Player Controller** (Approved) | The published state (On foot, Kayak, In Bed, and the three it ignores) | A named paddle hold, `smoking` (rule 6) | Player Controller owns the state and the hold mechanism |
 | **Day, Night & Sleep** (Approved) | `day_started`; the wake-in-bed routine | — | DNS owns the clock; this system owns its own reset (rule 13) |
-| **Hunger, Munchies & Drunk** (not designed) | `can_smoke(player)` | `smoked(player, strain, chill_gain, mg_taken)` | Hunger owns the meters and what a hit costs; provisional both ways (rule 12) |
-| **Bite Timing** (not designed) | A report that a catch spent the YAK LOCK bonus | `chill_state`, `strain_in_effect`, `yak_bonus_due` for the catch request | Bite Timing assembles the request; this system never touches a cast |
+| **Hunger, Munchies & Drunk** (Approved) | `can_smoke(player)` | `smoked(player, strain, chill_gain, mg_taken)` | Hunger owns the meters and what a hit costs (rule 12) |
+| **Bite Timing** (Designed) | `yak_bonus_spent(player)`, sent only for a landed fish (its rule 11) | `chill_state`, `strain_in_effect`, `yak_bonus_due` for the catch request | Bite Timing assembles the request; this system never touches a cast |
 | **Fish Database & Spawn Tables** (Approved) | — | Nothing directly: its inputs arrive through Bite Timing | A contract, not a dependency: it spends the flag and uses the state (its Interactions row) |
 | **Reel-in Needle** (not designed) | — | `yak_locked(player)` | The Needle owns how much tougher it gets; provisional |
 | **Casting & Tangle** (Designed) | — | Nothing: a tangle never uses the bonus up (its rule 14) | None. A contract this system keeps by only lowering the flag on Bite Timing's report |
@@ -356,15 +356,15 @@ The yak_bonus_interval formula is defined as:
 | Strains & Unlock Chain (`design/gdd/strains-unlock-chain.md`, Approved) | Hard | A strain's `id`, `pond`, `tier`; `tier_for(strain, pond)` (the bonus check, rule 11); `unlocked(player, strain)` (a shared hit, rule 16) | No base chill per hit, no bonus, no unlock guard on a shared hit |
 | Player Controller (`design/gdd/player-controller.md`, Approved) | Soft | The published state; the named paddle hold (`smoking`) | Every state is treated as allowed, and no hold is taken |
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Soft | `day_started`; the wake-in-bed routine | The meter never resets except by draining |
-| Hunger, Munchies & Drunk *(not designed)* | Soft, provisional | `can_smoke(player)` | Always true (rule 12) |
-| Bite Timing *(not designed)* | Soft, provisional | The report that a catch spent the YAK LOCK bonus | The bonus is lowered only by lapsing (rule 11) |
+| Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`, Approved) | Soft | `can_smoke(player)` | Always true (rule 12) |
+| Bite Timing (Designed) | Soft | `yak_bonus_spent(player)`, sent only for a landed fish (its rule 11) | The bonus is lowered only by lapsing (rule 11) |
 
 **Downstream (other systems depend on this):**
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Bite Timing *(not designed)* | Hard | `chill_state`, `strain_in_effect`, `yak_bonus_due` for every catch request |
-| Hunger, Munchies & Drunk *(not designed)* | Hard | `smoked(player, strain, chill_gain, mg_taken)`; designed straight after this doc (systems index) |
+| Bite Timing (Designed) | Hard | `chill_state`, `strain_in_effect`, `yak_bonus_due`, read at FISH ON for every catch request |
+| Hunger, Munchies & Drunk (Approved) | Hard | `smoked(player, strain, chill_gain, mg_taken)` |
 | Retro Rendering (Approved) | Hard (its side) | `vibrance` and `yak_blur` for the local player; Retro Rendering lists this system as a Hard dependent of its drawing |
 | HUD & Catch Banner *(not designed)* | Hard | The meter, the state, the chosen kind, every event in rule 3, 10, 11 and `smoke_refused` |
 | Reel-in Needle *(not designed)* | Soft | `yak_locked(player)`, to make the needle tougher |
@@ -378,7 +378,7 @@ The yak_bonus_interval formula is defined as:
 
 **Bidirectional check:**
 - **Already listed correctly:** Settings & Input (Hard, `smoke` pressed), Inventory & Storage (Hard, `take_mg`, the Cooler, the loadout), Gear & Item Database (Hard, its three keys and the flags), Strains & Unlock Chain (Hard, a strain's id, pond, tier), Retro Rendering (Hard, `vibrance` and `yak_blur`), Player Controller (its published state), Day, Night & Sleep (`day_started`, the wake routine) and Fish Database (contract only) each list this system. The systems index row 11 lists all seven upstream systems.
-- **Systems index row 11** gains Hunger, Munchies & Drunk (soft, provisional `can_smoke`) and Bite Timing (soft, the spent report). Both are the two-line contracts the index describes for the Chill ↔ Hunger cycle. Neither reads the other's internals.
+- **Systems index row 11** gains Hunger, Munchies & Drunk (soft, `can_smoke`) and Bite Timing (soft, the spent report). Both are the two-line contracts the index describes for the Chill ↔ Hunger cycle. Neither reads the other's internals.
 - **Owed edits to Approved GDDs** (for their owners. These were not edited here. Each is a consequence of an owner decision on 2026-11-22):
   1. **Settings & Input**: add the `strain_next` row to rule 1's table (Button; "Choose the next strain in the Cooler"; Q; D-pad right), live in the Gameplay context, and add it to the Gameplay row of the contexts table. Q and D-pad right are unbound in Gameplay today.
   2. **Gear & Item Database**: *usable while paddling* now means "takes no hit hold" (rule 6), not "needs the Kayak state". Reword the Formula 2 table note, the Edge Cases line on smoking while paddling, and the flag tag. **Rewrite AC-31**: in the Kayak state every item can hit, the Puff-Go with no paddle hold and every other item with a `smoking` hold of `hit_hold_s`. Remove "reduces cough stun" from the Scientific Bong. Close Open Question 5 (no cough stun, owner decision 2026-11-22) and Open Question 15 (the re-arm rule, rule 11 and Formula 5). Reword its Edge Cases line on concentrate ("the Cooler holds concentrate of the strain in effect") to "any usable kind in the Cooler" (rule 4).
@@ -388,7 +388,7 @@ The yak_bonus_interval formula is defined as:
   6. **Save/Load**: remove this system from its provisional per-player sections row (line 84) and from the "register a world or player section" row (line 188). It saves nothing (rule 13).
   7. **Retro Rendering**: cross-GDD review D-09 is answered (the YAK LOCKED blur may soften shade edges, rule 15). Its `v_target` values are confirmed, so the "provisional: Chill is not designed" notes in its Interactions table and Formula 6 can go.
   8. **Fish Database & Spawn Tables**: its "Whether and when the flag lapses is the Chill Meter's rule" points to rule 11. Its Cross-References row "Chill states; when the bonus is earned … Not written" becomes this doc.
-- **Not designed yet:** Bite Timing, Hunger, Munchies & Drunk, Reel-in Needle, HUD & Catch Banner, Audio, Economy and Multiplayer must each list this system when they are written, with the interfaces above.
+- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Not designed yet:** Reel-in Needle, HUD & Catch Banner, Audio, Economy and Multiplayer must each list this system when they are written, with the interfaces above.
 
 ## Tuning Knobs
 
@@ -475,7 +475,7 @@ This system has no screen of its own. It needs the HUD and Catch Banner to show:
 | `day_started`; wake-in-bed; midnight grace | Rules 6, 8, 9 | `design/gdd/day-night-sleep.md` | Approved |
 | Mid-day save reloads in the shack | Rule 7 | `design/gdd/save-load.md` | Approved; owed row removal |
 | A tangle never uses the bonus | Rule 14 | `design/gdd/casting-tangle.md` | Designed |
-| `can_smoke`, Hunger's per-hit cost | — | Hunger, Munchies & Drunk | Not written |
+| `can_smoke`, Hunger's per-hit cost | Rules 7 and 8, Formula 1 | Hunger, Munchies & Drunk | Approved |
 | The catch request, the spent report | — | Bite Timing | Not written |
 | YAK LOCKED needle difficulty | — | Reel-in Needle | Not written |
 | D-09, D-11, D-14, D-20, C-02 | Cross-GDD findings | `design/gdd/gdd-cross-review-2026-11-17.md`; systems index constraints table | Answered here (rules 2, 6, 11, 15, 16) |
@@ -534,7 +534,7 @@ Checked against the QA lens in this session: every core rule and every formula h
 
 - **AC-25** (Integration, rule 14, with Strains & Unlock Chain) — **GIVEN** the Top Shelf strain of Lake Winnipe-SMOKE-ee smoked at Lil' Puffin' Pond to 78, **THEN** `chill_state` is 4 and `vibrance` 0.60, and Strains' `tier_for` gives tier 0 for the catch request. **WHEN** YAK LOCKED starts, **THEN** no bonus flag is raised.
 - **AC-26** (Integration, rules 11 and 14, with Bite Timing and Fish Database, seeded) — **GIVEN** Reggie at Zonked with the Dab Rig and Gas Mask, **WHEN** YAK LOCKED starts and 1,000 catches are requested through Bite Timing, **THEN** every one is Common or Uncommon and none reports the YAK LOCK bonus spent (Pillar 1: gear and YAK LOCKED never open a rarity).
-- **AC-27** (Integration, rule 12, with Hunger, Munchies & Drunk; waits on that doc) — **GIVEN** Munchies maxed, **WHEN** `smoke` is pressed, **THEN** no hit happens. **GIVEN** Munchies fills while the meter is at 60, **THEN** the meter keeps draining at 0.5 points/s and is not reset.
+- **AC-27** (Integration, rule 12, with Hunger, Munchies & Drunk; its AC-24 is the matching check) — **GIVEN** Munchies maxed, **WHEN** `smoke` is pressed, **THEN** no hit happens. **GIVEN** Munchies fills while the meter is at 60, **THEN** the meter keeps draining at 0.5 points/s and is not reset.
 - **AC-28** (Integration, rule 15, with Retro Rendering) — **GIVEN** Sober, **WHEN** a Reggie hit is taken, **THEN** Retro Rendering's `v_target` becomes 0.15 the same frame, and its shown vibrance reaches 0.15 after 0.5 s.
 - **AC-29** (Integration, rule 2 and new action, with Settings & Input; waits on its owed row) — **GIVEN** the default bindings, **WHEN** Q, or D-pad right on a gamepad, is pressed in the Gameplay context, **THEN** `strain_next` is delivered. **WHEN** it is pressed in the Phone context, **THEN** nothing is delivered.
 - **AC-30** (UI, retained screenshot, needs HUD and Retro Rendering) — **GIVEN** YAK LOCKED on the pond at noon, **WHEN** a screenshot is taken 2 s in, **THEN** the world is blurred and saturated, the HUD and "YAK LOCKED" text are crisp, and the shade is still visibly darker than lit water. Retain in `production/qa/evidence/`.
@@ -548,7 +548,7 @@ Checked against the QA lens in this session: every core rule and every formula h
 
 **Playtest questions (not pass/fail):** does three hits to Zonked on Top Shelf feel like the right effort; does the 5 s window make the extra hit a choice rather than an accident; is 60 s of YAK LOCKED funny or a slog (the sketch tested 18 s); does `strain_next` stay out of the way; is 1.2 s of hit hold noticeable without being a nag.
 
-**Gaps found by the QA lens, left open:** AC-27 and AC-29 cannot pass until Hunger, Munchies & Drunk and the Settings & Input row exist. The size of "a tougher needle" in YAK LOCKED has no criterion here because Reel-in Needle owns it. AC-31's 0.05 ms budget is an estimate with no project performance budget to source it from.
+**Gaps found by the QA lens, left open:** AC-29 cannot pass until the Settings & Input `strain_next` row exists. The size of "a tougher needle" in YAK LOCKED has no criterion here because Reel-in Needle owns it. AC-31's 0.05 ms budget is an estimate with no project performance budget to source it from.
 
 ## Open Questions
 
@@ -557,9 +557,9 @@ Checked against the QA lens in this session: every core rule and every formula h
 | 1 | **YAK LOCKED's length.** 60 s is the brief's decision (owner confirmed 2026-11-22); the sketch the owner played used 18 s. Check whether 60 s of a harder needle is funny or a slog. | Owner | First Godot playtest |
 | 2 | **Turn & Burn re-arms the bonus.** A load starts Sober and armed (rule 13), so quitting and reloading can beat the 161 s re-arm. Accept it (solo only, costs a load and the trip out), or save `armed` and the time since the last YAK LOCKED in a small player section. | Owner, with Save/Load | Before Alpha (Multiplayer makes saves shared) |
 | 3 | **How much tougher is the needle in YAK LOCKED, and does a YAK LOCKED that starts mid-catch affect that catch?** Recommendation: the next catch only. | Reel-in Needle doc | When that doc is written |
-| 4 | **Does Hunger's cost per hit scale with `chill_gain` or `mg_taken`, or is it flat?** A flat cost would make the Dab Rig and Gas Mask (×6 chill) cheap in Hunger per point of Chill, weakening the anti-spam balance the Gear loop check counts on. | Hunger, Munchies & Drunk doc | Next design (15th) |
+| 4 | ~~**Does Hunger's cost per hit scale with `chill_gain` or `mg_taken`, or is it flat?**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk rule 8)**: it scales with `chill_gain` (0.7 Hunger or 1.0 Munchies per point), capped at 50 a hit. Original question: A flat cost would make the Dab Rig and Gas Mask (×6 chill) cheap in Hunger per point of Chill, weakening the anti-spam balance the Gear loop check counts on. | Hunger, Munchies & Drunk doc | Next design (15th) |
 | 5 | **Up to 7 YAK LOCK bonuses a day** with the defaults (Formula 5). Is the re-arm enough, or does Economy's repeat-price damper also need to bite? | Economy doc, with the owner | When Economy is written (cross-GDD review D-11) |
 | 6 | **Concentrate gives 2.5 to 3.75 times the chill per milligram of flower, and the Glass Pipe matches the One Hitter's chill per gram with a bigger hit** (Formula 2 table). Price them so the ladder still has a place for each (cross-GDD review D-02). | Economy doc | When Economy is written |
-| 7 | **Gamepad layout.** `strain_next` takes D-pad right. Hunger will need an eat action, and Multiplayer an emote. Settle the D-pad as one map. | Settings & Input owner | With the Hunger doc |
+| 7 | ~~**Gamepad layout.**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk rule 9)**: the D-pad is right = `strain_next`, left = `eat`. Multiplayer's emote takes a free slot when it is written. | Settings & Input owner | Done |
 | 8 | **What a friend sees of another player's high** beyond the item and smoke on their avatar (a nameplate state, the "YAK LOCKED" text over their head). | HUD & Catch Banner, Multiplayer docs | Alpha |
 | 9 | **Interaction's greyed-out "Line is out" text** during a hit hold (owed edit 4). Pick hold-specific text or none. | Interaction (E) owner | Next Interaction revision |

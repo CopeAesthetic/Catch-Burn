@@ -114,8 +114,8 @@ Of the systems below, only Fish Database & Spawn Tables, Fishing Log & Unc and S
 |---|---|---|---|
 | Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | `has_reached(key)`; `rarity_completed`, `entry_logged`; per-rarity logged counts for a pond; whether a pond has any logged entry; whether an entry is logged | `highest_unlocked_tier` (for the phone's Ask Unc request) | The log owns the record and the milestones; this system owns what they unlock |
 | Fish Database & Spawn Tables (`design/gdd/fish-database-spawn-tables.md`) | The ponds, each pond's entries by rarity (counts per rarity; which entry is the Lost Legend) | — (it receives the tier from Bite Timing, not from here) | Fish Database owns the entries and what a tier lets bite |
-| Bite Timing *(not designed)* | The strain in effect and the current pond (via Chill Meter & Smoking) | `tier_for(strain, pond)` (0 to 4) | Bite Timing assembles the catch request; this system owns the tier |
-| Chill Meter & Smoking *(not designed)* | — | A strain's `id`, `pond`, `tier`; the form is on the item | Chill Meter owns which strain is in effect and every per-strain Chill and grams number |
+| Bite Timing (Designed) | The strain in effect (from Chill Meter & Smoking) and the current pond, at FISH ON (Bite Timing rule 7) | `tier_for(strain, pond)` (0 to 4) | Bite Timing assembles the catch request; this system owns the tier |
+| Chill Meter & Smoking (Approved) | — | A strain's `id`, `pond`, `tier`; the form is on the item | Chill Meter owns which strain is in effect and every per-strain Chill and grams number |
 | Economy *(not designed)* | A purchase of an unlocked strain, in a form | The catalogue (`catalogue`, `can_buy`) for The Guy | Economy owns prices and the sale; this system owns what may be bought |
 | Inventory & Storage *(not designed)* | — | The strain and form identity of a stack | Inventory owns slots, stacks and the Cooler |
 | Lost Legends *(not designed)* | — | `strain_of(pond, tier)` (to name the Top Shelf its route needs) | Lost Legends owns the route and the hooking |
@@ -238,8 +238,8 @@ The unlock_progress formula is defined as:
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Bite Timing (MVP, not designed) | Hard | `tier_for(strain, pond)`: the effective tier for every catch request |
-| Chill Meter & Smoking (MVP, not designed) | Hard | A strain's `id`, `pond`, `tier`; the form is on the item |
+| Bite Timing (MVP, Designed 2026-11-23) | Hard | `tier_for(strain, pond)`: the effective tier for every catch request |
+| Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, Approved) | Hard | A strain's `id`, `pond`, `tier`; the form is on the item |
 | Economy (MVP, not designed) | Hard | `catalogue` and `can_buy`: what The Guy may sell; it owns prices |
 | Lost Legends (Alpha, not designed) | Hard | `strain_of(pond, tier)`, to name the Top Shelf its route needs; the Lost Legend's logging is what unlocks tier 4 |
 | Inventory & Storage (MVP, not designed) | Soft | A strain's `id` and form as an item identity |
@@ -253,7 +253,7 @@ The unlock_progress formula is defined as:
 **Bidirectional check:**
 - **Already listed correctly:** Fishing Log & Unc lists this system as a Hard downstream with the counts and `rarity_completed` (its Dependencies); Fish Database lists it (Hard) as getting the entries of each pond by rarity (its Dependencies and Interactions); the systems index rows for Bite Timing, Chill Meter & Smoking, Economy and Lost Legends list it.
 - **Needs updating when this GDD is approved:** Fish Database's wording says Strains need the entries "to know when a rarity is fully logged", but the log tells it (this doc reads the counts and the Lost Legend entry only), and its Open Question 4 closes (a foreign strain is fully sober). Gear & Item Database's Open Question 4 closes (concentrate is a form). Save/Load's provisional per-player row for Strains is removed. The brief's slice note ("Silver Smoke needs 288 fish and Pond 2") is stale. The systems index row 13 shows the two upstream systems already and gains its downstream list.
-- **Not designed yet:** Bite Timing, Chill Meter & Smoking, Economy, Lost Legends, Inventory & Storage, Flip Phone & FishMail, HUD & Catch Banner and Audio must each list this system when they are written.
+- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Economy, Lost Legends, Inventory & Storage, Flip Phone & FishMail, HUD & Catch Banner and Audio must each list this system when they are written.
 
 ## Tuning Knobs
 

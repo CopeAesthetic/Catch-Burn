@@ -28,19 +28,20 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Hunger, Munchies & Drunk GDD (design/gdd/hunger-munchies-drunk.md)
-Task: /design-system hunger-munchies-drunk - Complete (Designed 2026-11-22, lean, guided; not reviewed). Sections: Summary, Overview, Player Fantasy, Detailed Design (18 rules, states, interactions), Formulas (5 + Worked day), Edge Cases, Dependencies, Tuning Knobs, Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..31), Open Questions (10)
+Feature: Bite Timing GDD (design/gdd/bite-timing.md)
+Task: /design-system Bite Timing - Designed 2026-11-23 (lean, guided; not yet reviewed)
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
 - Branch: setup/studio-template
-- Status 2026-11-22: Hunger, Munchies & Drunk DESIGNED (15th GDD, not reviewed; CD-GDD-ALIGN skipped, lean). Systems index row 12 Designed, tracker 15 started / 14 reviewed / 14 approved, MVP 15/19; constraints D-12 and SB marked answered
-- Registry +14 (formulas hit_cost, eat_effect, overnight_meters; constants hunger_drain 0.14, munchies_fill 0.22, hit_hunger_per_chill 0.7, hit_munchies_per_chill 1.0, hit_cost_cap 50, eat_gap_s 0.5, overnight_hunger_cost 20, _floor 12, overnight_munchies_cost 12, fridge_topup_each 2, blackout_at 100), referenced_by on chill_gain, day_length_s, food_cap (note no longer provisional); registry.sh validate clean (77)
-- Owner decisions 2026-11-22: hit cost 0.7 / 1.0 x chill_gain capped 50; overnight = sketch (Hunger -20 floor 12, Munchies +12), never a refill; morning top-up of Common foods to 2 each (MVP's only food); Drunk clears daily, no effect before the blackout; new `eat` action (R / D-pad left), first Cooler food, instant, 0.5 s gap; ladder 10/25/45/70/90/100
-- NOT asked of the owner (confirm at review): blackout wakes in bed, same time of day, no overnight steps; hit overflow past 0 discarded at the flip; `stuffed` only at hunger 100; no drinking In Bed. At MVP no fridge object, so no beer is reachable until the Vertical Slice
-- Owed edits to Approved GDDs (NOT made; listed in the GDD's Dependencies): Settings & Input (`eat` row), Inventory (`first_food`, `top_up_home`, food_cap not provisional), Gear (OQ6, data rules), Chill Meter (can_smoke real, OQ4, OQ7), Casting (can_fish real, OQ5), Day-Night (OQ2, OQ3, named `wake_in_bed`), Player Controller (soft reader, OQ7), Save/Load (real section), Retro Rendering (OQ8). Chill's earlier owed edits still stand
-- Next: /design-review design/gdd/hunger-munchies-drunk.md in a FRESH session (never inline); then /consistency-check; then 16 Bite Timing (or HUD & Catch Banner) per the design order
-- Git: NOT committed (hunger-munchies-drunk.md new; systems-index.md, entities.yaml, active.md edited)
+- Status 2026-11-23: Bite Timing GDD complete, Designed (CD-GDD-ALIGN skipped, lean). Index row 9 Designed; tracker 16 started / 15 reviewed / 15 approved; MVP 16/19
+- Sections: Summary, Overview, Detailed Design (rules 1-17, states, interactions), Formulas (3), Edge Cases, Dependencies (+7 owed edits), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..22), Open Questions (7)
+- Owner decisions 2026-11-22/23: bonus flags (YAK LOCK, Lost Legend) spent only when the fish is LANDED; no wait reaches FISH ON while the clock is held at 24:00 (answers DNS OQ12); jitter +-1 s capped at half the mean; per-key Gear clamps sweet_spot_bonus pct_cap +0.5, bite_wait pct_floor -0.3
+- Registry: +3 formulas (bite_mean_wait, bite_wait_draw, bite_hookset_window), +9 constants; referenced_by on 9 entries; validate clean
+- Owed edits MADE 2026-11-23 (applied after approvals, NOT re-reviewed): Gear per-key caps (stat table, Formula 1 note) + OQ13 narrowed (line_forgiveness waits on Needle) + base-values row; DNS rule 6 no bites after midnight, AC-7, OQ12 second half closed (first half -> HUD); Casting OQ6 closed + 3 rows; Chill rule 11 spent-on-landed + no-op on lowered flag + 3 rows; Shade, Strains, Fishing Log rows
+- Still owed from earlier: Chill's (Settings `strain_next` row; Player Controller table calls Casting and Chill "not designed")
+- Next: /design-review design/gdd/bite-timing.md in a FRESH session; /consistency-check; then 17 Reel-in Needle (it must adopt fish_hooked / catch_resolved / catch_cancelled)
+- Git: NOT committed (bite-timing.md new, registry, systems-index, plus the earlier Hunger batch)
 <!-- /CHECKPOINT -->
 
 ---
@@ -254,3 +255,10 @@ Task: /design-system hunger-munchies-drunk - Complete (Designed 2026-11-22, lean
 - Open recommended: Pond & Area Travel owner for current pond (rule 11); shared-hit checks and `smoked` for receiver (rule 16); named blackout-wake signal (rule 13 / DNS); Formula 3 drain range 0.40 not 0.35; the 8 owed edits to Approved GDDs (Gear AC-31 and Player Controller rule 13 contradict now); AC gaps (AC-30 measured contrast, shared hit in YAK LOCKED, `strain_next` states); register `chill_drain_base`, `full_hold_s`, `chill_base_pct`.
 - Not committed.
 - Next: `/design-system` for #15 Hunger, Munchies & Drunk in a fresh session (settles `can_smoke`, per-hit hunger cost OQ4, `food_cap`, the blackout-wake signal).
+
+<!-- CONSISTENCY-CHECK: 2026-11-22 | GDDs checked: 16 | Conflicts found: 2 | Log: docs/consistency-failures.md -->
+<!-- CONSISTENCY-CHECK: 2026-11-22 (re-run) | GDDs checked: 16 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+<!-- Owed edits applied 2026-11-22 after consistency re-run: Gear (Scientific Bong cough stun dropped, OQ5 + OQ15 closed, concentrate edge case, flag tag), Player Controller + Inventory Chill rows now Approved. NOT re-reviewed. Still owed from Chill: Settings strain_next row, Interaction hold text, Save/Load rows 84/189, Retro row 376, Fish DB row 383 -->
+<!-- 2026-11-22: remaining Chill owed edits applied (Settings strain_next row + Gameplay context + interaction rows; Interaction smoking hold shows no text; Save/Load rows 84/189 drop Chill; Retro rows 93/253/376 + edge case D-09 closed; Fish DB rule 11 pointer + Cross-Ref row). NOT re-reviewed. Stale "(not designed)" Chill labels remain in casting-tangle:97, strains-unlock-chain:118/242 -->
+<!-- 2026-11-22: stale Chill "(not designed)" labels fixed in casting-tangle:97, strains-unlock-chain:118/242; Fish DB Strains Cross-Ref row 382 now Approved. Not re-reviewed, not committed -->
+<!-- 2026-11-22: Gear Cross-References rows 351/353 updated to the written GDDs. Not re-reviewed, not committed -->

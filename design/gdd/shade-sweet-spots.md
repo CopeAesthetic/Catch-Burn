@@ -72,7 +72,7 @@ The transition is driven only by Day, Night & Sleep's `is_night`. During the ove
 |---|---|---|---|
 | Day, Night & Sleep (Approved) | `time_of_day`; `is_night` | — | Day, Night & Sleep owns the clock and when night begins |
 | Retro Rendering (Approved) | `sun_direction(time_of_day)` and the pond's `pond_north_deg` (its Formula 2) | The raw wedges (at most `max_casters` quads, rule 3) each frame, none at night | Retro Rendering owns the sun path and how shade looks (its rules 5 and 6: drawn exactly, 3:1 at casting range); this system owns where shade is |
-| Bite Timing *(not designed)* | `in_shade(point)` asked once when a line lands (provisional) | true or false | Bite Timing owns how much faster a shaded bite comes; this system only answers |
+| Bite Timing (Designed) | `in_shade(point)` asked once when a line lands (Bite Timing rule 2) | true or false | Bite Timing owns how much faster a shaded bite comes; this system only answers |
 | Casting & Tangle (Approved) | The landing point (through Bite Timing); `cast_max_m` (29.9 m), for the reach check (Formula 3); the pond's water outline, shared (rule 3, provisional) | — | Casting owns where the line lands and how far it can go; the pond's scene owns the outline |
 | HUD & Catch Banner *(not designed)* | — | Nothing directly; Bite Timing may pass the shade answer on for a hint ("Line in the shade") | The HUD owns hints |
 | Multiplayer *(not designed)* | The host's clock (through Day, Night & Sleep) | Nothing: each peer computes the same shapes; the host's `in_shade` counts | Multiplayer carries the clock |
@@ -196,7 +196,7 @@ The shade_check formula is defined as, for every sample hour `t` from `sunrise_h
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Bite Timing (MVP, not designed) | Hard | `in_shade(point)` once per landing (rule 7) |
+| Bite Timing (MVP, Designed 2026-11-23) | Hard | `in_shade(point)` once per landing (rule 7); it turns the answer into the 3 s shorter wait (Bite Timing Formula 1) |
 | Retro Rendering (`design/gdd/retro-rendering.md`, Approved) | Soft (it draws a valid frame with no shapes) | The shade shapes each frame, none at night (its rule 5 and Interactions) |
 | HUD & Catch Banner (MVP, not designed) | Soft, through Bite Timing | The shade answer, if it shows a hint |
 | Multiplayer (Alpha, not designed) | Soft | Nothing replicated: each peer computes the same shapes from the host's clock (rule 10) |

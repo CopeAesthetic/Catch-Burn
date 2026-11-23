@@ -51,7 +51,7 @@ Inventory & Storage covers everything a player holds and where it is kept. Each 
 
 6. **The Stash menu** (at the Cooler, on the dock only) moves amounts between home and the Cooler, either way: grams in steps of `gram_step_mg` (Formula 3), food by count. Strains come from and go back to the dresser; food comes from and goes back to the fridge. A move that does not fit moves as much as fits and says so. **No remainder is ever stranded**: a stack can hold any whole milligram (smoking takes odd amounts), so besides the step the menu offers "All", and a step larger than what the source holds moves what it holds (Formula 4's `min`). Nothing in the Cooler can be changed from the water; it can only be used up there.
 
-7. **Using things up.** Chill Meter & Smoking takes weed with `take_mg(player, strain, form, mg)`, where `mg` is a whole number of milligrams (Formula 3's `grams_per_hit_mg`). Hunger, Munchies & Drunk takes food with `take_food(player, food, source)`, one at a time, naming the source: the Cooler on the water, the Cooler or the fridge at home. This system removes as much as it holds, up to the amount asked, and returns what it removed. A stack that reaches 0 frees its slot. **Whether the player may smoke or eat is never this system's call**: Chill Meter and Hunger decide, and decide what a short amount means.
+7. **Using things up.** Chill Meter & Smoking takes weed with `take_mg(player, strain, form, mg)`, where `mg` is a whole number of milligrams (Formula 3's `grams_per_hit_mg`). Hunger, Munchies & Drunk takes food with `take_food(player, food, source)`, one at a time, naming the source: the Cooler on the water, the Cooler or the fridge at home; beer goes the same way, as `take_food(player, beer, fridge)`. Hunger also asks `first_food(player)`, the first food kind in the Cooler's slot order (or none), to know what its `eat` action eats, and calls `top_up_home(player, food, floor)` each morning, which adds only what is missing to bring that food in the fridge up to `floor` and returns the amount added; it never removes anything (Hunger, Munchies & Drunk rules 10 and 15). This system removes as much as it holds, up to the amount asked, and returns what it removed. A stack that reaches 0 frees its slot. **Whether the player may smoke or eat is never this system's call**: Chill Meter and Hunger decide, and decide what a short amount means.
 
 **The Tackle Box and gear owned**
 
@@ -59,7 +59,7 @@ Inventory & Storage covers everything a player holds and where it is kept. Each 
 
 9. **The loadout.** `loadout(player)` returns the five Tackle Box slots and the best owned step of each ladder (Cooler, stringer, kayak). Callers pass it to Gear's `resolve(stat_key, base, loadout)`. This system finds its own two capacities the same way: `resolve(stringer_slots, 0, loadout)` and `resolve(stash_slots, 0, loadout)` (Gear Formula 3: base 0, so the step's amount is the total).
 
-10. **Owning.** The starting kit (Grandpa's Cane Pole, the One Hitter, the Lunchbox, the Rope Stringer, the Rental Kayak; brief) is granted at New Sesh and at a guest's first join (Save/Load rule 13), with the cane pole and the One Hitter equipped. Gear is never removed, never worn out and never lost (Gear & Item Database). Owning an item twice changes nothing.
+10. **Owning.** The starting kit (Grandpa's Cane Pole, the One Hitter, the Lunchbox, the Rope Stringer, the Rental Kayak; brief) is granted at New Sesh and at a guest's first join (Save/Load rule 13), with the cane pole and the One Hitter equipped. The same new record's Cooler holds 2 Gas-Station Cheese Puffs, and its fridge gets Hunger's morning top-up (Hunger, Munchies & Drunk rules 15 and 16). Gear is never removed, never worn out and never lost (Gear & Item Database). Owning an item twice changes nothing.
 
 **The overnight and the blackout**
 
@@ -96,8 +96,8 @@ A forced exit closes the menu and keeps every move already made: a move is done 
 | Reel-in Needle *(not designed)* | "Fish landed" with the catch result | `catch_kept` / `catch_let_go` | The Needle announces the landing (systems index: the needle announces it as an event) |
 | Fishing Log & Unc | — (it hears the same "fish landed" event) | — | The log logs every landed fish, kept or let go |
 | Strains & Unlock Chain | A strain's `id` and form as a stack's identity | — | Strains own the strain; this system owns the stack |
-| Chill Meter & Smoking *(not designed)* | `take_mg(player, strain, form, mg)` | Milligrams removed; what the Cooler holds | Chill Meter decides whether a hit happens |
-| Hunger, Munchies & Drunk *(not designed)* | `take_food(player, food, source)`; `blackout_clear(player)` | Food removed | Hunger decides whether eating happens, and calls the blackout |
+| Chill Meter & Smoking (Approved) | `take_mg(player, strain, form, mg)` | Milligrams removed; what the Cooler holds | Chill Meter decides whether a hit happens |
+| Hunger, Munchies & Drunk (Approved) | `take_food(player, food, source)`; `blackout_clear(player)`; `first_food(player)`; `top_up_home(player, food, floor)` | Food removed; the first food kind; the amount added | Hunger decides whether eating happens, and calls the blackout |
 | Day, Night & Sleep | Overnight step 1 trigger | Spoiled flag on every stringer fish, done before step 2 starts | Day, Night & Sleep owns when; this system owns which fish |
 | Deliveries & Drop Box *(not designed)* | `add_home(player, kind, amount)`; `remove_catch(player, slot)` when a catch is put in The Drop Box | The stringer's contents | Deliveries owns the box and its stand-in order screen |
 | Economy *(not designed)* | Quick Sell: `remove_catch` | Each catch's facts, for its price | Economy owns every price |
@@ -182,7 +182,7 @@ The **reference loadout** is the lightest way to use that form with nothing extr
 | `min_hits_per_stack` | int | 5–100 (start 20) | data file | Fewest hits one full stack must give with the reference loadout |
 | `hits_per_stack` | float | ≥ `min_hits_per_stack` | calculated | Hits a full stack gives with the reference loadout |
 
-**Output Range:** a cap per kind inside its range. A cap of 0 would make the Cooler hold nothing, so every cap is at least its minimum. A `gram_step_mg` larger than the smallest gram cap would make some moves impossible, so it may not exceed it. A failing hit check stops the load and names the strain and the form, as Gear's data rules do. Until Chill Meter & Smoking is designed, the check is not run, and the caps are marked *provisional*.
+**Output Range:** a cap per kind inside its range. A cap of 0 would make the Cooler hold nothing, so every cap is at least its minimum. A `gram_step_mg` larger than the smallest gram cap would make some moves impossible, so it may not exceed it. A failing hit check stops the load and names the strain and the form, as Gear's data rules do. Chill Meter & Smoking now supplies grams per hit, so the check runs at load (2026-11-22: flower 7,000 ÷ 100 = 70 hits, concentrate 2,000 ÷ 80 = 25 hits, both pass) and the caps are no longer provisional.
 **What it asks of Chill Meter & Smoking:** with `conc_cap_mg` 2,000 and `min_hits_per_stack` 20, a strain's concentrate may take at most 100 mg a hit with the Nectar Collector (a concentrate base of 100 mg at ×1.0), and its flower at most 350 mg a hit with the One Hitter (a flower base of 700 mg at ×0.5). If Chill Meter wants heavier hits, `conc_cap_mg` or `min_hits_per_stack` moves, not the check.
 **Why these starts:** one starter stack should last about a day's smoking (20 hits or more), so a new player never feels capped. Heavy gear burns grams faster: the Blunt Wrap or Full Leaf with the Gas Mask takes ×3 a strain's base, six times the One Hitter's ×0.5, and the Dab Rig with the Gas Mask takes ×2 (Gear Formula 1 and its table). A heavy smoker empties a stack in a fraction of a day, and a bigger Cooler is worth buying for them. Five food items per slot covers a day's munchies without a full slot of one snack.
 **Examples:**
@@ -255,7 +255,7 @@ The room formula is defined as:
 **Co-op**
 
 - **If a guest leaves mid-session**: their containers are copied into their record as they are, without a catch in progress, and written at the host's next save (Save/Load rule 16).
-- **If a guest joins for the first time**: they get the starting kit and empty containers (rule 10; Save/Load rule 13).
+- **If a guest joins for the first time**: they get the starting kit and empty containers, except the 2 Cheese Puffs in the Cooler and the topped-up fridge (rule 10; Save/Load rule 13).
 - **If two players use the Cooler on the same frame**: each opens their own Stash; the containers are per player, so nothing conflicts.
 
 **Things a player could lean on, and why each is bounded**
@@ -283,8 +283,8 @@ The room formula is defined as:
 
 | System | Hard or soft | What it needs from here |
 |---|---|---|
-| Chill Meter & Smoking *(not designed)* | Hard | `take_mg`; what the Cooler holds; the loadout (smoking item, mask); the hit check in Formula 3 is its to pass |
-| Hunger, Munchies & Drunk *(not designed)* | Hard | `take_food`; `blackout_clear` |
+| Chill Meter & Smoking (`design/gdd/chill-meter-smoking.md`, Approved) | Hard | `take_mg`; what the Cooler holds; the loadout (smoking item, mask); the hit check in Formula 3 is its to pass |
+| Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`, Approved) | Hard | `take_food`; `blackout_clear`; `first_food`; `top_up_home` |
 | Deliveries & Drop Box *(not designed)* | Hard | `add_home`; `remove_catch` at The Drop Box; the stringer's contents |
 | Economy *(not designed)* | Hard | Each catch's facts (rarity, weight, weight fraction, trophy, spoiled) to price it; `remove_catch` for Quick Sell |
 | Shop (Jane) *(Alpha, not designed)* | Hard | `add_gear`; what is owned |
@@ -302,7 +302,7 @@ The room formula is defined as:
   1. **Settings & Input**: add a dock-menu context row that behaves as the Phone context does (`ui_*` and `menu` live, game time runs, character idle; rule 15; Open Question 2), and say whether `phone` is live there (it closes the Phone context). **AC-19, AC-20 and AC-21 cannot pass until it exists**, and the dock menus cannot be built without it.
   2. **Day, Night & Sleep**: AC-13 and its spoilage edge case (line 213) give a fish "in the Cooler" and "carried" apart from the stringer; with rule 11 the stringer is the only place a fish can be, so those cases are empty and the wording can be simplified (Open Question 4).
   3. **Save/Load**: its Interactions row (line 82) says "a world section for The Drop Box"; that section is Deliveries', not this system's, and every section here is player state (Open Question 5).
-- **Not designed yet:** Reel-in Needle, Chill Meter & Smoking, Hunger, Munchies & Drunk, Deliveries & Drop Box, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
+- **Not designed yet:** Reel-in Needle, Chill Meter & Smoking, Deliveries & Drop Box, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
 
 ## Visual/Audio Requirements
 
@@ -385,7 +385,7 @@ This system has no screen of its own after the Vertical Slice (Home & Dock Menus
 |---|---|---|---|
 | 1 | **Sale value as the keep rank.** Formula 2 ranks spoiled-first, then rarity, trophy, weight. Should Economy's sale value (with Quick Sell for spoiled fish) replace it, so the stringer always keeps what sells best? | Economy doc, with the owner | When Economy is designed (18th) |
 | 2 | **A dock-menu context.** Settings & Input's context table has no row for Smoke & Tackle and Stash. They need one that behaves as Phone does (`ui_*`, `menu`; game time runs; character idle), rule 15. | Settings & Input owner | Before the dock menus are built (MVP) |
-| 3 | **Real stack caps.** `flower_cap_mg`, `conc_cap_mg` and `food_cap` are provisional until grams per hit and food amounts exist; the hit check (Formula 3) then runs at load. With the starting caps it asks Chill Meter for at most 350 mg per flower hit with the One Hitter and 100 mg per concentrate hit with the Nectar Collector (a 100 mg concentrate base). **The check bounds only the lightest loadout**: heavy gear (the Blunt Wrap or Full Leaf with the Gas Mask, ×3 grams, 6 times the One Hitter) would take a 7,000 mg flower stack in about 3 hits at the example 700 mg base. Chill Meter should state a floor for the heaviest shipped loadout, or confirm that is the intended cost of heavy gear. | Chill Meter & Smoking; Hunger, Munchies & Drunk | When those docs are written (14th, 15th) |
+| 3 | **Real stack caps.** *`food_cap` closed 2026-11-22: Hunger, Munchies & Drunk keeps 5 (a full stack of Cheese Puffs is 125 Munchies of relief) and it is no longer provisional.* `flower_cap_mg` and `conc_cap_mg` **closed 2026-11-22: Chill Meter & Smoking sets grams per hit (flower 100 mg with the One Hitter, concentrate 80 mg with the Nectar Collector), the hit check passes at 70 and 25 hits, and both caps are no longer provisional.** The check asks Chill Meter for at most 350 mg per flower hit with the One Hitter and 100 mg per concentrate hit with the Nectar Collector (a 100 mg concentrate base). **The check bounds only the lightest loadout**: heavy gear (the Blunt Wrap or Full Leaf with the Gas Mask, ×3 grams, 6 times the One Hitter) would take a 7,000 mg flower stack in about 3 hits at the example 700 mg base. Chill Meter states the heaviest shipped loadout at 600 mg a flower hit (Full Leaf or Blunt Wrap with the Gas Mask), about 11 hits from a full 7,000 mg stack: the intended cost of heavy gear (Chill Meter & Smoking Formula 2). | Chill Meter & Smoking; Hunger, Munchies & Drunk | Closed 2026-11-22 |
 | 4 | **Day, Night & Sleep wording.** Its AC-13 and spoilage edge case name a fish "in the Cooler" and "carried" apart from the stringer; with rule 11 neither can happen. Simplify to the stringer. | Day, Night & Sleep owner | Its next revision |
 | 5 | **Save/Load's Inventory row** lists "a world section for The Drop Box"; the box is Deliveries & Drop Box's, and every Inventory section is player state. | Save/Load owner | Its next revision |
 | 6 | **Player record size.** AC-26 allows this section 8 KB in the compact stack format (worst case about 7 KB: 256 dresser stacks, 12 Cooler stacks, 18 catches, gear). At the 50 bytes per stack first assumed it would be 15 to 17 KB, so the format must stay compact. With the Fishing Log (its Open Question 4, about 22 KB) a record still exceeds Save/Load's 20 KB budget, so the overrun is the Log's and Save/Load's to settle. | Save/Load (its Open Question 4, the format decision) | Technical Setup |

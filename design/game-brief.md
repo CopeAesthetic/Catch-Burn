@@ -129,7 +129,7 @@ After play: "That felt great. good job."
 
 First-person, **WASD** to move, **E** to interact.
 
-**[DECIDED] Starting kit:** Grandpa's Cane Pole, the Lunchbox cooler, the Rope Stringer, the Rental Kayak, a One Hitter and $0. (Rope Stringer added 2026-11-16.)
+**[DECIDED] Starting kit:** Grandpa's Cane Pole, the Lunchbox cooler, the Rope Stringer, the Rental Kayak, a One Hitter, 2 Gas-Station Cheese Puffs in the Cooler and $0. (Rope Stringer added 2026-11-16; the Cheese Puffs 2026-11-22, Hunger, Munchies & Drunk rule 16.)
 
 Inside the shack:
 1. **Bed** — sleep to skip the night (deliveries arrive while you sleep). **[DECIDED]** You can fish till midnight. At midnight you drift off, wake up in your bed, and miss the chance to sell. Fish that are not in The Drop Box when you sleep spoil: a spoiled fish only fetches the Quick Sell price, even in The Drop Box. **[DECIDED]** A day lasts about 15–20 minutes from sunrise to midnight, as a starting value to tune. **[DECIDED]** Night has no shade sweet spots and slower bites; you can go to bed at any hour; deliveries still arrive after a drift-off (owner decisions 2026-11-17, `design/gdd/day-night-sleep.md` rules 3, 5 and 8).
