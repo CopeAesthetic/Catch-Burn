@@ -506,7 +506,7 @@ formulas:
       - bite_wait_min_s
     output_range: [0.6, 16]
     expression: "j = min(bite_jitter_s, jitter_cap_frac * mean_wait); wait = max(bite_wait_min_s, mean_wait + j * (2u - 1))"
-    notes: "Actual wait, one uniform draw at landing from the injected random source (Bite Timing Formula 2). Jitter capped at half the mean (owner decision 2026-11-22). Uniform, so recasting to reroll never pays."
+    notes: "Actual wait, one uniform draw at landing from the wait dice, a stream separate from the catch dice (Bite Timing Formula 2, rule 2; owner decision 2026-11-23). Jitter capped at half the mean (owner decision 2026-11-22). Uniform, so recasting to reroll never pays. The 0.6 s floor is touched by any mean under 1.2 s."
     added: 2026-11-23
     revised: ""
 
@@ -521,7 +521,7 @@ formulas:
       - flat_max
     output_range: [1.5, 2.0]
     expression: "hookset_window_base + min(sum(flat), flat_max)"
-    notes: "Seconds of game time to press fish after FISH ON (Bite Timing Formula 3; Gear Formula 1 with flats only). Adopts Gear's flat_max +0.5 s start."
+    notes: "Seconds of game time to press fish after FISH ON (Bite Timing Formula 3; Gear Formula 1 with flats only). Adopts Gear's flat_max +0.5 s start. Summed flats are never negative (owner decision 2026-11-23; Gear load check owed)."
     added: 2026-11-23
     revised: ""
 
