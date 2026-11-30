@@ -55,7 +55,7 @@ Retro Rendering is the frame every visual system is drawn through. It renders th
 
 13. **Interiors** (the shack) use an interior light profile instead of light keys: a fixed warm, dim ambient, the local glows, no sun and no fog. Windows show the outdoor sky colour for the current `time_of_day`. Vibrance, blur, Brightness, dither and wobble apply as they do outside. **An interior can be its own scene or an Interior zone inside an outdoor scene** (owner decision 2026-11-17, cross-GDD review C-01). The home scene is one Outdoor scene, and the shack's inside is an Interior zone: a volume authored with the scene. Each player's frame uses the profile of the zone that holds the origin of their own `aim_ray` (Player Controller rule 6), which carries no sway or bob, so standing still in the doorway never flickers. Crossing the zone's boundary switches the profile on that frame, with no load, fade or blend. Interiors are authored so neither side of the door can see into the other, except the windows' sky colour: a closed door the player passes through, an entry with a turn, or a dark threshold (level design and the art bible choose). The zone's boundary sits at that hiding surface, so the profile changes where the view changes sides. **Whatever hides one side from the other (the door, the wall of the turn, the dark threshold) must also block Interaction's target cast**, on a collision layer that stops the cast and not the body, so nothing inside can be targeted from the porch (Interaction rule 3; design review 2026-11-22). **Every local light belongs to exactly one profile** (the scene's outdoor part or one Interior zone) and lights only that profile's geometry, because with no shadows (rule 3) the woodstove would otherwise light the dock through the wall; the sun and the outdoor ambient likewise never reach interior geometry. `max_local_lights` counts only the active profile's lights (owner decision 2026-11-22, design review). How the switch is built (one environment swapped at the boundary, or light layers and cull masks), and what the camera shows in the frame or two when it is inside a door the body passes through, go to an ADR.
 
-14. **Pinned time.** A non-gameplay scene can pin its own time of day. The main menu pins Dusk (art bible, Main menu row), and Main Menu & Intro chooses the value. A gameplay scene never pins.
+14. **Pinned time.** A non-gameplay scene can pin its own time of day. The main menu pins Dusk (art bible, Main menu row), and Main Menu & Intro chooses the value: `night_start_hour`, the hour the Sunset key is fully in (Formula 3, h3), so the menu always shows exactly the Sunset key (Main Menu & Intro Formula 3; added 2026-11-24, not re-reviewed). A gameplay scene never pins.
 
 15. **Regions.** Each region has its own palette and light keys, shifting hue and temperature only (art bible, Region temperature). The art bible's "the lit-to-shade value gap is identical everywhere" is held by contrast: every region's untinted gap `(Y_L + 0.05) / (Y_S + 0.05)` is within `region_gap_tolerance` (0.05) of North East's 3.47, and its Lit Water luminance is within `region_y_tolerance` (0.005) of North East's 0.332, so the water also reads equally bright. The load check refuses a palette outside either tolerance and names the region and colour. Rule 6's check still runs per region, because each region's tinted water light differs. The MVP ships North East only.
 
@@ -95,9 +95,9 @@ A profile changes when a scene loads (Scene Flow & Loading), behind its fade, or
 | Casting & Tangle | The longest possible cast, `cast_max_m` | — | Casting owns the cast; Formula 4 uses it to place fog (29.9 m: Casting & Tangle Formula 4, base 23 m × 1.30; was a provisional 30 m from the browser sketch) |
 | Player Controller | Camera position and field of view; the `aim_ray` origin, for the Interior zone test (rule 13) | — | Player Controller owns the camera |
 | Interaction (E) | Per object: `tint_colour` and weight `w` for the local player's target (rule 18) | The UI layer for its prompt (rule 1, step 4); hiding surfaces at Interior zones that block its cast (rule 13) | Interaction owns which object is tinted and how strongly (its rule 8, Formula 3); this system owns how the tint is drawn |
-| Scene Flow & Loading | Which scene and its light profile; the region (Interior zones are part of the scene, never loaded) | — | Scene Flow owns loading and the fades. Fades are drawn in the UI layer |
+| Scene Flow & Loading (Approved 2026-11-24) | Which scene and its light profile; the region (Interior zones are part of the scene, never loaded) | — | Scene Flow owns loading and the fades, and applies a loaded scene's profile and region during its Hold, behind full cover, before the fade up (Scene Flow & Loading rule 4, AC-27). Fades are drawn in the UI layer |
 | HUD & Catch Banner; Flip Phone & FishMail; Main Menu & Intro; Home & Dock Menus | — | The UI layer, drawn at native resolution with no world effects (rule 1, step 4) | Each draws its own UI; this system guarantees nothing reaches them except the CRT filter |
-| Main Menu & Intro | The pinned hour for the menu scene | — | Main Menu chooses the hour |
+| Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24) | The pinned hour for the menu scene: `night_start_hour` (its Formula 3) | — | Main Menu chooses the hour |
 | Multiplayer (Alpha) | — | Nothing: the frame is local, built from the host clock and replicated shade | Multiplayer carries the clock and the shade |
 
 ## Formulas
@@ -366,7 +366,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 | Settings & Input (`design/gdd/settings-input.md`, Approved) | Soft | Brightness, Vertex wobble, CRT filter (its rule 8) | The defaults: 1.0, On, Off |
 | Casting & Tangle (`design/gdd/casting-tangle.md`, Approved) | Soft | `cast_max_m` for Formula 4's fog constraint | The sketch's 30 m |
 | Player Controller (`design/gdd/player-controller.md`) | Soft | Camera transform and field of view (vertical, its rule 4); the `aim_ray` origin for the Interior zone test (rule 13; its rule 6) | — (the camera always exists) |
-| Scene Flow & Loading (not designed) | Soft | The scene's light profile and region on load | Outdoor profile, North East |
+| Scene Flow & Loading (`design/gdd/scene-flow-loading.md`, Approved 2026-11-24) | Soft | The scene's light profile and region on load, applied behind the cover | Outdoor profile, North East |
 
 **Contracts this system owns that its dependents feed** (data flows in, but the dependency runs the other way, so the systems index has no cycle):
 
@@ -382,7 +382,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 | Shade Sweet Spots | Hard | As above |
 | Chill Meter & Smoking | Hard | As above |
 | HUD & Catch Banner | Soft | The UI layer gets no world effects (rule 1); the CRT stroke rule (Edge Cases) |
-| Flip Phone & FishMail; Main Menu & Intro; Home & Dock Menus | Soft | The same UI-layer guarantee; Main Menu sets the pinned hour (rule 14) |
+| Flip Phone & FishMail; Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24); Home & Dock Menus | Soft | The same UI-layer guarantee; Main Menu sets the pinned hour to `night_start_hour` (rule 14) |
 | Interaction (E) | Soft | The UI layer for its prompt (rule 1); the per-object tint (rule 18); Interior zones' hiding surfaces block its cast (rule 13) |
 | Day, Night & Sleep | Soft | Its Visual/Audio requirements and AC-21 are met here (light follows the phase, fog density fixed) |
 | Every art asset | — | Asset standards follow from rules 2, 3, 8 and 9 (art bible Section 8, not yet written) |
@@ -393,7 +393,7 @@ CRT, when on: `line_dark = min(crt_line_max, crt_mean_dark × max(scale, 1))`. I
 - The systems index's row 6 listed only Settings & Input (soft). It now also lists Day, Night & Sleep, Casting & Tangle, Player Controller and Scene Flow & Loading (all soft; 2026-11-17).
 - Rows 7 (Shade Sweet Spots) and 11 (Chill Meter & Smoking) already list Retro Rendering.
 - Interaction (E) lists Retro Rendering as a soft dependency (the UI layer and a per-object tint). Rule 18 defines that tint (2026-11-22), so Interaction's Open Question 1 can close in its own review.
-- Casting & Tangle, Scene Flow & Loading, Shade Sweet Spots, Chill Meter & Smoking and the HUD have no GDD yet. Each must list Retro Rendering when it is written. Player Controller lists it as a soft dependent.
+- Casting & Tangle, Scene Flow & Loading, Shade Sweet Spots, Chill Meter & Smoking and the HUD have no GDD yet. Each must list Retro Rendering when it is written. Scene Flow & Loading does (Designed 2026-11-23, Approved 2026-11-24; the Scene Flow rows here updated the same day, not re-reviewed). Player Controller lists it as a soft dependent.
 
 ## Visual/Audio Requirements
 

@@ -88,7 +88,7 @@ This system keeps one value per player, the wallet, and no state machine of its 
 | Shop (Jane) *(Alpha, not designed)* | A purchase request | The item's price; `spend` | The shop owns stock and the screen |
 | Pond & Area Travel *(Alpha, not designed)* | Whether a picture or ticket may be bought; how far into the game it is | Its price; `spend` | Travel owns eligibility; provisional |
 | Save/Load (Approved) | — | Each player's cash, in their player section | This system owns cash |
-| HUD & Catch Banner, Flip Phone & FishMail, Home & Dock Menus *(not designed)* | — | `cash_changed`; prices for the screens | The screens own how they look |
+| HUD & Catch Banner (Designed 2026-11-23); Flip Phone & FishMail, Home & Dock Menus *(not designed)* | — | `cash_changed`; prices for the screens | The screens own how they look |
 | Multiplayer *(Alpha, not designed)* | — | Host-run transactions | Multiplayer owns replication |
 
 ## Formulas
@@ -309,7 +309,7 @@ The travel_price formula is defined as:
 | Pond & Area Travel *(Alpha, not designed)* | Hard | Picture and ticket prices; `spend` |
 | Save/Load (Approved) | Hard (its Interactions, provisional there) | Each player's cash, in their player section |
 | Fishing Log & Unc (Approved) | Event source, not a dependency (its Dependencies) | `fish_sold(player, entry)` |
-| HUD & Catch Banner, Flip Phone & FishMail, Home & Dock Menus *(not designed)* | Soft | `cash_changed`; prices to show |
+| HUD & Catch Banner (Designed 2026-11-23); Flip Phone & FishMail, Home & Dock Menus *(not designed)* | Soft | `cash_changed`; prices to show |
 | Chill Meter & Smoking, Hunger, Munchies & Drunk (Approved) | Soft (their Dependencies) | Nothing at run time: the repeat Legendary damper (Chill) and food prices (Hunger) answer their open questions |
 
 ### Not dependencies

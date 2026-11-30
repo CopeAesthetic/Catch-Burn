@@ -120,7 +120,7 @@ Of the systems below, only Fish Database & Spawn Tables, Fishing Log & Unc and S
 | Inventory & Storage *(not designed)* | — | The strain and form identity of a stack | Inventory owns slots, stacks and the Cooler |
 | Lost Legends *(not designed)* | — | `strain_of(pond, tier)` (to name the Top Shelf its route needs) | Lost Legends owns the route and the hooking |
 | Deliveries & Drop Box (Designed 2026-11-23) | — | — (an order arrives as an item; no data crosses here) | Deliveries owns delivery; it also tells the log when a strain arrives (Fishing Log rule 10) |
-| HUD & Catch Banner *(not designed)*; Audio *(not designed)* | — | `strain_unlocked(player, strain)` | HUD owns the banner; Audio owns the sound |
+| HUD & Catch Banner (Designed 2026-11-23); Audio (Designed 2026-11-24) | — | `strain_unlocked(player, strain)` | HUD owns the banner; Audio owns the sound |
 | Flip Phone & FishMail *(not designed)* | The Guy's screen reads the catalogue (at MVP a stand-in order screen does) | The catalogue | The phone owns the screen and the wording |
 | Save/Load (Repack) (`design/gdd/save-load.md`) | — | **Nothing: this system registers no section** (rule 6) | Save/Load's provisional per-player row for Strains is removed when this doc is approved |
 | Multiplayer *(not designed)* | — | Nothing crosses the network: each machine derives its own player's unlocks | Multiplayer owns the netcode |
@@ -244,7 +244,7 @@ The unlock_progress formula is defined as:
 | Lost Legends (Alpha, not designed) | Hard | `strain_of(pond, tier)`, to name the Top Shelf its route needs; the Lost Legend's logging is what unlocks tier 4 |
 | Inventory & Storage (MVP, not designed) | Soft | A strain's `id` and form as an item identity |
 | Flip Phone & FishMail (Vertical Slice, not designed) | Soft | The catalogue, for The Guy's screen (at MVP a stand-in order screen reads it) |
-| HUD & Catch Banner (MVP, not designed); Audio (Vertical Slice, not designed) | Soft | `strain_unlocked` |
+| HUD & Catch Banner (MVP, Designed 2026-11-23); Audio (Vertical Slice, Designed 2026-11-24) | Soft | `strain_unlocked` |
 | Fishing Log & Unc | Soft | `highest_unlocked_tier(player, pond)`, if the phone passes it for Ask Unc (Open Questions) |
 | Pond & Area Travel (Alpha, not designed) | None | Reads the log, not this system. Pond and area purchases are its own, so no dependency either way |
 
@@ -253,7 +253,7 @@ The unlock_progress formula is defined as:
 **Bidirectional check:**
 - **Already listed correctly:** Fishing Log & Unc lists this system as a Hard downstream with the counts and `rarity_completed` (its Dependencies); Fish Database lists it (Hard) as getting the entries of each pond by rarity (its Dependencies and Interactions); the systems index rows for Bite Timing, Chill Meter & Smoking, Economy and Lost Legends list it.
 - **Needs updating when this GDD is approved:** Fish Database's wording says Strains need the entries "to know when a rarity is fully logged", but the log tells it (this doc reads the counts and the Lost Legend entry only), and its Open Question 4 closes (a foreign strain is fully sober). Gear & Item Database's Open Question 4 closes (concentrate is a form). Save/Load's provisional per-player row for Strains is removed. The brief's slice note ("Silver Smoke needs 288 fish and Pond 2") is stale. The systems index row 13 shows the two upstream systems already and gains its downstream list.
-- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Economy, Lost Legends, Inventory & Storage, Flip Phone & FishMail, HUD & Catch Banner and Audio must each list this system when they are written.
+- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Economy, Lost Legends, Inventory & Storage and Flip Phone & FishMail must each list this system when they are written. Audio does (`design/gdd/audio.md`, Designed 2026-11-24).
 
 ## Tuning Knobs
 

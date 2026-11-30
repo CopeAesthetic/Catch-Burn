@@ -128,8 +128,8 @@ While the clock is held at midnight, a Waiting line stays Waiting with its wait 
 | Lost Legends *(Alpha, not designed)* | `lost_legend_due(player)` | `lost_legend_spent(player)`, only for a landed fish | Lost Legends owns when the flag is raised; provisional |
 | Reel-in Needle (Designed 2026-11-23) | `catch_resolved(player, landed or lost)` | `fish_hooked(player, catch_result)`; `catch_cancelled(player)` | The Needle owns everything after the hook-set (its rules 1 and 8–10) |
 | Settings & Input (Approved) | `fish` pressed (the hook-set); `game_time_paused` | — | Settings owns the binding and the pause |
-| HUD & Catch Banner *(not designed)* | — | `line_in_shade`, `fish_on`, the window's time left, `catch_over(player, outcome)` | The HUD owns how it looks |
-| Audio *(not designed)* | — | `fish_on`, `catch_over` | Audio owns the sounds |
+| HUD & Catch Banner (Designed 2026-11-23) | — | `line_in_shade`, `fish_on`, the window's time left, `catch_over(player, outcome)` | The HUD owns how it looks |
+| Audio (Designed 2026-11-24) | — | `fish_on`, `catch_over` | Audio owns the sounds |
 | Multiplayer *(Alpha, not designed)* | — | Per-player state; the host rolls | Multiplayer owns replication and the guest's press timing |
 | Save/Load (Approved) | — | Nothing: saves are written on waking and on Turn & Burn, never mid-catch; a load starts Idle | None |
 
@@ -303,8 +303,8 @@ The hookset_window formula is defined as:
 | Day, Night & Sleep (Approved) | Soft | `catch_in_progress(player)` from FISH ON to the end of the catch (its rule 6) |
 | Chill Meter & Smoking (Approved) | Soft | `yak_bonus_spent(player)`, sent only when the fish is landed |
 | Lost Legends *(Alpha, not designed)* | Hard (index row 15) | `lost_legend_spent(player)`, sent only when the fish is landed; the request that carries its flag |
-| HUD & Catch Banner *(not designed)* | Hard (index row 26) | `line_in_shade`, `fish_on`, the time left in the window, `catch_over(player, outcome)` |
-| Audio *(not designed)* | Soft | `fish_on`, `catch_over` |
+| HUD & Catch Banner (Designed 2026-11-23) | Hard (index row 26) | `line_in_shade`, `fish_on`, the time left in the window, `catch_over(player, outcome)` |
+| Audio (Designed 2026-11-24) | Soft | `fish_on`, `catch_over` |
 
 *"Hard" means this system cannot do its job as designed without the neighbour. The "Without it" column is the fallback the tests and the build order use, not a supported mode of play.*
 

@@ -66,6 +66,7 @@ Settings & Input is the layer between the player's hands and every other system.
    |---|---|---|---|---|
    | Audio | Master | 0–100 | 100 | Audio |
    | Audio | Ambient | 0–100 | 80 | Audio |
+   | Audio | Music | 0–100 | 60 | Audio (added 2026-11-24 by the Audio GDD: per-area soundtracks, owner decision) |
    | Audio | Sound effects | 0–100 | 80 | Audio |
    | Audio | Voice (banner lines) | 0–100 | 90 | Audio |
    | Audio | Phone & UI | 0–100 | 70 | Audio |
@@ -130,7 +131,7 @@ Settings & Input is the layer between the player's hands and every other system.
 
 17. **Settings pauses only in solo** (owner decision 2026-11-16). With no other player connected, the Settings screen pauses everything that runs on game time: the clock, bites, the needle and the meters (spoilage happens only in the overnight, Day, Night & Sleep rule 8, so it never runs on game time). With another player connected it never pauses. The player's character stands idle and the world runs on. The Flip Phone itself never pauses (brief). The same solo pause applies when the gamepad disconnects and when the window loses focus (Edge Cases). This system exposes one `game_time_paused` state and a change signal, which each system that runs on game time reads. It also exposes the current input context (one of the six in States and Transitions) as a readable value with a change signal, because some systems, such as Day, Night & Sleep, stop their clock by context as well (fourth design review). How the pause is carried out (the engine's tree pause, or each system stopping its own clock) is an architecture decision for an ADR, recorded before Casting & Tangle and Bite Timing are built.
 
-18. **Ways in.** From the main menu, the settings icon opens Settings. During play, `menu` opens the Flip Phone on its Menu page (owner decision 2026-11-16), and **Tackle-box — Options** opens Settings. Leaving Settings returns to the phone's Menu page. The phone's **Weather Report** lists the current bindings for the active device.
+18. **Ways in.** From the main menu, the settings icon opens Settings. During play, `menu` opens the Flip Phone on its Menu page (owner decision 2026-11-16), and **Tackle-box — Options** opens Settings. Leaving Settings returns to the phone's Menu page. The phone's **Weather Report** lists the current bindings for the active device, and so does the main menu's **Help** (Main Menu & Intro rule 16; added 2026-11-24, not re-reviewed).
 
 19. **Back and close** (owner decision 2026-11-16, third design review). In the phone, Settings and the main menu, `menu` and `ui_cancel` do the same thing: each press goes back one level, and at the first page the context opened on, it closes. Closing means: the phone returns to Gameplay; Settings returns to where it was opened from (the phone's Menu page in play, the main menu from the title); on the main menu's own top level neither does anything. A phone opened with `phone` starts on its home screen, so `menu` there closes it. A phone opened with `menu` starts on the Menu page, so the next `menu` closes it. `phone` closes the phone from any depth. Settings' first page is its tab bar, and it always opens with the Audio tab selected. The rebinding list is one level below the Controls tab, and going back out of it is refused while an action is unbound (rule 13). While the display countdown shows (rule 8), `menu` and `ui_cancel` choose Revert and nothing else leaves Settings. In Gameplay `ui_cancel` is not live and does nothing. In Rebind Capture only `menu` cancels (rule 11).
 
@@ -154,13 +155,14 @@ The input contexts. Gameplay systems still decide whether a live action does any
 | **Phone** | `ui_*`, `phone` (close), `menu` (back, then close; rule 19) | Shown on keyboard & mouse | Runs; the character stands idle (owner decision 2026-11-16) |
 | **Settings** | `ui_*`, `menu` (back) | Shown on keyboard & mouse | Paused in solo, runs in co-op |
 | **Rebind Capture** | raw input from the family being edited; `menu` cancels | Hidden | As Settings |
-| **Cutscene / Loading** | only actions Scene Flow registers (for example a skip) | Hidden | Scene Flow decides |
+| **Cutscene / Loading** | `interact`, held, while a skippable cutscene runs (Scene Flow & Loading rule 8); nothing else | Hidden | Stopped in solo (Scene Flow & Loading rule 7); in co-op, Day, Night & Sleep Open Question 8 |
 
 | From | To | Trigger |
 |---|---|---|
 | Main Menu | Settings | settings icon |
 | Main Menu | Cutscene / Loading | New Sesh or Repack |
-| Cutscene / Loading | Gameplay | Scene Flow finishes (until Scene Flow exists, Day, Night & Sleep ends the overnight) |
+| Cutscene / Loading | Gameplay | Scene Flow finishes (until Scene Flow exists, Day, Night & Sleep ends the overnight), or fades back up after a failed Travel or a failed back-to-the-menu load (Scene Flow & Loading rule 14) |
+| Cutscene / Loading | Main Menu | Scene Flow finishes a back-to-the-menu transition, or a Repack or Start fails and fades back up to the menu (Scene Flow & Loading rules 6 and 14) |
 | Gameplay | Phone | `phone` (opens on the home screen) or `menu` (opens on the Menu page) |
 | Phone | Gameplay | `phone`, or `menu` / `ui_cancel` at the first page the phone opened on (rule 19) |
 | Phone | Settings | Menu → Tackle-box — Options |
@@ -170,7 +172,7 @@ The input contexts. Gameplay systems still decide whether a live action does any
 | Rebind Capture | Settings | an accepted input, or `menu` |
 | Gameplay | Cutscene / Loading | Scene Flow starts a cutscene or load (for example the kayak push-off), or, until Scene Flow exists, Day, Night & Sleep starts the overnight (its rule 8) |
 | Phone, Settings or Rebind Capture | Cutscene / Loading | A forced exit (rule 20): the midnight overnight (Day, Night & Sleep), or a Scene Flow load |
-| Any | Main Menu | Turn & Burn (save and quit), a forced exit (rule 20) |
+| Phone | Cutscene / Loading | Turn & Burn (save and quit), a forced exit (rule 20): Scene Flow's back-to-the-menu transition, which ends in the Cutscene / Loading → Main Menu row (until Scene Flow exists, Turn & Burn goes straight to the Main Menu; corrected 2026-11-24, consistency check, not re-reviewed) |
 
 Every transition out of a context applies rule 7: held actions are cancelled.
 
@@ -186,10 +188,10 @@ Every transition out of a context applies rule 7: held actions are cancelled.
 | Interaction (E) | — | `interact` pressed; the active device, for the prompt glyph | Interaction owns the prompts |
 | Flip Phone & FishMail | Opens Settings from Menu → Tackle-box | `phone`, `menu`, `ui_*`; the Phone context; current bindings for the Weather Report | The phone owns its screens |
 | HUD & Catch Banner | — | Active device (glyphs), Subtitles and size, UI scale | The HUD draws them |
-| Main Menu & Intro | Opens Settings from the settings icon | — | Main Menu |
+| Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24) | Opens Settings from the settings icon | Current bindings for its Help screen (its rule 16) | Main Menu |
 | Retro Rendering | — | Brightness, Vertex wobble, CRT filter | Retro Rendering draws them |
-| Audio | — | The five volumes, Mute when unfocused | Audio owns the mix |
-| Scene Flow & Loading | Starts and ends the Cutscene / Loading context (until it exists, Day, Night & Sleep starts and ends it for the overnight; owner decision 2026-11-17, cross-GDD review C-07); registers a skip action if it has one | — | Scene Flow |
+| Audio (`design/gdd/audio.md`, Designed 2026-11-24) | — | The six volumes (Music added 2026-11-24), Mute when unfocused | Audio owns the mix |
+| Scene Flow & Loading | Starts and ends the Cutscene / Loading context (until it exists, Day, Night & Sleep starts and ends it for the overnight; owner decision 2026-11-17, cross-GDD review C-07); its skip is a hold of `interact` (Scene Flow & Loading rule 8, owner decision 2026-11-23), so no new action is added and no rebinding row changes | — | Scene Flow |
 | Every system that runs on game time | — | The solo pause while Settings is open (`game_time_paused`); the current input context | Each system stops its own clock |
 | Multiplayer (Alpha) | "another player is connected" (turns the pause off); later adds `emote` and `push_to_talk` | — | Multiplayer |
 | Save/Load (Repack) | A quit request (its rule 5): the save runs after rule 20 step 5, then the game exits | Nothing: settings are never in a save | Save/Load owns the save; this system owns the forced-exit steps before it |
@@ -374,7 +376,7 @@ The bus_volume_db formula is defined as:
 | slider | int | 0–100 | player setting (each Audio row) | Slider position |
 | volume_curve | float | 1.0–3.0 | data file, default 2.0 | How fast the bottom of the slider falls off. 2 makes the slider's halfway point sound about half as loud |
 
-**Output Range:** 0 dB at 100, down to −40 dB at 10, and muted at 0 (the log of 0 is never taken). The Master slider gives the master bus its dB. Each other slider sets its own bus, under Master; Audio owns the buses.
+**Output Range:** 0 dB at 100, down to −40 dB at 10, and muted at 0 (the log of 0 is never taken). The Master slider gives the master bus its dB. Each of the other five sliders (Ambient, Music, Sound effects, Voice, Phone & UI) sets its own bus, under Master; Audio owns the buses (Audio rule 1).
 
 **Example:** slider 80: 20 × log10(0.64) ≈ **−3.9 dB**. Slider 50: 20 × log10(0.25) ≈ **−12 dB**. With a curve of 1 (a straight line in amplitude), 50 would be only −6 dB, and the bottom half of the slider would barely change anything.
 
@@ -435,7 +437,7 @@ The bus_volume_db formula is defined as:
 | System | Hard / soft | What it needs | Without it |
 |---|---|---|---|
 | Multiplayer (Alpha) | Soft | "Another player is connected" | Treated as never connected: every pause is a solo pause |
-| Scene Flow & Loading (VS) | Soft | Starts and ends the Cutscene / Loading context | No cutscene context; play goes from the Main Menu straight to Gameplay. Day, Night & Sleep still enters it for the overnight (its rule 8) |
+| Scene Flow & Loading (`design/gdd/scene-flow-loading.md`, Approved 2026-11-24) | Soft | Starts and ends the Cutscene / Loading context; reads `interact` held there as its skip; stops game time there | No cutscene context; play goes from the Main Menu straight to Gameplay. Day, Night & Sleep still enters it for the overnight (its rule 8) |
 | GodotSteam (Steam start-up, under Multiplayer) | Soft | "Running on a Steam Deck", for the first-run UI scale | 100% UI scale on every machine |
 
 **Downstream (depends on this system):**
@@ -449,10 +451,10 @@ The bus_volume_db formula is defined as:
 | Reel-in Needle | Hard | `fish` pressed (stop the needle) |
 | Chill Meter & Smoking | Hard | `smoke` and `strain_next` pressed |
 | Flip Phone & FishMail | Hard | `phone`, `menu`, `ui_*`; the Phone context; the Settings screen behind Menu → Tackle-box; current bindings for the Weather Report |
-| Main Menu & Intro | Hard | The Settings screen behind the settings icon; `ui_*` |
+| Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24) | Hard | The Settings screen behind the settings icon; `ui_*`, `menu`; current bindings for Help |
 | HUD & Catch Banner | Soft | The active device (glyphs), Subtitles and size, UI scale (Formula 5). With defaults, the HUD still works |
 | Retro Rendering | Soft | Brightness, Vertex wobble, CRT filter. With defaults, the look still works |
-| Audio | Soft | The five volumes (Formula 7), Mute when unfocused |
+| Audio (Designed 2026-11-24) | Soft | The six volumes (Formula 7), Mute when unfocused |
 | Every system that runs on game time (Day, Night & Sleep; Bite Timing; Reel-in Needle; Chill Meter; Hunger) | Soft | The solo pause (rule 17); the current input context (rule 17) |
 | Multiplayer (Alpha) | Soft | Adds `emote` and `push_to_talk` to the action table (rule 2) |
 

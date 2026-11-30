@@ -114,8 +114,8 @@ While the solo pause is on, the needle and the pause timer both stop (rule 3).
 | Inventory & Storage (Approved) | — | `fish_landed(player, catch_result)` | Inventory owns the stringer and keep-the-best |
 | Day, Night & Sleep (Approved) | — (the midnight grace reaches this system as `catch_cancelled`, through Casting and Bite Timing) | — | Bite Timing owns `catch_in_progress` for the whole catch |
 | Lost Legends *(Alpha, not designed)* | — | `fish_landed` for a Lost Legend (its fight uses rarity 5's numbers) | Lost Legends owns release and repeats; provisional |
-| HUD & Catch Banner *(not designed)* | — | The gauge each step (needle position, zones, pulls, pulls needed), `needle_stop`, `fish_escaped`, and `fish_landed` for the banner | The HUD owns how it looks |
-| Audio *(not designed)* | — | `needle_stop` (by result), `fish_escaped`, `fish_landed` | Audio owns the sounds |
+| HUD & Catch Banner (Designed 2026-11-23) | — | The gauge each step (needle position, zones, pulls, pulls needed), `needle_stop`, `fish_escaped`, and `fish_landed` for the banner | The HUD owns how it looks |
+| Audio (Designed 2026-11-24) | — | `needle_stop` (by result), `fish_escaped`, `fish_landed` | Audio owns the sounds |
 | Multiplayer *(Alpha, not designed)* | — | Per-player fights; the host places the zones | Multiplayer owns replication and the guest's stop timing |
 | Save/Load (Approved) | — | Nothing: saves are never written mid-catch; a load starts Idle | None |
 
@@ -351,8 +351,8 @@ The stop_score formula is defined as:
 | Fishing Log & Unc (Approved) | Event source, not a dependency (its Dependencies; the systems index's cut loop) | `fish_landed(player, catch_result)` |
 | Inventory & Storage (Approved) | Hard (its Dependencies) | `fish_landed(player, catch_result)` |
 | Lost Legends *(Alpha, not designed)* | Soft | `fish_landed` for a Lost Legend |
-| HUD & Catch Banner *(not designed)* | Hard (index row 26) | The gauge each step, `needle_stop`, `fish_escaped`, `fish_landed` |
-| Audio *(not designed)* | Soft | `needle_stop`, `fish_escaped`, `fish_landed` |
+| HUD & Catch Banner (Designed 2026-11-23) | Hard (index row 26) | The gauge each step, `needle_stop`, `fish_escaped`, `fish_landed` |
+| Audio (Designed 2026-11-24) | Soft | `needle_stop`, `fish_escaped`, `fish_landed` |
 
 ### Not dependencies
 

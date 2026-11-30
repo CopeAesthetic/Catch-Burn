@@ -74,7 +74,7 @@ The transition is driven only by Day, Night & Sleep's `is_night`. During the ove
 | Retro Rendering (Approved) | `sun_direction(time_of_day)` and the pond's `pond_north_deg` (its Formula 2) | The raw wedges (at most `max_casters` quads, rule 3) each frame, none at night | Retro Rendering owns the sun path and how shade looks (its rules 5 and 6: drawn exactly, 3:1 at casting range); this system owns where shade is |
 | Bite Timing (Designed) | `in_shade(point)` asked once when a line lands (Bite Timing rule 2) | true or false | Bite Timing owns how much faster a shaded bite comes; this system only answers |
 | Casting & Tangle (Approved) | The landing point (through Bite Timing); `cast_max_m` (29.9 m), for the reach check (Formula 3); the pond's water outline, shared (rule 3, provisional) | — | Casting owns where the line lands and how far it can go; the pond's scene owns the outline |
-| HUD & Catch Banner *(not designed)* | — | Nothing directly; Bite Timing may pass the shade answer on for a hint ("Line in the shade") | The HUD owns hints |
+| HUD & Catch Banner (Designed 2026-11-23) | — | Nothing directly; Bite Timing may pass the shade answer on for a hint ("Line in the shade") | The HUD owns hints |
 | Multiplayer *(not designed)* | The host's clock (through Day, Night & Sleep) | Nothing: each peer computes the same shapes; the host's `in_shade` counts | Multiplayer carries the clock |
 | Level design (scenes) | Each pond's shade casters (bank and in the water), its water outline and any threshold overrides | The water plane is built from the outline (rule 3) | Level design places casters; this system's scene check (rule 9) verifies them |
 
@@ -198,7 +198,7 @@ The shade_check formula is defined as, for every sample hour `t` from `sunrise_h
 |---|---|---|
 | Bite Timing (MVP, Designed 2026-11-23) | Hard | `in_shade(point)` once per landing (rule 7); it turns the answer into the 3 s shorter wait (Bite Timing Formula 1) |
 | Retro Rendering (`design/gdd/retro-rendering.md`, Approved) | Soft (it draws a valid frame with no shapes) | The shade shapes each frame, none at night (its rule 5 and Interactions) |
-| HUD & Catch Banner (MVP, not designed) | Soft, through Bite Timing | The shade answer, if it shows a hint |
+| HUD & Catch Banner (MVP, Designed 2026-11-23) | Soft, through Bite Timing | The shade answer, if it shows a hint |
 | Multiplayer (Alpha, not designed) | Soft | Nothing replicated: each peer computes the same shapes from the host's clock (rule 10) |
 
 **Not a dependency:** Player Controller (design review 2026-11-22: shade is a place on the water, the scene check reads the pond's own water outline, and Player Controller's own "Not a dependency" paragraph says the same; `paddle_max_base` is cited only as the rationale for `max_shade_distance_m`), Fish Database & Spawn Tables (shade never changes what bites), Gear & Item Database (no gear changes shade; its `sweet_spot_bonus` scales Bite Timing's wait, not where shade is), Chill Meter & Smoking (the blur is drawn, not a rule here), Interaction (E), Save/Load (nothing is saved: shade is a function of the clock and the pond).

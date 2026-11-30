@@ -97,7 +97,7 @@ The box's prompt has two readings, "Collect" and "Open" (rule 8), decided by whe
 | Hunger, Munchies & Drunk (Approved) | — | Nothing: a blackout leaves the box alone (rule 7) | Hunger owns the blackout |
 | Shop (Jane) *(Alpha, not designed)* | Order lines of kind gear, food, beer, with `paid` | Cancels and refunds; arrivals | The shop owns stock and the sale |
 | Pond & Area Travel *(Alpha, not designed)* | Which shack the player is in | The box's contents and orders, wherever the player is (provisional) | Travel owns areas; whether each shack has its own box is Open Question 1 |
-| Flip Phone & FishMail, Home & Dock Menus, HUD & Catch Banner *(not designed)* | — | The same operations as the stand-in screen; a "waiting" signal for the box | The screens own how they look |
+| Flip Phone & FishMail, Home & Dock Menus *(not designed)*; HUD & Catch Banner (Designed 2026-11-23) | — | The same operations as the stand-in screen; a "waiting" signal for the box | The screens own how they look |
 | Multiplayer *(Alpha, not designed)* | — | Host-run transactions; per-player views | Multiplayer owns replication |
 
 ## Formulas
@@ -187,7 +187,7 @@ This system has no rate, curve, threshold or cost of its own, so there is no for
 | Fishing Log & Unc (Approved) | Event target, not a dependency | `item_received(player, item)` |
 | Strains & Unlock Chain (Approved) | Soft | Where an order lands (its rule 8) |
 | Shop (Jane), Flip Phone & FishMail, Home & Dock Menus *(not designed)* | Hard | The same operations as the stand-in screen: order, cancel, collect |
-| HUD & Catch Banner *(not designed)* | Soft | A "waiting" signal for the box |
+| HUD & Catch Banner (Designed 2026-11-23) | Soft | A "waiting" signal for the box |
 | Save/Load (Approved) | Hard (its Interactions, provisional there) | The Deliveries world section |
 
 ### Not dependencies

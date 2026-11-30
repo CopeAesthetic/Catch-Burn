@@ -108,9 +108,9 @@ Every number named here is a starting value from the browser sketch the owner pl
 | Day, Night & Sleep (Approved) | `day_started`; whether game time is running | The blackout's call to the wake-in-bed routine (its rule 9) | Day, Night & Sleep owns the clock and the routine; this system owns when a blackout happens |
 | Player Controller (Approved) | The state (On foot, Kayak and the others), to gate `eat` | Nothing: the blackout's `place` is Day, Night & Sleep's call | Player Controller owns where the player stands |
 | Home & Dock Menus *(not designed)* | `eat(player, food, source)`, `drink(player)` from the fridge screen | The Cooler's and the fridge's food for the screen, via Inventory | The menus own the screen; this system owns the effect |
-| HUD & Catch Banner *(not designed)* | — | The bar's `phase`, `hunger`, `munchies`, `maxed` and `drunk`; `munchies_started`, `munchies_maxed`, `munchies_cleared`, `ate`, `eat_refused`, `drank`, `blackout` | The HUD draws; this system publishes |
+| HUD & Catch Banner (Designed 2026-11-23) | — | The bar's `phase`, `hunger`, `munchies`, `maxed` and `drunk`; `munchies_started`, `munchies_maxed`, `munchies_cleared`, `ate`, `eat_refused`, `drank`, `blackout` | The HUD draws; this system publishes |
 | Save/Load *(Approved)* | A restored player section on load | `phase`, `hunger`, `munchies`, `drunk` at every save (rule 17) | Save/Load owns the slot; this system owns its section |
-| Audio *(not designed)* | — | The signals above | Audio owns the mix |
+| Audio (Designed 2026-11-24) | — | The signals above | Audio owns the mix |
 | Interaction (E) (Approved) | — | The fridge's `query` and `use` (Vertical Slice), through Home & Dock Menus | Interaction owns the prompt |
 | Multiplayer *(Alpha, not designed)* | — | Each player's meters, as that player's record | Multiplayer owns the transport; it must not share one player's meters with another |
 
@@ -341,11 +341,11 @@ So Hunger roughly halves the starter kit's smoking, and Chill Meter's "a startin
 |---|---|---|
 | Casting & Tangle (Approved) | Soft | `can_fish(player)`; maxed Munchies gates only a new charge (its rule 11) |
 | Chill Meter & Smoking (Approved) | Soft | `can_smoke(player)`; the cost of a hit stays out of Chill's meter (its rule 12) |
-| HUD & Catch Banner *(not designed)* | Hard | The bar's phase and values, `maxed`, `drunk` and every signal in the Interactions table |
+| HUD & Catch Banner (Designed 2026-11-23) | Hard | The bar's phase and values, `maxed`, `drunk` and every signal in the Interactions table |
 | Save/Load (Approved) | Hard | The player section (rule 17) |
 | Home & Dock Menus *(Vertical Slice, not designed)* | Hard | `eat(player, food, source)` and `drink(player)` from the fridge screen |
 | Interaction (E) (Approved) | Soft | The fridge's `query` and `use` (Vertical Slice), through Home & Dock Menus |
-| Audio *(Vertical Slice, not designed)* | Soft | The same signals, for the crunch, the locked buzz and the blackout |
+| Audio (Vertical Slice, Designed 2026-11-24) | Soft | The same signals, for the crunch, the locked buzz and the blackout |
 | Economy (Approved 2026-11-23) and Shop *(not designed)* | Soft | The food ladder, to price food (Open Questions 3; Economy Formula 5). Prices are Economy's; what a food does is here |
 | Multiplayer *(Alpha, not designed)* | Soft | Each player's meters as that player's own record (rule 1) |
 
@@ -365,7 +365,7 @@ So Hunger roughly halves the starter kit's smoking, and Chill Meter's "a startin
   7. **Player Controller**: add this system as a soft reader of the published state; close Open Question 7 (Drunk gives no movement hook, and neither does Munchies). Eating takes no paddle hold, so no new hold is needed.
   8. **Save/Load**: replace the provisional Hunger entry in lines 84 and 188 with the real section: `phase`, `hunger`, `munchies`, `drunk` (rule 17).
   9. **Retro Rendering**: close Open Question 8 (no Drunk or Munchies effect).
-- **Not designed yet:** HUD & Catch Banner, Home & Dock Menus, Audio, Economy, Shop and Multiplayer must each list this system when they are written, with the interfaces above.
+- **Not designed yet:** Home & Dock Menus, Economy, Shop and Multiplayer must each list this system when they are written, with the interfaces above. Audio does (`design/gdd/audio.md`, Designed 2026-11-24). Its blackout thud, snore loop and groan are cover cues there (Audio rule 14): heard behind the black with no cover duck.
 
 ## Tuning Knobs
 

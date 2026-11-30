@@ -95,7 +95,7 @@ The line's state, the charge fraction `c` and the tangle's progress share are pu
 | Interaction (E) | — | Nothing directly: the hold (rule 10) is what Player Controller reports and Interaction reads | Interaction owns the "Line is out" text |
 | Retro Rendering | — | `cast_max_m` (Formula 4) for the fog constraint | Retro Rendering owns fog; this system owns the longest cast |
 | Chill Meter & Smoking (Approved) | — | Nothing: a tangle never uses up the YAK LOCK bonus (rule 14) | None. A contract Chill Meter and Bite Timing keep |
-| HUD & Catch Banner, Audio *(not designed)* | The published state, `c`, tangle share; the signals above | — | The HUD owns the cast-power bar and the tangle bar; Audio owns the sounds |
+| HUD & Catch Banner (Designed 2026-11-23); Audio (Designed 2026-11-24) | The published state, `c`, tangle share; the signals above | — | The HUD owns the cast-power bar and the tangle bar; Audio owns the sounds |
 | Multiplayer *(not designed)* | — | Each player's line state and landing point | Multiplayer owns replication; the outcome is deterministic (rule 1) |
 
 ## Formulas
@@ -273,7 +273,7 @@ These are not formulas, so they are listed here to keep every number in data:
 | Retro Rendering (Approved) | Soft | `cast_max_m`, for the fog constraint (its Formula 4) |
 | Day, Night & Sleep (Approved) | Soft | A per-player `catch_in_progress`, true while Tangled (rule 7) |
 | Interaction (E) (Approved) | Soft, indirect | Nothing from this system: it reads Player Controller's hold, which this system raises |
-| HUD & Catch Banner, Audio *(not designed)* | Soft | The published line state, `c` and the tangle share, and the signals (`cast_refused`, `line_tangled`, `tangle_freed`, `line_reeled_in`, `line_lost`, `charge_cancelled`) |
+| HUD & Catch Banner (Designed 2026-11-23); Audio (Designed 2026-11-24) | Soft | The published line state, `c` and the tangle share, and the signals (`cast_refused`, `line_tangled`, `tangle_freed`, `line_reeled_in`, `line_lost`, `charge_cancelled`) |
 | Multiplayer *(not designed)* | Soft | Each player's line state and landing point; the outcome is deterministic (rule 1) |
 
 ### Not dependencies

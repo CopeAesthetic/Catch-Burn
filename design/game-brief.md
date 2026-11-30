@@ -59,11 +59,11 @@ After play: "That felt great. good job."
 
 **Home reference:** a Maine sporting-camp style cabin — small, rustic, dark-stained log or board-and-batten walls, green tin roof, screened front porch with a rod rack and two Adirondack chairs, stone chimney, woodstove inside, exposed beams, knotty-pine interior, a mounted brook trout and a deer head, flannel blanket on a creaky bed, fish-print curtains, a beer-sign glow, an old CRT computer, a dented fridge. Outside: spruce, birch and white pine, a small sandy front beach, a weathered wood dock out into a calm, misty pond with a rowboat tied up.
 
-**Audio reference:** a North-Eastern pond at dusk (loons, peepers, lapping water, wind in pines); ambient ponds per region; retro UI sounds; flip-phone ringtones.
+**Audio reference:** a North-Eastern pond at dusk (loons, peepers, lapping water, wind in pines); ambient ponds per region; retro UI sounds; flip-phone ringtones. **[DECIDED]** 2026-11-24 (Audio GDD): every area has its own soundtrack, played quietly under the ambience; placeholder tracks ship until the real ones are made and swapped in, and a Music volume slider joins the Audio settings. The voiced banner lines are a TV fishing-show announcer.
 
 ## First minute
 
-1. Main menu. Title, subtitle, dusk-pond audio. First launch, no save: one option, **"New Sesh"**. With an existing save, **"Repack"** (continue) appears as well. Lower-right **settings icon** → Audio, Graphics, Controls.
+1. Main menu. Title, subtitle, dusk-pond audio. First launch, no save: **"New Sesh"**, with **Help**, **Credits** and **Quit**. With an existing save, **"Repack"** (continue) appears as well. **[DECIDED]** 2026-11-24 (Main Menu & Intro GDD): Help shows the Weather Report's controls and tips; Join a friend is added once co-op exists and opens a code-entry screen on the menu; the New Sesh intro is skippable. Lower-right **settings icon** → Audio, Graphics, Controls.
 2. **New Sesh** → short **placeholder intro cutscene** telling the backstory and explaining the mechanics. Never shown on Repack. (**Repack** → **loading screen of the player's current area**, then load the save.)
 3. You wake up in the shack at Lil' Puffin' Pond. Walk with WASD, press E on things.
 4. Walk out to the dock. **Tackle Box** → "Smoke & Tackle". **Cooler** → "Stash". **Kayak** → cutscene of climbing in and pushing off the dock.

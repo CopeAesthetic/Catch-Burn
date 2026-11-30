@@ -61,11 +61,11 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 **Boarding, disembarking and placing**
 
-15. **Getting in.** On the dock the kayak waits at its berth. `interact` on it (Interaction owns the prompt) starts Scene Flow's push-off cutscene (until Scene Flow exists, this system's own `placeholder_fade_s` fade, with `move`, `look` and `interact` dropped by this system itself); at its end the player is in the kayak at the pond's `launch_point` facing the launch heading, with `head_yaw` 0 and velocity 0. `at_berth` is false at that moment, because `launch_point` is authored clear of the berth (Reference values).
+15. **Getting in.** On the dock the kayak waits at its berth. `interact` on it (Interaction owns the prompt) requests Scene Flow's push-off transition (Scene Flow & Loading rule 4; skippable by holding `interact`, its rule 8; this system puts the player in the Kayak state during its Hold and releases it) (until Scene Flow exists, this system's own `placeholder_fade_s` fade, with `move`, `look` and `interact` dropped by this system itself); at its end the player is in the kayak at the pond's `launch_point` facing the launch heading, with `head_yaw` 0 and velocity 0. `at_berth` is false at that moment, because `launch_point` is authored clear of the berth (Reference values).
 
-16. **Getting out.** `at_berth` is true when the kayak is within `berth_radius_m` of its berth and slower than `berth_max_speed_mps` (Formula 8). While it is true, Interaction offers "get out" on `interact` ("paddling back to the dock prompts E to get out", brief). Choosing it starts a short climb-out transition owned by Scene Flow; at its end the player is on foot at the dock's `disembark_point` and the kayak is tied at its berth.
+16. **Getting out.** `at_berth` is true when the kayak is within `berth_radius_m` of its berth and slower than `berth_max_speed_mps` (Formula 8). While it is true, Interaction offers "get out" on `interact` ("paddling back to the dock prompts E to get out", brief). Choosing it requests Scene Flow's climb-out transition (Scene Flow & Loading rule 4; skippable as the push-off; this system puts the player on foot during its Hold and releases it, as for the push-off); at its end the player is on foot at the dock's `disembark_point` and the kayak is tied at its berth.
 
-17. **`place(point)` puts a player somewhere and resets them.** The point names a position and a facing. Placing zeroes velocity, `head_yaw`, any capsize, and every hold on the paddle; sets pitch to 0; and puts the player on foot, with the kayak at the berth. It is how the wake-in-bed routine (Day, Night & Sleep rule 9, also used by the 10-beer blackout), a Repack load (Save/Load rule 7: the saved area's shack) and arrival in a new area (the new shack) place a player, from any state: a drift-off in the kayak, a capsize or the middle of a cutscene included. **Position is never saved** (Save/Load); every load is a placement. **`place` itself never fades; its caller does**: Day, Night & Sleep's wake routine (its rule 9), Scene Flow's load and arrival, and this system's own `placeholder_fade_s` fade for `get_up` (rule 22) and the stuck placement (Edge Cases). **The bed's place point is one per player slot** (owner decision 2026-11-17, design review): slot 1 wakes at the bed, every other slot at its own `bedside_point` (rule 22), so co-op players never wake on one spot. In solo only slot 1 exists.
+17. **`place(point)` puts a player somewhere and resets them.** The point names a position and a facing. Placing zeroes velocity, `head_yaw`, any capsize, and every hold on the paddle; sets pitch to 0; and puts the player on foot, with the kayak at the berth. It is how the wake-in-bed routine (Day, Night & Sleep rule 9, also used by the 10-beer blackout), a Repack load (Save/Load rule 7: the saved area's shack), New Sesh's Start (Main Menu & Intro rule 9: slot 1's wake point in the home shack, added 2026-11-24, not re-reviewed) and arrival in a new area (the new shack) place a player, from any state: a drift-off in the kayak, a capsize or the middle of a cutscene included. **Position is never saved** (Save/Load); every load is a placement. **`place` itself never fades; its caller does**: Day, Night & Sleep's wake routine (its rule 9), Scene Flow's load and arrival, and this system's own `placeholder_fade_s` fade for `get_up` (rule 22) and the stuck placement (Edge Cases). **The bed's place point is one per player slot** (owner decision 2026-11-17, design review): slot 1 wakes at the bed, every other slot at its own `bedside_point` (rule 22), so co-op players never wake on one spot. In solo only slot 1 exists.
 
 **Pushes and tipping** (provisional until Multiplayer, Alpha; owner decision 2026-11-17)
 
@@ -88,18 +88,20 @@ Every number below is a **starting value, untuned**, defined with its range in F
 | State | Entered by | Live actions | What the body does |
 |---|---|---|---|
 | **On foot** | `place(point)`; the end of Disembarking | `move`, `look` | Walks (rules 7 to 9) |
-| **Boarding** | `interact` on the kayak at the dock | none (this system drops input itself; once Scene Flow exists its Cutscene / Loading context also holds it) | Held while Scene Flow plays the push-off (at MVP, the `placeholder_fade_s` fade); at its end placed at `launch_point` |
+| **Boarding** | `interact` on the kayak at the dock | none (this system drops input itself; once Scene Flow exists its Cutscene / Loading context also holds it) | Held while Scene Flow plays the push-off (at MVP, the `placeholder_fade_s` fade); placed at `launch_point` in its Hold, behind full cover (at MVP, at the fade's end) |
 | **Kayak** | the end of Boarding; the end of Capsized | `move`, `look` | Paddles, turns, looks (rules 10 to 14) |
 | **Capsized** | a push over the tip threshold while in the kayak | none | Dunked for `capsize_duration_s`, then righted |
-| **Disembarking** | `interact` while `at_berth` | none (as Boarding) | Held while Scene Flow plays the climb-out (at MVP, the `placeholder_fade_s` fade); at its end placed at `disembark_point` |
+| **Disembarking** | `interact` while `at_berth` | none (as Boarding) | Held while Scene Flow plays the climb-out (at MVP, the `placeholder_fade_s` fade); placed at `disembark_point` in its Hold, behind full cover (at MVP, at the fade's end) |
 | **In Bed** | `lie_down(bed)` (co-op only; Day, Night & Sleep rule 7) | `look`, limited (rule 22) | Lies still at the player slot's `lie_point` |
 
 | From | To | Trigger |
 |---|---|---|
 | On foot | Boarding | `interact` on the kayak |
-| Boarding | Kayak | Scene Flow finishes the push-off |
+| Boarding | Kayak | In the push-off's Hold, before this system releases it (Scene Flow & Loading rule 5; at MVP, the end of the `placeholder_fade_s` fade) |
+| Boarding | On foot | Scene Flow aborts the push-off (its rule 14): the player stays on the dock, the kayak at its berth (added 2026-11-24, consistency check, not re-reviewed) |
 | Kayak | Disembarking | `interact` while `at_berth` |
-| Disembarking | On foot | Scene Flow finishes the climb-out |
+| Disembarking | On foot | In the climb-out's Hold, before this system releases it (Scene Flow & Loading rule 5; at MVP, the end of the `placeholder_fade_s` fade) |
+| Disembarking | Kayak | Scene Flow aborts the climb-out (its rule 14): the player stays in the kayak at its berth (added 2026-11-24, consistency check, not re-reviewed) |
 | Kayak | Capsized | `apply_push` over the tip threshold, and not within `capsize_grace_s` of the last capsize |
 | Capsized | Kayak | `capsize_duration_s` has passed |
 | On foot | In Bed | `lie_down(bed)` |
@@ -122,9 +124,9 @@ Phone, Settings and the other contexts do not change this system's state: they o
 | Retro Rendering | — | The camera transform (with sway) and the vertical field of view; `sway_scale`; the `aim_ray` origin for its Interior zone test (its rule 13) | This system owns the camera; Retro Rendering owns how the frame is drawn |
 | Day, Night & Sleep | `place(point)` for the bed at wake-up and the blackout; `lie_down(bed)` and `get_up()` for a co-op player waiting in bed (rule 22) | Nothing: the drift-off only cancels input (Settings & Input rule 7) | Day, Night & Sleep owns when; this system owns where the player stands |
 | Save/Load (Repack) | `place(point)` for the shack on a load | Nothing: position is not saved | Save/Load; this system keeps no saved state |
-| Scene Flow & Loading *(not designed)* | The push-off and climb-out cutscene start and end; `place(point)` on a load or arrival | Requests the cutscene; reports Boarding / Disembarking | Scene Flow owns the cutscenes and fades |
+| Scene Flow & Loading (`design/gdd/scene-flow-loading.md`, Approved 2026-11-24) | The push-off and climb-out cutscene start and end; `transition_finished`; `place(point)` on a load or arrival | Requests the push-off and climb-out transitions; places the player and releases during their Hold; reports Boarding / Disembarking | Scene Flow owns the cutscenes and fades; this system owns the placement |
 | Multiplayer *(not designed)* | `apply_push(impulse_mps, source)` | The player state (rule 21) | Multiplayer owns who pushes whom, the netcode and the capsize's look |
-| Audio *(not designed)* | — | State, speed and capsize events (footsteps, paddle, bump, splash) | Audio owns the sounds; this system exposes the events |
+| Audio (Designed 2026-11-24) | — | State, speed and capsize events (footsteps, paddle, bump, splash) | Audio owns the sounds; this system exposes the events |
 
 ## Formulas
 
@@ -347,7 +349,8 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 
 **Boarding, getting out and placing**
 
-- **If the midnight drift-off, a blackout or a load arrives during Boarding, Disembarking or a capsize**: `place` wins, Scene Flow cancels its cutscene, and the player wakes on foot in the bed with the kayak at its berth (rule 17).
+- **If the midnight drift-off or a blackout's wake arrives during Boarding, Disembarking or a capsize**: `place` wins and the player wakes on foot in the bed with the kayak at its berth (rule 17). During the push-off or climb-out **cutscene**, Scene Flow cancels it for the overnight (its forced kind); during their Hold or Reveal the overnight is refused and asks again on `transition_finished` (Scene Flow & Loading rule 15). A load (Repack, Travel) cannot arrive mid-transition: it is a second request and is refused (corrected 2026-11-24, consistency check, not re-reviewed).
+- **If Scene Flow aborts the push-off or climb-out** (its watchdog at `hold_cap_s`, a defect path; Scene Flow & Loading rule 14): the player is revealed where they were. Boarding returns to On foot on the dock and Disembarking returns to Kayak at the berth, so input is never left dropped (States and Transitions; added 2026-11-24, consistency check, not re-reviewed).
 - **If `interact` on the kayak and a `place` happen in the same frame**: `place` wins and the `interact` is dropped.
 - **If two players in co-op paddle back to the dock**: every dock has four berth markers, one per player slot, and each player's kayak uses its own. In solo the first is used. Two kayaks never share a berth.
 - **If several players wait in bed in co-op**: every shack has four `lie_point` and `bedside_point` pairs, one per player slot (the bed, plus sleeping spots such as a couch or the floor), as every dock has four berths (owner decision 2026-11-17). In solo the first is the bed.
@@ -370,7 +373,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 | Settings & Input (`design/gdd/settings-input.md`, Approved) | Hard | `move`, `look` (its Formulas 1 to 3); field of view; the active input context; `game_time_paused` | Nothing moves; there is no input |
 | Gear & Item Database (`design/gdd/gear-item-database.md`, Approved) | Soft | The equipped kayak's `paddle_speed` and `tip_resistance`; `stat_value` (its Formula 1) | Every kayak behaves as the Rental |
 | Inventory & Storage (MVP, not designed) | Soft | The equipped kayak: the loadout the caller passes to Gear's `stat_value` (Gear & Item Database, Detailed Design). Added 2026-11-17, cross-GDD review C-09 | Every kayak behaves as the Rental |
-| Scene Flow & Loading (Vertical Slice, not designed) | Soft | Plays the push-off and climb-out; calls `place` on a load or arrival | At MVP this system plays its own `placeholder_fade_s` fade (0.5 s to black and back) and drops `move`, `look` and `interact` itself; Scene Flow's cutscenes replace it |
+| Scene Flow & Loading (`design/gdd/scene-flow-loading.md`, Approved 2026-11-24) | Soft | Plays the push-off and climb-out; calls `place` on a load or arrival; `placeholder_fade_s` stays this system's own for `get_up`, `lie_down` and the stuck placement | At MVP this system plays its own `placeholder_fade_s` fade (0.5 s to black and back) and drops `move`, `look` and `interact` itself; Scene Flow's cutscenes replace it |
 | Multiplayer (Alpha, not designed) | Soft | `apply_push(impulse_mps, source)`; when a guest is placed | Solo: nothing is pushed and nothing tips |
 
 **Downstream (other systems depend on this):**
@@ -384,8 +387,9 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 | Multiplayer (Alpha, not designed) | Hard | The player state (rule 21); the push and capsize rules (rules 18 to 20) |
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Soft | `place` for the bed (its rule 9; also the blackout); `lie_down` and `get_up` for a co-op player waiting in bed (its rule 7; rule 22) |
 | Save/Load (Repack) (`design/gdd/save-load.md`) | Soft | `place` for the shack on a load (its rule 7); this system saves nothing |
+| Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24) | Hard | `place` at slot 1's wake point in Start's Hold, as Start's owner (its rule 9; added 2026-11-24, not re-reviewed) |
 | Retro Rendering (`design/gdd/retro-rendering.md`) | Soft | The camera transform and the vertical field of view; `sway_scale`; the `aim_ray` origin (Interior zones, its rule 13) |
-| Audio (Vertical Slice, not designed) | Soft | State, speed and capsize events |
+| Audio (Vertical Slice, Designed 2026-11-24) | Soft | State, speed and capsize events |
 
 **Not a dependency:** Bite Timing, Reel-in Needle and Shade Sweet Spots read nothing from this system (Chill Meter & Smoking now reads the state, above). Shade is a place on the water; the player finds it by paddling, and Bite Timing asks Shade whether the bobber is in it, not where the player is. Hunger, Munchies & Drunk reads the state (above); its blackout reaches `place` only through Day, Night & Sleep's wake-in-bed routine. Nothing in this GDD lets Chill or Drunk change movement (Open Questions).
 
@@ -393,7 +397,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 - **Already listed correctly:** Settings & Input (hard downstream), Gear & Item Database (soft), Day, Night & Sleep (soft) and Retro Rendering (soft; it asked for this system to list it) all name this system.
 - **Updated 2026-11-17 with the owner's approval:** Save/Load now lists Player Controller as a soft dependent (the load places the player and saves no position). Systems index row 1 now adds Scene Flow & Loading (soft) and Multiplayer (soft, `apply_push`). Gear & Item Database's kayak ladder now holds the step values decided here, and its Open Question 3 is closed.
 - **Interaction (E)** is designed and lists this system (updated 2026-11-17, Interaction design review C-05).
-- **Not designed yet:** Casting & Tangle, Chill Meter & Smoking, Inventory & Storage, Scene Flow & Loading, Multiplayer and Audio must each list this system when they are written.
+- **Not designed yet:** Casting & Tangle, Chill Meter & Smoking, Inventory & Storage, Scene Flow & Loading and Multiplayer must each list this system when they are written. Audio does (`design/gdd/audio.md`, Designed 2026-11-24). Scene Flow & Loading does (Designed 2026-11-23, Approved 2026-11-24; rules 15 and 16 and the Scene Flow rows updated the same day from its owed edits, not re-reviewed).
 
 ## Visual/Audio Requirements
 
@@ -440,7 +444,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 
 ## UI Requirements
 
-None of its own. The "Kayak" and "Get out" prompts belong to Interaction (E), which reads `at_berth` and the current state. Any aiming mark or capsize banner belongs to HUD & Catch Banner, which can read `aim_ray`. The field of view row belongs to Settings & Input. This system draws no UI, so it carries no UX flag.
+None of its own. The "Kayak" and "Get out" prompts belong to Interaction (E), which reads `at_berth` and the current state. HUD & Catch Banner draws **no aiming mark at the MVP** (owner decision 2026-11-23), and `capsized` raises a priority 3 line on its message line, not a banner (its rule 9); it can read `aim_ray` if a mark is added later. The field of view row belongs to Settings & Input. This system draws no UI, so it carries no UX flag.
 
 ## Cross-References
 

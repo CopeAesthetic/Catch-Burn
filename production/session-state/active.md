@@ -28,11 +28,70 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Economy GDD (design/gdd/economy.md)
-Task: /design-system economy - Designed 2026-11-23 (lean, guided; CD-GDD-ALIGN skipped; not yet reviewed)
+Feature: Audio GDD (design/gdd/audio.md)
+Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 Approved
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
+- Branch: setup/studio-template
+- Status 2026-11-25: Audio second design review (lean, standard tier) APPROVED: 0 blocking, 3 recommended (applied after approval, not re-reviewed), 3 new nice-to-have. All 2 blockers + 9 recommended of the first review verified fixed. Index row 29 Approved; tracker 23 started / 22 reviewed / 22 approved
+- Files: design/gdd/audio.md (status + 3 fixes), design/gdd/reviews/audio-review-log.md (2nd entry appended; audio.md deliberately NOT stamped), design/gdd/systems-index.md (row 29, approved count, Last Updated, VS tracker text)
+- Owner decisions 2026-11-25: set Approved; record the review; apply all 3 recommended now
+- Applied: AC-25 + AC-33 name SFX world / SFX cover; rule 16 + edge case + AC-36: quip fades when the Cutscene / Loading context starts (cutscene start for push-off/climb-out, else Cover fade); rule 19 + Game paused overlay: trigger is `game_time_paused` only, not Scene Flow rule 7's transition stop (blackout snore plays on)
+- Open (nice-to-have, logged): Game Feel "at most 1 frame" vs AC-38 same frame; slider-sample sub-bullet under rule 20; registry cover_duck_db unit names Sound effects (registry edit); plus the first review's 5
+- No registry change; no sibling GDD edited by this review
+- Next: Flip Phone & FishMail or Home & Dock Menus (Vertical Slice, /design-system); optional /consistency-check
+- Git: NOT committed (audio.md, review log, index; large earlier uncommitted batch)
+<!-- /CHECKPOINT -->
+
+---
+
+## Notes
+
+### 2026-11-24 - Audio Designed checkpoint (replaced by the Audio first design review, 2026-11-25)
+
+- Branch: setup/studio-template
+- Status 2026-11-24: Audio GDD complete, Designed (lean, guided, standard tier; CD-GDD-ALIGN skipped). Index row 29 Designed; tracker 23 started / 21 reviewed / 21 approved; Vertical Slice 4/6
+- File: design/gdd/audio.md
+- Sections: Summary, Overview, Detailed Design (rules 1-21, base states + overlays, Interactions), Formulas (6 + Other values), Edge Cases, Dependencies (9 owed edits, all MADE, not re-reviewed), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..35), Open Questions (9)
+- Owner decisions 2026-11-24: per-area soundtrack slots (8 + intro) on a new Music bus, placeholder tracks swapped in later by file; announcer = TV fishing-show commentator; Formulas defaults and 3 boundary fixes approved (cover -18, voice -6, critical -4, floor -24, xfade 20 s, spot 10-35 s, muffle 700 Hz, headroom 6 dB, pool 32, quip delay 0.6 s)
+- Proposed, not asked: Music slider default 60; menu plays no music (OQ9); cover cues exempt from the cover duck; own sounds flat, world sounds 3D; focus mute applies in co-op too
+- Owed edits MADE 2026-11-24 (NOT re-reviewed): Settings & Input (Music row, six volumes, Formula 7 text), Scene Flow (OQ10 closed, rows, V/A), Day-Night (OQ10 Audio half, rows, V/A), Main Menu (rows, intro bed on Music bus), HUD (announcer + quip_delay_s, rows), labels in Bite, Casting, Chill, Hunger (+cover cues note), Interaction, Player Controller, Reel-in, Strains; game brief Audio reference (owner-approved); systems index
+- Registry: +2 constants (cover_duck_db, quip_delay_s); referenced_by +audio on cover_fade_s, yak_s (137 entries); validate clean
+- Engine: modules/audio.md read (4.7 area_mask default 0 -> OQ8 ADR); no ADRs
+- Self-check: full read-back of Core Rules + States; 5 fixes (bus count wording, rule 15, rule 18 formula ref, rule 9 ref, Menu/Intro state path)
+- Main Menu & Intro: APPROVED at fifth review; its 5 recommended items still open
+- Next: /design-review design/gdd/audio.md in a FRESH session; /consistency-check; then Flip Phone & FishMail or Home & Dock Menus (Vertical Slice)
+- Git: NOT committed (audio.md new; 15 GDDs, brief, index, registry edited; large earlier uncommitted batch)
+
+### 2026-11-24 — Parallel Main Menu & Intro session's checkpoint (STALE: that session stopped; the owner continued in the other session. Its open items were settled 2026-11-24: Help stays on the menu, Quit added, join is a provisional menu item, New Sesh with every slot empty uses slot 1)
+
+- Branch: setup/studio-template
+- Status 2026-11-24: Main Menu & Intro GDD IN DESIGN (lean, guided, standard tier). Skeleton created; no section written yet
+- File: design/gdd/main-menu-intro.md
+- Sections written: Overview (2026-11-24; specialist not consulted, Lean mode). Next: Section C (Detailed Design) questions; Summary is authored in Phase 5
+- Context read: brief First minute and Menus; Save/Load rules 1-4, 8, 11 and UI Requirements; Scene Flow rules 4, 8-10, 13-14 (Start, Repack); Settings & Input rules 18-20 and the Main Menu context; Retro Rendering rule 14 (menu pins Dusk, this GDD chooses the hour); art bible menu mood
+- Feasibility: no scripting.md or core.md and no ADRs, so intro playback method and menu scene loading are NOT SOURCEABLE; UI reference read (4.6 dual focus: test mouse and gamepad)
+- Open to decide: Weather Report owner (index says this system; brief, Settings & Input and Shade Sweet Spots say the Flip Phone); multiplayer join hook (Alpha, offered only from the menu); a Quit entry (not in the brief); intro skippable or not
+- Previous checkpoint (Scene Flow & Loading, Approved 2026-11-24) moved to Notes below
+- Git: NOT committed (main-menu-intro.md new; earlier uncommitted batch)
+
+### 2026-11-24 - Scene Flow & Loading checkpoint (replaced by the Main Menu & Intro session)
+
+- Branch: setup/studio-template
+- Status 2026-11-23: Scene Flow & Loading GDD complete, Designed (lean, guided, standard tier; CD-GDD-ALIGN skipped). Index row 5 Designed; tracker 21 started / 20 reviewed / 20 approved; Vertical Slice 2/6
+- File: design/gdd/scene-flow-loading.md
+- Sections: Summary, Overview, Detailed Design (rules 1-16, States and Transitions, Interactions), Formulas (3: transition time, skip progress, fade alpha), Edge Cases, Dependencies (+8 owed edits MADE 2026-11-23, not re-reviewed), Visual/Audio, Game Feel, UI Requirements, Cross-References, Acceptance Criteria (AC-1..28), Open Questions (11, OQ3 closed)
+- Owner decisions 2026-11-23: one transition contract (6 Vertical Slice kinds + provisional Travel); push-off, climb-out and intro skippable by holding `interact` 0.6 s (no new action); starting lengths push-off 4.0 s, climb-out 2.5 s, fades 0.4 s, loading screen >= 1.5 s. Proposed, not asked: time stops for the whole transition, old scene freed only after the new one is placed, 60 s watchdog, Start's first save is last act of its Hold (owed edit to Save/Load rule 6)
+- Registry: +1 formula (transition_time), +6 constants (cover_fade_s, pushoff_s, climbout_s, skip_hold_s, load_min_s, hold_cap_s), referenced_by on day_length_s (130 entries); validate clean
+- Engine: no core.md and no ADRs, so the Godot loading mechanism is NOT SOURCEABLE (Open Question 2); UX flag and asset-spec flag raised
+- Owed edits MADE 2026-11-23 (NOT re-reviewed): Settings & Input (context row: interact live, time stopped; 2 Scene Flow rows), Player Controller (rules 15-16, 2 rows, note), Day-Night (rules 2, 8, 9; 2 rows; OQ8, OQ9 pointers), Save/Load (rule 6 first-save exception; 2 rows), Retro Rendering (2 rows, note), Chill (rule 8, Formula 3 text, edge case, AC-11), HUD (Not dependencies line)
+- Self-check: scripted structure check (6 required sections present, no placeholders) plus targeted cross-reference fixes; not a full read-back
+- Next: /design-review design/gdd/scene-flow-loading.md in a FRESH session; /consistency-check; then Pond & Area Travel or Main Menu & Intro
+- Git: NOT committed (scene-flow-loading.md new; 7 GDDs edited; index; registry; earlier uncommitted batch)
+
+### 2026-11-23 — Economy checkpoint (replaced by the Scene Flow & Loading session)
+
 - Branch: setup/studio-template
 - Status 2026-11-23: Economy GDD complete, Designed (lean, guided, standard tier; CD-GDD-ALIGN skipped). Index row 20 Designed; tracker 18 started / 17 reviewed / 17 approved; MVP 18/19
 - File: design/gdd/economy.md
@@ -44,11 +103,6 @@ Task: /design-system economy - Designed 2026-11-23 (lean, guided; CD-GDD-ALIGN s
 - Before this: Reel-in Needle APPROVED (3rd review); /consistency-check PASS; 4 stale wordings fixed
 - Next: /design-review design/gdd/economy.md in a FRESH session; /consistency-check; then Deliveries & Drop Box (next in design order, #19)
 - Git: NOT committed (economy.md new; Needle + review log; index; registry; owed edits in 9+ GDDs; Hunger batch)
-<!-- /CHECKPOINT -->
-
----
-
-## Notes
 
 ### 2026-11-17 — Retro Rendering first-review checkpoint (replaced by the re-review session)
 
@@ -299,3 +353,40 @@ Task: /design-system economy - Designed 2026-11-23 (lean, guided; CD-GDD-ALIGN s
 <!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 19 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
 - 2026-11-23 /consistency-check (standard, required sections): PASS, 123 entries x 19 GDDs, 0 conflicts, 0 stale registry; then (owner request) stale labels fixed: 'Economy (Designed 2026-11-23)' -> Approved in 11 rows of 8 GDDs, Economy Status header -> APPROVED, index tracker line 294 (Economy + Deliveries reviews). Label-only edits change review receipts: economy.md and 7 stamped neighbours will read CHANGED on the next Deliveries/Economy re-review check (no values changed). Index row 22 still In Review. NOT committed
 - 2026-11-23 (owner) systems-index row 22 Deliveries & Drop Box -> Approved; tracker 19 started / 19 reviewed / 19 approved; Last Updated line updated. NOT committed
+- 2026-11-23 Task: Designing HUD & Catch Banner GDD (index row 26; lean, guided, standard). Current section: Starting (skeleton created). File: design/gdd/hud-catch-banner.md
+- HUD & Catch Banner: Overview + Detailed Design written (rules 1-18; owner decisions: meters always/cash+stringer on change, 4 s banner with NEW/PB/TROPHY, text quips at MVP voice VS, head-home = stringer full or Getting late, midnight-grace line + 'Won't keep till morning', missed warning once on getting up, one priority message line, weight lb/oz)
+- HUD: Formulas written (F1 weight lb/oz, F2 head-home, F3 FISH ON ramp + hook-set bar, F4 banner timeline; timings info 3 s, message 2.5 s, banner 4 s / minor 2.5 s, warning 4 s)
+- HUD: Edge Cases written (owner decision: a midnight-grace catch banner is held and shown after the wake, quip 'Didn't keep till morning.')
+- HUD: Dependencies written (7 owed edits listed, NOT made)
+- HUD: Visual/Audio, Game Feel, UI Requirements (zone layout map), Cross-References written
+- HUD: Acceptance Criteria written (AC-1..21)
+- HUD: Summary + Open Questions (7) written; Status Designed; CD-GDD-ALIGN skipped (lean). Self-check: scripted structure check (6 required present, 0 placeholders) + read-back of Core Rules; fixed a duplicated placeholder block, rule 12 queue-drop order, banner hold per kind
+- HUD: index row 26 Designed (+5 soft deps, tracker 20 started, D-15/D-19/S2 answered); registry referenced_by +hud on bite_hookset_window, hookset_window_base, needle_pulls, cash_max (validate clean); owed edits MADE: HUD rows 'not designed' -> Designed in 11 GDDs (+ 'Not designed yet' lists), DNS OQ7/OQ11/OQ12(first half), Fishing Log OQ7, Interaction OQ5, Inventory OQ11 closed/answered, Fish DB OQ1 display answered ('< 1 oz' added to Formula 1). Not re-reviewed. NOT committed. Next: /design-review design/gdd/hud-catch-banner.md in a FRESH session; /consistency-check
+<!-- CONSISTENCY-CHECK: 2026-11-23 | GDDs checked: 21 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+## Update 2026-11-24 — Scene Flow & Loading third design review (lean)
+- Verdict NEEDS REVISION (1 blocking, 15 recommended); all 16 revised the same session after 3 owner decisions (Repack quit exits at once; failed first save = failed wake-up save; a quit mid first-write lets it finish). Status In Review, NOT re-reviewed.
+- Edited: scene-flow-loading.md (new Tuning Knobs section, AC-33..39, rules 5, 9, 12-15), save-load.md (rules 5, 6, 10, edge cases, AC-8, new AC-32), settings-input.md (context table rows), day-night-sleep.md (rule 2 solo scope), registry (skip_hold_s range 0.3-1.0), systems-index row 5, review log. Registry validates clean.
+- Interaction and Hunger GDDs deliberately NOT edited: listed under "Not dependencies" in Scene Flow Dependencies.
+- Next: /design-review design/gdd/scene-flow-loading.md in a FRESH session (Save/Load, S&I and DNS changed too); then /consistency-check.
+- Git: nothing committed.
+
+<!-- CONSISTENCY-CHECK: 2026-11-24 | GDDs checked: 21 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+## Checkpoint 2026-11-24 — Main Menu & Intro first design review
+- /design-review design/gdd/main-menu-intro.md (lean, standard): NEEDS REVISION, 1 blocking (notice line home) + 8 recommended
+- All 9 revised same session. Owner decisions: notice strip on title + both slot lists (rule 4, fixed priority order); friend-code entry on a menu Join screen (rule 19; brief First minute note added)
+- Systems index row 27 → In Review; tracker line updated; review log created (target doc deliberately NOT stamped, so next run is a full review)
+- Next: fresh-session /design-review design/gdd/main-menu-intro.md; then /consistency-check
+- Git: still NOT committed
+
+<!-- CONSISTENCY-CHECK: 2026-11-24 | GDDs checked: 22 (scope: Main Menu & Intro entries) | Conflicts found: 1 | Log: docs/consistency-failures.md -->
+
+<!-- CONSISTENCY-CHECK: 2026-11-24 (after Audio) | GDDs checked: 23 (137 entries, required sections) | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+- 2026-11-24 registry upkeep after /consistency-check: 20 missing referenced_by paths added (hold_cap_s, hit_hold_s, midnight_grace_s, trophy_pulls and 12 others); validate clean, 137 entries. Audio design-review session hit the usage limit before writing a log.
+
+## Checkpoint 2026-11-25 — Audio second design review
+- /design-review design/gdd/audio.md (lean, standard), fresh side session: APPROVED, 0 blocking, 3 recommended, 3 nice-to-have
+- Verified all 11 first-review items; registry values and worked examples re-derive; 18 related GDDs unchanged since the first review
+- Owner: Approved, log appended, 3 recommended applied after approval (not re-reviewed)
+- Git: still NOT committed

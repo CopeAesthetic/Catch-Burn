@@ -103,7 +103,7 @@ The log has no paused, saving or co-op state of its own: game time, saving and r
 | Cosmetics *(not designed)* | — | Milestone events: `pond_completed`, `area_completed`, `trophy_landed`, `personal_best`, a Lost Legend's `entry_logged`, `title_raised` | Cosmetics owns which milestone gives what |
 | Save/Load (Repack) (Approved) | The player section on load (rule 11 there: a missing section starts empty) | The player section: every non-empty row, unlocked stories, the milestone set, the highest title step reached, the last Ask Unc line's id | Save/Load owns the envelope; this system owns its section |
 | Flip Phone & FishMail *(not designed)* | The "Ask Unc" press, with the player's current pond, highest unlocked tier, bought pictures (or no next pond), `is_night` and reachable ponds (provisional) | Unc's screen data (rule 12), the Ask Unc line, `story_unlocked`, `title_raised` | The phone owns the screen and notifications |
-| HUD & Catch Banner *(not designed)* | — | `entry_logged` (a first catch), `personal_best`, `trophy_landed` | The HUD decides whether the banner shows "NEW" or "PB" |
+| HUD & Catch Banner (Designed 2026-11-23) | — | `entry_logged` (a first catch), `personal_best`, `trophy_landed` | The HUD decides whether the banner shows "NEW" or "PB" |
 | Multiplayer *(not designed)* | Which player landed or sold (the host applies it, rule 8) | Each player's log to that player's machine, for their screen | Multiplayer owns the transport |
 
 ## Formulas
@@ -246,7 +246,7 @@ The new_best formula is defined as:
 | Lost Legends (Alpha, not designed) | Hard | `area_completed` (or `has_reached` the area's key): an area's four Lost Legends open at its 36; whether each pond's Lost Legend is logged |
 | Cosmetics (Full Vision, not designed) | Hard | Milestone events: `pond_completed`, `area_completed`, `trophy_landed`, `personal_best`, a Lost Legend's `entry_logged`, `title_raised` |
 | Flip Phone & FishMail (Vertical Slice, not designed) | Hard for Unc's contact | Unc's screen data, the Ask Unc line, `story_unlocked`, `title_raised` |
-| HUD & Catch Banner (MVP, not designed) | Soft | `entry_logged` and `personal_best`, if the banner marks "NEW" or "PB" |
+| HUD & Catch Banner (MVP, Designed 2026-11-23) | Soft | `entry_logged` and `personal_best`, if the banner marks "NEW" or "PB" |
 
 **Not a dependency:** Gear & Item Database (gear never changes what is logged), Economy's prices (the log counts sales, it does not price them), Chill Meter & Smoking, Player Controller, Interaction (E), Settings & Input, Retro Rendering.
 
@@ -365,4 +365,4 @@ Checked against the `qa-lead` lens in this conversation (lean mode runs it for A
 | 4 | **Size of the log in a save.** Save/Load gives each player record 20 KB, "a 320-entry log plus inventory". AC-25 assumes the log takes at most half (10 KB), but as text a row is about 70 bytes (about 22 KB for 320 rows) and the milestone keys add a few KB more, so the log alone may exceed that and the whole record. Save/Load's format decision (its Open Question 4: text or binary) and Fish Database's stable ids (short ids) settle it; otherwise the log's share of the record must grow. Save/Load and Inventory & Storage should confirm the split. | Save/Load; Inventory & Storage | When Inventory & Storage is designed |
 | 5 | **A guest's catches count only in the host's save.** Save/Load rule 15 keeps a guest's own saves untouched, so fish logged on a friend's pond do not appear in the guest's own game. Is that the intended co-op feel (Pillar 5), or should a guest's own log also learn what they landed elsewhere? | Owner; Multiplayer | Multiplayer design (Alpha) |
 | 6 | ~~**Who is credited for a sale from a shared Drop Box** (rule 4; systems index constraint D-13).~~ **Closed 2026-11-23 (Economy rule 8, owner decision):** the player who dropped the catch is paid and credited. | Economy; Deliveries & Drop Box | Closed |
-| 7 | **"NEW" and "PB" on the catch banner.** This system emits the events; whether the banner uses them is the HUD's call. | HUD & Catch Banner | HUD design |
+| 7 | **"NEW" and "PB" on the catch banner.** This system emits the events; whether the banner uses them is the HUD's call. **Answered 2026-11-23** (HUD & Catch Banner rules 11 and 12): the banner carries NEW, PB and TROPHY tags; milestones are one-line banners at the MVP. | HUD & Catch Banner | Closed |

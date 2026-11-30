@@ -76,7 +76,7 @@ Four design decisions were made by the owner on 2026-11-22 and are marked in the
 
 7. **The meter** is a number from 0 to 100, kept as a float for each player. It reads as a **state** by its band (Formula 4): Sober, Chill, High, Stoned or Zonked; YAK LOCKED is a state of its own, not a band. The strain in effect, and so the Chill state it feeds to the odds, exists only while the meter is above 0.
 
-8. **The meter drains, and stops draining only for four reasons.** It falls at `chill_drain` percentage points per second of game time (Formula 3), the same game time the day clock runs on (Day, Night & Sleep rule 2). There is no pause for being On foot, In Bed or in the phone (Settings & Input: the Phone context keeps game time running), or in a dock menu (Inventory & Storage rule 15, owner decision 2026-11-22: dock menus keep time running; provisional until Settings & Input has a context for them). It does **not** fall while the **full window** runs (rule 9), while the player is YAK LOCKED (rule 10), while `game_time_paused` is true (the solo Settings pause; Settings & Input rule 17), or in the Cutscene / Loading context unless Scene Flow says time runs there (Day, Night & Sleep rule 2), so a loading screen never takes a high away (Pillar 2). When it reaches 0 the player is **Sober**: the strain in effect is cleared, the bonus lapses (rule 11) and `sobered(player)` is raised.
+8. **The meter drains, and stops draining only for four reasons.** It falls at `chill_drain` percentage points per second of game time (Formula 3), the same game time the day clock runs on (Day, Night & Sleep rule 2). There is no pause for being On foot, In Bed or in the phone (Settings & Input: the Phone context keeps game time running), or in a dock menu (Inventory & Storage rule 15, owner decision 2026-11-22: dock menus keep time running; provisional until Settings & Input has a context for them). It does **not** fall while the **full window** runs (rule 9), while the player is YAK LOCKED (rule 10), while `game_time_paused` is true (the solo Settings pause; Settings & Input rule 17), or in the Cutscene / Loading context, where Scene Flow stops time in every kind of transition in solo (Scene Flow & Loading rule 7; Day, Night & Sleep rule 2; co-op is Day, Night & Sleep Open Question 8), so a loading screen never takes a high away (Pillar 2). When it reaches 0 the player is **Sober**: the strain in effect is cleared, the bonus lapses (rule 11) and `sobered(player)` is raised.
 
 9. **Full meter: a window, then the extra hit.** When a hit brings the meter to 100, a **full window** of `full_hold_s` game seconds starts: the meter stays at 100 and does not drain. A hit taken **while the window is running** is the **extra hit** and puts the player in **YAK LOCKED** (rule 10). The window, not the meter's value, decides: a meter at 100 with no window (the moment YAK LOCKED ends) takes an ordinary hit, which starts a new window. If the window ends first, the meter starts to drain from 100 and the extra hit is no longer possible until a hit fills it again (brief: "reach 100%, then smoke once more to go YAK LOCKED", decided).
 
@@ -157,8 +157,8 @@ Data flows are named in the sentence form of Formulas where they carry numbers; 
 | **Fish Database & Spawn Tables** (Approved) | — | Nothing directly: its inputs arrive through Bite Timing | A contract, not a dependency: it spends the flag and uses the state (its Interactions row) |
 | **Reel-in Needle** (Designed 2026-11-23) | — | `yak_locked(player)`, read once when a fight starts | The Needle owns how much tougher it gets (1.25× speed, its rule 11) |
 | **Casting & Tangle** (Designed) | — | Nothing: a tangle never uses the bonus up (its rule 14) | None. A contract this system keeps by only lowering the flag on Bite Timing's report |
-| **HUD & Catch Banner** (not designed) | — | The meter, the state, the chosen kind, `smoked`, `smoke_refused`, `strain_next` changes, `yak_locked`, `bonus_raised`, `bonus_not_ready`, `bonus_lapsed` | The HUD draws them |
-| **Audio** (not designed) | — | The same events, for hit, state-change, YAK LOCKED and sober cues | Audio owns the mix |
+| **HUD & Catch Banner** (Designed 2026-11-23) | — | The meter, the state, the chosen kind, `smoked`, `smoke_refused`, `strain_next` changes, `yak_locked`, `bonus_raised`, `bonus_not_ready`, `bonus_lapsed` | The HUD draws them |
+| **Audio** (Designed 2026-11-24) | — | The same events, for hit, state-change, YAK LOCKED and sober cues | Audio owns the mix |
 | **Economy** (Approved 2026-11-23) | — | Nothing directly | Economy owns a damper on repeat Legendary prices; this system's re-arm is the other half of the YAK LOCK answer (D-11) |
 | **Multiplayer** (Alpha, not designed) | — | The plain state (rule 17), `chill_state`, `yak_locked`, `apply_shared_hit` | Multiplayer owns who shares and how the weed is paid; provisional |
 
@@ -226,7 +226,7 @@ This closes Inventory & Storage's "provisional until Chill Meter & Smoking sets 
 
 ### Formula 3: The meter step
 
-The meter_step formula is defined as, for each game-time step `dt` while game time runs (`game_time_paused` is false and the context is not Cutscene / Loading, unless Scene Flow says time runs there), consuming `dt` in this order:
+The meter_step formula is defined as, for each game-time step `dt` while game time runs (`game_time_paused` is false and the context is not Cutscene / Loading, where time never runs in solo: Scene Flow & Loading rule 7; co-op is Day, Night & Sleep Open Question 8), consuming `dt` in this order:
 
 1. If YAK LOCKED: `yak_left_s ← yak_left_s − dt`; the meter is 100. If `yak_left_s ≤ 0`: YAK LOCKED ends, `window_left_s ← 0`, and the time left over (`−yak_left_s`) goes on to step 3.
 2. Else if the full window runs: `window_left_s ← window_left_s − dt`; the meter is 100. If `window_left_s ≤ 0`, the time left over goes on to step 3.
@@ -299,7 +299,7 @@ The yak_bonus_interval formula is defined as:
 - **If the full window ends and a `smoke` press arrives in the same step**: the step's timers run first (Formula 3), so the window is already over, and the hit is ordinary. A press is never an extra hit after its window has ended.
 - **If a long frame (a hitch) delivers a large `dt`**: Formula 3 spends it in order (YAK LOCKED, then the window, then drain). A hitch can shorten a high but never skips YAK LOCKED or the window.
 - **If `game_time_paused` is true** (solo Settings): the meter, the window, YAK LOCKED and the hit hold all stop. `smoke` cannot arrive (Settings is its own context).
-- **If the Cutscene / Loading context is on** (the boarding push-off once Scene Flow exists, a load): the meter, the window, YAK LOCKED and the hit hold stop exactly as under `game_time_paused`, unless Scene Flow says time runs there (Day, Night & Sleep rule 2). A loading screen never drains a high.
+- **If the Cutscene / Loading context is on** (the boarding push-off once Scene Flow exists, a load): the meter, the window, YAK LOCKED and the hit hold stop exactly as under `game_time_paused`; in solo, Scene Flow never runs time in a transition (Scene Flow & Loading rule 7; co-op is Day, Night & Sleep Open Question 8). A loading screen never drains a high.
 - **If the meter drains to 0 while the bonus is raised**: the bonus lapses, `sobered` and `bonus_lapsed(player, sober)` are both raised, in that order.
 
 **Hits and refusals**
@@ -366,9 +366,9 @@ The yak_bonus_interval formula is defined as:
 | Bite Timing (Designed) | Hard | `chill_state`, `strain_in_effect`, `yak_bonus_due`, read at FISH ON for every catch request |
 | Hunger, Munchies & Drunk (Approved) | Hard | `smoked(player, strain, chill_gain, mg_taken)` |
 | Retro Rendering (Approved) | Hard (its side) | `vibrance` and `yak_blur` for the local player; Retro Rendering lists this system as a Hard dependent of its drawing |
-| HUD & Catch Banner *(not designed)* | Hard | The meter, the state, the chosen kind, every event in rule 3, 10, 11 and `smoke_refused` |
+| HUD & Catch Banner (Designed 2026-11-23) | Hard | The meter, the state, the chosen kind, every event in rule 3, 10, 11 and `smoke_refused` |
 | Reel-in Needle (Designed 2026-11-23) | Soft | `yak_locked(player)`, read once when a fight starts, to make the needle 1.25× faster |
-| Audio *(Vertical Slice, not designed)* | Soft | The same events, for its cues |
+| Audio (Vertical Slice, Designed 2026-11-24) | Soft | The same events, for its cues |
 | Economy (Approved 2026-11-23) | Soft | Formula 5's pace, to size its damper on repeat Legendary prices (cross-GDD review D-11; Economy Formula 2) |
 | Multiplayer *(Alpha, not designed)* | Soft | The plain state (rule 17), `apply_shared_hit` (rule 16) |
 | Fish Database & Spawn Tables (Approved) | Contract | Spends the bonus flag and reads the Chill state, both through Bite Timing; neither lists the other as a dependency (Fish Database's Dependencies) |
@@ -388,7 +388,7 @@ The yak_bonus_interval formula is defined as:
   6. **Save/Load**: remove this system from its provisional per-player sections row (line 84) and from the "register a world or player section" row (line 188). It saves nothing (rule 13).
   7. **Retro Rendering**: cross-GDD review D-09 is answered (the YAK LOCKED blur may soften shade edges, rule 15). Its `v_target` values are confirmed, so the "provisional: Chill is not designed" notes in its Interactions table and Formula 6 can go.
   8. **Fish Database & Spawn Tables**: its "Whether and when the flag lapses is the Chill Meter's rule" points to rule 11. Its Cross-References row "Chill states; when the bonus is earned … Not written" becomes this doc.
-- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Reel-in Needle** lists this system (Soft; designed 2026-11-23). **Not designed yet:** HUD & Catch Banner, Audio, Economy and Multiplayer must each list this system when they are written, with the interfaces above.
+- **Bite Timing** lists this system (Hard; designed 2026-11-23). **Reel-in Needle** lists this system (Soft; designed 2026-11-23). **Not designed yet:** Economy and Multiplayer must each list this system when they are written, with the interfaces above. Audio does (`design/gdd/audio.md`, Designed 2026-11-24).
 
 ## Tuning Knobs
 
@@ -506,7 +506,7 @@ Checked against the QA lens in this session: every core rule and every formula h
 **The meter and its timers**
 
 - **AC-10** (Logic, rules 7 and 8, Formula 3) — **GIVEN** meter 78 under Trout Runtz and no further hits, **WHEN** game time runs, **THEN** the state is Zonked until 6.0 s, Stoned until 56.0 s, High until 106.0 s, Chill until 156.0 s, and at 156.0 s the meter is 0, the state Sober, `strain_in_effect` none, and `sobered` is raised once. **GIVEN** the Full Leaf equipped and meter 100 with no window, **THEN** Sober comes at 250.0 s.
-- **AC-11** (Logic, rule 8) — **GIVEN** meter 50, **WHEN** 30 s pass with `game_time_paused` true, **THEN** the meter is still 50. **WHEN** 30 s pass in the Phone context, **THEN** it is 35.0. **WHEN** a further 30 s pass in the Cutscene / Loading context with Scene Flow not running time, **THEN** it is still 35.0.
+- **AC-11** (Logic, rule 8) — **GIVEN** a solo game and meter 50, **WHEN** 30 s pass with `game_time_paused` true, **THEN** the meter is still 50. **WHEN** 30 s pass in the Phone context, **THEN** it is 35.0. **WHEN** a further 30 s pass in the Cutscene / Loading context (where Scene Flow never runs time in solo; co-op is Day, Night & Sleep Open Question 8), **THEN** it is still 35.0.
 - **AC-12** (Logic, rule 9, Formula 3) — **GIVEN** meter 90 under Trout Runtz, **WHEN** a hit brings it to 100, **THEN** it stays at 100.0 for 5.0 s and is 99.5 at 6.0 s. **WHEN** a hit is taken 4.9 s after filling, **THEN** the player is YAK LOCKED. **WHEN** instead it is taken at 5.1 s, **THEN** it is an ordinary hit, the meter returns to 100, and a new 5.0 s window starts.
 - **AC-13** (Logic, rule 10, Formula 3) — **GIVEN** YAK LOCKED just started, **THEN** `yak_locked` is true, `yak_blur` is on, `vibrance` is 1.0, `chill_state` is 4, and the meter is 100. **WHEN** `smoke` is pressed at 30 s, **THEN** `smoke_refused(yak_locked)` is raised and the Cooler is unchanged. **WHEN** 60.0 s have passed, **THEN** `yak_ended` is raised, the state is Zonked, the meter is 100 with no window, and it is 99.5 at 61.0 s.
 - **AC-14** (Logic, Formula 3, edge case) — **GIVEN** YAK LOCKED with 1.0 s left, **WHEN** one step of `dt` 3.0 s arrives, **THEN** YAK LOCKED has ended and the meter is 99.0. **GIVEN** a full window with 2.0 s left, **WHEN** a step of 5.0 s arrives, **THEN** the meter is 98.5.

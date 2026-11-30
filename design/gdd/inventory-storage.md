@@ -108,7 +108,7 @@ A forced exit closes the menu and keeps every move already made: a move is done 
 | Save/Load (Repack) | On load: each player section | Player sections only: stringer, Cooler, Tackle Box, gear owned, dresser, fridge | Save/Load owns the envelope; this system owns the sections |
 | Shop (Jane) *(Alpha, not designed)* | Purchases: `add_gear(player, id)` | What is owned (so the shop does not sell it twice) | The shop owns stock and the sale |
 | Cosmetics *(Full Vision, not designed)* | — | The dresser holds cosmetics later | Cosmetics owns them |
-| HUD & Catch Banner *(not designed)* | — | `catch_kept`, `catch_let_go`; stringer count and capacity | The HUD draws them |
+| HUD & Catch Banner (Designed 2026-11-23) | — | `catch_kept`, `catch_let_go`; stringer count and capacity | The HUD draws them |
 | Multiplayer *(Alpha, not designed)* | — | Per-player containers, answered locally | Multiplayer carries them |
 
 ## Formulas
@@ -292,7 +292,7 @@ The room formula is defined as:
 | Cosmetics *(Full Vision, not designed)* | Hard | The dresser as their store |
 | Save/Load (Repack) | Hard | This system's player sections (its Interactions row: "Inventory decides which are world and which are player state": all player state) |
 | Player Controller | Soft | The kayak step in the loadout (its Dependencies, added at cross-GDD review C-09) |
-| HUD & Catch Banner *(not designed)* | Soft | `catch_kept`, `catch_let_go`; stringer count and capacity (the "head home" cue, cross-GDD review D-15) |
+| HUD & Catch Banner (Designed 2026-11-23) | Soft | `catch_kept`, `catch_let_go`; stringer count and capacity (the "head home" cue, cross-GDD review D-15) |
 | Multiplayer *(Alpha, not designed)* | Soft | Per-player containers, answered locally |
 
 **Bidirectional check.**
@@ -302,7 +302,7 @@ The room formula is defined as:
   1. **Settings & Input**: add a dock-menu context row that behaves as the Phone context does (`ui_*` and `menu` live, game time runs, character idle; rule 15; Open Question 2), and say whether `phone` is live there (it closes the Phone context). **AC-19, AC-20 and AC-21 cannot pass until it exists**, and the dock menus cannot be built without it.
   2. **Day, Night & Sleep**: AC-13 and its spoilage edge case (line 213) give a fish "in the Cooler" and "carried" apart from the stringer; with rule 11 the stringer is the only place a fish can be, so those cases are empty and the wording can be simplified (Open Question 4).
   3. **Save/Load**: its Interactions row (line 82) says "a world section for The Drop Box"; that section is Deliveries', not this system's, and every section here is player state (Open Question 5).
-- **Reel-in Needle** lists this system (designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Economy, Shop (Jane), Home & Dock Menus, Cosmetics, HUD & Catch Banner and Multiplayer must each list this system when they are written.
+- **Reel-in Needle** lists this system (designed 2026-11-23). **Not designed yet:** Chill Meter & Smoking, Economy, Shop (Jane), Home & Dock Menus, Cosmetics and Multiplayer must each list this system when they are written.
 
 ## Visual/Audio Requirements
 
@@ -393,5 +393,5 @@ This system has no screen of its own after the Vertical Slice (Home & Dock Menus
 | 8 | **Letting a fish go by hand** on the water, so a player can make room before a full stringer decides. Not at MVP. | Owner, after the first Godot playtest | First playtest |
 | 9 | **Handing items to a friend** in co-op (a snack, some weed). Related to cross-GDD review D-14 (passing a joint). | Multiplayer, with Chill Meter & Smoking | When Multiplayer is designed |
 | 10 | **Feasibility is unchecked:** `docs/engine-reference/godot/modules/` has no scripting reference (Gear Open Question 9). `NOT SOURCEABLE` for this system's engine side. | Technical director | Technical Setup |
-| 11 | **The head-home threshold.** At what stringer fill (and clock time) the HUD's combined cue appears (cross-GDD review D-15). | HUD & Catch Banner | When that doc is written |
+| 11 | **The head-home threshold.** At what stringer fill (and clock time) the HUD's combined cue appears (cross-GDD review D-15). **Answered 2026-11-23** (HUD & Catch Banner rule 14 and Formula 2, owner decision): "Head home" fires once a day when the stringer fills on the water, and once at "Getting late" if it holds anything. | HUD & Catch Banner | Closed |
 | 12 | **Where the rules run in co-op.** Proposed (rule 1): the host applies landings, keep-the-best, spoilage, the blackout and `take_mg` / `take_food` to every player's containers, as it does for the Fishing Log; Stash and equip changes are made on the player's own machine and sent to the host before the wake-up save. | Multiplayer; Save/Load | When Multiplayer is designed (Alpha) |

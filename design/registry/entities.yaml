@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-23"
+last_updated: "2026-11-24"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -186,6 +186,7 @@ formulas:
       - design/gdd/inventory-storage.md
       - design/gdd/bite-timing.md
       - design/gdd/reel-in-needle.md
+      - design/gdd/casting-tangle.md
     variables:
       - base
       - flat
@@ -244,6 +245,7 @@ formulas:
       - design/gdd/day-night-sleep.md
       - design/gdd/retro-rendering.md
       - design/gdd/shade-sweet-spots.md
+      - design/gdd/main-menu-intro.md
     variables:
       - warn1_lead_s
       - clock_rate
@@ -324,6 +326,7 @@ formulas:
     source: design/gdd/casting-tangle.md
     referenced_by:
       - design/gdd/casting-tangle.md
+      - design/gdd/gear-item-database.md
     variables:
       - c
       - cast_min_m
@@ -516,6 +519,7 @@ formulas:
     source: design/gdd/bite-timing.md
     referenced_by:
       - design/gdd/bite-timing.md
+      - design/gdd/hud-catch-banner.md
     variables:
       - hookset_window_base
       - flat
@@ -553,6 +557,7 @@ formulas:
     source: design/gdd/reel-in-needle.md
     referenced_by:
       - design/gdd/reel-in-needle.md
+      - design/gdd/hud-catch-banner.md
     variables:
       - pulls_base
       - junk_pulls
@@ -655,6 +660,56 @@ formulas:
     added: 2026-11-23
     revised: ""
 
+  - name: transition_time
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+    variables:
+      - cutscene_s
+      - p
+      - skip_hold_s
+      - cover_fade_s
+      - owner_s
+      - hold_min_s
+      - hold_cap_s
+    output_range: [0.8, 64.8]  # was: [0.2, 60.8] before 2026-11-23 (0.2 used the minimum cover_fade_s; the GDD states 0.8 s at the default); 60.8 -> 64.8 2026-11-24 (a Travel at the cap carries its 4.0 s cutscene; Start's unbounded intro excluded)
+    expression: "transition_time_s = lead_s + cover_fade_s + hold_s + cover_fade_s; lead_s = cutscene_s, or min(cutscene_s, p + skip_hold_s) when skipped; hold_s = max(owner_s, hold_min_s); a Hold past hold_cap_s fails (a load) or is aborted (any other kind)"
+    notes: "Scene Flow & Loading Formula 1, real seconds. Defaults: push-off 4.8 s unskipped and 1.6 s skipped at p 0.2, climb-out 3.3 s, a fade-only kind 0.8 s, Repack 2.3 s at the loading minimum. Game time never runs in a transition (rule 7). Starting values, untuned."
+    added: 2026-11-23
+    revised: "2026-11-23: output_range lower bound 0.2 -> 0.8 (default fades); 2026-11-24: upper bound 60.8 -> 64.8; Start's lead_s adds one cover_fade_s for the fade from the menu"
+
+  - name: intro_length
+    status: active
+    source: design/gdd/main-menu-intro.md
+    referenced_by:
+      - design/gdd/main-menu-intro.md
+      - design/gdd/scene-flow-loading.md
+    variables:
+      - card_s
+      - n
+      - card_cut_s
+    output_range: [9.0, 84.5]
+    expression: "intro_s = sum(card_s(i)) + (n - 1) * card_cut_s; card_s = clamp(card_base_s + words * read_s_per_word, card_min_s, card_max_s)"
+    notes: "Main Menu & Intro Formula 2 (card_s is its Formula 1), real seconds. It is Scene Flow & Loading's cutscene_s for Start: it sits in Cover, so it never counts against hold_cap_s, and a skip ends it at p + skip_hold_s. n 3-10 and words_max are enforced by the intro's content check; intro_target_s 45 warns only. Default example 43.5 s. Starting values, untuned."
+    added: 2026-11-24
+    revised: ""
+
+  - name: menu_pinned_hour
+    status: active
+    source: design/gdd/main-menu-intro.md
+    referenced_by:
+      - design/gdd/main-menu-intro.md
+      - design/gdd/retro-rendering.md
+      - design/gdd/day-night-sleep.md
+    variables:
+      - night_start_hour
+    output_range: [16.5, 22.5]
+    expression: "menu_pinned_hour = night_start_hour"
+    notes: "Main Menu & Intro Formula 3: the main menu's pinned time of day (Retro Rendering rule 14) is the hour North East's Sunset light key is fully in (Retro Rendering Formula 3, h3), so the menu always shows exactly the Sunset key and the sun at sun_elev_min_deg. 21.0 at the defaults."
+    added: 2026-11-24
+    revised: ""
+
 constants:
   - name: entries_per_pond
     status: active
@@ -672,6 +727,7 @@ constants:
     source: design/gdd/fish-database-spawn-tables.md
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/fishing-log-unc.md
     value: 9
     unit: fish
     notes: "What must be caught to buy the next pond; 36 per area opens the next area and that area's Lost Legends."
@@ -778,6 +834,7 @@ constants:
     referenced_by:
       - design/gdd/fish-database-spawn-tables.md
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/bite-timing.md
     value: 0.5
     unit: share of paid YAK LOCK bonuses
     notes: "Share of paid YAK LOCK bonuses (tier 3 or 4) that bring the Legendary rather than the Epic. Safe range 0.2-0.8 (owner decision 2026-11-16)."
@@ -792,6 +849,7 @@ constants:
       - design/gdd/chill-meter-smoking.md
       - design/gdd/bite-timing.md
       - design/gdd/reel-in-needle.md
+      - design/gdd/casting-tangle.md
     value: -0.5
     unit: summed percent
     notes: "Lowest the summed percent modifiers on one stat may reach: no gear combination more than halves a stat (owner decision 2026-11-16). Data range -0.9 to 0."
@@ -806,6 +864,7 @@ constants:
       - design/gdd/chill-meter-smoking.md
       - design/gdd/bite-timing.md
       - design/gdd/reel-in-needle.md
+      - design/gdd/casting-tangle.md
     value: 1.0
     unit: summed percent
     notes: "Highest the summed percent modifiers on one stat may reach: no gear combination more than doubles a stat (owner decision 2026-11-16). Data range 0 to 3."
@@ -818,6 +877,7 @@ constants:
     referenced_by:
       - design/gdd/gear-item-database.md
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/hunger-munchies-drunk.md
     value: 2
     unit: multiplier
     notes: "The Gas Mask doubles both chill_per_hit and grams_per_hit of the equipped smoking item (brief, Smoking section). Chill Meter and Smoking owns each strain's base."
@@ -829,6 +889,7 @@ constants:
     source: design/gdd/retro-rendering.md
     referenced_by:
       - design/gdd/retro-rendering.md
+      - design/gdd/main-menu-intro.md
     value: 270
     unit: px (internal render lines)
     notes: "The 3D world always renders 270 lines tall; width follows the window aspect, clamped 4:3 to 21:9 (480 at 16:9, 432 on the Steam Deck). Not a setting (Settings & Input rule 8). The HUD draws at native resolution, not at this height."
@@ -874,6 +935,7 @@ constants:
     source: design/gdd/save-load.md
     referenced_by:
       - design/gdd/save-load.md
+      - design/gdd/main-menu-intro.md
     value: 3
     unit: save slots per Steam user
     notes: "Owner decision 2026-11-17. New Sesh picks a slot (a used one asks to replace it); Repack lists used slots with day, area, play time and last-saved date. Main Menu & Intro shows them. Settings never live in a slot (Settings & Input rule 15)."
@@ -940,6 +1002,7 @@ constants:
       - design/gdd/chill-meter-smoking.md
       - design/gdd/hunger-munchies-drunk.md
       - design/gdd/economy.md
+      - design/gdd/scene-flow-loading.md
     value: 1080
     unit: real seconds of running time, sunrise to midnight
     notes: "Starting value, to tune in the first Godot playtest (Day, Night & Sleep Open Question 6). Data range 720-1440; the load check refuses a value outside it. 1080 is 18 minutes, inside the brief's 15-20, and one real second is one in-game minute. clock_rate = (24 - sunrise_hour) / day_length_s. Economy, Hunger and Chill tune their per-day cadence against it and must re-check when it moves. Registered by /consistency-check 2026-11-17 (Day, Night & Sleep review item 5)."
@@ -975,6 +1038,8 @@ constants:
       - design/gdd/day-night-sleep.md
       - design/gdd/bite-timing.md
       - design/gdd/reel-in-needle.md
+      - design/gdd/casting-tangle.md
+      - design/gdd/hud-catch-banner.md
     value: 20
     unit: game-time seconds
     notes: "The longest the midnight drift-off waits for a catch in progress to finish (Day, Night & Sleep rule 6, Formula 3). Data range 5-45. Counted in game time, so it stops while game_time_paused is true. A catch still going at the cap is cut off like any held action. Registered by /consistency-check 2026-11-17."
@@ -1123,6 +1188,7 @@ constants:
       - design/gdd/casting-tangle.md
       - design/gdd/retro-rendering.md
       - design/gdd/shade-sweet-spots.md
+      - design/gdd/player-controller.md
     value: 29.9
     unit: m
     notes: "The longest cast any player can make: cast_base_max_m 23 x (1 + cast_distance_cap 0.30) (Casting & Tangle Formula 4, derived; owner decision 2026-11-22). Retro Rendering and Shade Sweet Spots carried a provisional 30 m from the browser sketch; both now read 29.9 (edited 2026-11-22 by /consistency-check). Load check: cast_max_m + fog_margin_m <= fog_start_m (32 holds with 0.1 m to spare)."
@@ -1191,6 +1257,7 @@ constants:
     source: design/gdd/chill-meter-smoking.md
     referenced_by:
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/audio.md
     value: 60
     unit: s of game time
     notes: "How long YAK LOCKED lasts (brief, decided; owner confirmed 2026-11-22 over the browser sketch's 18 s). Safe range 15-90. Reel-in Needle's YAK difficulty and the art bible's YAK LOCKED mood row ('Peak, for 60 s') assume it."
@@ -1202,6 +1269,7 @@ constants:
     source: design/gdd/chill-meter-smoking.md
     referenced_by:
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/gear-item-database.md
     value: 50
     unit: meter points
     notes: "The meter must fall below this after a YAK LOCKED before the next one can pay the YAK LOCK bonus (owner decision 2026-11-22, answers Gear OQ15 and cross-GDD review D-11). Safe range 5-95; 0 and 100 break the rule and refuse to load."
@@ -1213,6 +1281,9 @@ constants:
     source: design/gdd/chill-meter-smoking.md
     referenced_by:
       - design/gdd/chill-meter-smoking.md
+      - design/gdd/gear-item-database.md
+      - design/gdd/hunger-munchies-drunk.md
+      - design/gdd/player-controller.md
     value: 1.2
     unit: s of game time
     notes: "Every smoking item except one flagged usable while paddling (the Puff-Go) holds the paddle this long per hit, through Player Controller's named hold `smoking` (owner decision 2026-11-22, answers cross-GDD review C-02). Safe range 0.3-3.0. Owed: Player Controller rule 13 and Gear AC-31 wording."
@@ -1459,6 +1530,7 @@ constants:
     source: design/gdd/bite-timing.md
     referenced_by:
       - design/gdd/bite-timing.md
+      - design/gdd/hud-catch-banner.md
     value: 1.5
     unit: seconds
     notes: "Hook-set window with no gear (brief). Data range 1.0-2.0. Bite Timing Formulas."
@@ -1525,6 +1597,7 @@ constants:
     source: design/gdd/reel-in-needle.md
     referenced_by:
       - design/gdd/reel-in-needle.md
+      - design/gdd/chill-meter-smoking.md
     value: 1.25
     unit: multiplier
     notes: "Needle speed multiplier when yak_locked is true at the start of a fight; read once, next fight only (owner decision 2026-11-23; closes Chill Meter Open Question 3). Range 1.0-2.0."
@@ -1536,6 +1609,8 @@ constants:
     source: design/gdd/reel-in-needle.md
     referenced_by:
       - design/gdd/reel-in-needle.md
+      - design/gdd/fish-database-spawn-tables.md
+      - design/gdd/hud-catch-banner.md
     value: 2
     unit: pulls
     notes: "Extra pulls needed when the catch result's trophy flag is set (owner decision 2026-11-23). Range 0-5. Reel-in Needle Formula 2."
@@ -1779,8 +1854,143 @@ constants:
     referenced_by:
       - design/gdd/economy.md
       - design/gdd/deliveries-drop-box.md
+      - design/gdd/hud-catch-banner.md
     value: 99999999
     unit: cents
     notes: "The most a wallet can hold ($999,999.99). One wallet per player, whole cents, never below 0 (Economy rule 1)."
     added: 2026-11-23
+    revised: ""
+
+  - name: cover_fade_s
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+      - design/gdd/day-night-sleep.md
+      - design/gdd/main-menu-intro.md
+      - design/gdd/audio.md
+    value: 0.4
+    unit: real seconds, one fade out or in
+    notes: "One cover fade, linear in display value (Scene Flow & Loading Formula 3). Range 0.1-1.0. Day, Night & Sleep's overnight fade uses it once Scene Flow exists (its AC-22: 3.3 s overnight at the defaults); the HUD's own fade_s is separate."
+    added: 2026-11-23
+    revised: "2026-11-24: day-night-sleep.md added to referenced_by (consistency check; its AC-22 now cites this value)"
+
+  - name: pushoff_s
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+    value: 4.0
+    unit: real seconds
+    notes: "Length of the kayak push-off cutscene before its fade (Scene Flow & Loading, rule 4). Range 2.0-6.0 (the floor is twice the skip_hold_s cap of 1.0). Starting value, to tune in the first Vertical Slice playtest."
+    added: 2026-11-23
+    revised: ""
+
+  - name: climbout_s
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+    value: 2.5
+    unit: real seconds
+    notes: "Length of the climb-out cutscene before its fade (Scene Flow & Loading, rule 4). Range 2.0-6.0 (the floor is twice the skip_hold_s cap of 1.0). Starting value, untuned."
+    added: 2026-11-23
+    revised: ""
+
+  - name: skip_hold_s
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+      - design/gdd/main-menu-intro.md
+    value: 0.6
+    unit: real seconds
+    notes: "How long interact is held to skip a cover cutscene (Scene Flow & Loading rule 8, Formula 2). Range 0.3-1.0 (half the 2.0 s cutscene floor, so the range alone keeps it under half the shortest cutscene; no separate pair check, fourth design review). Reuses interact; no new action in Settings & Input (owner decision 2026-11-23)."
+    added: 2026-11-23
+    revised: "2026-11-24: range 0.3-1.2 -> 0.3-1.0 (Scene Flow & Loading third design review)"
+
+  - name: load_min_s
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+    value: 1.5
+    unit: real seconds
+    notes: "The shortest a loading screen shows, so a fast load never flashes the card (Scene Flow & Loading rule 10, Formula 1). Range 0-5.0 (0 turns the minimum off), so always below hold_cap_s's 20 floor; no separate pair check (fifth design review)."
+    added: 2026-11-23
+    revised: "2026-11-24: the load_min_s < hold_cap_s pair check dropped, the ranges keep it (Scene Flow & Loading fifth design review)"
+
+  - name: hold_cap_s
+    status: active
+    source: design/gdd/scene-flow-loading.md
+    referenced_by:
+      - design/gdd/scene-flow-loading.md
+      - design/gdd/day-night-sleep.md
+      - design/gdd/main-menu-intro.md
+      - design/gdd/player-controller.md
+    value: 60
+    unit: real seconds
+    notes: "The longest any Hold may last: a load kind fails past it and any other kind is aborted by the watchdog (Scene Flow & Loading rule 14). Range 20-120. Day, Night & Sleep's overnight handover must finish inside it. Not Save/Load's quit_wait_cap_s."
+    added: 2026-11-23
+    revised: ""
+
+  - name: quit_wait_cap_s
+    status: active
+    source: design/gdd/save-load.md
+    referenced_by:
+      - design/gdd/save-load.md
+      - design/gdd/scene-flow-loading.md
+    value: 10
+    unit: real seconds
+    notes: "How long a queued quit (the overnight, a Travel) waits before the game exits unsaved (Save/Load rule 6, Tuning Knobs). Range 5-30. Shorter than hold_cap_s, so a quit queued early in a stuck overnight exits unsaved before Scene Flow's watchdog. Scene Flow & Loading Open Question 12: a long Travel can outlast it. Save/Load Open Question 5: the Steam Deck may kill the process sooner."
+    added: 2026-11-24
+    revised: ""
+
+  - name: placeholder_fade_s
+    status: active
+    source: design/gdd/player-controller.md
+    referenced_by:
+      - design/gdd/player-controller.md
+      - design/gdd/scene-flow-loading.md
+    value: 0.5
+    unit: real seconds, to black and back
+    notes: "Player Controller's own fade (Tuning Knobs). Range 0.2-1.0. It covers Boarding and Disembarking until Scene Flow & Loading exists, then stays only for the stuck placement, lie_down and get_up (its rule 22; Scene Flow & Loading rule 4). Not Scene Flow's cover_fade_s."
+    added: 2026-11-24
+    revised: ""
+
+  - name: sun_elev_min_deg
+    status: active
+    source: design/gdd/retro-rendering.md
+    referenced_by:
+      - design/gdd/retro-rendering.md
+      - design/gdd/shade-sweet-spots.md
+      - design/gdd/main-menu-intro.md
+    value: 10
+    unit: degrees of sun elevation
+    notes: "Sun height at sunrise and sunset (Retro Rendering Formula 2; range 5-20). Keeps tree shadows finite (5.7x tree height at 10 degrees); the load check refuses sun_elev_min_deg >= sun_elev_max_deg. Shade Sweet Spots' shadow lengths use it; Main Menu & Intro's pinned hour (night_start_hour, p = 1) puts the menu's sun at this height. Registered by /consistency-check 2026-11-24."
+    added: 2026-11-24
+    revised: ""
+
+  - name: cover_duck_db
+    status: active
+    source: design/gdd/audio.md
+    referenced_by:
+      - design/gdd/audio.md
+      - design/gdd/scene-flow-loading.md
+    value: -18
+    unit: dB, offset on the Ambient, Music and Sound effects buses
+    notes: "Audio's cover duck (rule 14, Formula 2): ramps in and out over cover_fade_s with Scene Flow & Loading's fades; Voice and Phone & UI are not ducked; cover cues (sleep, wake, blackout) are exempt. Range -30 to -6. The load check refuses duck_floor_db (default -24) above it. Answers Scene Flow & Loading Open Question 10. Starting value, untuned."
+    added: 2026-11-24
+    revised: ""
+
+  - name: quip_delay_s
+    status: active
+    source: design/gdd/audio.md
+    referenced_by:
+      - design/gdd/audio.md
+      - design/gdd/hud-catch-banner.md
+    value: 0.6
+    unit: real seconds after the catch banner starts
+    notes: "When the announcer's voiced quip starts (Audio rule 16), so the catch jingle's opening is heard first. Range 0-1.5; must be less than the HUD's catch banner hold (4 s). Starting value, untuned."
+    added: 2026-11-24
     revised: ""
