@@ -130,3 +130,49 @@ Reviewed-Content-Hash: design/gdd/fishing-log-unc.md 0f0134d9bc196bab7322bfe63b8
 Reviewed-Content-Hash: design/gdd/shade-sweet-spots.md da9749932fea37b319bae969a7a6e381bf632a30
 Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0
 Reviewed-Content-Hash: design/game-brief.md c20444d780da67b6fff24028d1cac1b9b82e481d
+
+## Review — 2026-12-01 (fourth review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 4
+Summary: Re-review after `/review-all-gdds` Run 3 (2026-11-30) set this GDD to Needs Revision for C2-01. The fix holds: AC-15 now has 2 Gas-Station Cheese Puffs in the Cooler and Hunger's top-up in the fridge, matching rule 10, Hunger, Munchies & Drunk AC-21, the brief's starting kit and the guest first-join edge case. The registry values for the six entries this GDD owns match, and Chill Meter & Smoking's grams per hit (100 mg flower, 80 mg concentrate) pass Formula 3 at 70 and 25 hits. Nothing new blocks. Run in a session that did not write the fix.
+Prior verdict resolved: Yes (C2-01)
+Findings:
+- [RECOMMENDED] Dependencies / Open Questions: owed edits 2 (Day, Night & Sleep AC-13) and 3 (Save/Load's Drop Box row) had been made, but Open Questions 4 and 5 were still open. Fixed after approval (owner): both marked made, both questions closed.
+- [RECOMMENDED] Formula 3 / AC-22: `grams_per_hit_mg` was "Not designed yet" and AC-22 "waits on Chill", though Chill Meter & Smoking Formula 2 supplies it. Fixed after approval (owner).
+- [RECOMMENDED] Rule 15 / AC-20 / Open Question 2: the dock-menu context is still missing from Settings & Input (owed edit 1; cross-GDD report C4-03). Left as a report Warning.
+- [RECOMMENDED] Open Question 6 / AC-26: the player record is over Save/Load's 20 KB budget with the Fishing Log (cross-GDD report C3-06). Left as a report Warning.
+- [NICE] Player Fantasy and Tuning Knobs are absent (advisory at standard). Stale "(Designed 2026-11-23)" labels and line 305 (C-STALE) are still open.
+Reviewed-Content-Hash: design/gdd/inventory-storage.md 2004c0f619b2b41ac2a215ce256e31879cc5204f
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/hunger-munchies-drunk.md 8a7ffe21d0e8d313dd5e01efee817fc325d36ada
+Reviewed-Content-Hash: design/gdd/chill-meter-smoking.md 87c197f08479e0eb7912b950a17662687ed6775b
+Reviewed-Content-Hash: design/gdd/save-load.md 8f86efdbd7f86400207ae2aaadbb75436e08b101
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md e525d7156dd349f455b1bc1a5cdf0fff6248a6b0
+Reviewed-Content-Hash: design/game-brief.md 36c974ba2d40f02e811eeebfa8450be268455fa2
+Reviewed-Content-Hash: design/gdd/game-concept.md 43a33fab9084de9f4f702e1e31fa01815f9777b8
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-30.md ff1a2258481e8d63d998249e3a6957e0672e7913
+
+## Review — 2026-12-01 (fifth review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 4
+Summary: Re-review of the W-1 change made after approval (cross-GDD review 2026-12-01, owner decision "frozen, catch up once"): rule 11 limits overnight step 1 to players in the session, and an absent guest's stringer spoils once on restore; AC-27 is new. It matches Save/Load rule 14, its Edge Case and AC-35, the note after step 5 in Day, Night & Sleep rule 8, and Hunger rule 14, and stays consistent with this GDD's rules 1, 4, 10 and 12 and its co-op edge cases (leaving mid-overnight either side of step 1 or step 4 is safe, since spoiling is idempotent). Keep-the-best and AC-16 need no change: keep-the-best runs only on a landing, after the catch-up. Registry values for the six owned entries match. Run in a session that did not write the change.
+Prior verdict resolved: Yes (fourth review's items unchanged; C4-03 and C3-06 stay report Warnings, out of scope)
+Findings:
+- [RECOMMENDED] Acceptance Criteria / AC-27: the THEN said "junk is not" spoiled, but the guest record in the GIVEN held no junk. Fixed after approval (owner): the guest record holds 2 fresh fish and 1 junk.
+- [RECOMMENDED] Interactions with Other Systems / Dependencies: the Day, Night & Sleep row said "every stringer fish", and no Save/Load row named the catch-up flowing in. Fixed (owner): in-session scope stated; catch-up added to the Save/Load rows.
+- [RECOMMENDED] Rule 1 / Open Question 12: "every player's containers" disagreed with rule 11's in-session scope. Fixed (owner): every player in the session, plus a returning guest's catch-up.
+- [RECOMMENDED] Edge Cases: no case for a returning guest. Fixed (owner): new co-op case (fish spoiled once on restore, before the guest can land, drop or sell; junk and Cooler untouched; same-day return catches nothing up); "Hiding fish from spoilage" now says leaving the session does not hide them.
+- [NICE] Cross-References gains Save/Load rule 14; rule 11 states the test as `day_number` past `left_day`. Both made (owner).
+- [NICE] Player Fantasy and Tuning Knobs still absent (advisory at standard); stale "(Designed 2026-11-23)" labels and line 305 (C-STALE) still open.
+Reviewed-Content-Hash: design/gdd/inventory-storage.md 9570291dff36986b735f2135e18774b3b7f663d8
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/save-load.md 6b32f3caabba80da0fa98114ee414f3362135ed8
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md f7f967424209b4f997959f041ed4c5d9df568ad6
+Reviewed-Content-Hash: design/gdd/hunger-munchies-drunk.md 4096f83a04065ec0d958a71539d77d1dad67b631
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-01.md ba10142f00ebc10aa66be06ada16e36ff2255b64

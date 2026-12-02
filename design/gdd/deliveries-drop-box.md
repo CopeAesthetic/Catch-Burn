@@ -1,9 +1,9 @@
 # Deliveries & Drop Box
 
-> **Status**: Designed 2026-11-23 (lean, guided). First `/design-review` 2026-11-23 (lean): NEEDS REVISION, 1 blocking and 6 recommended (plus 3 nice-to-have); all applied the same day (owner decisions: a removed guest's boxed catches are paid to the host; a stale order's refund waits as a refund line); re-review 2026-11-23 (lean) **APPROVED**, 0 blocking, 1 recommended and 1 nice-to-have text fix applied the same day (conservation rule 1 counts a stale arrival's refund; owed edit 3's MVP object count)
+> **Status**: Approved 2026-11-23 (re-review, lean: APPROVED, 0 blocking; 1 recommended and 1 nice-to-have text fix applied the same day: conservation rule 1 counts a stale arrival's refund; owed edit 3's MVP object count; log: `design/gdd/reviews/deliveries-drop-box-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 (lean): NEEDS REVISION, 1 blocking and 6 recommended (plus 3 nice-to-have), all applied the same day (owner decisions: a removed guest's boxed catches are paid to the host; a stale order's refund waits as a refund line). 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped, Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 1 (The High Is the Progression: money restocks, never unlocks); Pillar 2 (Chill First, Never Punishing)
 
@@ -259,7 +259,7 @@ This system draws two MVP screens and publishes the data the later ones reuse. P
 | **The stand, The Guy tab** | The dock stand | The catalogue (locked and teased strains shown, not orderable), form, amount in `gram_step_mg` steps, price, total, Place order; the pending lines with Cancel |
 
 - **Time keeps running while a screen is open** (Day, Night & Sleep rule 2; the brief for the phone), so a player in the box at midnight still drifts off; the screen closes with the overnight (Edge Cases). Which input context the screens use is Open Question 2.
-- **Nothing is carried by colour alone**; refusals are in Label Cream, never red; prices and counts follow the UI scale and the minimum text size (Settings & Input).
+- **Nothing is carried by colour alone**; refusals are in Label Cream, never red; prices and counts follow the UI scale (Settings & Input Formula 5).
 - The screens are keyboard, mouse and gamepad operable (Settings & Input's `ui_*` actions); a long list scrolls without losing the selection.
 
 > **📌 UX Flag — Deliveries & Drop Box**: This system has UI requirements. In Pre-Production, run `/ux-design` for the Drop Box screen and the dock stand's two tabs before writing epics.

@@ -1,9 +1,9 @@
 # HUD & Catch Banner
 
-> **Status**: Designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23: NEEDS REVISION (3 blocking, 9 recommended), revised the same day; second `/design-review` 2026-11-23 (full re-review): NEEDS REVISION (2 blocking, 9 recommended), revised the same day; third `/design-review` 2026-11-23 (full re-review): NEEDS REVISION (1 blocking, 8 recommended), revised the same day; fourth `/design-review` 2026-11-23 (full re-review): NEEDS REVISION (2 blocking, 7 recommended), revised the same day; fifth `/design-review` 2026-11-23 (full re-review): NEEDS REVISION (1 blocking, 2 recommended), revised the same day; sixth `/design-review` 2026-11-23 (full re-review): NEEDS REVISION (1 blocking, 5 recommended), revised the same day; seventh `/design-review` 2026-11-23 (full re-review): NEEDS REVISION (1 blocking, 4 recommended), revised the same day; eighth `/design-review` 2026-11-23 (full re-review, lean): **APPROVED** (0 blocking, 8 recommended; the owed edits 11 and 12 and the recommended wording fixes are still open, see the review log)
+> **Status**: Approved 2026-11-23 (eighth `/design-review`, full re-review, lean: APPROVED, 0 blocking, 8 recommended open; the owed edits 11 and 12 and the recommended wording fixes are still open; log: `design/gdd/reviews/hud-catch-banner-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); seven `/design-review` runs on 2026-11-23 each NEEDS REVISION (3, 2, 1, 2, 1, 1 and 1 blocking), each revised the same day. 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped, Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); art bible Principle 1 (Budget Charm, Built to Show)
 
@@ -94,7 +94,7 @@ Owner decisions of 2026-11-23 are marked. Every element's **content** (its words
 **Accessibility**
 
 16. **Nothing by colour alone.** Each meter has a fixed place, a word and an icon; each rarity a word and pips; the gauge's zones differ in width, hatching and end caps; every prompt has a glyph and a word (the art bible's backups and each source's UI Requirements).
-17. **Text follows the settings.** All text comes from string tables with room for longer translations. It follows the UI scale and the minimum text size (Settings & Input). The banner's quip is drawn at the **Subtitle size**; at the MVP it is always shown, and once it is voiced (Vertical Slice) it follows the Subtitles setting like any voiced line (Settings & Input AC-40). Strokes are at least 2 screen pixels so the CRT filter cannot erase them (Retro Rendering's edge case).
+17. **Text follows the settings.** All text comes from string tables with room for longer translations. It follows the UI scale (Settings & Input Formula 5); type sizes are the UX spec's and the art bible's (Open Question 2). Settings & Input has no minimum-text-size setting (owner decision 2026-11-30, cross-GDD review C4-02). The banner's quip is drawn at the **Subtitle size**; at the MVP it is always shown, and once it is voiced (Vertical Slice) it follows the Subtitles setting like any voiced line (Settings & Input AC-40). Strokes are at least 2 screen pixels so the CRT filter cannot erase them (Retro Rendering's edge case).
 18. **Announced to a screen reader (provisional).** The catch, unlock and milestone banners, the warnings and priority 1 and 2 messages are exposed as polite live announcements through Godot's AccessKit support (engine reference, UI module, 4.5; `accessibility_live` retyped in 4.7). This is a knowledge gap to verify before implementation (Open Questions).
 
 ### States and Transitions
@@ -124,7 +124,7 @@ Every part goes straight to Hidden / Empty / Idle, with its queue cleared, when 
 | Strains & Unlock Chain (Approved) | `strain_unlocked(player, strain)` | The unlock banner | Strains owns the event; this system owns the banner |
 | Economy (Approved) | `cash_changed(player, cash, delta, reason)` | The cash (rule 7) | Economy owns cash |
 | Day, Night & Sleep (Approved) | The two warnings (a named signal, owed edit 11), the Midnight Grace state, who is in bed (`players_in_bed`), `day_started`; `seconds_to_midnight` is not used (no HUD clock, rule 13) | Warning banners, the missed warning, bed lines, the midnight lines | Day, Night & Sleep owns when; this system owns how |
-| Settings & Input (Approved) | The active device and bindings (glyphs), UI scale, minimum text size, Subtitles and their size, the input context | Glyphs in every prompt; scaling; hiding outside play | Settings owns the values |
+| Settings & Input (Approved) | The active device and bindings (glyphs), UI scale, Subtitles and their size, the input context | Glyphs in every prompt; scaling; hiding outside play | Settings owns the values |
 | Retro Rendering (Approved) | The UI layer, the world rectangle, the CRT filter | — | Retro Rendering guarantees no world effect reaches the HUD |
 | Interaction (E) (Approved) | — | A reserved **prompt band** at the centre, just below the view centre (0.55 to 0.75 of the window height, Interaction's `prompt_y_frac` range), that no HUD element enters | Interaction draws its prompt there (answers its Open Question 5: Interaction owns the prompt, this system owns the layout) |
 | Save/Load (Approved) | — | A reserved corner for the saving indicator, clear of the meters | Save/Load draws the indicator |
@@ -276,7 +276,7 @@ The `banner_total` formula is defined as:
 | Strains & Unlock Chain (Approved) | Soft | `strain_unlocked` | No unlock banner |
 | Fish Database & Spawn Tables (Approved) | Soft (through the catch result) | Name, short name, rarity, weight, trophy, junk, Lost Legend | The banner has nothing to name |
 | Day, Night & Sleep (Approved) | Soft | The warnings, the Midnight Grace state, `players_in_bed`, `day_started` | No warnings or bed lines |
-| Settings & Input (Approved) | Soft | Active device and bindings, UI scale, minimum text size, Subtitles and size, input context | Default glyphs and scale; the HUD still works |
+| Settings & Input (Approved) | Soft | Active device and bindings, UI scale, Subtitles and size, input context | Default glyphs and scale; the HUD still works |
 | Player Controller (Approved) | Soft | The state (Kayak, On foot, In Bed); `capsized` | No full-stringer hold; no "got up" for the missed warning; no capsize line |
 | Retro Rendering (Approved) | Soft | The UI layer, the world rectangle, the CRT stroke rule | The HUD would receive world effects |
 | Interaction (E) (Approved) | Layout only | The prompt it draws in the reserved band | — |
@@ -366,7 +366,7 @@ This system is the HUD. Its **layout map** places every element in one fixed zon
 - **Vertical extents** (owner decision 2026-11-23, fourth design review; the rectangles inside them are the UX spec's): the prompt band, 0.55 to 0.75 of the window height, holds only Interaction's prompt. The centre-lower, bottom-centre and lower-band zones all lie below it, from **0.78 to 1.0** (a 0.03 margin under the band), so the banner, the fishing cues and the message line share that space and never enter the band. The "lower band" is the zone's name for the strip a TV lower-third occupies; it is not the bottom third of the window.
 - **No two zones overlap** at UI scale 150% on 1280 × 720 and 1280 × 800 (Settings & Input gives this check to this system), and none sits over a 21:9 or 32:9 bar (Retro Rendering). Where a long translation would overflow its zone, it wraps inside the zone, then falls back to a short form (rule 11 and Edge Cases); it never spills into another zone.
 - **No element takes focus or consumes input** (rule 3).
-- **All text from string tables**, at the UI scale and minimum text size; the quip at the Subtitle size (rule 17).
+- **All text from string tables**, at the UI scale; the quip at the Subtitle size (rule 17).
 
 > **📌 UX Flag — HUD & Catch Banner**: This system has UI requirements. In Pre-Production, run `/ux-design` for the HUD (`design/ux/hud.md`) before writing epics; it should also fill art bible Section 7 (the HUD direction). Stories that reference the HUD should cite `design/ux/hud.md`, not this GDD.
 
@@ -388,7 +388,7 @@ This system is the HUD. Its **layout map** places every element in one fixed zon
 | Strains & Unlock Chain | Its event and UI Requirements | "New at The Guy: [name]" | Rule 12 |
 | Economy | Rules 1, 2 | `cash_changed`, cents, `cash_max` | Rule 7; Edge Cases |
 | Day, Night & Sleep | Rules 4, 6, 7; Open Questions 7, 11, 12; AC-23 | Warnings, the Midnight Grace, bed lines, no HUD clock | Rules 13 to 15 |
-| Settings & Input | Formula 5; Accessibility tab; AC-40 | UI scale, minimum text size, Subtitles, glyphs, the 150% overlap check | Rules 3, 4, 17; UI Requirements |
+| Settings & Input | Formula 5; Accessibility tab; AC-40 | UI scale, Subtitles, glyphs, the 150% overlap check | Rules 3, 4, 17; UI Requirements |
 | Retro Rendering | Rule 1 step 4; Edge Cases; AC-25 | The UI layer, the world rectangle, the 2-pixel stroke | Rules 2, 4, 17 |
 | Interaction (E) | Rule 9; Open Question 5 | The prompt is Interaction's; the band is reserved here | UI Requirements |
 | Cross-GDD review (`design/gdd/gdd-cross-review-2026-11-17.md`) | D-15, D-19, S2 | Head-home cue, bed lines, the midnight-grace catch never sold | Rules 13 to 15 |

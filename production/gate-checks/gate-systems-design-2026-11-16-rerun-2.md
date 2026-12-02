@@ -58,3 +58,14 @@ None.
 - Set an MVP target date before the Technical Setup gate.
 
 Chain-of-Verification: the verdict follows from two director CONCERNS verdicts and is not softened from a FAIL: the four required artifacts were re-checked by the artifact script after the revisions, and the directors' two new findings were verified in the files and fixed.
+
+### Accepted Risks
+
+The owner accepted these on 2026-11-30, explicitly and on the record, together with the 2026-11-30 Technical Setup gate's concerns, in one decision (`production/decisions/2026-11-30-technical-setup-owner-decisions.md`, D3). The stage moved from Concept straight to Technical Setup, with no separate stop at Systems Design. Accepting a concern records the risk. The concern stays owed work.
+
+1. The retro look and the 3:1 shade gap are unproven in Godot. Update 2026-11-30: the engine prototype gave PROCEED on look and shade gap, but Steam Deck frame time is NOT ASSESSED.
+2. GodotSteam on Godot 4.7 is untested and not in the engine reference.
+3. The revised concept has not been re-reviewed.
+4. Scope has not been checked against the timeline. Update 2026-11-30: answered by D2, where 2027-02-14 is a loop milestone and the full MVP date follows measured velocity.
+5. The browser prototype's result was never written down.
+6. Content scope (320 fish, 8 shacks) for one developer, deferred to Production.

@@ -1,9 +1,9 @@
 # Reel-in Needle
 
-> **Status**: Designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); re-review 2026-11-23 NEEDS REVISION (1 blocking and 9 recommended, all revised the same day); second re-review 2026-11-23 **APPROVED** (lean, 0 blocking, 6 recommended items open; log: `design/gdd/reviews/reel-in-needle-review-log.md`)
+> **Status**: Approved 2026-11-23 (third `/design-review`, lean: APPROVED, 0 blocking, 6 recommended open; log: `design/gdd/reviews/reel-in-needle-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); second 2026-11-23 NEEDS REVISION (1 blocking and 9 recommended, all revised the same day). 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); the concept's Mastery goal ("landing a Legendary on a faster needle")
 
@@ -441,7 +441,7 @@ This system publishes what the HUD needs and draws nothing itself. HUD & Catch B
 | Prompt | The first sweep of each fight | "[glyph] STOP THE NEEDLE" |
 
 - **The glyph follows the player's binding** for `fish` and the active device (Settings & Input).
-- **It follows the UI scale option and the minimum text size.** Nothing is carried by colour alone: the zones differ in width, hatching and end caps, the pulls bar by filled segments, and the stop result by its word.
+- **It follows the UI scale option** (Settings & Input Formula 5). Nothing is carried by colour alone: the zones differ in width, hatching and end caps, the pulls bar by filled segments, and the stop result by its word.
 - **The gauge never takes UI focus.** `fish` is a gameplay action, and in Godot 4.6 and later mouse focus and keyboard/gamepad focus are separate (engine reference, UI module), so no Control in the gauge may grab either.
 
 > **📌 UX Flag — Reel-in Needle**: This system has UI requirements. In Pre-Production, run `/ux-design` for the HUD elements above before writing epics.

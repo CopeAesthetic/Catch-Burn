@@ -1,8 +1,8 @@
 # Casting & Tangle
 
-> **Status**: Designed 2026-11-22 (`/design-system`, guided, lean; CD-GDD-ALIGN skipped, lean mode; not yet reviewed)
+> **Status**: Approved 2026-11-22 (first `/design-review`, lean: APPROVED, 0 blocking, 11 recommended open; log: `design/gdd/reviews/casting-tangle-review-log.md`). Designed 2026-11-22 (`/design-system`, guided, lean; CD-GDD-ALIGN skipped, lean mode). Later edits from neighbouring GDDs (Hunger, Reel-in Needle, HUD) made after approval, not re-reviewed. 2026-11-30: status line and stale Dependencies labels updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-22
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 5 (Better With Friends, Whole Alone)
 
@@ -260,20 +260,20 @@ These are not formulas, so they are listed here to keep every number in data:
 | Player Controller (Approved) | **Hard** | The state (rule 2 and 12), `aim_ray` (rule 4), the capsize, and the named paddle hold (rule 10) | No cast can start and no line can hold the kayak |
 | Settings & Input (Approved) | **Hard** | `fish` pressed, released and cancelled; the Cast charge and Tangle modes; Formula 6's `assist_presses` and `assist_mash_rate`; the input context; `game_time_paused` | There is no input |
 | Gear & Item Database (Approved) | **Hard** (the index's label) | Resolved `cast_distance` and `tangle_escape` from the loadout | Not fatal: an empty loadout gives the base values (Gear AC-14), 23 m and 1.0 |
-| Shade Sweet Spots (Approved) | **Hard** (the water test) | `is_water(point)` over the pond's one water outline | No landing can be judged. Not in the systems index row for this system yet |
-| Bite Timing (Designed) | **Soft**, by contract | Two calls into this system: `bite_started(player)` and `catch_ended(player)` | The line lands and waits with nothing to end it. Tested with a fake until Bite Timing exists |
+| Shade Sweet Spots (Approved) | **Hard** (the water test) | `is_water(point)` over the pond's one water outline | No landing can be judged |
+| Bite Timing (Approved) | **Soft**, by contract | Two calls into this system: `bite_started(player)` and `catch_ended(player)` | The line lands and waits with nothing to end it. Tested with a fake until Bite Timing exists |
 | Hunger, Munchies & Drunk (`design/gdd/hunger-munchies-drunk.md`, Approved) | **Soft** | `can_fish(player)` | Treated as always true |
 
 ### What needs this system
 
 | System | Type | What it reads |
 |---|---|---|
-| Bite Timing (Designed) | **Hard** | `line_landed(player, point)`, `line_reeled_in(player)`, `line_lost(player, reason)` |
+| Bite Timing (Approved) | **Hard** | `line_landed(player, point)`, `line_reeled_in(player)`, `line_lost(player, reason)` |
 | Shade Sweet Spots (Approved) | Soft | `cast_max_m`, for its scene check (Formula 3 there) |
 | Retro Rendering (Approved) | Soft | `cast_max_m`, for the fog constraint (its Formula 4) |
 | Day, Night & Sleep (Approved) | Soft | A per-player `catch_in_progress`, true while Tangled (rule 7) |
 | Interaction (E) (Approved) | Soft, indirect | Nothing from this system: it reads Player Controller's hold, which this system raises |
-| HUD & Catch Banner (Designed 2026-11-23); Audio (Designed 2026-11-24) | Soft | The published line state, `c` and the tangle share, and the signals (`cast_refused`, `line_tangled`, `tangle_freed`, `line_reeled_in`, `line_lost`, `charge_cancelled`) |
+| HUD & Catch Banner (Approved); Audio (Approved) | Soft | The published line state, `c` and the tangle share, and the signals (`cast_refused`, `line_tangled`, `tangle_freed`, `line_reeled_in`, `line_lost`, `charge_cancelled`) |
 | Multiplayer *(not designed)* | Soft | Each player's line state and landing point; the outcome is deterministic (rule 1) |
 
 ### Not dependencies
@@ -295,8 +295,8 @@ None of these is made by this GDD; each is for the owner of that document.
 - **Player Controller:** its Dependencies row (Casting) and its state paragraph say `fish` is ignored "outside On foot and Kayak"; this system narrows that to **Kayak only** (rule 2). Interactions row for Casting needs the hold's name `casting`.
 - **Day, Night & Sleep:** rule 6, Formula 3 and its Interactions row say the flag is raised "at the bite"; add "and while the line is Tangled" (rule 7).
 - **Retro Rendering:** the provisional `cast_max_m` of 30 (Formula 4's table, Open Question 4, its Dependencies row) is now 29.9, derived (Formula 4 here). Its `fog_start_m` of 32 still satisfies the constraint with 0.1 m to spare. **Applied 2026-11-22** (`/consistency-check`): all three places, and its Open Question 4 closed.
-- **Shade Sweet Spots:** its row for this system says the shared outline is "provisional"; it is now settled, and it should list `is_water` as flowing to this system. Its `max_shade_distance_m` rationale ("a 30 m cast") becomes 29.9, which changes nothing. **The 29.9 part was applied 2026-11-22** (`/consistency-check`); the outline and `is_water` wording is still owed.
-- **Gear & Item Database:** record the per-key band for `cast_distance` (−0.5 to +0.30, Formula 2) among its per-key overrides, and the two bases it was waiting for (`cast_base_max_m` 23 m, `tangle_escape_base` 1.0; its Cross-References row for base values). The rod cards for the Baitcaster (+25%) and the unset Unc Stick must stay at or under +0.30.
+- **Shade Sweet Spots:** its row for this system says the shared outline is "provisional"; it is now settled, and it should list `is_water` as flowing to this system. Its `max_shade_distance_m` rationale ("a 30 m cast") becomes 29.9, which changes nothing. **The 29.9 part was applied 2026-11-22** (`/consistency-check`); **the outline and `is_water` wording was applied 2026-11-30** (Shade's rule 3, Interactions and Dependencies).
+- **Gear & Item Database:** ~~record the per-key band for `cast_distance` (−0.5 to +0.30, Formula 2) among its per-key overrides~~ **made 2026-11-30** (cross-GDD review C1-01: Gear Formula 1, its stat table and AC-37; re-approved 2026-12-01). Still open: the two bases it was waiting for (`cast_base_max_m` 23 m, `tangle_escape_base` 1.0) are not yet named in its Cross-References row for base values. The rod cards for the Baitcaster (+25%) and the unset Unc Stick must stay at or under +0.30.
 - **Settings & Input:** none. Its Formula 6, AC-16, AC-18, AC-45 and AC-50 "wait on" this system and are answered by the acceptance criteria below.
 - **Systems index:** row 8 should list Shade Sweet Spots, Bite Timing and Hunger, Munchies & Drunk (soft); the Circular Dependencies list takes the two contracts above.
 
@@ -363,7 +363,7 @@ This system publishes what the HUD needs and draws nothing itself (HUD & Catch B
 
 - **Nothing is shown while Waiting or Busy from this system.** The bobber in the world is the wait's only cue; Bite Timing and Reel-in Needle own FISH ON and the gauge.
 - **The glyph follows the player's binding** for `fish` and the active device (keyboard, mouse or gamepad), through Settings & Input; a rebind or a switch of device changes it the same frame.
-- **It follows the UI scale option** and the minimum text size (Settings & Input), and never receives fog, tint, dither or vibrance. Label Cream on Plate keeps 8.7:1 contrast on a CRT scanline row (Retro Rendering AC-25).
+- **It follows the UI scale option** (Settings & Input Formula 5), and never receives fog, tint, dither or vibrance. Label Cream on Plate keeps 8.7:1 contrast on a CRT scanline row (Retro Rendering AC-25).
 - **Nothing is carried by colour alone**: the charge's full state is a shape change, the tangle's progress is a count of ticks, and each prompt has a glyph and a word.
 
 > **📌 UX Flag — Casting & Tangle**: This system has UI requirements. In Phase 4 (Pre-Production), run `/ux-design` to create a UX spec for each screen or HUD element this system contributes to **before** writing epics. Stories that reference UI should cite `design/ux/[screen].md`, not the GDD directly.

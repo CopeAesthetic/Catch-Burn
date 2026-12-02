@@ -1,9 +1,9 @@
 # Bite Timing
 
-> **Status**: Revised 2026-11-23 after its second `/design-review` (lean, NEEDS REVISION, 2 blocking, all fixed; the first had 2 blocking, also fixed); awaiting re-review
+> **Status**: Approved 2026-11-23 (third `/design-review`, lean: APPROVED, 0 blocking, 5 recommended open; log: `design/gdd/reviews/bite-timing-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first and second `/design-review` (lean) 2026-11-23 each NEEDS REVISION with 2 blocking, all fixed the same day. 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 1 (The High Is the Progression)
 
@@ -386,7 +386,7 @@ This system publishes what the HUD needs and draws nothing itself. HUD & Catch B
 | Miss line | `hook_missed` | "Too slow. It spat the hook." for about 1.5 s |
 
 - **The glyph follows the player's binding** for `fish` and the active device (Settings & Input).
-- **It follows the UI scale option and the minimum text size.** Nothing is carried by colour alone: the bar's time left is its fill length, and the prompt has a glyph and a word.
+- **It follows the UI scale option** (Settings & Input Formula 5). Nothing is carried by colour alone: the bar's time left is its fill length, and the prompt has a glyph and a word.
 
 > **📌 UX Flag — Bite Timing**: This system has UI requirements. In Pre-Production, run `/ux-design` for the HUD elements above before writing epics.
 

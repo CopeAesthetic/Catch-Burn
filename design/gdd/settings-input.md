@@ -1,15 +1,15 @@
 # Settings & Input
 
-> **Status**: Approved 2026-11-17 (first `/design-review` 2026-11-16: NEEDS REVISION, 2 blockers, both fixed; second `/design-review` 2026-11-16: NEEDS REVISION, 1 blocker (menu navigation from a stick), fixed the same day; third `/design-review` 2026-11-16: NEEDS REVISION, 3 blockers (back and close, rebinding operations, Toggle-cancel ownership), fixed the same day; fourth `/design-review` 2026-11-17: NEEDS REVISION, 2 blockers (rebinding rows for `move`, `look` and `menu`; forced exits), fixed the same day; fifth `/design-review` 2026-11-17: NEEDS REVISION, 1 blocker (an unconfirmed display mode could be saved), fixed the same day; sixth `/design-review` 2026-11-17, lean: APPROVED, 0 blockers, fifth review's blocker and 6 recommended items verified applied, 5 recommended items open, see `design/gdd/reviews/settings-input-review-log.md`)
+> **Status**: **Approved 2026-12-01** (seventh `/design-review`, lean, 0 blocking: the C4-01 fix confirmed). Before that: Needs Revision 2026-11-30 (`/review-all-gdds` Run 3, blocker C4-01, fixed the same day; see `design/gdd/gdd-cross-review-2026-11-30.md`). Before that: Approved 2026-11-17 (first `/design-review` 2026-11-16: NEEDS REVISION, 2 blockers, both fixed; second `/design-review` 2026-11-16: NEEDS REVISION, 1 blocker (menu navigation from a stick), fixed the same day; third `/design-review` 2026-11-16: NEEDS REVISION, 3 blockers (back and close, rebinding operations, Toggle-cancel ownership), fixed the same day; fourth `/design-review` 2026-11-17: NEEDS REVISION, 2 blockers (rebinding rows for `move`, `look` and `menu`; forced exits), fixed the same day; fifth `/design-review` 2026-11-17: NEEDS REVISION, 1 blocker (an unconfirmed display mode could be saved), fixed the same day; sixth `/design-review` 2026-11-17, lean: APPROVED, 0 blockers, fifth review's blocker and 6 recommended items verified applied, 5 recommended items open, see `design/gdd/reviews/settings-input-review-log.md`)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-17
+> **Last Updated**: 2026-12-01 (design review: Formula 4's rebinding-list row count for 15 actions, 28 Settings rows, R and Q in AC-7). Before that 2026-11-30 (Inventory & Storage named in Interactions and Dependencies; 15 actions in the Summary and AC-2, cross-GDD review C4-01; after approval, not re-reviewed)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 5 (Better With Friends, Whole Alone)
 
 ## Summary
 
-Settings & Input turns keys, mouse and gamepad into 13 named actions (one `fish` action covers cast, hook-set, needle and tangle), lets the player rebind every action except `menu`, `look` and the gamepad's `move` stick (which only Swap sticks changes), and owns the four-tab Settings screen (Audio, Graphics, Controls, Accessibility) with its per-machine settings file. It makes the gamepad and Steam Deck a mapping from the MVP onward, pauses only in solo, and carries the MVP accessibility options: toggle cast charge, hold-to-free tangles, subtitles and UI scale. Read it for any system that reads input, shows a button prompt, or applies a player setting.
+Settings & Input turns keys, mouse and gamepad into 15 named actions (one `fish` action covers cast, hook-set, needle and tangle), lets the player rebind every action except `menu`, `look` and the gamepad's `move` stick (which only Swap sticks changes), and owns the four-tab Settings screen (Audio, Graphics, Controls, Accessibility) with its per-machine settings file. It makes the gamepad and Steam Deck a mapping from the MVP onward, pauses only in solo, and carries the MVP accessibility options: toggle cast charge, hold-to-free tangles, subtitles and UI scale. Read it for any system that reads input, shows a button prompt, or applies a player setting.
 
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `None` (soft: Multiplayer, Scene Flow & Loading)
 
@@ -186,6 +186,7 @@ Every transition out of a context applies rule 7: held actions are cancelled.
 | Reel-in Needle | — | `fish` pressed (stop the needle) | Reel-in Needle |
 | Chill Meter & Smoking | — | `smoke` and `strain_next` pressed | Chill Meter decides whether a hit is allowed and which kind is chosen |
 | Interaction (E) | — | `interact` pressed; the active device, for the prompt glyph | Interaction owns the prompts |
+| Inventory & Storage (`design/gdd/inventory-storage.md`, Approved; added 2026-11-30) | Asks for a dock-menu context for Smoke & Tackle and Stash that behaves as the Phone context does (its rule 15 and Open Question 2; not yet in this system's context table) | `ui_*`, `menu`; the forced exits (rule 20) that close the dock menus | This system owns contexts; Inventory & Storage owns what the dock menus hold |
 | Flip Phone & FishMail | Opens Settings from Menu → Tackle-box | `phone`, `menu`, `ui_*`; the Phone context; current bindings for the Weather Report | The phone owns its screens |
 | HUD & Catch Banner | — | Active device (glyphs), Subtitles and size, UI scale | The HUD draws them |
 | Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24) | Opens Settings from the settings icon | Current bindings for its Help screen (its rule 16) | Main Menu |
@@ -315,7 +316,7 @@ The load check refuses a `ui_stick_release` above `ui_stick_press − 0.1`, as i
 
 **Rolling the thumb to another axis** (owner decision 2026-11-17, fifth design review). A held direction is released only when its own component falls below `ui_stick_release`, not when the other axis becomes stronger. While it is held, no other stick direction can press, so a roll from right toward down presses `ui_down` once the right component is below 0.3. Until then `ui_right` keeps repeating. This is deliberate: it keeps a drifting thumb from stepping two ways at once.
 
-**Why these values:** at the default deadzone and curve, a stick direction presses at about 0.69 of raw travel, a deliberate push that a resting thumb or a worn stick never reaches. The 0.2 hysteresis gap stops a wobbling thumb from double-stepping, as on the trigger. A 0.4 s delay lets a tap move one row; a 0.1 s repeat crosses a long list (the rebinding list's 13 or more rows) in about 1.6 s (0.4 + 12 × 0.1).
+**Why these values:** at the default deadzone and curve, a stick direction presses at about 0.69 of raw travel, a deliberate push that a resting thumb or a worn stick never reaches. The 0.2 hysteresis gap stops a wobbling thumb from double-stepping, as on the trigger. A 0.4 s delay lets a tap move one row; a 0.1 s repeat crosses a long list (the rebinding list's 18 rows on keyboard & mouse, 14 on gamepad, for rule 1's 15 actions) in about 2.1 s (0.4 + 17 × 0.1).
 
 **Example:** on the Controls tab, the stick pushed fully down presses `ui_down` at once. Held for 1.05 s, it presses at 0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 and 1.0 s: 8 rows. Easing it back to a raw length of 0.6 (s ≈ 0.39) keeps it held with no new press except the repeats; letting it fall to 0.4 (s ≈ 0.16) releases it. The stick at full tilt on the down-right diagonal presses only `ui_right`.
 
@@ -452,6 +453,7 @@ The bus_volume_db formula is defined as:
 | Chill Meter & Smoking | Hard | `smoke` and `strain_next` pressed |
 | Flip Phone & FishMail | Hard | `phone`, `menu`, `ui_*`; the Phone context; the Settings screen behind Menu → Tackle-box; current bindings for the Weather Report |
 | Main Menu & Intro (`design/gdd/main-menu-intro.md`, Designed 2026-11-24) | Hard | The Settings screen behind the settings icon; `ui_*`, `menu`; current bindings for Help |
+| Inventory & Storage (Approved; added 2026-11-30) | Soft | `ui_*`, `menu` and the forced exits (rule 20) for Smoke & Tackle and Stash; a dock-menu context still owed here (Inventory & Storage rule 15, Open Question 2, its AC-19 to AC-21) |
 | HUD & Catch Banner | Soft | The active device (glyphs), Subtitles and size, UI scale (Formula 5). With defaults, the HUD still works |
 | Retro Rendering | Soft | Brightness, Vertex wobble, CRT filter. With defaults, the look still works |
 | Audio (Designed 2026-11-24) | Soft | The six volumes (Formula 7), Mute when unfocused |
@@ -460,7 +462,7 @@ The bus_volume_db formula is defined as:
 
 **Soft dependent:** Save/Load (Repack) runs its quit-request save after rule 20 step 5 (added 2026-11-17, from the Save/Load design review), and reads `game_time_paused` (rule 17) so paused time is not play time (its Formula 2; added 2026-11-17, cross-GDD review C-08). Settings are never in a save (rule 15), so this system does not depend on it. **Not a dependency:** Gear & Item Database: gear changes the numbers behind an input (for example `tangle_escape`), never the input itself.
 
-**Bidirectional check** (verified 2026-11-17). The systems index lists Settings & Input as a dependency on rows 1, 2, 3, 6, 8–12, 25, 26, 27 and 29, which covers every hard dependent above and the soft ones for HUD, Retro Rendering, Audio, Day, Night & Sleep and Hunger. Day, Night & Sleep's GDD exists and lists Settings & Input as a soft dependency (its rules 2 and 8 rely on rules 7, 17 and 20 here). The other dependents' GDDs do not exist yet. Each must list Settings & Input as a dependency when it is written.
+**Bidirectional check** (verified 2026-11-17). The systems index lists Settings & Input as a dependency on rows 1, 2, 3, 6, 8–12, 25, 26, 27 and 29, which covers every hard dependent above and the soft ones for HUD, Retro Rendering, Audio, Day, Night & Sleep and Hunger. Day, Night & Sleep's GDD exists and lists Settings & Input as a soft dependency (its rules 2 and 8 rely on rules 7, 17 and 20 here). The other dependents' GDDs do not exist yet. Each must list Settings & Input as a dependency when it is written. *2026-11-30 (Technical Setup gate, Concern 8):* Inventory & Storage lists Settings & Input as a soft dependency (its Dependencies, rule 15); it is now named here in both tables. The dock-menu context it asks for is not added to rule 6's context table by this note; that remains Inventory & Storage's Open Question 2.
 
 ## Visual/Audio Requirements
 
@@ -468,7 +470,7 @@ Optional for a Core system; kept short. `art-director` and `audio-director` were
 
 - **Button glyphs.** Prompts show the active device's glyph (rule 5): a keycap for keyboard & mouse, and a face, trigger or stick glyph for gamepad. Glyphs follow the art bible's chunky UI style (Principle 1), sit on a Plate backing, and stay legible at UI scale 80%. At MVP the gamepad set is Xbox-style (A, B, X, Y, RT); other sets are Open Question 4.
 - **Sounds.** The Settings screen and rebinding use the game's retro UI sounds (Audio owns them): move, accept, back, a tick when a binding is captured, and a short buzz when a conflict shows. Volume changes play a sample on that bus as the slider moves, so the player hears the level they are choosing.
-- **Settings is a full-screen panel**, not drawn on the phone's tiny LCD, because 27 rows do not fit there. Its look is the UX spec's call (Open Question 3).
+- **Settings is a full-screen panel**, not drawn on the phone's tiny LCD, because 28 rows do not fit there. Its look is the UX spec's call (Open Question 3).
 
 ## Game Feel
 
@@ -508,7 +510,7 @@ Test types: **Logic** = automated unit test in `tests/unit/settings_input/`. **U
 **Actions and devices**
 
 - **AC-1** (Check, rule 1) — **GIVEN** the project source, **WHEN** it is searched for raw key, mouse-button or joypad reads (`InputEventKey`, `InputEventMouseButton`, `InputEventMouseMotion`, `InputEventJoypadButton`, `InputEventJoypadMotion`, `is_key_pressed`, `is_mouse_button_pressed`, `is_joy_button_pressed`, `get_joy_axis`) outside Settings & Input's own files and outside the `_gui_input` handlers of UI Control scenes (pointer clicks on the phone's keypad, menu items and Settings rows are GUI input, rule 3), **THEN** there are 0 matches. The check lists every exempt handler so a reviewer can confirm none reads a gameplay input.
-- **AC-2** (Logic, rules 1–3) — **GIVEN** no settings file, **WHEN** the input map loads, **THEN** it holds exactly the 13 actions in rule 1 (`ui_up/down/left/right` counted separately), each with the listed keyboard & mouse and gamepad defaults as primary and secondary per rule 3, every other secondary empty, and no engine-default binding left (Space is bound to no `ui_*` action).
+- **AC-2** (Logic, rules 1–3) — **GIVEN** no settings file, **WHEN** the input map loads, **THEN** it holds exactly the 15 actions in rule 1 (`ui_up/down/left/right` counted separately; `eat` and `strain_next` included, corrected 2026-11-30, cross-GDD review C4-01), each with the listed keyboard & mouse and gamepad defaults as primary and secondary per rule 3, every other secondary empty, and no engine-default binding left (Space is bound to no `ui_*` action).
 - **AC-3** (Logic, rule 4) — **GIVEN** `fish` bound to Space and the right trigger, **WHEN** Space goes down, the trigger goes to 1.0, Space comes up, then the trigger goes to 0, **THEN** exactly one *pressed* is sent (at Space down), `fish` reads held throughout, and exactly one *released* is sent (when the trigger falls below 0.3).
 - **AC-4** (Logic + UI, rule 5, Formula 4) — **GIVEN** keyboard & mouse active and a deadzone of 0.15, **WHEN** the right stick moves to length 0.10, **THEN** the active device does not change. **WHEN** it moves to 0.5, **THEN** the active device is gamepad and the next frame's interact prompt shows the A glyph (screenshot of both prompts retained).
 - **AC-5** (Logic, Formula 4) — **GIVEN** gamepad active and `mouse_switch_px` = 6, **WHEN** the mouse moves 5 px in one frame, **THEN** gamepad stays active. **WHEN** it moves 6 px in one frame, **THEN** keyboard & mouse becomes active.
@@ -516,7 +518,7 @@ Test types: **Logic** = automated unit test in `tests/unit/settings_input/`. **U
 
 **Contexts**
 
-- **AC-7** (Logic, rule 6) — **GIVEN** the Phone context, **WHEN** Space, F, E, W A S D and mouse motion are input, **THEN** no `fish`, `smoke`, `interact`, `move` or `look` signal reaches gameplay, and `ui_accept` on Enter is delivered.
+- **AC-7** (Logic, rule 6) — **GIVEN** the Phone context, **WHEN** Space, F, E, R, Q, W A S D and mouse motion are input, **THEN** no `fish`, `smoke`, `interact`, `eat`, `strain_next`, `move` or `look` signal reaches gameplay, and `ui_accept` on Enter is delivered.
 - **AC-8** (Logic, rule 7) — **GIVEN** Gameplay with `fish` held for 0.5 s, **WHEN** the phone opens, **THEN** a *cancelled* signal is sent for `fish` and no *released*.
 - **AC-9** (Logic, edge case) — **GIVEN** Space held while Settings closes to Gameplay, **WHEN** Space stays held for 1 s, **THEN** no `fish` *pressed* is sent. **WHEN** Space is released and pressed again, **THEN** exactly one *pressed* is sent.
 - **AC-10** (Integration, rule 18) — **GIVEN** Gameplay, **WHEN** Esc is pressed, **THEN** the Flip Phone opens on its Menu page. **WHEN** Tackle-box — Options is chosen, **THEN** Settings opens. **WHEN** `menu` is pressed at Settings' first page, **THEN** the phone's Menu page shows again. **WHEN** `menu` is pressed once more, **THEN** the phone closes and play resumes (rule 19). Screenshot of each step retained. *Waits on Flip Phone & FishMail.*

@@ -1,9 +1,9 @@
 # Economy
 
-> **Status**: Designed 2026-11-23 (lean, guided). First `/design-review` 2026-11-23 (lean): NEEDS REVISION, 2 blocking and 9 recommended; the 2 blocking and 8 recommended applied the same day (Appraise's missing decision hinge left to the playtest); re-review 2026-11-23 (lean) **APPROVED**, 0 blocking, 4 recommended
+> **Status**: Approved 2026-11-23 (second `/design-review`, lean: APPROVED, 0 blocking, 4 recommended open; log: `design/gdd/reviews/economy-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 (lean): NEEDS REVISION, 2 blocking and 9 recommended; the 2 blocking and 8 recommended applied the same day (Appraise's missing decision hinge left to the playtest). 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 1 (The High Is the Progression: money restocks and travels, never unlocks); Pillar 2 (Chill First, Never Punishing: being broke is never a dead end)
 
@@ -383,7 +383,7 @@ This system publishes cash and prices and draws nothing itself. The screens are 
 | Refusal | When a purchase or appraisal cannot be paid | "Not enough cash" |
 
 - **Nothing is carried by colour alone**: a spoiled fish is marked with a word or icon as well as a tint.
-- **Prices follow the UI scale option and the minimum text size** (Settings & Input).
+- **Prices follow the UI scale option** (Settings & Input Formula 5).
 
 > **📌 UX Flag — Economy**: This system has UI requirements. In Pre-Production, run `/ux-design` for the sell, order and payout screens before writing epics.
 

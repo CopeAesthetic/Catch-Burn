@@ -1,9 +1,9 @@
 # Shade Sweet Spots
 
-> **Status**: In Review — Designed 2026-11-22 (`/design-system`, guided, lean); first `/design-review` (lean) 2026-11-22 found NEEDS REVISION (3 blocking, 8 recommended), all applied the same day; re-review (lean) 2026-11-22 found NEEDS REVISION (1 blocking: the scene check's defaults could not be met by bank casters on a sketch-sized pond), revised the same day; awaiting re-review
+> **Status**: Approved 2026-11-22 (third `/design-review`, lean: APPROVED, 0 blocking, 4 recommended open: the AC-10 fixture source, the thin noon margin, AC-7's time notation, the effort row M vs L; log: `design/gdd/reviews/shade-sweet-spots-review-log.md`). Earlier: designed 2026-11-22 (`/design-system`, guided, lean); first `/design-review` (lean) 2026-11-22 found NEEDS REVISION (3 blocking, 8 recommended), all applied the same day; re-review (lean) 2026-11-22 found NEEDS REVISION (1 blocking: the scene check's defaults could not be met by bank casters on a sketch-sized pond), revised the same day. **2026-11-30, after approval, not re-reviewed:** Open Question 5 closed by the engine prototype; the stale Casting & Tangle, Bite Timing and HUD cross-references updated (Technical Setup gate, Concern 2)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-22
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 4 (Budget Charm); Pillar 5 (Better With Friends, Whole Alone)
 
@@ -35,7 +35,7 @@ Three decisions here are the owner's (2026-11-22): shade is computed from placed
 
    **What is handed over.** The drawing handoff is the raw list of wedges: at most `max_casters` quads, one per caster, four points each in water-plane metres (base left, base right, tip right, tip left, Formula 1). This system does **not** union or clip them each frame: Retro Rendering fills every quad flat with Shade Water (overdraw is the union, so overlap is never darker) and draws only the part on the water plane (its edge cases). Only the build's scene check (Formula 3) computes the real union and its area, offline.
 
-   **What "water" means.** `is_water(p)` reads the pond's one **water outline** in its scene data: a polygon with islands as holes. Casting & Tangle is to decide a tangle from the same outline (provisional: not designed), so the two systems never disagree at the shoreline. The pond's **water plane**, which Retro Rendering draws shade on (its rule 5 and edge cases), is built from the same outline by level design (re-review decision 2026-11-22), so the shade drawn at the bank is the shade the test answers (AC-13).
+   **What "water" means.** `is_water(p)` reads the pond's one **water outline** in its scene data: a polygon with islands as holes. Casting & Tangle decides a tangle by calling `is_water` on this same outline (its rule 6), so the two systems never disagree at the shoreline. The pond's **water plane**, which Retro Rendering draws shade on (its rule 5 and edge cases), is built from the same outline by level design (re-review decision 2026-11-22), so the shade drawn at the bank is the shade the test answers (AC-13).
 
 4. **Shade follows the clock smoothly.** The wedges are recomputed from `time_of_day` every frame for drawing and at each test (rule 7). They swing from pointing west in the morning, through north at solar noon, to east in the evening (before each pond's `pond_north_deg` rotation), and are shortest around noon and longest near sunrise and dusk. While the sun is up they never jump: the sun path is continuous (Retro Rendering Formula 2). The one exception is the cut at night (rule 5).
 
@@ -72,9 +72,9 @@ The transition is driven only by Day, Night & Sleep's `is_night`. During the ove
 |---|---|---|---|
 | Day, Night & Sleep (Approved) | `time_of_day`; `is_night` | — | Day, Night & Sleep owns the clock and when night begins |
 | Retro Rendering (Approved) | `sun_direction(time_of_day)` and the pond's `pond_north_deg` (its Formula 2) | The raw wedges (at most `max_casters` quads, rule 3) each frame, none at night | Retro Rendering owns the sun path and how shade looks (its rules 5 and 6: drawn exactly, 3:1 at casting range); this system owns where shade is |
-| Bite Timing (Designed) | `in_shade(point)` asked once when a line lands (Bite Timing rule 2) | true or false | Bite Timing owns how much faster a shaded bite comes; this system only answers |
-| Casting & Tangle (Approved) | The landing point (through Bite Timing); `cast_max_m` (29.9 m), for the reach check (Formula 3); the pond's water outline, shared (rule 3, provisional) | — | Casting owns where the line lands and how far it can go; the pond's scene owns the outline |
-| HUD & Catch Banner (Designed 2026-11-23) | — | Nothing directly; Bite Timing may pass the shade answer on for a hint ("Line in the shade") | The HUD owns hints |
+| Bite Timing (Approved) | `in_shade(point)` asked once when a line lands (Bite Timing rule 2) | true or false | Bite Timing owns how much faster a shaded bite comes; this system only answers |
+| Casting & Tangle (Approved) | The landing point (through Bite Timing); `cast_max_m` (29.9 m), for the reach check (Formula 3); `is_water(point)` asked once when a flight ends (Casting & Tangle rule 6) | true or false from `is_water`, over the pond's one water outline (rule 3) | Casting owns where the line lands and how far it can go; this system owns `is_water`; the pond's scene owns the outline |
+| HUD & Catch Banner (Approved) | — | Nothing directly; Bite Timing may pass the shade answer on for a hint ("Line in the shade") | The HUD owns hints |
 | Multiplayer *(not designed)* | The host's clock (through Day, Night & Sleep) | Nothing: each peer computes the same shapes; the host's `in_shade` counts | Multiplayer carries the clock |
 | Level design (scenes) | Each pond's shade casters (bank and in the water), its water outline and any threshold overrides | The water plane is built from the outline (rule 3) | Level design places casters; this system's scene check (rule 9) verifies them |
 
@@ -190,15 +190,16 @@ The shade_check formula is defined as, for every sample hour `t` from `sunrise_h
 |---|---|---|---|
 | Day, Night & Sleep (`design/gdd/day-night-sleep.md`, Approved) | Hard | `time_of_day`; `is_night`; `sunrise_hour` and `night_start_hour` for the scene check | No clock: the shade cannot move or end at night |
 | Retro Rendering (`design/gdd/retro-rendering.md`, Approved) | Hard | `sun_direction(time_of_day)` with `pond_north_deg` (its Formula 2) | No sun: no wedges |
-| Casting & Tangle (`design/gdd/casting-tangle.md`, Approved) | Soft | `cast_max_m` for the scene check's distance (29.9 m, its Formula 4); the shared water outline (rule 3, provisional) | The provisional 30 m; the pond scene's outline alone |
+| Casting & Tangle (`design/gdd/casting-tangle.md`, Approved) | Soft | `cast_max_m` for the scene check's distance (29.9 m, its Formula 4) | The scene check has no reach distance; the water outline and `is_water` are unaffected |
 
 **Downstream (other systems depend on this):**
 
 | System | Hard / Soft | What it relies on |
 |---|---|---|
-| Bite Timing (MVP, Designed 2026-11-23) | Hard | `in_shade(point)` once per landing (rule 7); it turns the answer into the 3 s shorter wait (Bite Timing Formula 1) |
+| Casting & Tangle (MVP, Approved) | Hard | `is_water(point)` over the pond's one water outline (rule 3), once per flight end; it keeps no copy of the outline (Casting & Tangle rule 6, AC-12) |
+| Bite Timing (MVP, Approved) | Hard | `in_shade(point)` once per landing (rule 7); it turns the answer into the 3 s shorter wait (Bite Timing Formula 1) |
 | Retro Rendering (`design/gdd/retro-rendering.md`, Approved) | Soft (it draws a valid frame with no shapes) | The shade shapes each frame, none at night (its rule 5 and Interactions) |
-| HUD & Catch Banner (MVP, Designed 2026-11-23) | Soft, through Bite Timing | The shade answer, if it shows a hint |
+| HUD & Catch Banner (MVP, Approved) | Soft, through Bite Timing | The shade answer, if it shows a hint |
 | Multiplayer (Alpha, not designed) | Soft | Nothing replicated: each peer computes the same shapes from the host's clock (rule 10) |
 
 **Not a dependency:** Player Controller (design review 2026-11-22: shade is a place on the water, the scene check reads the pond's own water outline, and Player Controller's own "Not a dependency" paragraph says the same; `paddle_max_base` is cited only as the rationale for `max_shade_distance_m`), Fish Database & Spawn Tables (shade never changes what bites), Gear & Item Database (no gear changes shade; its `sweet_spot_bonus` scales Bite Timing's wait, not where shade is), Chill Meter & Smoking (the blur is drawn, not a rule here), Interaction (E), Save/Load (nothing is saved: shade is a function of the clock and the pond).
@@ -209,6 +210,7 @@ The shade_check formula is defined as, for every sample hour `t` from `sunrise_h
 - Fish Database says shade changes only how fast a bite comes. This matches rule 8.
 - Player Controller says Shade Sweet Spots reads nothing from it (its "Not a dependency" paragraph). Shade no longer lists Player Controller, so this matches.
 - The systems index row 7 lists Day, Night & Sleep, Retro Rendering and Casting & Tangle (soft). Row 9 (Bite Timing) already lists Shade Sweet Spots.
+- Casting & Tangle (checked 2026-11-30) lists Shade Sweet Spots as Hard for `is_water` and Soft for `cast_max_m` (its Dependencies), and the systems index row 8 lists Shade Sweet Spots. This system now lists Casting as a Hard dependent for `is_water`. This matches.
 
 ## Tuning Knobs
 
@@ -287,4 +289,4 @@ Checked against the `qa-lead` lens in this conversation (lean mode runs it for A
 | 2 | **`max_casters` per pond** (128 here) is a budget guess until the North East ponds are blocked out. | Level design; performance | North East greybox |
 | 3 | **Should the MVP pond flag the dock and shack as casters?** Decided 2026-11-22: allowed per pond, off by default. The MVP pond's layout decides whether turning it on puts the berth in shade at some hours (and so makes fishing right off the dock too easy). | Level design | MVP greybox |
 | 4 | **How should each pond meet the scene check?** At the defaults (300 m², 45 m) a sketch-sized pond needs casters standing in the water (re-review 2026-11-22: nine pass it, Formula 3). The questions are how many each pond needs, whether they read well from the kayak, and how often a pond needs a per-pond override instead. | Level design | MVP greybox; North East greybox |
-| 5 | **The engine prototype** for the look and the 3:1 gap (systems index Next Steps) should include moving wedges, to confirm they read at 270 lines through dither. | Technical artist | Before art production |
+| 5 | ~~**The engine prototype** for the look and the 3:1 gap (systems index Next Steps) should include moving wedges, to confirm they read at 270 lines through dither.~~ **Closed 2026-11-30** (engine prototype, `prototypes/retro-shade-concept/REPORT.md`, PROCEED): moving wedges stay hard-edged through the 5-bit dither at 270 lines, and the owner judged far wedges (beyond about 15 m) to read as cast spots, though from kayak height they are thin bands. | Technical artist | Done |

@@ -59,3 +59,29 @@ Reviewed-Content-Hash: design/gdd/player-controller.md 88f2748753b32401af45e99a0
 Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0
 Reviewed-Content-Hash: design/catch-n-burn/content-areas-fish-strains.md 97bf12165da48899589d88a7f54cd42121a0be6f
 Reviewed-Content-Hash: design/gdd/fishing-log-unc.md 0f0134d9bc196bab7322bfe63b887e27abbf5468
+
+## Review — 2026-12-01 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 3
+Summary: Full re-review after cross-GDD edits and the W-1 owner decision (absent guest records frozen, one night on restore). The W-1 text holds against Save/Load rule 14 and AC-35 (Hunger 50 to 30), Formula 4, rule 16, Inventory & Storage rule 11 and AC-27, and Day, Night & Sleep rule 8; AC-32 (Munchies 40 to 52, not 76) reproduces, every registry value matches, and the Worked day, Formula 1's table, AC-28 (simulated: flip 194.3 s, Maxed 338.0 s) and AC-29 reproduce. Three text-level gaps remain; the owner chose not to apply them now. Only the Status and Last Verified lines were edited after the review; the GDD hash below includes that edit.
+Prior verdict resolved: Yes — APPROVED on 2026-11-22; its 2 NICE items (Worked day "12 Medium foods" ignores the top-up; no named relief-chime signal) are still open
+Findings:
+- [RECOMMENDED] Rule 14, Interactions, Dependencies: the W-1 catch-up has no named entry point or trigger (Save/Load appears only downstream, "a restored player section on load"). Name a call (e.g. `catch_up_night(player)`, made by Save/Load when `day_number` > `left_day`) and state that a Repack load still charges nothing, so rule 14, AC-19 and the load edge case stay true. Not applied.
+- [RECOMMENDED] Edge Cases (Saving and loading): no returning-guest case. Add rejoin after N days (one night), same day (nothing), overnight joiner (catch-up after the wake-up save, so rule 17's ordering holds for in-session players only), Munchies 88+ (wakes Maxed, no event). Not applied.
+- [RECOMMENDED] Rule 12 (:61), rule 16 (:73), Formula 3 `food.munchies` (:176), AC-16 (:501), QA gaps (:536): stale "owed" text; those edits were made (Gear line 86 positive, Day, Night & Sleep `wake_in_bed(player, reason)`, Inventory `first_food`). Not applied.
+- [NICE] AC-32: "no event raised" should read "none of this system's signals"; say whether a returning guest sees the top-up toast.
+- [CARRIED, out of scope] 2026-11-30 cross-GDD report: stale lines :107, :359, :368; C2-13 (Open Question 1); S-15 (rule 3 has no co-op caveat for Cutscene / Loading).
+- [OWED ELSEWHERE] Registry `overnight_meters` says it runs only at `day_started` ("A load and a blackout's wake do not run it"); it now also runs once at a returning guest's restore. Save/Load's Hunger interaction row (save-load.md:85) could name the catch-up call.
+Reviewed-Content-Hash: design/gdd/hunger-munchies-drunk.md 4096f83a04065ec0d958a71539d77d1dad67b631
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/save-load.md 6b32f3caabba80da0fa98114ee414f3362135ed8
+Reviewed-Content-Hash: design/gdd/inventory-storage.md b3a908ccd45b45cf70f5c82a23f8ca3213df0ef9
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md 61b267cc58746e633775e83358ff3b46c4c5ecad
+Reviewed-Content-Hash: design/gdd/gear-item-database.md 80fabac65b5e1f924773bf30823093272f4e1c08
+Reviewed-Content-Hash: design/gdd/chill-meter-smoking.md 87c197f08479e0eb7912b950a17662687ed6775b
+Reviewed-Content-Hash: design/gdd/settings-input.md 5843d571cc611500fbd9fe632ccefa085efb1281
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-30.md ff1a2258481e8d63d998249e3a6957e0672e7913
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-01.md ba10142f00ebc10aa66be06ada16e36ff2255b64

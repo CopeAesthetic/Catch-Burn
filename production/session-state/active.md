@@ -28,11 +28,28 @@
 
 <!-- STATUS -->
 Epic:
-Feature: Audio GDD (design/gdd/audio.md)
-Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 Approved
+Feature: Engine prototype - retro look + 3:1 shade gap (prototypes/retro-shade-concept/)
+Task: /prototype --path engine - Phase 5 Implement
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
+- Branch: setup/studio-template
+- 2026-11-30: /gate-check technical-setup = CONCERNS, 0 blockers (production/gate-checks/gate-technical-setup-2026-11-30.md, untracked). Stage stays Concept; concerns not yet accepted
+- Prototype: retro-shade-concept, engine path (Godot 4.7.2), owner approved plan 2026-11-30
+- Hypothesis: Godot 4.7 Forward+ can build the Retro Rendering frame (270-line world, per-vertex light, vertex snap + affine, depth fog, Brightness -> vibrance -> 5-bit Bayer dither, nearest upscale, linear-light CRT) with Lit/Shade Water C >= 3.0 in all AC-12 captures, moving wedges hard-edged through dither, frame <= 16.67 ms and post+upscale+CRT <= 1.0 ms
+- Riskiest: linear-light post + CRT at internal res holding >= 3:1 at Brightness 0.8 + CRT on + Sunset; built first
+- Scope: flat pond (NE Lit/Shade Water), ~6 placeholder trees casting wedges from Formula 2 sun, time scrubber, 4 NE light keys, fog 32-180 m, Formulas 6/8 post chain, tint test cube, scripted AC-12 capture -> production/qa/evidence/ + C table, frame-time readout. Cut: kayak, fishing, HUD (bar one Label Cream CRT strip), audio, save, menus, interiors, art
+- Answers: Retro OQ2 (a)-(e), AC-12, Shade OQ5, AC-31 frame time (Mac only; Deck = NOT ASSESSED), AC-33 tint cost; Retro OQ6 (Dusk feel) by owner
+- Next: Phase 6 debrief -> Phase 7 report -> Phase 8 CD review -> Phase 9; then stale headers, /review-all-gdds, owner decisions, /create-architecture
+- Git: NOT committed (gate report, prototype)
+<!-- /CHECKPOINT -->
+
+---
+
+## Notes
+
+### 2026-11-25 - Audio second design review checkpoint (replaced by the technical-setup gate, 2026-11-30)
+
 - Branch: setup/studio-template
 - Status 2026-11-25: Audio second design review (lean, standard tier) APPROVED: 0 blocking, 3 recommended (applied after approval, not re-reviewed), 3 new nice-to-have. All 2 blockers + 9 recommended of the first review verified fixed. Index row 29 Approved; tracker 23 started / 22 reviewed / 22 approved
 - Files: design/gdd/audio.md (status + 3 fixes), design/gdd/reviews/audio-review-log.md (2nd entry appended; audio.md deliberately NOT stamped), design/gdd/systems-index.md (row 29, approved count, Last Updated, VS tracker text)
@@ -42,11 +59,6 @@ Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 App
 - No registry change; no sibling GDD edited by this review
 - Next: Flip Phone & FishMail or Home & Dock Menus (Vertical Slice, /design-system); optional /consistency-check
 - Git: NOT committed (audio.md, review log, index; large earlier uncommitted batch)
-<!-- /CHECKPOINT -->
-
----
-
-## Notes
 
 ### 2026-11-24 - Audio Designed checkpoint (replaced by the Audio first design review, 2026-11-25)
 
@@ -390,3 +402,87 @@ Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 App
 - Verified all 11 first-review items; registry values and worked examples re-derive; 18 related GDDs unchanged since the first review
 - Owner: Approved, log appended, 3 recommended applied after approval (not re-reviewed)
 - Git: still NOT committed
+
+## 2026-11-30 — retro-shade-concept Phase 6 debrief (in progress)
+- Scripted run done: AC-12 strict 30/30 PASS (worst C 3.065); AC-2 exact; AC-25 10.5:1; OQ2 a/b/c/e answered; AC-31 + tint cost NOT ASSESSED (Metal GPU timers 0); AC-12 25 m wedge only 3 rows (AC wording needs fix). Findings in prototypes/retro-shade-concept/README.md
+- Q1 Hypothesis: CONFIRMED (owner). Far wedges (>15 m) read as cast spots. Dusk reads as dusk (closes Retro OQ6)
+- Q2 (best moment) was dismissed when asked; re-ask in plain text. Q3-Q5 pending
+- Q2 Best moment: owner declined — too early in the build for a best-moment narrative (tech prototype, not a feel test)
+- Q3 Worst moment: owner declined — too early in the build; no broken moment reported
+- Q4 Surprise: none
+- Q5 Verdict: PROCEED — 'I'd like to see more of where this is going before a verdict to pivot or kill'. Next: Phase 7 report
+- 2026-11-30: Phase 7 done: prototypes/retro-shade-concept/REPORT.md written, prototypes/index.md created (owner approved). Phase 8 CD-PLAYTEST skipped (lean). Verdict PROCEED. README status set to concluded
+- Next-step sessions started from the main session: Steam Deck test breakdown; rendering ADR; GDD follow-ups + stale headers + /review-all-gdds; owner decisions (Save/Load at MVP, date vs scope, stage). /create-architecture waits for the ADR and the owner decisions
+
+## 2026-11-30 — Technical Setup owner decisions (side session)
+
+Record: `production/decisions/2026-11-30-technical-setup-owner-decisions.md`
+- D1 Save/Load at MVP: in-memory stub on the real section contract (rule 9 registry = Foundation code); no disk, slots or save UI; Save/Load stays Vertical Slice
+- D2 Date vs scope: 2027-02-14 = loop milestone (kill-test build, 14 systems trimmed to loop-critical ACs, fixed starter strain, cash/log stubbed); full 19-system MVP dated after ~4 weeks of measured velocity. 591 MVP ACs counted
+- D3 Stage: both gates' concerns accepted (6 + 9); stage Concept -> **Technical Setup** (set-stage.sh, both files verified)
+- Written: decision record; Accepted Risks in both gate reports (+ addendum in tech-setup gate); game-concept.md MVP Definition + Scope Tiers
+- Owed (other sessions' files): systems-index rows 16/19/22/24 + Priority Tiers + Next Steps; save-load.md MVP note; deliveries AC-18 + deps note; fishing-log AC-22 note; game-brief.md line 4 + MVP frame; `/cut` or `/scope-check` for the loop-critical trim
+- Next: rendering ADR (Deck frame time first), then /create-architecture
+- Git: NOT committed
+
+## 2026-11-30 — Steam Deck frame-time test prepared (side session)
+
+- Guide: `prototypes/retro-shade-concept/STEAM-DECK-TEST.md` (templates → export → copy to Deck → Konsole check → Game Mode AC-31 run → results back → rule 17 fallback; PC Vulkan fallback marked not-Deck)
+- `main.gd` gained `-- --perf [--taps=4] [--lights=2] [--secs=60] [--out=]`: 1280x800 Dusk 20:30, YAK LOCKED, CRT, wobble, 4 Ember omni lights; per-frame wall-clock + GPU of world/blur/post/out/root; post+upscale+CRT = blur+post+out; tint A/B 500 cubes; writes perf_*.tsv/_frames.tsv/_frame.png. Smoke-tested on the Mac (Metal timers 0 → reports NO / NOT MEASURED)
+- `export_presets.cfg` (Linux x86_64, embedded PCK, → build/linux/, gitignored). Root .gitignore ignores export_presets.cfg by name: committing needs `git add -f`
+- Export templates 4.7.2 installed on the Mac (SHA-512 checked); Linux export verified (73.6 MB x86-64 ELF)
+- AC-31, Deck tint cost, Deck GPU timers: NOT ASSESSED until the owner runs it on a Deck
+- Git: NOT committed
+
+## 2026-11-30 — ADR-0001 rendering pipeline (side session, /architecture-decision)
+- Written: `docs/architecture/adr-0001-rendering-pipeline.md`, **Proposed** (owner approved the write). Layer Foundation (owner). godot-specialist: 0 blocking, minor notes folded in; TD-ADR skipped (lean)
+- Decision: SubViewport chain at W_int x 270 (not scaling_3d / Compositor, deliberate departure from rendering.md), post at internal res, UI native in root CanvasLayers, CRT on hint_screen_texture in linear light, one vertex-lit land shader (snap, affine, tint instance uniforms), one unshaded water shader that tests the shade wedges itself (owner choice over the prototype's overlay mesh), LINEAR tonemap 1.0, FOG_MODE_DEPTH 32-180
+- Acceptance condition: (1) Deck AC-31; (2) Deck tint cost with every mesh on the tint shader; (3) AC-12 re-run with water-shader shade + 128 wedges in the Deck run; (4) fog f = 0 at 29.9 m at frame edges/corners (prototype: depth fog stronger than radial off-axis)
+- Follow-up ADRs named: max_local_lights; Interior light-profile switch (rule 13)
+- Not written (outside this session's scope): docs/registry/architecture.yaml candidates; tr-registry (owned by /architecture-review)
+- GDD changes implied (for the GDD follow-ups session): Retro rule 5 + Shade rule 3/Visual-Audio "overdraw is the union" -> water-shader OR test; Formula 4 `d` note; OQ2 answered; rule 18 route; Shade AC-14 note
+- Git: NOT committed
+
+## 2026-11-30 — GDD follow-ups, stale references, /review-all-gdds Run 3 (side session)
+- Part 1 written (owner approved): Retro Rendering (AC-12 on a 6–14 m wedge at the default 75° vertical FOV; Formula 4 measured-fog note; OQ6 closed; OQ2 (a)(b-scale)(c)(d)(e) answered, CompositorEffect + Deck tint cost open); Shade (header Approved, Casting/`is_water` refs, Casting as Hard dependent, OQ5 closed); headers to Approved for Bite, Casting, Deliveries, Economy, HUD, Reel-in; systems-index status/tracker/Next Steps; Settings & Input names Inventory & Storage; Fish DB review-log bookkeeping note (4th review entry never written). Registry untouched, so no /consistency-check
+- Not done here (from other sessions' notes above, owner to route): ADR-0001's implied GDD edits (Retro rule 5 / Shade rule 3 "overdraw is the union", rule 18 route, Shade AC-14); owner-decision owed edits (index rows 16/19/22/24 + Priority Tiers, save-load MVP note, deliveries AC-18, fishing-log AC-22)
+
+## Session Extract — /review-all-gdds 2026-11-30
+- Verdict: FAIL
+- GDDs reviewed: 23 of 23 present
+- Phases not run: None (agents list uncovered cross-edges in the report's Coverage gaps)
+- Flagged for revision: day-night-sleep, settings-input, gear-item-database, inventory-storage, deliveries-drop-box, save-load (index rows set to Needs Revision; C3-01 changes only one of the last two)
+- Blocking issues: 6 — C1-01 Gear lacks `cast_distance` per-key cap; C2-01 Inventory AC-15 vs rule 10/Hunger AC-21; C3-01 guest eviction inside the overnight (Deliveries vs Save/Load, owner picks); C3-04 DNS AC-13 fish in the Cooler; C4-01 Settings "13 actions" vs 15; C4-02 "minimum text size" read by 6 GDDs, undefined in Settings
+- Recommended next: fix the 6 blockers (5 one-liners + owner call on C3-01), then /review-all-gdds since-last-review; clear C4-03, C5-01, S-10, C3-06, C3-08 before interface ADRs
+- Report: design/gdd/gdd-cross-review-2026-11-30.md
+- Git: NOT committed
+<!-- CONSISTENCY-CHECK: 2026-11-30 | GDDs checked: 23 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+## 2026-12-01 — Deck perf mode extended for ADR-0001 acceptance (side session)
+
+- Asked by the rendering-adr session; owner approved. `--perf` now: shade in `shaders/water_shade.gdshader` (128 wedges, point-in-quad per fragment; overlay mesh hidden), tint uniforms live on all 56 land meshes, debug HUD hidden in the 60 s AC-31 sample (+15 s HUD-on reference), Sky.radiance_size 32 + 15 s moving-clock segment, tint median/p99 frame deltas. Run ≈ 3 min. `--wedges=N`; `--capture --water-shade` → `retro-shade-2026-11-30/water-shade/`
+- Mac checks: perf smoke run OK (GPU timers 0 on Metal, as expected); water-shade AC-12 into scratchpad: 30/30 strict PASS, worst C 3.065 (same as overlay). Not evidence; ADR session owns the evidence run
+- Linux build re-exported 2026-12-01. STEAM-DECK-TEST.md + README updated
+- Still NOT ASSESSED until a Deck run: AC-31, Deck tint cost, Deck GPU timers, ADR-0001 conditions 1–2
+- Git: NOT committed
+- 2026-11-30 (cont.): all 6 /review-all-gdds blockers fixed with owner approval (C3-01: Save/Load defers overnight-joiner record + eviction to handover end, AC-34; C4-02: "minimum text size" refs dropped). Registry notes C1-09/C4-13 cleared; /consistency-check PASS. Index: DNS, Settings, Gear, Inventory, Save/Load = Needs Revision pending /design-review; Deliveries back to Approved. Addendum in design/gdd/gdd-cross-review-2026-11-30.md. Git: NOT committed
+
+## 2026-12-01 — /design-review of the 5 Needs Revision GDDs (side session)
+- All 5 APPROVED, lean, 0 blocking each: Gear (C1-01), Inventory (C2-01), Day, Night & Sleep (C3-04), Settings & Input (C4-01), Save/Load (C3-01). New entries in design/gdd/reviews/
+- systems-index: 23/23 Approved, 0 Needs Revision; Status, Last Updated and tracker updated
+- Owner-approved wording fixes made during the reviews: Gear knobs row (six per-key overrides); Inventory OQ4/OQ5 closed + grams-per-hit notes; DNS rule 8 + co-op edge case name the overnight joiner's slot (after wake-up save, before step 5), "Cooler's contents"; Settings Formula 4 (18 rows, 2.1 s), 28 Settings rows, AC-7 R/Q; Save/Load rule 18/F1/edge/AC-34 match DNS, OQ1 Inventory answered
+- Report Warnings untouched (C1-03, C3-06/07/08/10, C4-03, C4-09, C5-01, S-10, C-STALE). Registry not edited
+- Git: NOT committed
+
+## Session Extract — /review-all-gdds 2026-12-01
+- Verdict: CONCERNS (since-last-review; consistency + design theory, run in-session, no subagents)
+- GDDs reviewed: 12 of 23 present (5 changed + 7 dependents; Deliveries/Economy eviction sections also read)
+- Phases not run: None (fresh-context subagent pass not run; noted in report)
+- Flagged for revision: None in the index (owner kept all 23 Approved); Warnings on save-load.md (W-1) and casting-tangle.md (W-2, fixed except base-values half)
+- Blocking issues: None
+- Recommended next: settle W-1 (absent guest records vs overnight steps) with the save-format ADR; then /create-architecture
+- Report: design/gdd/gdd-cross-review-2026-12-01.md
+- Git: NOT committed
+- 2026-12-01 (cont.): W-1 settled (owner: frozen, catch up once). Absent guest records are skipped by overnights; on restore after a day has passed, the stringer spoils once and Hunger applies one night. Edits: Save/Load rule 14 + edge + AC-35; Inventory rule 11 + AC-27; Hunger rule 14 + AC-32; DNS rule 8 note. Report addendum written. Not re-reviewed, not committed
+- 2026-12-02: W-1 re-reviews done (4 side sessions, lean): Inventory & Storage APPROVED (5th, 6 fixes applied); Day, Night & Sleep APPROVED (5th, 4 fixes applied); Hunger APPROVED (3 recommended logged, not applied); Save/Load 5th NEEDS REVISION (rule 14 froze steps 2-3, which credit absent guests) -> revised with owner decisions -> 6th APPROVED 2026-12-02. Systems index unchanged (all four rows already Approved, 23 approved). OPEN: Day, Night & Sleep Edge Case "guest leaves during the overnight" (copied as they leave) contradicts Save/Load rule 16 (copied after step 4, left_day = new day). Git: NOT committed
+- 2026-12-02 (cont.): Day, Night & Sleep's overnight-leave Edge Case and rule 8 note fixed to match Save/Load rule 16 (copy after step 4, left_day = new day); owner approved, after approval, not re-reviewed. Git: NOT committed
