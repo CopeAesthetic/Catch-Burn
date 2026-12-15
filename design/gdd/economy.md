@@ -80,7 +80,7 @@ This system keeps one value per player, the wallet, and no state machine of its 
 | Fish Database & Spawn Tables (Approved) | A catch's rarity, weight fraction and trophy flag, its pond (for the area), and junk value bands in cents (read from the catch, never asked) | — | Fish Database owns what was caught; this system owns every dollar figure (its Interactions row) |
 | Inventory & Storage (Approved) | Each catch's facts, including spoiled and the new appraised flag | `remove_catch` for Quick Sell; the appraised flag set on a catch | Inventory owns where a catch is and its flags; this system owns its price |
 | Fishing Log & Unc (Approved) | A player's `sold` count for an entry (for the repeat Legendary price) | `fish_sold(player, entry)` for every fish sold, Quick Sell or overnight | The Log owns the counts; this system owns who is credited (rule 8) |
-| Day, Night & Sleep (Approved) | The overnight's step 2 trigger | The per-player payouts (a price line per catch and the total), finished before step 3 starts | Day, Night & Sleep owns when; this system owns how much |
+| Day, Night & Sleep (Approved) | — (the overnight's step 2 reaches this system only through Deliveries & Drop Box's `price_box` call; ADR-0003, cross-GDD review C3-08) | — | Day, Night & Sleep owns when; this system owns how much |
 | Deliveries & Drop Box (Designed 2026-11-23) | The box's contents with each catch's dropper; collecting cash from the box; placed orders | Per-player payouts (a price line per catch and the total); order prices (charged) | Deliveries owns the box, orders and the stand-in screen (Inventory & Storage's Interactions); this system owns prices and the wallet |
 | Strains & Unlock Chain (Approved) | `catalogue`, `can_buy(player, strain)`, each strain's tier | — | Strains owns what may be bought; this system owns the price (its rule 8) |
 | Gear & Item Database (Approved) | Each item's kind, rarity and ladder step | — | Gear owns items; this system owns every item price (its Interactions row) |
@@ -292,7 +292,7 @@ The travel_price formula is defined as:
 |---|---|---|---|
 | Fish Database & Spawn Tables (Approved) | Hard | A catch's rarity, weight fraction, trophy flag, pond and the pond's area (the area index is its position in the area list); junk value bands | Nothing can be priced |
 | Inventory & Storage (Approved) | Hard | Each catch's facts and its spoiled and appraised flags; `remove_catch` for Quick Sell | Nothing can be sold |
-| Day, Night & Sleep (Approved) | Hard | The overnight's step 2 trigger | The Drop Box never pays |
+| Day, Night & Sleep (Approved) | Hard | The overnight's step 2, through Deliveries & Drop Box (ADR-0003, C3-08) | The Drop Box never pays |
 | Fishing Log & Unc (Approved) | Hard | A player's `sold` count for an entry, read at the moment of a Legendary sale | Every Legendary sells at full price (no damper) |
 | Strains & Unlock Chain (Approved) | Hard | `catalogue`, `can_buy`, each strain's tier and pond | No strain can be bought |
 | Gear & Item Database (Approved) | Hard | Each item's kind, rarity and ladder step; each food's Hunger and Munchies amounts | No item can be priced |

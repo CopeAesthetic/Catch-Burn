@@ -483,7 +483,7 @@ Checked against the QA lens (coverage of every core rule and formula, a measurab
 - **AC-46** — automated, seeded — **GIVEN** tier 3 at Lil' Puffin' Pond, Chill state 4, and a logged set holding every entry but the Pumpkinseed, **WHEN** 100,000 catches are requested, **THEN** Common is between 37.2% and 38.6%.
 - **AC-47** — automated, seeded — **GIVEN** tier 3, YAK LOCK bonus due, no Lost Legend due and `yak_legendary_share` set to 0.8, **WHEN** 10,000 catches are requested, **THEN** Legendary is between 78% and 82% and the rest are the Epic; and **GIVEN** a fixture random source returning 0.31 for every draw at share 0.5, **THEN** the one catch is the Epic.
 - **AC-48** — automated — **GIVEN** test data with a pond entry naming a species not on the species list, or a pond not on the pond list, or a one-off Lost Legend with no name, **WHEN** it loads, **THEN** the state is Failed and the report names the entry and the missing reference; and **GIVEN** a one-off Lost Legend with no tag, **THEN** the data loads.
-- **AC-49** — automated, performance — **GIVEN** a Ready database with the full-game fixture, on the target hardware (Steam Deck; 60 fps, a 16.6 ms frame), **WHEN** 10,000 catch requests are made back to back, **THEN** they finish in under 1 second in all (0.1 ms each, under 1% of a frame).
+- **AC-49** — automated, performance — **GIVEN** a Ready database with the full-game fixture, on the target hardware (min-spec hardware (platform decision 2026-12-14, P2); 60 fps, a 16.6 ms frame), **WHEN** 10,000 catch requests are made back to back, **THEN** they finish in under 1 second in all (0.1 ms each, under 1% of a frame).
 
 **Not acceptance criteria: playtest questions**
 
@@ -491,7 +491,7 @@ These are feel judgments and cannot be passed or failed by a test: does junk on 
 
 **Gaps found by the QA check**
 
-- **Performance.** Covered by AC-49 since the owner set the budget (60 fps on Steam Deck, 2026-11-16). It can only run once there is a build on that hardware.
+- **Performance.** Covered by AC-49 since the owner set the budget (60 fps, 2026-11-16; on min-spec Mac and PC hardware since the platform decision 2026-12-14). It can only run once there is a build on that hardware.
 - **AC-29 and AC-30 wait on other systems.** Until then, co-op authority and the hand-off to the banner are untested.
 - **AC-1 has been run once, by script, against the draft content file** (2026-11-16): 32 ponds, 320 entries, no rule broken. That is a check of the draft document, not of game data, which does not exist yet.
 
@@ -504,7 +504,7 @@ These are feel judgments and cannot be passed or failed by a test: does junk on 
 | 3 | **Regional junk.** The owner chose shared junk plus regional junk; no regional items are written yet. | Owner and writer | North East before the Vertical Slice |
 | 4 | **Resolved 2026-11-22** (Strains & Unlock Chain rule 4; owner): a strain from another pond is fully sober, junk included; the effective tier is 0 (registry `effective_tier`). ~~**Does a strain from another pond count as fully sober, junk included?** This doc assumes yes.~~ | Strains & Unlock Chain doc | Done |
 | 5 | **Can a Lost Legend be caught again?** Settled 2026-11-16: Straight Fire does not include Lost Legends (they come only from the due flag), and the brief's wording was updated the same day. Whether a Legend can be caught again is still the Lost Legends doc's. | Lost Legends doc; owner updates the brief | When that doc is written (28th) |
-| 6 | **JSON or Godot resource files?** | Architecture decision | Technical Setup |
+| 6 | ~~**JSON or Godot resource files?**~~ **Closed 2026-12-14 (owner, ADR-0004)**: JSON under `res://data/`, one file per area plus `world.json`; knobs in `res://data/tuning/fish_db.json`. | Architecture decision | Done |
 | 7 | **Feasibility is unchecked.** `docs/engine-reference/godot/modules/` has no scripting or data reference, so this design was not checked against the pinned engine. | Technical director | Technical Setup |
 | 8 | ~~**No performance budget.**~~ **Closed 2026-11-16**: the owner set 60 fps on Steam Deck (a 16.6 ms frame); AC-49 tests a roll's cost against it. | Owner | Done |
 | 9 | ~~**Nine Lost Legends are unverified folklore.**~~ **Closed 2026-11-16 (owner)**: web-checked. Three are real and stay: Champ, the Buford Dam Brown and Paul Bunyan's Walleye. Three are replaced with real records or reputations from the same water: the '78 Hopatcong Cat, the Okeechobee Lunker and the '74 Wilson Cat. Whiskey Barrel and El Rey Sábalo are resized to real reports. Abuelo Guavina stays as a stated invention. Each line in the content file says which. The sources are fishing and tourism sites, so check against agency record lists before any marketing use. | Owner | Done |

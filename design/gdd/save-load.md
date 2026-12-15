@@ -222,7 +222,7 @@ All live in the save config resource, never in code.
 | `play_dt_cap_s` | 1.0 | Constant: 0.25–5.0 if ever tuned | How much one frame can add to play time (Formula 2); AC-24 uses 1.0 |
 | `quit_wait_cap_s` | 10 | 5–30 | How long a quit request that lands in the overnight or a scene load waits before the game gives up and exits unsaved (rule 6). Below 5 a slow Steam Deck load could lose the day; above 30 a stuck load feels like a dead close button. See Open Question 5 |
 
-The write budget (under 2 MB, within 1 s, no frame past 16.67 ms on the Steam Deck) is a project target, not a knob. A save that misses it is a bug. **Record budget:** each player record, the host's included, stays within 20 KB (a 320-entry log plus inventory). Each section owner fits its section inside what is left (Open Question 1), and AC-25 checks it.
+The write budget (under 2 MB, within 1 s, no frame past 16.67 ms on min-spec hardware (platform decision 2026-12-14, P2)) is a project target, not a knob. A save that misses it is a bug. **Record budget:** each player record, the host's included, stays within 20 KB (a 320-entry log plus inventory). Each section owner fits its section inside what is left (Open Question 1), and AC-25 checks it.
 
 ## UI Requirements
 
@@ -294,7 +294,7 @@ Test types: **Logic** needs an automated unit test in `tests/unit/save_load/`; *
 
 **Performance**
 
-- **AC-25** (Check, performance) — **GIVEN** a save with the host's record and 24 guest records, each filled to the 20 KB record budget, plus 100 KB of world sections (a stand-in until their owners state a size), **WHEN** a wake-up save is written on a Steam Deck, **THEN** no frame during it exceeds 16.67 ms, the write finishes within 1 s, and the file is under 2 MB. The check also fails if any registered player section set exceeds the record budget.
+- **AC-25** (Check, performance) — **GIVEN** a save with the host's record and 24 guest records, each filled to the 20 KB record budget, plus 100 KB of world sections (a stand-in until their owners state a size), **WHEN** a wake-up save is written on min-spec hardware (platform decision 2026-12-14, P2), **THEN** no frame during it exceeds 16.67 ms, the write finishes within 1 s, and the file is under 2 MB. The check also fails if any registered player section set exceeds the record budget.
 
 **States and edge cases**
 

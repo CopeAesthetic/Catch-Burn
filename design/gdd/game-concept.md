@@ -20,7 +20,7 @@ A late-2000s / early-2010s fishing sim (*Rapala Pro Bass Fishing* 2010, *Bass Pr
 | Aspect | Detail |
 | ---- | ---- |
 | **Genre** | First-person fishing sim / collect-a-thon / friendslop co-op comedy |
-| **Platform** | PC (Windows + Linux) first; Steam Deck verified as a stretch |
+| **Platform** | macOS + Windows first; Linux and Steam Deck later (owner decision 2026-12-14) |
 | **Target Audience** | See Target Player Profile |
 | **Player Count** | Single-player, with 2–4 player drop-in co-op added after the single-player game |
 | **Session Length** | **[PROPOSED]** 30–60 minutes: two or three in-game days. A day lasts about 15–20 minutes from sunrise to midnight (owner decision 2026-11-16; a starting value to tune) |
@@ -214,7 +214,7 @@ Everything in this table except the first row's lower bound is **[PROPOSED]**.
 | **Age range** | 18+ (required by the content); likely 18–40 |
 | **Gaming experience** | Casual to mid-core |
 | **Time availability** | An hour with friends in the evening; short solo sessions |
-| **Platform preference** | PC through Steam; Steam Deck |
+| **Platform preference** | macOS and Windows through Steam; Linux / Steam Deck later |
 | **Current games they play** | *Lethal Company*, *R.E.P.O.*, *PEAK* |
 | **What they're looking for** | A low-stakes game to hang out in with friends, with something to collect |
 | **What would turn them away** | Long waits, punishing failure, a high price, needing friends to progress |

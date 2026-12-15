@@ -44,7 +44,7 @@ It exists because the cast is the player's only choice of *where*. The pond's on
 
 11. **Munchies maxed stops a new cast, never one under way.** `can_fish(player)` from Hunger, Munchies & Drunk gates only the start of a charge (rule 2). If it is false, no charge starts and `cast_refused(player, reason)` is raised for the HUD and audio (the brief: "cannot fish or smoke until you eat"). A line already out is never taken away when Munchies fills mid-catch (Pillar 2). Hunger, Munchies & Drunk defines `can_fish` as false exactly while Munchies is maxed, and confirms that it gates only a new charge (its rule 7).
 
-12. **Leaving the kayak ends the line.** If the Player Controller state is anything but Kayak while the line is not Idle (a capsize, the midnight drift-off or blackout `place`, a scene load, a forced exit), the line is cancelled at once: a charge raises `charge_cancelled`; any thrown line raises `line_lost(player, reason)` to Bite Timing, which ends the wait or the catch as a failed catch and tells Reel-in Needle (Player Controller rule 20 and AC-37). The hold is released and the line is Idle, with no Recovering delay. The fish on the stringer, the Cooler and the strains are untouched.
+12. **Leaving the kayak ends the line.** If the Player Controller state is anything but Kayak while the line is not Idle (a capsize, the blackout `place`, a scene load, a forced exit), the line is cancelled at once: a charge raises `charge_cancelled`; any thrown line raises `line_lost(player, reason)` to Bite Timing, which ends the wait or the catch as a failed catch and tells Reel-in Needle (Player Controller rule 20 and AC-37). **The overnight ends the line the same way** (owner decision 2026-12-14, ADR-0003, cross-GDD review S-10): when Day, Night & Sleep emits `overnight_started`, by bed or at midnight, every line that is not Idle is cancelled as above with reason `left_kayak`, before any overnight step runs. The hold is released and the line is Idle, with no Recovering delay. The fish on the stringer, the Cooler and the strains are untouched.
 
 13. **Opening the phone or Settings mid-line.** Only a charge is cancelled by a context change (rule 3). A flying, waiting or busy line carries on in game time, because the phone never pauses play; in solo, Settings pauses everything on game time. A tangle waits: no presses arrive while the context is not Gameplay, none are lost, and its hold timer resets.
 
@@ -95,7 +95,7 @@ The line's state, the charge fraction `c` and the tangle's progress share are pu
 | Interaction (E) | — | Nothing directly: the hold (rule 10) is what Player Controller reports and Interaction reads | Interaction owns the "Line is out" text |
 | Retro Rendering | — | `cast_max_m` (Formula 4) for the fog constraint | Retro Rendering owns fog; this system owns the longest cast |
 | Chill Meter & Smoking (Approved) | — | Nothing: a tangle never uses up the YAK LOCK bonus (rule 14) | None. A contract Chill Meter and Bite Timing keep |
-| HUD & Catch Banner (Designed 2026-11-23); Audio (Designed 2026-11-24) | The published state, `c`, tangle share; the signals above | — | The HUD owns the cast-power bar and the tangle bar; Audio owns the sounds |
+| HUD & Catch Banner (Designed 2026-11-23); Audio (Designed 2026-11-24) | The published state, `c`, tangle share; the signals above; to the HUD only, `catch_in_progress(player)` while Tangled (its rule 15, cross-GDD review C5-02) | — | The HUD owns the cast-power bar and the tangle bar; Audio owns the sounds |
 | Multiplayer *(not designed)* | — | Each player's line state and landing point | Multiplayer owns replication; the outcome is deterministic (rule 1) |
 
 ## Formulas
@@ -231,7 +231,7 @@ These are not formulas, so they are listed here to keep every number in data:
 - **If a `fish` press and `bite_started` arrive in the same step**: the bite is first and the press is the hook-set (rule 8).
 - **If `fish` is pressed while Waiting and then again within `line_recover_s`**: the first reels in; the second is ignored, not buffered.
 - **If Bite Timing sends `bite_started` or `catch_ended` for a line that is not Waiting or Busy**: ignored, and a debug build logs it. This system never moves state on a stale message.
-- **If a line is Waiting and midnight arrives**: it is not a catch in progress (that flag is raised at the bite), so the drift-off happens at once, the line is cancelled with `line_lost` (`left_kayak`) and nothing is lost. A line that is Tangled holds the drift-off for at most `midnight_grace_s`; a line that is Busy is Bite Timing's to hold.
+- **If a line is Waiting and midnight arrives**: it is not a catch in progress (that flag is raised at the bite), so the drift-off happens at once, the line is cancelled on `overnight_started` with `line_lost` (`left_kayak`; rule 12) and nothing is lost. A line that is Tangled holds the drift-off for at most `midnight_grace_s`; a line that is Busy is Bite Timing's to hold.
 - **If the Munchies fill while the line is Waiting, Tangled or Busy**: nothing changes (rule 11).
 
 **Leaving the kayak and co-op**

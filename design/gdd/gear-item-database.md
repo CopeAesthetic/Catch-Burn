@@ -423,7 +423,7 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 
 **Gaps found by the QA check**
 
-- **No performance criterion yet**: the budget is now set (60 fps on Steam Deck). A stat resolve is a few additions, so a criterion like the Fish Database's AC-49 can be added when a build exists on that hardware.
+- **No performance criterion yet**: the budget is now set (60 fps on min-spec hardware (platform decision 2026-12-14, P2)). A stat resolve is a few additions, so a criterion like the Fish Database's AC-49 can be added when a build exists on that hardware.
 - **AC-1 cannot pass yet**: lines, most lures, The Unc Stick, kayaks and foods have words, not numbers (Open Questions 2–4 and 6).
 - **AC-18 to AC-20, AC-25, AC-30 and AC-31 wait on other systems.**
 
@@ -438,7 +438,7 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 | 5 | ~~**Cough stun**~~ **Closed 2026-11-22 (owner, Chill Meter & Smoking)**: there is no cough stun, so the Scientific Bong's line is dropped. It now matches the Beaker Bong's numbers; giving it a distinct trait is content work. | Owner, in the Chill Meter doc | Closed |
 | 6 | ~~**Food amounts**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk Formula 3)**: the ladder is tiny 10, small 25, medium 45, large 70, huge 90, full 100, one ladder for both columns; each shipped food's amounts are in that GDD's food table. Data rule 11 checks them. | Hunger, Munchies & Drunk doc | Done |
 | 7 | **Regional legendary snacks**: sold only in their region, or everywhere once that region is open? | Shop and Economy docs | Alpha |
-| 8 | **JSON or Godot resource files?** Shared with the Fish Database. | Architecture decision | Technical Setup |
+| 8 | ~~**JSON or Godot resource files?** Shared with the Fish Database.~~ **Closed 2026-12-14 (owner, ADR-0004)**: JSON, `res://data/content/gear.json`; knobs in `res://data/tuning/gear_db.json`. | Architecture decision | Done |
 | 9 | **Feasibility is unchecked**: `docs/engine-reference/godot/modules/` has no scripting reference. | Technical director | Technical Setup |
 | 10 | ~~**No performance budget.**~~ **Closed 2026-11-16**: 60 fps on Steam Deck (16.67 ms), in `project.yaml`. | Owner | Done |
 | 11 | **Item prices**, including The Unc Stick's late-game price. **Answered 2026-11-23** by Economy Formula 5 (rarity × kind, with a per-item override), except The Unc Stick's own price (Economy Open Question 2). | Economy doc | Unc Stick at Alpha |

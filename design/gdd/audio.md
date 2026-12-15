@@ -132,8 +132,8 @@ Overlays stack: a FISH ON inside YAK LOCKED during a voice line takes both ducks
 | Main Menu & Intro | Menu shown; intro start and its fade; UI navigation events | Nothing back | Main Menu owns the screens; Audio owns their sounds |
 | HUD & Catch Banner | A quip's line id when its banner starts, and the player; banner kinds for their stings | Nothing back | HUD owns which line and when; Audio owns the recording and its playback |
 | Chill Meter & Smoking | A hit (with item family), band crossings, the full window, YAK LOCKED start and end, sober, refusals, the bonus | Nothing back | Chill owns the events; Audio owns the sounds and the muffle |
-| Bite Timing | `fish_on`, the hook set, `hook_missed`, `catch_over` | Nothing back | Audio |
-| Reel-in Needle | Fight start, sweeping (and needle speed), `needle_stop` by result, `fish_landed`, `fish_escaped` | Nothing back | Audio |
+| Bite Timing | `fish_bit`, the hook set, `hook_missed`, `catch_finished` | Nothing back | Audio |
+| Reel-in Needle | Fight start, sweeping (and needle speed), `needle_stopped` by result, `fish_landed`, `fish_escaped` | Nothing back | Audio |
 | Casting & Tangle | Charge start, level and full; throw; landing on water or land; counted presses; freed; reeled in early; `cast_refused` | Nothing back | Audio |
 | Player Controller | `footstep` (surface), `paddle_stroke`, `hull_contact`, `bumped`, `capsized`, `righted`, `boarded`, `got_out` | Nothing back | Player Controller owns the events (its Visual/Audio table) |
 | Interaction (E) | `target_gained`, `use_sent`, `use_refused` | Nothing back | Interaction owns the events; Audio holds `target_gained` to one per 0.1 s |
@@ -347,8 +347,8 @@ The soft_ok formula is defined as:
 | Main Menu & Intro (Approved) | Menu shown, intro start and fade, UI navigation (rule 13) |
 | HUD & Catch Banner (Approved) | Quip line ids and banner kinds (rule 16) |
 | Chill Meter & Smoking (Approved) | Hit, bands, full window, YAK LOCKED start and end, sober, refusals, bonus (rules 4, 17) |
-| Bite Timing (Approved) | `fish_on`, hook set, `hook_missed`, `catch_over` (rule 6) |
-| Reel-in Needle (Approved) | Fight start, sweeping, `needle_stop`, `fish_landed`, `fish_escaped` |
+| Bite Timing (Approved) | `fish_bit`, hook set, `hook_missed`, `catch_finished` (rule 6) |
+| Reel-in Needle (Approved) | Fight start, sweeping, `needle_stopped`, `fish_landed`, `fish_escaped` |
 | Casting & Tangle (Approved) | Charge, throw, landings, presses, freed, reeled in, `cast_refused` |
 | Player Controller (Approved) | `footstep`, `paddle_stroke`, `hull_contact`, `bumped`, `capsized`, `righted`, `boarded`, `got_out` |
 | Interaction (E) (Approved) | `target_gained`, `use_sent`, `use_refused` |

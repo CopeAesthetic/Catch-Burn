@@ -388,7 +388,7 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 - **AC-21** (Integration, rule 13) — **GIVEN** a player walking at 2.5 m/s with a prompt showing, **THEN** the body's speed and the camera are the same as with no prompt.
 - **AC-22** (Integration, rule 9, rule 14) — **GIVEN** two players on foot, both facing the Drop Box (a stub owner answering usable), **WHEN** one presses `interact`, **THEN** one `use` is sent and the other's prompt is still Ready; **WHEN** both press in the same step, **THEN** two `use` requests reach the owner. Tint and prompt show only on the machine of the player who faces the object.
 - **AC-23** (Logic, config) — **GIVEN** a config with `target_radius_m` 0.3 and `reach_m` 1.0, **WHEN** it loads, **THEN** the load is refused, naming `target_radius_m`; **GIVEN** `reach_m` 0.5, **THEN** refused, naming `reach_m`.
-- **AC-24** (Logic, performance) — **GIVEN** one local player on the Steam Deck, **WHEN** profiled for 60 s of walking in the shack, **THEN** this system's work averages under 0.1 ms per physics step (starting budget, to confirm in the first Godot profile).
+- **AC-24** (Logic, performance) — **GIVEN** one local player on min-spec hardware (platform decision 2026-12-14, P2), **WHEN** profiled for 60 s of walking in the shack, **THEN** this system's work averages under 0.1 ms per physics step (starting budget, to confirm in the first Godot profile).
 
 **Gaps found by the `qa-lead` lens**
 - Rules 14 and 15 (co-op) are tested locally with stubs (AC-22); Multiplayer's GDD must add the networked version, including the stale-answer case in Edge Cases.

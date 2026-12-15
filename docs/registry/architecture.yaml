@@ -40,7 +40,7 @@
 #   unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-12-15"
 
 # ─── STATE OWNERSHIP ─────────────────────────────────────────────────────────
 # Who is the authoritative owner of each piece of shared game state.
@@ -53,7 +53,68 @@ last_updated: ""
 # interface: how other systems access this state (read-only property, method call,
 #   signal, shared resource, etc.) — this is the contract other ADRs depend on.
 
-state_ownership: []
+state_ownership:
+  - state: player_slots
+    status: active
+    owner_system: session
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    interface: "Session.players() -> Array[int], local_player() -> int, is_host(), is_solo(); int slot, 0 = host"
+    write_access: session-only
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - state: dice_streams
+    status: active
+    owner_system: session
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    interface: "Session.rng(stream: StringName) -> RandomNumberGenerator; &\"catch\" and &\"wait\" are host streams with seed and state saved in the rng section; &\"audio\" is local and unsaved"
+    write_access: session-only
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - state: game_time_stops
+    status: active
+    owner_system: session
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    interface: "Session.stop_time(reason, player) / resume_time(reason, player); reasons settings (Settings & Input, solo), transition (Scene Flow, solo), overnight (Day, Night & Sleep)"
+    write_access: "the named stop owners place and lift their own reason only"
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - state: content_catalogue
+    status: "superseded_by: ADR-0005"
+    owner_system: fish-database-spawn-tables, gear-item-database, strains-unlock-chain
+    adr: docs/architecture/adr-0004-content-data-format.md
+    interface: "FishDB.pond/entry, GearDB.item/resolve, strain catalogue lookups by StringName id; typed records, read-only after build step 4"
+    write_access: loader-only (build step 4)
+    referenced_by:
+      - docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+    revised: ""
+  - state: content_catalogue_v2
+    status: active
+    owner_system: fish-database-spawn-tables, gear-item-database, strains-unlock-chain
+    adr: docs/architecture/adr-0004-content-data-format.md
+    interface: "FishDB.pond/entry, GearDB.item/resolve, strain catalogue lookups by StringName id; typed records, read-only after build step 3 (the data pass)"
+    write_access: loader-only (build step 3)
+    referenced_by:
+      - docs/architecture/adr-0004-content-data-format.md
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
+  - state: input_state
+    status: active
+    owner_system: settings-input
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    interface: "Per-action held flag and this frame's pressed/released/cancelled edges, the active context, the active device, effective bindings; persisted in user://settings.json"
+    write_access: settings-input-only
+    referenced_by:
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
 
 # Example:
 #
@@ -81,7 +142,137 @@ state_ownership: []
 #
 # pattern options: signal | direct_call | event_bus | shared_resource | rpc | none
 
-interfaces: []
+interfaces:
+  - contract: game_time
+    status: active
+    pattern: method_call
+    producer: session
+    consumers:
+      - every module that runs on game time
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    signal_signature: "Session.game_dt(delta: float, player: int = WORLD) -> float, 0.0 while any applicable stop is placed"
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - contract: shared_state_change
+    status: active
+    pattern: command
+    producer: any module changing shared state
+    consumers:
+      - the owning module's handler registered with Session.register_command
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    signal_signature: "Session.request(command: GameCommand) -> void; GameCommand = kind: StringName, player: int, args: Dictionary of plain values; result arrives as an event or state change, never from the call"
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - contract: event_hub_announcements
+    status: active
+    pattern: signal
+    producer: every emitting module through EventHub.announce_*
+    consumers:
+      - any listener, connected in setup() in build order
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    signal_signature: "EventHub: one typed past-tense signal per announcement, per-player signals take player: int first, payloads plain values or CatchResult; full list in ADR-0003 Key Interfaces"
+    referenced_by:
+      - docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+    revised: ""
+  - contract: catch_landing
+    status: active
+    pattern: signal
+    producer: reel-in-needle
+    consumers:
+      - inventory-storage
+      - fishing-log-unc
+      - hud-catch-banner
+      - audio
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    signal_signature: "fish_landed(player: int, result: CatchResult), emitted before the Needle calls Bite Timing catch_resolved(player, outcome)"
+    referenced_by:
+      - docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+    revised: ""
+  - contract: night_signals
+    status: active
+    pattern: signal
+    producer: day-night-sleep
+    consumers:
+      - casting-tangle
+      - chill-meter-smoking
+      - hunger-munchies-drunk
+      - hud-catch-banner
+      - audio
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    signal_signature: "warning_raised(player: int, which: StringName), overnight_started(reason: StringName) before the transition, woke_in_bed(player: int, reason: StringName) after the wake place"
+    referenced_by:
+      - docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+    revised: ""
+  - contract: catch_in_progress_report
+    status: active
+    pattern: registration
+    producer: bite-timing, casting-tangle
+    consumers:
+      - day-night-sleep
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    signal_signature: "DayNightSleep.register_catch_reporter(reporter: Callable) where reporter is (player: int) -> bool"
+    referenced_by:
+      - docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+    revised: ""
+  - contract: data_loading
+    status: "superseded_by: ADR-0005"
+    pattern: method_call
+    producer: main (build step 4)
+    consumers:
+      - every system with content or tuning knobs
+    adr: docs/architecture/adr-0004-content-data-format.md
+    signal_signature: "DataReader.read(path: String, report: DataReport) -> Dictionary; <System>.knob_schema() -> KnobSchema; all data checked at step 4; Main.build() returns the DataReport"
+    referenced_by:
+      - docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+    revised: ""
+  - contract: data_loading_v2
+    status: active
+    pattern: method_call
+    producer: main (build step 3, the data pass)
+    consumers:
+      - every system with content or tuning knobs
+    adr: docs/architecture/adr-0004-content-data-format.md
+    signal_signature: "DataReader.read(path: String, report: DataReport) -> Dictionary; <System>.knob_schema() -> KnobSchema; all data checked at build step 3; Main.build() returns the DataReport"
+    referenced_by:
+      - docs/architecture/adr-0004-content-data-format.md
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
+  - contract: action_reads
+    status: active
+    pattern: method_call
+    producer: settings-input
+    consumers:
+      - every system that reacts to input
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    signal_signature: "SettingsInput.pressed/held/released/cancelled(action: StringName) -> bool, axis(action) -> Vector2; edges true for one _process frame; physics reads held and axis only"
+    referenced_by:
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
+  - contract: input_signals
+    status: active
+    pattern: signal
+    producer: settings-input
+    consumers:
+      - hud-catch-banner
+      - main-menu-intro
+      - audio
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    signal_signature: "input_context_changed(context: StringName), active_device_changed(family: StringName) on the EventHub"
+    referenced_by:
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
 
 # Example:
 #
@@ -141,7 +332,87 @@ performance_budgets: []
 # Register an API decision when the choice is non-obvious and other ADRs might
 # make a different choice for the same purpose without knowing this was decided.
 
-api_decisions: []
+api_decisions:
+  - purpose: module_composition
+    status: active
+    api: "main.tscn composition root; Main calls setup() before add_child; scene roots receive Services through bind()"
+    not: "autoloads, get_node to /root or siblings, groups as service lookup"
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    reason: "Dependency injection keeps every module testable with fakes and fixes boot, subscriber and tick order in one list"
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - purpose: player_identity_at_runtime
+    status: active
+    api: "int slot, 0 = host; Save/Load maps slots to persistent identities"
+    not: "a PlayerId class or a single global player"
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    reason: "A plain value that works as a Dictionary key, in saves and over the network"
+    referenced_by:
+      - docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+    revised: ""
+  - purpose: call_direction
+    status: active
+    api: "Direct calls only to modules built earlier (passed to setup); anything for a later module is an EventHub event; a lower module asks a higher one through a Callable registered at build time"
+    not: "mutual references, calls to later modules"
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    reason: "Keeps dependencies acyclic and visible in setup signatures"
+    referenced_by:
+      - docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+    revised: ""
+  - purpose: event_dispatch
+    status: active
+    api: "Synchronous dispatch in Godot connection order, which equals build order; proven by the first Event Hub story"
+    not: "a hub-managed priority list (fallback only if the test fails), deferred connections"
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    reason: "Owner choice 2026-12-14; typed signals keep static checks"
+    referenced_by:
+      - docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+    revised: ""
+  - purpose: content_data_format
+    status: active
+    api: "JSON under res://data/: content/world.json, content/fish/<area>.json, content/gear.json, content/strains.json, tuning/<system>.json"
+    not: ".tres Resources, one fish file for all ponds"
+    adr: docs/architecture/adr-0004-content-data-format.md
+    reason: "Owner choice 2026-12-14: one format, script-generated, diffable"
+    referenced_by:
+      - docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+    revised: ""
+  - purpose: content_ids
+    status: active
+    api: "snake_case StringName ids, never renamed or reused; retired: true loads as inert; saves, events and CatchResult carry ids only"
+    not: "records or node references in saves; reused ids"
+    adr: docs/architecture/adr-0004-content-data-format.md
+    reason: "Saves survive content changes (Gear AC-32, Fish DB AC-41)"
+    referenced_by:
+      - docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+    revised: ""
+  - purpose: input_contexts
+    status: active
+    api: "Seven input contexts incl. Dock Menu (ui_* and menu live, phone not live, time runs); exactly one active; set_context() cancels holds and announces input_context_changed"
+    not: "dock menus in the Phone or Gameplay context; stacked contexts"
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    reason: "Owner choice 2026-12-14; closes C4-03"
+    referenced_by:
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
+  - purpose: settings_file
+    status: active
+    api: "user://settings.json read with DataReader, clamped and repaired on load (never refuse), bindings as physical_keycode / button / axis numbers, written to a tmp file then renamed"
+    not: "ConfigFile, serialised InputEvents, key names"
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    reason: "Owner choice 2026-12-14: one data format; key names are platform-specific"
+    referenced_by:
+      - docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+    revised: ""
 
 # Example:
 #
@@ -167,7 +438,109 @@ api_decisions: []
 # Register a pattern when an ADR explicitly bans it AND other ADRs might
 # unknowingly use it (i.e., it's a tempting but wrong approach for this project).
 
-forbidden_patterns: []
+forbidden_patterns:
+  - pattern: autoload_or_lookup_coupling
+    status: active
+    description: "No autoloads. A module never reaches another through get_node, /root, groups, statics or globals; it receives references in setup() or bind()."
+    why: "Hidden dependencies make modules untestable and hide boot order."
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+  - pattern: raw_delta_or_engine_pause_for_game_time
+    status: active
+    description: "Game-time state never advances on raw delta, and SceneTree.paused or Engine.time_scale never stops game time. Use Session.game_dt."
+    why: "The phone, HUD and fades must keep running, and stops are per reason and per player."
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+  - pattern: unmanaged_random
+    status: active
+    description: "No global randf/randi and no module-created RandomNumberGenerator for game rolls. Take Session.rng(stream) or receive the generator as a parameter."
+    why: "Fixed-seed tests and saved dice state need every draw on a known stream."
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+  - pattern: json_number_for_64bit_values
+    status: active
+    description: "64-bit seeds and RandomNumberGenerator states are never stored as JSON numbers; store them as strings or through var_to_str / store_var."
+    why: "JSON numbers come back as floats and lose precision above 2^53, so a reload would not repeat the same rolls."
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+  - pattern: synchronous_command_result
+    status: active
+    description: "Code that sends a GameCommand never reads its effect in the same call; it reacts to the resulting event or state."
+    why: "Requests run at once in solo but go to the host asynchronously in co-op."
+    adr: docs/architecture/adr-0002-game-composition-session-and-game-time.md
+    added: 2026-12-14
+  - pattern: call_to_later_module
+    status: active
+    description: "A module never holds or calls a module built after it, and two modules never reference each other. Tell later modules by event."
+    why: "Reference cycles and hidden build-order coupling."
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+  - pattern: late_or_deferred_hub_connection
+    status: active
+    description: "Never connect to an EventHub signal outside setup(), with CONNECT_DEFERRED or CONNECT_ONE_SHOT, or with a lambda; never connect or disconnect during dispatch."
+    why: "Dispatch order must equal build order and listeners must disconnect when freed."
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+  - pattern: non_plain_event_payload
+    status: active
+    description: "No Node, live module object or Callable as an EventHub signal parameter; CatchResult crosses the network only through to_dict()/from_dict()."
+    why: "Events must be recordable in tests and replicable at Alpha."
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+  - pattern: listener_order_dependence
+    status: active
+    description: "A listener never depends on another listener of the same signal having run; a later step uses a follow-on event."
+    why: "Order is an engine behaviour, observed but undocumented."
+    adr: docs/architecture/adr-0003-event-hub-and-interface-contracts.md
+    added: 2026-12-14
+  - pattern: gameplay_value_in_code
+    status: active
+    description: "No fish, item, strain, price, rate or knob value in code; GDD safe ranges and closed rule tables may be."
+    why: "Coding standard: gameplay values are data-driven."
+    adr: docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+  - pattern: data_read_outside_boot_loader
+    status: "superseded_by: ADR-0005"
+    description: "No FileAccess or JSON on res://data files outside DataReader, and no data read after build step 4."
+    why: "One loader, one report, every error known before gameplay modules exist."
+    adr: docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+  - pattern: silent_data_repair
+    status: active
+    description: "Bad content or knobs are reported and the game does not start; never clamped, defaulted or repaired, except a FALLBACK knob schema its GDD allows."
+    why: "Fish DB data rules 4 and 8, owner decision 2026-11-16."
+    adr: docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+  - pattern: json_object_order_reliance
+    status: active
+    description: "Never rely on JSON object key order; ordered data is a JSON array."
+    why: "Draws take choices in data order (Fish DB rule 7, AC-26)."
+    adr: docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-14
+  - pattern: data_read_outside_boot_loader_v2
+    status: active
+    description: "No FileAccess or JSON on res://data files outside DataReader, and no data read after build step 3 (the data pass)."
+    why: "One loader, one report, every error known before gameplay modules exist."
+    adr: docs/architecture/adr-0004-content-data-format.md
+    added: 2026-12-15
+  - pattern: direct_device_read
+    status: active
+    description: "No module but Settings & Input reads an InputEvent for game purposes, calls Input.is_action_*, Input.get_vector or Input.get_action_strength, or names a key or button."
+    why: "Contexts, cancels and thresholds live in one place (Settings & Input rule 1)."
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+  - pattern: edge_read_in_physics
+    status: active
+    description: "Never read pressed, released or cancelled in _physics_process; physics code reads held and axis only."
+    why: "A frame with zero or two physics steps would lose or double a press."
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
+  - pattern: device_id_zero_check
+    status: active
+    description: "Never tell devices apart by device == 0; use the event class."
+    why: "Since Godot 4.7 mouse and keyboard have their own device ids; 0 is a joypad."
+    adr: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md
+    added: 2026-12-15
 
 # Example:
 #

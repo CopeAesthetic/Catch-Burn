@@ -5,12 +5,14 @@ Proposed
 
 **Acceptance condition.** This ADR moves to Accepted only when all four of these are recorded in `production/qa/evidence/`:
 
-1. **AC-31 passes on a Steam Deck** (Retro Rendering AC-31). The run is at 1280×800 on a home-pond stand-in at Dusk, with YAK LOCKED, CRT on and Vertex wobble on, profiled for 60 s. Frames must be at or under 16.67 ms at the 99th percentile. The blur, post, upscale and CRT passes together must average at or under 1.0 ms of GPU time per frame, read from per-viewport GPU timers under Vulkan. If the run fails, rule 17's steps are applied in order and the run is repeated. Only a run that meets both numbers passes.
-2. **The tint cost is measured on the Deck.** The AC-31 scene runs with every world mesh on the tint-capable land shader, as production will. The record also gives the median and p99 frame-time difference between 500 cubes with the tint instance uniforms (`tint_w` 0.25) and 500 cubes without them. On the M3 Pro that difference was 8.39 ms against 8.39 ms. On the Deck it is NOT ASSESSED.
+1. **AC-31, split in two** (Retro Rendering AC-31; platform decision 2026-12-14, P3). The scene is a home-pond stand-in at Dusk, with YAK LOCKED, CRT on and Vertex wobble on, profiled for 60 s. If a run fails, rule 17's steps are applied in order and the run is repeated.
+   - **1a (interim).** At 1920×1080 on the owner's M3 Pro with vsync off, frames are at or under 16.67 ms at the 99th percentile.
+   - **1b (owed).** On a GTX 1060-class Windows PC under Vulkan (Godot's Windows default through 4.7.2, `modules/rendering.md`), the blur, post, upscale and CRT passes together average at or under 1.0 ms of GPU time per frame, read from per-viewport GPU timers.
+2. **The tint cost is measured on min-spec PC hardware (owed).** The AC-31 scene runs with every world mesh on the tint-capable land shader, as production will. The record also gives the median and p99 frame-time difference between 500 cubes with the tint instance uniforms (`tint_w` 0.25) and 500 cubes without them. On the M3 Pro that difference was 8.39 ms against 8.39 ms, and that result stands in the interim. On a min-spec PC it is NOT ASSESSED.
 3. **The shade drawing chosen here is re-measured.** The prototype drew shade as a separate mesh, and this ADR draws it in the water shader instead (Decision §5). So AC-12's 30 captures are repeated with the water-shader shade, and C ≥ 3.0 must hold in every capture. The AC-31 run in condition 1 includes `max_casters` (128) wedges on screen. The Mac can run the AC-12 part.
 4. **Off-axis fog at casting range is checked** (Decision §7). A Lit Water surface at `cast_max_m` (29.9 m) at the left and right frame edges and at the corners reads `f` = 0 at 1280×800 and at 1920×1080. If it does not, the Risks mitigation is applied before acceptance. The Mac can run this check.
 
-Conditions 1 and 2 need Deck hardware. Godot's `RenderingServer` GPU timers return 0 on Metal, so they cannot be run on the owner's Mac. Run `/architecture-decision accept ADR-0001` when the evidence is in.
+This ADR is Accepted once 1a, 3 and 4 are recorded. 1b and 2 are owed evidence: they need a Windows PC, because Godot's `RenderingServer` GPU timers return 0 on Metal, and they must be recorded before any build goes to an outside tester (platform decision 2026-12-14, P3). The Steam Deck run moves to the Linux/Deck milestone. Run `/architecture-decision accept ADR-0001` when 1a, 3 and 4 are in.
 
 ## Date
 2026-11-30
@@ -56,8 +58,8 @@ The GDD hands the engine choices to an ADR by name (rule 3, rule 13 and Open Que
 
 ### Constraints
 - **Engine:** Godot 4.7.2, Forward+, GDScript (`project.yaml`). The engine reference is silent on several points this frame relies on. Each such point is marked **NOT SOURCEABLE** below and backed by prototype evidence or a verification item. None is filled in from memory.
-- **Performance:** 60 fps on Steam Deck-class hardware (`project.yaml` `frame_budget_ms` 16.67). Within that, post, upscale and CRT get ≤ 1.0 ms of GPU time (AC-31). A full-resolution post pass cost about 10 ms on an M3 Pro (prototype iteration 1), so internal-resolution post is a hard requirement.
-- **Measurement:** GPU timers return 0 on Metal, so the Mac cannot measure GPU cost. All performance acceptance runs on the Deck under Vulkan.
+- **Performance:** 60 fps on min-spec Mac (M1) and PC (GTX 1060-class) at 1080p (`project.yaml` `frame_budget_ms` 16.67; platform decision 2026-12-14). Within that, post, upscale and CRT get ≤ 1.0 ms of GPU time (AC-31). A full-resolution post pass cost about 10 ms on an M3 Pro (prototype iteration 1), so internal-resolution post is a hard requirement.
+- **Measurement:** GPU timers return 0 on Metal, so the Mac cannot measure GPU cost. GPU-time acceptance runs on a Windows PC under Vulkan. The Mac gives frame time only (interim, platform decision 2026-12-14, P3).
 - **No quality settings** (rule 17). The 270-line height, dither, fog and the shade gap are the same on every platform.
 - **Data-driven:** every tunable in the GDD's Formulas lives in a render config resource and in per-region light profile resources, never in code (coding standards; GDD Formulas preamble).
 - **Solo developer, tight schedule.** About 220 h remain to the MVP date (gate report). The pipeline must be small and must not need a rendering backend of its own.
@@ -294,7 +296,7 @@ Shader uniform names that other systems must not rename: `tint_colour`, `tint_w`
 - One extra full-screen canvas draw (the upscale) and one screen-texture copy (the CRT) run at native resolution.
 
 ## Risks
-- **The Deck misses AC-31.** *Mitigation:* rule 17's fallback in order: first blur taps 8 → 4, then `max_local_lights` 4 → 2. Blur H is already skipped at σ = 0. If that is still not enough, the CRT's screen-texture copy is the next cost to profile. The CRT is off by default. Acceptance waits on this run.
+- **Min-spec hardware misses AC-31.** *Mitigation:* rule 17's fallback in order: first blur taps 8 → 4, then `max_local_lights` 4 → 2. Blur H is already skipped at σ = 0. If that is still not enough, the CRT's screen-texture copy is the next cost to profile. The CRT is off by default. Acceptance waits on this run.
 - **The tint's instance uniforms cost too much on the Deck.** *Mitigation:* two land shader variants, one with tint and one without, as in the prototype's `land_notint`. Only interactable objects would use the tint variant. That is a contained change to this ADR's land-shader rule, made by amendment.
 - **Off-axis depth fog reaches casting range** (`f` > 0 at 29.9 m at the frame edge). *Mitigation, first line:* raise `fog_margin_m` within its GDD range of 0–10 m until condition 4 passes. That moves `fog_start_m`, a data change, and the shade gap gains margin. *Second line:* Alternative 5.
 - **A frame of lag between `WorldViewport` and the window,** if Godot does not order chained SubViewport renders within a frame. This is **NOT SOURCEABLE**. It would break the GDD's "no added latency" (Game Feel). *Mitigation:* verify it with a frame-counter colour test in the first story. If lag exists, nest the chain (World inside Blur inside Post). The godot-specialist says child viewports render before their parent, which is from memory. Failing that, merge blur H into the post pass.
@@ -307,7 +309,7 @@ Shader uniform names that other systems must not rename: `tint_colour`, `tint_w`
 - **macOS Retina.** With `allow_hidpi = false` the OS may rescale and filter the window, which would break the integer grid. With `true`, the grid must use the physical window size (godot-specialist, from memory). *Mitigation:* decide this in the first story by checking for row runs on a Retina display. The Deck is unaffected.
 - **Shader compile hitches on first launch.** *Mitigation:* enable the Shader Baker (4.5+, recommended in `rendering.md`) in the Steam Deck export preset.
 - **The 4.7 stretch defaults** (`canvas_items` / `expand` for new projects) would silently scale the UI and the upscale. *Mitigation:* `project.godot` sets `disabled` explicitly, and AC-3's scan checks it.
-- **Performance work cannot be done on the owner's Mac,** because Metal returns zero GPU timers. *Mitigation:* every performance acceptance runs on the Deck. The GDD's per-pass budget is read from per-viewport GPU timers under Vulkan. The root viewport's time includes the HUD, so the AC-31 run takes the HUD-hidden root time for "upscale + CRT".
+- **Performance work cannot be done on the owner's Mac,** because Metal returns zero GPU timers. *Mitigation:* GPU-time acceptance runs on a Windows PC. Until one is available, Mac frame time is interim evidence, and running the Mac under Vulkan via MoltenVK is tried first to see whether its GPU timers report (NOT SOURCEABLE). The GDD's per-pass budget is read from per-viewport GPU timers under Vulkan. The root viewport's time includes the HUD, so the AC-31 run takes the HUD-hidden root time for "upscale + CRT".
 - **Imported glTF materials bypass the look.** *Mitigation:* an import script or post-import step assigns `retro_land` materials, and AC-3's scan flags any world `BaseMaterial3D`.
 
 ## GDD Requirements Addressed
@@ -354,7 +356,7 @@ No production code exists. The prototype is throwaway and **must not** be refact
 - **Correctness:**
   - AC-1 to AC-5, AC-8, AC-10, AC-12 to AC-14, AC-18, AC-20 to AC-25 and AC-33 pass in the production build, with evidence retained in `production/qa/evidence/`. AC-2 must stay at 0–1/255.
   - The frame-counter test shows zero frames of lag between the world and the window (verification item 3).
-- **Performance:** AC-31 on the Deck, re-run at each milestone, because the art and light counts will grow.
+- **Performance:** AC-31 on min-spec hardware, re-run at each milestone because the art and light counts will grow, and on the Deck once it is a target.
 - **Revisit trigger:** a Godot upgrade (the pin is 4.7.2) re-runs AC-2, AC-12 and AC-31 before the upgrade is accepted, because the tonemap, fog and viewport behaviours this ADR relies on are not sourced in the reference.
 
 ## Related

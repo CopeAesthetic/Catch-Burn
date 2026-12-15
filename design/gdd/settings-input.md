@@ -139,7 +139,7 @@ Settings & Input is the layer between the player's hands and every other system.
     1. Any open capture is cancelled and binds nothing, and any display-change countdown is reverted (rule 8).
     2. Rule 7 applies: held actions are cancelled.
     3. If the player was on the rebinding list with an action unbound in the family being edited, each such action is restored to its default for that family.
-    4. The Phone or Settings closes. No return to the phone's Menu page happens; the next context is the one the event names.
+    4. The Phone, the Dock Menu or Settings closes. No return to the phone's Menu page happens; the next context is the one the event names.
     5. The settings file is written (rule 15).
 
     If step 3 restored anything, the "Some controls were reset" notice (rule 16) names those actions and shows the next time Gameplay or the main menu is on screen. A quit request runs Save/Load's save after step 5 (Save/Load rule 5, which can offer Try again or Quit without saving), then ends the game. The overnight in co-op closes every player's Phone and Settings this way, whatever each player was doing.
@@ -155,6 +155,7 @@ The input contexts. Gameplay systems still decide whether a live action does any
 | **Phone** | `ui_*`, `phone` (close), `menu` (back, then close; rule 19) | Shown on keyboard & mouse | Runs; the character stands idle (owner decision 2026-11-16) |
 | **Settings** | `ui_*`, `menu` (back) | Shown on keyboard & mouse | Paused in solo, runs in co-op |
 | **Rebind Capture** | raw input from the family being edited; `menu` cancels | Hidden | As Settings |
+| **Dock Menu** (added 2026-12-14, ADR-0005, cross-GDD review C4-03) | `ui_*`, `menu` (back, then close; rule 19). `phone` is not live | Shown on keyboard & mouse | Runs; the character stands idle (Inventory & Storage rule 15) |
 | **Cutscene / Loading** | `interact`, held, while a skippable cutscene runs (Scene Flow & Loading rule 8); nothing else | Hidden | Stopped in solo (Scene Flow & Loading rule 7); in co-op, Day, Night & Sleep Open Question 8 |
 
 | From | To | Trigger |
@@ -166,6 +167,9 @@ The input contexts. Gameplay systems still decide whether a live action does any
 | Gameplay | Phone | `phone` (opens on the home screen) or `menu` (opens on the Menu page) |
 | Phone | Gameplay | `phone`, or `menu` / `ui_cancel` at the first page the phone opened on (rule 19) |
 | Phone | Settings | Menu → Tackle-box — Options |
+| Gameplay | Dock Menu | Inventory & Storage opens Smoke & Tackle or Stash (`interact` on the Tackle Box or Cooler; ADR-0005) |
+| Dock Menu | Gameplay | `menu` or `ui_cancel` at the dock menu's first page (rule 19) |
+| Dock Menu | Cutscene / Loading | A forced exit (rule 20) |
 | Settings | Phone | `menu` or `ui_cancel` at Settings' first page (in play) |
 | Settings | Main Menu | `menu` or `ui_cancel` at Settings' first page (from the title) |
 | Settings | Rebind Capture | choosing a binding slot |
@@ -501,7 +505,7 @@ Optional for a Core system, but the input chain is where "unresponsive controls"
 | Art bible (`design/art/art-bible.md`) | Principle 1; Colourblind backups; Vibrance rule | Chunky UI style for glyphs; colourblind backups are always on, not settings; the internal resolution is fixed |
 | Gear & Item Database (`design/gdd/gear-item-database.md`) | Stat keys | `tangle_escape` applies to Hold-mode presses exactly as to real ones (Formula 6) |
 | Systems index (`design/gdd/systems-index.md`) | Rows 1, 27 and the dependents in Dependencies | Settings & Input is a Foundation-tier (Core-layer) dependency |
-| `project.yaml` | `performance` | 60 fps on Steam Deck, the 16.67 ms frame behind AC-41 |
+| `project.yaml` | `performance` | 60 fps on min-spec hardware, the 16.67 ms frame behind AC-41 |
 
 ## Acceptance Criteria
 
@@ -573,7 +577,7 @@ Test types: **Logic** = automated unit test in `tests/unit/settings_input/`. **U
 
 - **AC-39** (Integration) — **GIVEN** `interact` rebound to G and keyboard & mouse active, **WHEN** the Weather Report is opened, **THEN** it lists G for interact. **WHEN** the gamepad becomes active, **THEN** it lists A. *Waits on Flip Phone & FishMail.*
 - **AC-40** (Integration) — **GIVEN** Subtitles on at size Large, **WHEN** a voiced catch-banner line plays, **THEN** its text shows at the Large size for the length of the line (screenshot retained). *Waits on HUD & Catch Banner.*
-- **AC-41** (Check, performance) — **GIVEN** Gameplay at 60 fps on a Steam Deck with continuous gamepad input, **WHEN** profiled for 60 s, **THEN** Settings & Input's own processing averages ≤ 0.1 ms per frame, and an input event reaches gameplay in the same frame it arrives (this system adds no frame of delay).
+- **AC-41** (Check, performance) — **GIVEN** Gameplay at 60 fps on min-spec hardware (platform decision 2026-12-14, P2) with continuous gamepad input, **WHEN** profiled for 60 s, **THEN** Settings & Input's own processing averages ≤ 0.1 ms per frame, and an input event reaches gameplay in the same frame it arrives (this system adds no frame of delay).
 
 **Added after the QA-lens check (owner, 2026-11-16)**
 
