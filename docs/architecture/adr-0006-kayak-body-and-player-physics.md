@@ -14,6 +14,9 @@ The owner (three choices on 2026-12-15: kinematic `CharacterBody3D` for the body
 
 Amended 2026-12-16 after `architecture-review-2026-12-16.md` (owner approved; C1 point 10, N1 points 5 and 8, N2 point 7 and `setup`, E2 Verification item 1): additions and wording, no decision reversed.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0015: `apply_push`'s "host only" reads "called only by `NetSession` on the host's instruction, on the machine that owns the body".
+
 ## Summary
 Player Controller's Open Question 5 left open what the player's body and kayak are built from and how the camera stays smooth above 60 Hz (AC-36), and no ADR said how physics-step modules are ticked or how Interaction's sphere cast is made. This ADR builds both the on-foot body and the kayak as kinematic `CharacterBody3D`s running the GDD's formulas in a physics tick that `Main` drives on game time, keeps physics at 60 Hz and places the camera and the local hull each rendered frame by our own interpolation, has step collision authored as ramps, and fixes the collision layers, `aim_ray` and Interaction's per-step sphere cast.
 

@@ -1,7 +1,7 @@
 # Story 010: Stand-in sell screen evidence
 
 > **Epic**: Economy
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: S
@@ -14,9 +14,9 @@
 **Requirement**: `TR-deliveries-drop-box-003` (provisional ID; Economy has no entry for the screen, which Deliveries & Drop Box draws)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011 (HUD and UI layer; Proposed, being written)
+**ADR Governing Implementation**: ADR-0011 (HUD and UI layer; Accepted 2026-12-16)
 **ADR Decision Summary**: Not yet decided. The stand-in screen is drawn by Deliveries & Drop Box on the UI layer ADR-0011 sets; Economy supplies the offers (story 006) and refusals (stories 005, 006).
-**ADR Version**: unversioned (ADR-0011 Proposed)
+**ADR Version**: 2026-12-16 (ADR-0011)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: to be read from ADR-0011 when accepted
 **Engine Notes**: None until ADR-0011 is accepted.

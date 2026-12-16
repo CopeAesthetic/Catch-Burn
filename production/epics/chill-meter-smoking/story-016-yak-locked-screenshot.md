@@ -1,7 +1,7 @@
 # Story 016: YAK LOCKED screenshot
 
 > **Epic**: Chill Meter & Smoking
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided (HUD and UI layer; the criterion needs the HUD and "YAK LOCKED" text)
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: S
@@ -14,7 +14,7 @@
 **Requirement**: `TR-chill-meter-smoking-004`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed; not yet a file), with ADR-0001: Rendering Pipeline
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted; not yet a file), with ADR-0001: Rendering Pipeline
 **ADR Decision Summary**: Not yet decided for the HUD. ADR-0001 draws the UI at native resolution with no world effects, so the HUD stays crisp over a blurred world. Add ADR-0011's summary here once accepted.
 **ADR Version**: unversioned (ADR-0011 has no file yet); 2026-11-30 (ADR-0001)
 

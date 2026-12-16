@@ -1,7 +1,7 @@
 # Story 015: Unc's screen
 
 > **Epic**: Fishing Log & Unc
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-fishing-log-unc-???` — no TR covers the screen; it is Vertical Slice and arrives with the Flip Phone.
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — nothing matches)*
 
-**ADR Governing Implementation**: ADR-0011 (Proposed; HUD and UI screens)
+**ADR Governing Implementation**: ADR-0011 (Accepted; HUD and UI screens)
 **ADR Decision Summary**: ADR-0011 is not Accepted, so screen structure, UI layers and the focus pattern are undecided. ADR-0001 already puts UI in root-viewport CanvasLayers above the upscale.
-**ADR Version**: ADR-0011 unversioned (Proposed)
+**ADR Version**: 2026-12-16 (ADR-0011)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (UI focus changed in 4.6; ADR-0011 pending)
 **Engine Notes**: Re-read ADR-0011's Engine Compatibility once Accepted.

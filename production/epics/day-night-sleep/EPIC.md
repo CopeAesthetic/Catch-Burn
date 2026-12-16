@@ -23,7 +23,7 @@
 | 011 | Drift-off closes menus and cancels holds | Integration | Ready | ADR-0007, ADR-0005 |
 | 012 | Main wiring: step 6, tick, registrations | Integration | Ready | ADR-0002 |
 | 013 | Aborted overnight | Logic | Blocked (GDD Open Question 13) | ADR-0007 |
-| 014 | Quit during the overnight | Integration | Blocked (ADR-0012 not written) | ADR-0008, ADR-0012 |
+| 014 | Quit during the overnight | Integration | Ready | ADR-0008, ADR-0012 |
 
 GDD acceptance criteria left to other epics: AC-7 (Shade Sweet Spots, Bite Timing); AC-10, AC-13 (Inventory & Storage, Economy); AC-21 (Retro Rendering); AC-23 and AC-6's banners (HUD & Catch Banner); AC-18 and the co-op parts of AC-3 and AC-19 (Multiplayer, Alpha).
 
@@ -61,3 +61,5 @@ Day, Night & Sleep is the game's clock and its bed. It runs one in-game day from
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

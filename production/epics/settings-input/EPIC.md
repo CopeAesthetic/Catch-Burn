@@ -32,8 +32,8 @@
 | 020 | Graphics apply and display confirmation countdown | Integration | Ready | ADR-0005 |
 | 021 | Main wiring: step 3 action check, step 4 build, teardown | Integration | Ready | ADR-0002, ADR-0005 |
 | 022 | Raw-device scan and frame budget | Integration | Ready | ADR-0005 |
-| 023 | Settings screen: tabs, rows, ways in, back and close | UI | Blocked (ADR-0011 not written) | ADR-0011, ADR-0005 |
-| 024 | Rebinding list screen | UI | Blocked (ADR-0011 not written) | ADR-0011, ADR-0005 |
+| 023 | Settings screen: tabs, rows, ways in, back and close | UI | Ready | ADR-0011, ADR-0005 |
+| 024 | Rebinding list screen | UI | Ready | ADR-0011, ADR-0005 |
 
 GDD acceptance criteria left to other epics: AC-10, AC-39 (Flip Phone & FishMail, no epic yet); AC-16, AC-45, AC-50 integration part (Casting & Tangle); AC-40 (HUD & Catch Banner); AC-4 prompt screenshot (Interaction / HUD); AC-29, AC-43 (Multiplayer, Alpha).
 
@@ -57,7 +57,7 @@ Settings & Input is the layer between the player's hands and every other system.
 | TR-settings-input-001 | Every input is a named action; no other system reads a device (rules 1–2) | ADR-0005 ✅ |
 | TR-settings-input-002 | Two bindings per action per family; both families live; active device by threshold (rules 3–5, Formula 4) | ADR-0005 ✅ |
 | TR-settings-input-003 | Exactly one input context; non-live actions dropped; leaving a context sends `cancelled` (rules 6–7) | ADR-0005 ✅ |
-| TR-settings-input-004 | Rebinding: capture, conflict swap, no action left unbound, reset per family (rules 10–14) | ADR-0005 ✅ for the logic; the rebinding screens wait for ADR-0011 (not yet written) |
+| TR-settings-input-004 | Rebinding: capture, conflict swap, no action left unbound, reset per family (rules 10–14) | ADR-0005 + ADR-0011 ✅ (logic in ADR-0005; screens in ADR-0011, Accepted 2026-12-16) |
 | TR-settings-input-005 | One settings file per machine, never in a save; load clamps and validates (rules 15–16) | ADR-0005 ✅ |
 | TR-settings-input-006 | Solo pause `game_time_paused` stops everything on game time; no pause in co-op (rule 17) | ADR-0002 ✅ |
 | TR-settings-input-007 | Forced exits: overnight, scene load, Turn & Burn, quit request (rule 20) | ADR-0005 ✅ |
@@ -74,3 +74,5 @@ Open minor items from the 2026-12-15 review for the first stories to settle: I2 
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

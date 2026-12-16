@@ -1,7 +1,7 @@
 # Story 010: Start failure: late level failure and a missing entry point
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0013 is Proposed — accept it with `/architecture-decision accept ADR-0013` once decided; ADR-0012 is Proposed — accept it with `/architecture-decision accept ADR-0012` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-002` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013: Background Loading (Proposed; with ADR-0012, Proposed)
+**ADR Governing Implementation**: ADR-0013: Background Loading (Accepted; with ADR-0012, Accepted)
 **ADR Decision Summary**: A `hold_cap_s` failure keeps the old scene alive and the owner reports the failure; the old scene is freed only after the owner places and releases. A failed Start discards the in-memory new game and writes nothing (ADR-0012 save moments).
 **ADR Version**: 2026-12-16 (ADR-0013); 2026-12-16 (ADR-0012)
 

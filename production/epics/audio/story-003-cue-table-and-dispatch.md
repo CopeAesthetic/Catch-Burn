@@ -1,7 +1,7 @@
 # Story 003: Cue table, event dispatch and variant picks
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed; with ADR-0003 and ADR-0002, Accepted)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted; with ADR-0003 and ADR-0002, Accepted)
 **ADR Decision Summary**: Every sound goes through one data-driven cue table into a fixed pool of pre-built players; variants and spot gaps come from `Session.rng(&"audio")` (ADR-0002). Cues are built from event hub events (ADR-0003); other systems never play sound.
 **ADR Version**: 2026-12-16 (ADR-0014); 2026-12-14 (ADR-0003); 2026-12-14 (ADR-0002)
 

@@ -1,7 +1,7 @@
 # Story 008: Replace and Delete confirmation dialogs
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0012 is Proposed — accept it with `/architecture-decision accept ADR-0012` once decided; ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011, ADR-0012 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-003` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0012: Save File Format, Atomic Write and Threading (Proposed; with ADR-0011, Proposed)
+**ADR Governing Implementation**: ADR-0012: Save File Format, Atomic Write and Threading (Accepted; with ADR-0011, Accepted)
 **ADR Decision Summary**: A slot has one save file and one backup, rotated in with renames to empty names only, so a delete touches both files and a locked file fails without removing the other. Dialog focus follows ADR-0011's `ScreenBase` contract.
 **ADR Version**: 2026-12-16 (ADR-0012); 2026-12-16 (ADR-0011)
 

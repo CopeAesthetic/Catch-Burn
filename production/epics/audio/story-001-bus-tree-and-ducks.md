@@ -1,7 +1,7 @@
 # Story 001: Bus tree, duck math and config check
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-001` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed; with ADR-0005, Accepted)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted; with ADR-0005, Accepted)
 **ADR Decision Summary**: Audio builds its bus tree in code at setup, keeps the slider in each bus's `volume_db` and puts ducks in a per-bus `AudioEffectAmplify` and the muffle in an `AudioEffectLowPassFilter`, so a duck never overwrites a slider. Volume settings are read with `value(setting)` in `setup()` and on `setting_changed` (ADR-0005).
 **ADR Version**: 2026-12-16 (ADR-0014); 2026-12-14 (ADR-0005)
 

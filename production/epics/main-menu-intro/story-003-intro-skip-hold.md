@@ -1,7 +1,7 @@
 # Story 003: Intro skip by holding interact, and the skip prompt
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-002` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed; with ADR-0007 and ADR-0005)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted; with ADR-0007 and ADR-0005)
 **ADR Decision Summary**: UI sits in root-viewport `CanvasLayer`s, each with one `UiFrame` root sized to the used rectangle; screens follow a small `ScreenBase` focus contract over ADR-0005's input pulses. The intro is Start's skippable cover (ADR-0007); input contexts decide what a press does (ADR-0005).
 **ADR Version**: 2026-12-16 (ADR-0011); 2026-12-16 (ADR-0007); 2026-12-14 (ADR-0005)
 

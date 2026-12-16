@@ -1,7 +1,7 @@
 # Story 013: Gauge look and feel
 
 > **Epic**: Reel-in Needle
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided (the gauge is a HUD screen); the stop sound also waits on ADR-0014 (Proposed)
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011, ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: Visual/Feel
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-reel-in-needle-003`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed; not yet a file), with ADR-0014: Audio Buses and Cue Routing (Proposed; not yet a file) and ADR-0003 for the events
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted; not yet a file), with ADR-0014: Audio Buses and Cue Routing (Accepted; not yet a file) and ADR-0003 for the events
 **ADR Decision Summary**: Not yet decided. The HUD draws the gauge from `fish_hooked` and the fight's published state, and closes it on `catch_finished(player, outcome)`; this system supplies `needle_stopped` and `fish_escaped`. Add the ADR's summary here once accepted.
 **ADR Version**: unversioned (ADR-0011 and ADR-0014 have no file yet)
 

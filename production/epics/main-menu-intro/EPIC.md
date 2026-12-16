@@ -12,18 +12,18 @@
 |---|-------|------|--------|-----|
 | 001 | Intro card timing and file bounds | Logic | Ready | ADR-0007, ADR-0004 |
 | 002 | Intro file bake, structural check and missing-file fallbacks | Logic | Ready | ADR-0007, ADR-0004 |
-| 003 | Intro skip by holding interact, and the skip prompt | Logic | Blocked | ADR-0011 |
-| 004 | Title items, default highlight and Quit | Logic | Blocked | ADR-0011 |
-| 005 | Title launch fade, input context, back behaviour and Settings icon | UI | Blocked | ADR-0011 |
-| 006 | Notice line and return to the title | Logic | Blocked | ADR-0011, ADR-0013, ADR-0012 |
-| 007 | New Sesh slot list and default highlight | Logic | Blocked | ADR-0012, ADR-0011 |
-| 008 | Replace and Delete confirmation dialogs | Logic | Blocked | ADR-0012, ADR-0011 |
-| 009 | Start a new game: intro, set-up, first save and quit during the intro | Integration | Blocked | ADR-0013, ADR-0012 |
-| 010 | Start failure: late level failure and a missing entry point | Integration | Blocked | ADR-0013, ADR-0012 |
-| 011 | Repack list and loading a save | UI | Blocked | ADR-0013, ADR-0012, ADR-0011 |
-| 012 | Help and Credits screens | UI | Blocked | ADR-0011 |
-| 013 | Title diorama light, Plate fallback and intro card framing | Visual/Feel | Blocked | ADR-0013, ADR-0011 |
-| 014 | Maximum UI scale, input response and UI evidence set | UI | Blocked | ADR-0011 |
+| 003 | Intro skip by holding interact, and the skip prompt | Logic | Ready | ADR-0011 |
+| 004 | Title items, default highlight and Quit | Logic | Ready | ADR-0011 |
+| 005 | Title launch fade, input context, back behaviour and Settings icon | UI | Ready | ADR-0011 |
+| 006 | Notice line and return to the title | Logic | Ready | ADR-0011, ADR-0013, ADR-0012 |
+| 007 | New Sesh slot list and default highlight | Logic | Ready | ADR-0012, ADR-0011 |
+| 008 | Replace and Delete confirmation dialogs | Logic | Ready | ADR-0012, ADR-0011 |
+| 009 | Start a new game: intro, set-up, first save and quit during the intro | Integration | Ready | ADR-0013, ADR-0012 |
+| 010 | Start failure: late level failure and a missing entry point | Integration | Ready | ADR-0013, ADR-0012 |
+| 011 | Repack list and loading a save | UI | Ready | ADR-0013, ADR-0012, ADR-0011 |
+| 012 | Help and Credits screens | UI | Ready | ADR-0011 |
+| 013 | Title diorama light, Plate fallback and intro card framing | Visual/Feel | Ready | ADR-0013, ADR-0011 |
+| 014 | Maximum UI scale, input response and UI evidence set | UI | Ready | ADR-0011 |
 
 Review: QL-STORY-READY skipped — Lean mode. Stories 001 and 002 are Ready because ADR-0007 and ADR-0004 are Accepted and they touch no Proposed ADR; the other 12 are Blocked on ADR-0011, ADR-0012 or ADR-0013 (Proposed).
 
@@ -45,9 +45,9 @@ Main Menu & Intro is the game's front door (Vertical Slice priority). It owns th
 
 | TR-ID | Requirement | ADR Coverage |
 |-------|-------------|--------------|
-| TR-main-menu-intro-001 (provisional ID) | Title at pinned dusk; New Sesh slots, Repack, Delete, Help, Credits, Settings, Quit | ❌ No ADR (ADR-0011 not written) |
-| TR-main-menu-intro-002 (provisional ID) | Asks Scene Flow for Start and Repack; the intro is Start's skippable cover | ❌ No ADR (ADR-0013 not written) |
-| TR-main-menu-intro-003 (provisional ID) | Shows slot summaries and Damaged and newer-version states | ❌ No ADR (ADR-0012 not written) |
+| TR-main-menu-intro-001 (provisional ID) | Title at pinned dusk; New Sesh slots, Repack, Delete, Help, Credits, Settings, Quit | ✅ ADR-0011 (Accepted 2026-12-16) |
+| TR-main-menu-intro-002 (provisional ID) | Asks Scene Flow for Start and Repack; the intro is Start's skippable cover | ✅ ADR-0013 (Accepted 2026-12-16) |
+| TR-main-menu-intro-003 (provisional ID) | Shows slot summaries and Damaged and newer-version states | ✅ ADR-0012 (Accepted 2026-12-16) |
 
 ## Untraced Requirements
 
@@ -60,3 +60,5 @@ All three, waiting on ADR-0011 (HUD and UI layer), ADR-0013 (background loading)
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

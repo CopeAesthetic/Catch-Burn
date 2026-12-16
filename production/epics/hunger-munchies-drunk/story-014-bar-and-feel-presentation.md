@@ -1,7 +1,7 @@
 # Story 014: Bar and feel presentation
 
 > **Epic**: Hunger, Munchies & Drunk
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided (the bar is a HUD element); the crunch cue also waits on ADR-0014 (Proposed)
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011, ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hunger-munchies-drunk-???` (no registry entry covers the bar's presentation; the registry has 001–004 only)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed; not yet a file), with ADR-0014: Audio Buses and Cue Routing (Proposed; not yet a file)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted; not yet a file), with ADR-0014: Audio Buses and Cue Routing (Accepted; not yet a file)
 **ADR Decision Summary**: Not yet decided. Hunger publishes `phase`, `hunger`, `munchies`, `maxed` and `drunk` as reads and `munchies_started`, `munchies_maxed`, `munchies_cleared`, `ate`, `eat_refused`, `drank`, `blacked_out` as events; the HUD draws and Audio plays. Add the ADRs' summaries here once accepted.
 **ADR Version**: unversioned (ADR-0011 and ADR-0014 have no file yet)
 

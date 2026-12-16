@@ -1,9 +1,9 @@
 # ADR-0011: HUD and UI Layer
 
 ## Status
-Proposed
+Accepted
 
-**Acceptance condition.** This ADR moves to Accepted when these are recorded in `production/qa/evidence/` from a greybox build with the `UiFrame`, one HUD element, Interaction's prompt and one focusable screen:
+**Verification owed (was the acceptance condition).** The owner accepted this ADR on 2026-12-16 before these were recorded, so they are its first story's verification items; a result that contradicts a decision here reopens the ADR. Recorded in `production/qa/evidence/`, they were to be taken these are recorded in `production/qa/evidence/` from a greybox build with the `UiFrame`, one HUD element, Interaction's prompt and one focusable screen:
 
 1. **Layer order**: screenshots with the CRT on show, bottom to top, the upscale, the HUD, the prompt, a screen, the player fade at half alpha, Settings, the cover at half alpha and the CRT over all of them.
 2. **UI scale (Formula 5, AC-37)**: a 32 px authored element measured at 40 px at 1280×800 and UI scale 1.25, and at 48 px at 1920×1080 and 1.0; a 3440×1440 window shows the UI inside the used rectangle only.
@@ -11,7 +11,6 @@ Proposed
 4. **Dual focus**: one screen driven entirely by mouse, entirely by keyboard and entirely by gamepad, with the keyboard/gamepad focus style and the hover style both visible in screenshots.
 5. **Screen reader (provisional)**: a polite announcement read once by VoiceOver on macOS, without stealing focus; Windows Narrator owed with the Windows PC. A failure does not block acceptance; it returns HUD Open Question 1 to the owner (point 9).
 
-Run `/architecture-decision accept ADR-0011` when these are in.
 
 ## Date
 2026-12-16
@@ -20,7 +19,9 @@ Run `/architecture-decision accept ADR-0011` when these are in.
 2026-12-16. Checked against Godot 4.7.2 (installed and pinned), ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0006, ADR-0007 (all Accepted), and the GDDs hud-catch-banner.md, settings-input.md, main-menu-intro.md, interaction.md, deliveries-drop-box.md (all Approved).
 
 ## Decision Makers
-The owner (technical director role, solo studio), with Claude through `/architecture-decision`, run non-interactively at the owner's request on 2026-12-16. The decisions marked **Proposed default — owner to confirm** were taken on the recommended option and wait for the owner. Engine-specialist validation and TD-ADR were not run in this pass (lean review mode).
+The owner (technical director role, solo studio), with Claude through `/architecture-decision`, run non-interactively at the owner's request on 2026-12-16. The decisions marked **Owner-confirmed default (2026-12-16):** were taken on the recommended option and wait for the owner. Engine-specialist validation and TD-ADR were not run in this pass (lean review mode).
+
+Accepted 2026-12-16 by the owner, as written: every default this ADR proposed for the owner to confirm is confirmed, and each is now marked *Owner-confirmed default (2026-12-16)*. Engine-specialist validation was not run (lean review mode).
 
 ## Summary
 ADR-0001 put every UI element in root-viewport `CanvasLayer`s above the upscale, ADR-0007 reserved layers 100 (cover) and 110 (CRT), and ADR-0006 asked for a player-fade layer, but nothing fixed the layer numbers below 100, how Settings & Input Formula 5's UI scale is applied, how UI maps onto the world's used rectangle, or how screens handle Godot 4.6's separate mouse and keyboard/gamepad focus. This ADR fixes the `UILayers` table, gives every UI layer one `UiFrame` root that `RetroFrame` keeps sized to the used rectangle and scaled by Formula 5 (a logical canvas of `used_rect / s`), sets one project `Theme`, makes the HUD and prompt passive, gives screens a small `ScreenBase` focus contract over ADR-0005's pulses, and adds one screen-reader announcement hook.
@@ -85,13 +86,13 @@ Eleven UI surfaces need a home: the HUD with its banners, Interaction's prompt, 
 | `COVER` | 100 | Scene Flow | ADR-0007 |
 | `CRT` | 110 | RetroFrame | ADR-0001 |
 
-The player fade sits above screens and the phone (ADR-0006) and below Pause, so a solo pause opened during a frozen `lie_down` fade is not dimmed by it. Notices sit under the cover, so a notice raised during a load shows when the cover lifts. *Proposed default — owner to confirm:* the numbers and the Pause-over-fade order.
+The player fade sits above screens and the phone (ADR-0006) and below Pause, so a solo pause opened during a frozen `lie_down` fade is not dimmed by it. Notices sit under the cover, so a notice raised during a load shows when the cover lifts. *Owner-confirmed default (2026-12-16):* the numbers and the Pause-over-fade order.
 
 **2. One `UiFrame` per layer, kept by `RetroFrame`.** Each UI layer's owner creates its `CanvasLayer` (as a child of its own module node, which is in the root viewport) and puts one `UiFrame` (`Control`) in it, registered with `frame.register_ui_frame(ui_frame)`. On every grid or UI-scale change `RetroFrame` sets each registered frame:
 - `position = used_rect.position`; `scale = Vector2(s, s)`; `size = used_rect.size / s`;
 - with `s = content_scale × ui_scale`, `content_scale = min(used_w / 1280, used_h / 720)`.
 
-So every UI is laid out in one **logical canvas** of `used_rect / s` units: 1280 × 720 at 1920×1080 and 100%, 853 × 480 at 1280×720 and 150%. Formula 5 follows for every element with no per-element maths, a panel authored within 853 × 480 fits at any scale, and a full-screen screen anchored full-rect fills the frame and scrolls what does not fit (Formula 5's two authoring rules). `content_scale` is computed from the used rectangle, not the window: the two are equal except outside 4:3–21:9, where Formula 1 adds bars and using the rectangle keeps UI off them (Retro Rendering Edge Cases). *Proposed default — owner to confirm:* full-screen screens (Settings, the main menu) fill the used rectangle, not the window's bars. `RetroFrame` reads `ui_scale` with `value(&"ui_scale")` in `setup` and on `setting_changed` (ADR-0005 point 9). The pure `UiScale.compute(used_size, ui_scale) -> float` carries the arithmetic and is unit-tested against AC-37.
+So every UI is laid out in one **logical canvas** of `used_rect / s` units: 1280 × 720 at 1920×1080 and 100%, 853 × 480 at 1280×720 and 150%. Formula 5 follows for every element with no per-element maths, a panel authored within 853 × 480 fits at any scale, and a full-screen screen anchored full-rect fills the frame and scrolls what does not fit (Formula 5's two authoring rules). `content_scale` is computed from the used rectangle, not the window: the two are equal except outside 4:3–21:9, where Formula 1 adds bars and using the rectangle keeps UI off them (Retro Rendering Edge Cases). *Owner-confirmed default (2026-12-16):* full-screen screens (Settings, the main menu) fill the used rectangle, not the window's bars. `RetroFrame` reads `ui_scale` with `value(&"ui_scale")` in `setup` and on `setting_changed` (ADR-0005 point 9). The pure `UiScale.compute(used_size, ui_scale) -> float` carries the arithmetic and is unit-tested against AC-37.
 
 **3. One project `Theme`.** `res://ui/theme/game_theme.tres` is set on every `UiFrame` and inherited by everything under it. It carries the art bible's UI palette, the fonts and type sizes at the 1280 × 720 reference, the Plate and button styleboxes, a **focus** stylebox (keyboard/gamepad focus) distinct from the **hover** style (mouse), and 2 px minimum strokes (Retro Rendering AC-25; strokes at least 2 screen pixels at 80%). No UI script sets a colour, font or size in code; HUD timing knobs live in `data/tuning/hud.json` (ADR-0004). Text is crisp under `scale` by the route verification item 1 picks; the default route is MSDF fonts on text nodes with a linear `texture_filter`, while icons and plates keep the project's nearest filter (ADR-0001 §3).
 
@@ -101,7 +102,7 @@ So every UI is laid out in one **logical canvas** of `used_rect / s` units: 1280
 
 **6. Screens: the `ScreenBase` focus contract.** Every focusable screen (dock menus, stand-in screen, pause, Settings, the main menu, the phone) extends `ScreenBase` (`Control`):
 - `open()`: its owner calls `set_context()` (ADR-0005), shows it and calls `grab_focus()` on `first_focus` (ADR-0005 point 5).
-- Keyboard and gamepad focus moves only by Settings & Input's `ui_*` pulses; the mouse hovers and clicks independently (4.6 dual focus). **A mouse press on a focusable control also calls `grab_focus()` on it**, so the next key or pad press continues from what the player last clicked (verification item 4). *Proposed default — owner to confirm.*
+- Keyboard and gamepad focus moves only by Settings & Input's `ui_*` pulses; the mouse hovers and clicks independently (4.6 dual focus). **A mouse press on a focusable control also calls `grab_focus()` on it**, so the next key or pad press continues from what the player last clicked (verification item 4). *Owner-confirmed default (2026-12-16).*
 - `ui_cancel` goes back a page, then closes (Settings rule 19's back-then-close; ADR-0005's Dock Menu row). A child screen (a confirm dialog) stores the control that opened it and returns focus there on close.
 - `close()`: the owner restores the previous context; in Gameplay Settings & Input releases GUI focus (ADR-0005).
 There is no global screen stack: ADR-0005's one-context rule already serialises screens, and each owner restores its own. Tabs use `TabContainer` (4.6: tab properties editable in the inspector).
@@ -116,7 +117,7 @@ There is no global screen stack: ADR-0005's one-context rule already serialises 
 - HUD & Catch Banner: `UILayers.HUD`.
 - Interaction: `UILayers.PROMPT` (point 7).
 - Inventory & Storage: Smoke & Tackle and Stash on `UILayers.SCREENS`, in the Dock Menu context (ADR-0005).
-- Deliveries & Drop Box: **the stand-in screen** (its rules 14–15) on `UILayers.SCREENS`, two `TabContainer` tabs (Jimmy, The Guy), every price and refusal from Economy. **It runs in the Dock Menu context** like the other dock menus. *Proposed default — owner to confirm:* ADR-0005 names only Smoke & Tackle and Stash for that context, so its transition list gains the stand when this ADR is accepted. Retired at the Vertical Slice by the Flip Phone.
+- Deliveries & Drop Box: **the stand-in screen** (its rules 14–15) on `UILayers.SCREENS`, two `TabContainer` tabs (Jimmy, The Guy), every price and refusal from Economy. **It runs in the Dock Menu context** like the other dock menus. *Owner-confirmed default (2026-12-16):* ADR-0005 names only Smoke & Tackle and Stash for that context, so its transition list gains the stand when this ADR is accepted. Retired at the Vertical Slice by the Flip Phone.
 - Settings & Input: pause menu, Settings (four tabs), Rebind Capture, the display-confirmation modal on `UILayers.PAUSE`; its notices on `UILayers.NOTICES`. When Settings is opened from play, its panel leaves the world visible so Brightness, wobble and CRT changes show at once (Retro Rendering UI Requirements).
 - Save/Load: the saving indicator on `UILayers.NOTICES`, in the HUD's reserved bottom-right zone.
 - Main Menu & Intro (Vertical Slice): its screens on `UILayers.SCREENS`, over the world at pinned Dusk (`frame.pin_hour`, ADR-0010); the intro's cards ride Scene Flow's cover (ADR-0007, ADR-0013).

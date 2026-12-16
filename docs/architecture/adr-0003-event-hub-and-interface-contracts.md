@@ -12,6 +12,9 @@ Accepted
 ## Decision Makers
 The owner (three choices on 2026-12-14: the midnight drift-off ends a line when the overnight starts; every Event Hub signal is past tense and the GDDs are renamed to match; dispatch relies on Godot's connection order, proven by a test in the first Event Hub story), on top of the owner decision of 2026-12-02 (a typed Event Hub for announcements plus direct calls for queries and commands). Drafted with `/architecture-decision`.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0014: the Scene Flow signal block gains `transition_phase_changed`; the registration list gains the HUD's `register_quip_player`.
+
 ## Summary
 Catch n' Burn's ~25 modules need one agreed way to tell each other things: which facts are announced to many listeners, which are direct calls to one owner, what each announcement carries and in what order listeners hear it. This ADR makes the Event Hub one `Node` of typed, past-tense Godot signals with plain-value payloads, subscribed at build time in ADR-0002's build order and dispatched synchronously, and fixes the rule that a module calls only modules built before it, so everything said "up" or "forward" goes as an event or through a registered callable. It also names the signals the GDDs left unnamed (the midnight warnings, the overnight start, the wake) and ends a line in the water when the overnight starts.
 

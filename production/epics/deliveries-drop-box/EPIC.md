@@ -20,7 +20,7 @@
 | 008 | Drop Box and dock stand interactables | Integration | Ready | ADR-0007, ADR-0003 |
 | 009 | Deliveries save section and its 100 KB budget | Integration | Ready | ADR-0008 |
 | 010 | Conservation of cash and items; the 250 ms budget | Logic | Ready | ADR-0007 |
-| 011 | Box screens and the dock stand-in screen | UI | Blocked (ADR-0011 is Proposed) | ADR-0011 |
+| 011 | Box screens and the dock stand-in screen | UI | Ready | ADR-0011 |
 
 GDD acceptance criteria left to other epics: none in scope. Rule 15 (the Flip Phone replacing the stand) has no criterion until the Vertical Slice; Shop (Jane), Pond & Area Travel and Multiplayer behaviour (per-area boxes, a guest rejoining; ADR-0015) are tested with fakes only. Economy story 010 shares story 011's screen.
 
@@ -43,7 +43,7 @@ Deliveries & Drop Box is the shack's mailbox and the place where fish, cash and 
 |-------|-------------|--------------|
 | TR-deliveries-drop-box-001 | One Drop Box world section keyed by player, run by the host | ADR-0002 ✅ |
 | TR-deliveries-drop-box-002 | Overnight steps 2 and 3: payout through Economy, arrivals; absent guests still credited | ADR-0003 ✅ |
-| TR-deliveries-drop-box-003 (provisional ID) | The MVP dock stand-in screen for The Guy and Quick Sell | ❌ No ADR (ADR-0011 not written) |
+| TR-deliveries-drop-box-003 (provisional ID) | The MVP dock stand-in screen for The Guy and Quick Sell | ✅ ADR-0011 (Accepted 2026-12-16) |
 | TR-deliveries-drop-box-004 | ≤ 250 ms of the overnight with 200 catches and 50 lines (AC-20) | ADR-0007 ⚠️ partial: neither ADR states the budget; it is a first-story acceptance criterion |
 | TR-deliveries-drop-box-005 | World section within 100 KB, owner fixes overrun | ADR-0008 ✅ |
 
@@ -58,3 +58,5 @@ TR-deliveries-drop-box-003, waiting on ADR-0011 (HUD and UI layer). The dock scr
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

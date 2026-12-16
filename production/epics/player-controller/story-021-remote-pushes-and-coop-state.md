@@ -1,7 +1,7 @@
 # Story 021: Remote pushes and co-op controller state
 
 > **Epic**: Player Controller
-> **Status**: Blocked — BLOCKED: ADR-0015 is Proposed — accept it with `/architecture-decision accept ADR-0015` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0015 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-player-controller-005`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0015 (Proposed; multiplayer: how remote pushes and the controller's plain state are sent and smoothed), with ADR-0006 for the host-only `apply_push`
+**ADR Governing Implementation**: ADR-0015 (Accepted; multiplayer: how remote pushes and the controller's plain state are sent and smoothed), with ADR-0006 for the host-only `apply_push`
 **ADR Decision Summary**: ADR-0006 settles `apply_push` on the host only and leaves remote players' pose smoothing to ADR-0015. ADR-0015 is not Accepted, so its decisions are not embedded here.
-**ADR Version**: ADR-0015 unversioned (Proposed); ADR-0006 2026-12-16
+**ADR Version**: 2026-12-16 (ADR-0015); ADR-0006 2026-12-16
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (networking behaviour not yet decided)
 **Engine Notes**: None until ADR-0015.

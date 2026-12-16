@@ -1,7 +1,7 @@
 # Story 010: Sober anchor: identical UI under any world effect, fixed positions
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-003` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed), with ADR-0001
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted), with ADR-0001
 **ADR Decision Summary**: UI draws at native resolution in root-viewport layers above the upscale, so it receives no fog, tint, dither, vibrance, blur or Brightness; positions are fixed per zone at every Chill level.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

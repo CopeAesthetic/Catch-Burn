@@ -1,7 +1,7 @@
 # Story 012: Help and Credits screens
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-001` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed; with ADR-0005)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted; with ADR-0005)
 **ADR Decision Summary**: One project `Theme`, UI in root-viewport `CanvasLayer`s, the `ScreenBase` focus contract. Help reads current bindings and the last-used device from ADR-0005's settings file rather than storing them.
 **ADR Version**: 2026-12-16 (ADR-0011); 2026-12-14 (ADR-0005)
 

@@ -23,8 +23,8 @@
 | 011 | The log's save section, load catch-up and the in-memory MVP | Integration | Ready | ADR-0008 |
 | 012 | Landing time and section size | Logic | Ready | ADR-0008 |
 | 013 | Main wiring: step 10, listeners and registrations | Integration | Ready | ADR-0002, ADR-0003 |
-| 014 | Co-op: each player keeps their own log | Integration | Blocked (ADR-0015 is Proposed) | ADR-0015 |
-| 015 | Unc's screen | UI | Blocked (ADR-0011 is Proposed) | ADR-0011 |
+| 014 | Co-op: each player keeps their own log | Integration | Ready | ADR-0015 |
+| 015 | Unc's screen | UI | Ready | ADR-0011 |
 
 Every GDD acceptance criterion (AC-1 to AC-28) is in exactly one story; AC-21 (co-op, Alpha) and AC-24 (Unc's screen, Vertical Slice) are the two Blocked ones. Story 013 has derived criteria. Stories 008, 010, 014 and 015 trace to `TR-fishing-log-unc-???` (no registry entry matches). QL-STORY-READY skipped — Lean mode.
 
@@ -57,3 +57,5 @@ Fishing Log & Unc is the record of what each player has caught and the voice tha
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

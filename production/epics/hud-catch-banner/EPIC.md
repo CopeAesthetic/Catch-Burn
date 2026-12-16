@@ -14,14 +14,14 @@
 | 002 | Cash and stringer fades, and the "Head home" cue | Logic | Ready | ADR-0003 |
 | 003 | One-line message queue and priorities | Logic | Ready | ADR-0003 |
 | 004 | Banner queue, timeline and quip rotation | Logic | Ready | ADR-0003 |
-| 005 | Catch banner content, stringer line and long names | Integration | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0003 |
-| 006 | Midnight warnings, bed lines and banners through the overnight | Integration | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0003, ADR-0007 |
-| 007 | Passive HUD: no calls into sources, no focus | Integration | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0005 |
-| 008 | Line-state cues, context hide and pause behaviour | Integration | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0003, ADR-0005, ADR-0007 |
-| 009 | Layout zones and UI scale | Integration | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0001 |
-| 010 | Sober anchor: identical UI under any world effect, fixed positions | UI | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0001 |
-| 011 | Greyscale legibility and every zone in use (evidence) | UI | Blocked (ADR-0011 Proposed) | ADR-0011 |
-| 012 | HUD CPU budget check | Logic | Blocked (ADR-0011 Proposed) | ADR-0011 |
+| 005 | Catch banner content, stringer line and long names | Integration | Ready | ADR-0011, ADR-0003 |
+| 006 | Midnight warnings, bed lines and banners through the overnight | Integration | Ready | ADR-0011, ADR-0003, ADR-0007 |
+| 007 | Passive HUD: no calls into sources, no focus | Integration | Ready | ADR-0011, ADR-0005 |
+| 008 | Line-state cues, context hide and pause behaviour | Integration | Ready | ADR-0011, ADR-0003, ADR-0005, ADR-0007 |
+| 009 | Layout zones and UI scale | Integration | Ready | ADR-0011, ADR-0001 |
+| 010 | Sober anchor: identical UI under any world effect, fixed positions | UI | Ready | ADR-0011, ADR-0001 |
+| 011 | Greyscale legibility and every zone in use (evidence) | UI | Ready | ADR-0011 |
+| 012 | HUD CPU budget check | Logic | Ready | ADR-0011 |
 
 Left out: rule 18 (screen-reader announcements; no criterion until AccessKit live regions are verified on Godot 4.7) and the voiced quip (Vertical Slice, needs Audio). Stories 009 to 011 also wait on the UX spec for the HUD.
 
@@ -42,10 +42,10 @@ HUD & Catch Banner is everything drawn over the world while the player plays: th
 
 | TR-ID | Requirement | ADR Coverage |
 |-------|-------------|--------------|
-| TR-hud-catch-banner-001 (provisional ID) | Meters, cash, stringer, fishing cues, one message line, warnings, catch banner; owns no gameplay value | ❌ No ADR (ADR-0011 not written) |
+| TR-hud-catch-banner-001 (provisional ID) | Meters, cash, stringer, fishing cues, one message line, warnings, catch banner; owns no gameplay value | ✅ ADR-0011 (Accepted 2026-12-16) |
 | TR-hud-catch-banner-002 | Collects a landing's follow-on events in the same frame; hidden in Cutscene / Loading | ADR-0003 ✅ |
-| TR-hud-catch-banner-003 (provisional ID) | Native-resolution UI layer outside the world chain; UI scale; world-anchored UI through `world_to_window` | ❌ No ADR (ADR-0011 not written) |
-| TR-hud-catch-banner-004 (provisional ID) | ≤ 0.5 ms CPU (AC-20) | ❌ No ADR (ADR-0011 not written) |
+| TR-hud-catch-banner-003 (provisional ID) | Native-resolution UI layer outside the world chain; UI scale; world-anchored UI through `world_to_window` | ✅ ADR-0011 (Accepted 2026-12-16) |
+| TR-hud-catch-banner-004 (provisional ID) | ≤ 0.5 ms CPU (AC-20) | ✅ ADR-0011 (Accepted 2026-12-16) |
 
 ## Untraced Requirements
 
@@ -58,3 +58,5 @@ TR-hud-catch-banner-001, 003 and 004, waiting on ADR-0011 (HUD and UI layer: Can
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

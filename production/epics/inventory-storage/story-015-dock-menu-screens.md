@@ -1,7 +1,7 @@
 # Story 015: Smoke & Tackle and Stash screens
 
 > **Epic**: Inventory & Storage
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-inventory-storage-006`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011 (Proposed; HUD and UI screens), with ADR-0005 for the Dock Menu context
+**ADR Governing Implementation**: ADR-0011 (Accepted; HUD and UI screens), with ADR-0005 for the Dock Menu context
 **ADR Decision Summary**: ADR-0011 is not Accepted, so the screen structure, UI layers and menu focus pattern are undecided. ADR-0005 already fixes the Dock Menu context (`ui_*` and `menu` live, `phone` not live) and ADR-0001 puts UI in root-viewport CanvasLayers above the upscale.
-**ADR Version**: ADR-0011 unversioned (Proposed); 2026-12-14 (ADR-0005)
+**ADR Version**: 2026-12-16 (ADR-0011); 2026-12-14 (ADR-0005)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (input and UI focus changed in 4.6; ADR-0011 pending)
 **Engine Notes**: Re-read ADR-0011's Engine Compatibility once Accepted; use `grab_focus()` for keyboard and gamepad focus under 4.6 dual focus.

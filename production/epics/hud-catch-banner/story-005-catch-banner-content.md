@@ -1,7 +1,7 @@
 # Story 005: Catch banner content, stringer line and long names
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-001` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed), with ADR-0003
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted), with ADR-0003
 **ADR Decision Summary**: Every UI layer has one `UiFrame` root that `RetroFrame` keeps sized to the used rectangle and scaled by Settings & Input Formula 5 (a logical canvas of `used_rect / s`); one project `Theme`; the HUD is passive (no focus, no input). The banner is drawn inside that frame.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

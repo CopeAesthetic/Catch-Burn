@@ -1,7 +1,7 @@
 # Story 004: Voice pool, priority and gap limits
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted)
 **ADR Decision Summary**: Every sound plays through a fixed pool of pre-built players (default 32 voices); nothing is created per cue.
 **ADR Version**: 2026-12-16 (ADR-0014)
 

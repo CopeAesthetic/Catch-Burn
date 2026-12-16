@@ -1,7 +1,7 @@
 # Story 008: Cover audio: cover duck, Repack bed and Reveal start
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided; ADR-0013 is Proposed — accept it with `/architecture-decision accept ADR-0013` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0013, ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-004` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed; with ADR-0013, Proposed, and ADR-0007, Accepted)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted; with ADR-0013, Accepted, and ADR-0007, Accepted)
 **ADR Decision Summary**: Cover audio is driven by a new `transition_phase_changed` event from Scene Flow; the cover duck is a -18 dB offset on Ambient, Music and SFX world within `cover_fade_s`. ADR-0013's loading card and `set_target` let a Repack pick the saved area's bed before the level exists.
 **ADR Version**: 2026-12-16 (ADR-0014); 2026-12-16 (ADR-0013); 2026-12-16 (ADR-0007)
 

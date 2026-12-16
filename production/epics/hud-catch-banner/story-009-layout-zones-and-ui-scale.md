@@ -1,7 +1,7 @@
 # Story 009: Layout zones and UI scale
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-003` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed), with ADR-0001
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted), with ADR-0001
 **ADR Decision Summary**: Every UI layer has a `UiFrame` root sized to the used rectangle and scaled by Settings & Input Formula 5; world-anchored UI maps through `RetroFrame.world_to_window`; one project `Theme`.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

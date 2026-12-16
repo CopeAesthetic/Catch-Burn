@@ -1,7 +1,7 @@
 # Story 011: Box screens and the dock stand-in screen
 
 > **Epic**: Deliveries & Drop Box
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-deliveries-drop-box-003` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011 (HUD and UI layer; Proposed, being written)
+**ADR Governing Implementation**: ADR-0011 (HUD and UI layer; Accepted 2026-12-16)
 **ADR Decision Summary**: Not yet decided. The screens sit on the UI layer ADR-0011 sets; every price, charge, payment and refusal on them is Economy's, and the catalogue is Strains'. The stand is removed when the Flip Phone replaces it in the Vertical Slice.
-**ADR Version**: unversioned (ADR-0011 Proposed)
+**ADR Version**: 2026-12-16 (ADR-0011)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: to be read from ADR-0011 when accepted
 **Engine Notes**: None until ADR-0011 is accepted. UX specs for the box and the stand are also owed (GDD: "Waits on the UX specs").

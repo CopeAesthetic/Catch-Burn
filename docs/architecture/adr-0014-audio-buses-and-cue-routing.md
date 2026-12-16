@@ -1,7 +1,7 @@
 # ADR-0014: Audio Buses and Cue Routing
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-16
@@ -10,7 +10,9 @@ Proposed
 2026-12-16
 
 ## Decision Makers
-Drafted by technical-director with `/architecture-decision` in a non-interactive run the owner pre-approved (2026-12-16). No owner choice has been taken on this ADR yet; every decision marked **Proposed default — owner to confirm** was taken as the recommended option.
+Drafted by technical-director with `/architecture-decision` in a non-interactive run the owner pre-approved (2026-12-16). No owner choice has been taken on this ADR yet; every decision marked **Owner-confirmed default (2026-12-16):** was taken as the recommended option.
+
+Accepted 2026-12-16 by the owner, as written: every default this ADR proposed for the owner to confirm is confirmed, and each is now marked *Owner-confirmed default (2026-12-16)*. Engine-specialist validation was not run (lean review mode).
 
 ## Summary
 Audio (Designed) defines six player buses plus two internal Sound effects buses, ducks that never overwrite a slider, a 700 Hz YAK LOCKED muffle, phase beds, area music, the announcer, cover audio driven by Scene Flow, a 32-voice pool and seeded variant picks, but no ADR says how they map onto Godot's `AudioServer` and nodes. This ADR has Audio build its bus tree in code at setup, keep the slider in each bus's `volume_db` and put ducks in a per-bus `AudioEffectAmplify` and the muffle in an `AudioEffectLowPassFilter`, route every sound through one data-driven cue table into a fixed pool of pre-built players, drive cover audio from a new `transition_phase_changed` event, and pick variants and spot gaps from `Session.rng(&"audio")`.
@@ -31,7 +33,7 @@ Audio (Designed) defines six player buses plus two internal Sound effects buses,
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0001 (Accepted): the world SubViewport and its camera (3D listener). ADR-0002 (Accepted): build step 12, `Session.rng(&"audio")`, `game_dt`, real-time presentation. ADR-0003 (Accepted): every event cues come from (TR-audio-002), `phase_changed`, `yak_locked` / `yak_ended`. ADR-0004 (Accepted): data files and the data pass. ADR-0005 (Accepted): `value(setting)`, `setting_changed`, the `&"settings"` stop. ADR-0007 (Accepted): Scene Flow phases and kinds. ADR-0013 (Proposed, this run): load kinds, `target_area`. ADR-0012 (Proposed, this run): `Session.has_stop` |
+| **Depends On** | ADR-0001 (Accepted): the world SubViewport and its camera (3D listener). ADR-0002 (Accepted): build step 12, `Session.rng(&"audio")`, `game_dt`, real-time presentation. ADR-0003 (Accepted): every event cues come from (TR-audio-002), `phase_changed`, `yak_locked` / `yak_ended`. ADR-0004 (Accepted): data files and the data pass. ADR-0005 (Accepted): `value(setting)`, `setting_changed`, the `&"settings"` stop. ADR-0007 (Accepted): Scene Flow phases and kinds. ADR-0013 (Accepted): load kinds, `target_area`. ADR-0012 (Accepted): `Session.has_stop` |
 | **Enables** | Audio stories; the push-off and climb-out cutscene sounds; the announcer pass; ADR-0015's remote positional sounds |
 | **Blocks** | The Audio epic's stories (none created yet: `/create-stories audio` after acceptance) |
 | **Ordering Note** | Audio is built at step 12 (Presentation), after HUD. It subscribes last, so every cue plays after the gameplay listeners of the same event, in the same frame (ADR-0003) |
@@ -68,7 +70,7 @@ Master ── Ambient ─────── [Amplify: duck] [LowPass: muffle]
        ├─ Voice ───────── (slider only; never ducked)
        └─ PhoneUI ─────── (slider only; never ducked)
 ```
-`SFX_World` and `SFX_Cover` send to `SFX` at unity and have no slider (rule 1). `project.godot`'s default bus layout is left empty; nothing depends on it. **Proposed default — owner to confirm:** code-built rather than a `default_bus_layout.tres`, so the tree is one reviewed list, testable headless, and cannot drift in the editor.
+`SFX_World` and `SFX_Cover` send to `SFX` at unity and have no slider (rule 1). `project.godot`'s default bus layout is left empty; nothing depends on it. **Owner-confirmed default (2026-12-16):** code-built rather than a `default_bus_layout.tres`, so the tree is one reviewed list, testable headless, and cannot drift in the editor.
 
 **2. Three gain stages that never touch each other (rule 2, Formula 1).**
 - **Slider:** the bus's own `volume_db` = Settings & Input's Formula 7 of that slider, applied in `setup` and on `setting_changed`; slider 0 is `set_bus_mute(bus, true)`, not a very low number. The Music slider (default 60) is a new key in Settings & Input's file (owed edit to its rule 8 and ADR-0005's settings file).
@@ -79,7 +81,7 @@ No code outside Audio writes any bus property.
 
 **3. One cue table routes every event.** `res://data/audio/cues.json` (ADR-0004 data pass, `refuse` policy for malformed structure) maps each event (by its Event Hub name and, where needed, a sub-key such as the needle result or item family) to a cue: `id`, `files` (one or more `uid://` variants), `bus` (`ambient`, `music`, `sfx`, `voice`, `phone_ui`), `tier` (`critical`, `high`, `normal`, `low`), `positional`, `cap`, `gap_s`, `loop`, `game_time`, `cover`, `soft_tag`, `pitch_spread`, `volume_spread_db`. A `sfx` cue with `cover` true routes to `SFX_Cover`, every other `sfx` cue to `SFX_World`. Audio subscribes at step 12 to every event the table names and plays per-player cues only for `session.local_player()` (remote players' are ADR-0015's positional cues). A missing file, an unknown bus or an event with no cue plays nothing and is listed by the content check (rule 21) and logged once at load; it never stops the game. Ambience sets (`data/audio/ambience.json`: four phase beds and spot sounds per set; the Vertical Slice's three), soundtrack slots (`music.json`: eight areas plus `intro`) and the announcer's line map (`announcer.json`: line id → file) are data in the same folder; tuning (every Formula value and `voice_pool_size`) is `data/tuning/audio.json` with `Audio.knob_schema()`.
 
-**4. A fixed pool of pre-built players (rule 7).** At setup Audio creates **channel players** that are never stolen: three bed players (one per sounding phase bed, Formula 4 allows three), one loading/menu bed, two music players (crossfade), one announcer player; and **cue voices** for the rest of `voice_pool_size` (32 − 7 = 25 at the default). Each cue voice owns one `AudioStreamPlayer` (flat) and one `AudioStreamPlayer3D` (positional), both created once; a cue uses the one it needs. Positional players live under an `AudioEmitters` `Node3D` that Audio creates under `RetroFrame.get_world_viewport()` (as Scene Flow creates `AreaSlot`), so they share the camera's `World3D` (item 3). A cue plays if its per-cue `cap` and `gap_s` allow; if no voice is free it takes the oldest playing voice of a **lower** tier; a Critical cue (`fish_on`, cap 1) always finds one. Gaps are measured in real time. No player node is created or freed after setup. **Proposed default — owner to confirm:** the seven channel players count inside the 32 (the GDD's "peak fishing uses fewer than 12" counts beds), leaving 25 cue voices.
+**4. A fixed pool of pre-built players (rule 7).** At setup Audio creates **channel players** that are never stolen: three bed players (one per sounding phase bed, Formula 4 allows three), one loading/menu bed, two music players (crossfade), one announcer player; and **cue voices** for the rest of `voice_pool_size` (32 − 7 = 25 at the default). Each cue voice owns one `AudioStreamPlayer` (flat) and one `AudioStreamPlayer3D` (positional), both created once; a cue uses the one it needs. Positional players live under an `AudioEmitters` `Node3D` that Audio creates under `RetroFrame.get_world_viewport()` (as Scene Flow creates `AreaSlot`), so they share the camera's `World3D` (item 3). A cue plays if its per-cue `cap` and `gap_s` allow; if no voice is free it takes the oldest playing voice of a **lower** tier; a Critical cue (`fish_on`, cap 1) always finds one. Gaps are measured in real time. No player node is created or freed after setup. **Owner-confirmed default (2026-12-16):** the seven channel players count inside the 32 (the GDD's "peak fishing uses fewer than 12" counts beds), leaving 25 cue voices.
 
 **5. Variants and spot gaps from the audio stream.** Every random choice uses `session.rng(&"audio")` (ADR-0002) and nothing else, so tests seed it:
 - **Variant (rule 5):** with `n ≥ 2` variants and `last` the index played last for that cue, `i = rng.randi_range(0, n − 2)`; `if i >= last: i += 1`. One draw, uniform over the others, never the same twice in a row. With `n = 1` there is no draw.
@@ -87,7 +89,7 @@ No code outside Audio writes any bus property.
 - **Spot sound (rule 10, Formula 3):** one timer per active set; `spot_gap_s = min + rng.randf() × (max − min)`; the spot picked among those allowed in the phase by the variant rule over that list; the emitter by `rng.randi_range` over the set's emitter markers. The timer runs on real time only while the base state is World (no spot sounds in Cover or Hold).
 The draw order per event is fixed (variant, pitch, volume), so a seeded test reproduces exact choices. Architecture.md calls this "Audio Formula 3"; in the GDD it is rule 5 (variants) plus Formula 3 (spot gaps), both decided here.
 
-**6. Ambience and the interior walls (rules 9–11; Open Question 8).** The bed for the scene's current set and phase starts directly (no crossfade) at Reveal or on a scene's first frame, reading the phase from Day, Night & Sleep by query; `phase_changed` starts Formula 4's equal-power crossfade, whose `t` advances on `session.game_dt(delta)` so it holds in a pause and never starts during Cover or Hold. **Proposed default — owner to confirm (answers Audio Open Question 8):** the shack interior is a **separate ambience set** (the outdoor beds pre-filtered at authoring time, plus room tone), switched when the local camera enters or leaves the Interior region that ADR-0010 defines, with a 0.5 s equal-power crossfade (`interior_xfade_s`, a new knob in `data/tuning/audio.json`, range 0.1–2.0). No `Area3D` `audio_bus_override` is used, so 4.7's `area_mask` default of 0 changes nothing; every `AudioStreamPlayer3D` Audio creates still sets `area_mask = 0` explicitly, and any later use of an area bus override must set `area_mask` to layer 1 on each player (4.7 migration guide).
+**6. Ambience and the interior walls (rules 9–11; Open Question 8).** The bed for the scene's current set and phase starts directly (no crossfade) at Reveal or on a scene's first frame, reading the phase from Day, Night & Sleep by query; `phase_changed` starts Formula 4's equal-power crossfade, whose `t` advances on `session.game_dt(delta)` so it holds in a pause and never starts during Cover or Hold. **Owner-confirmed default (2026-12-16; answers Audio Open Question 8):** the shack interior is a **separate ambience set** (the outdoor beds pre-filtered at authoring time, plus room tone), switched when the local camera enters or leaves the Interior region that ADR-0010 defines, with a 0.5 s equal-power crossfade (`interior_xfade_s`, a new knob in `data/tuning/audio.json`, range 0.1–2.0). No `Area3D` `audio_bus_override` is used, so 4.7's `area_mask` default of 0 changes nothing; every `AudioStreamPlayer3D` Audio creates still sets `area_mask = 0` explicitly, and any later use of an area bus override must set `area_mask` to layer 1 on each player (4.7 migration guide).
 
 **7. Music (rules 12–13).** The current area's slot plays on Music for the whole area and continues across push-offs, climb-outs and the overnight, ducked by the cover. A Travel to another area fades the old track with the cover and starts the new one at Reveal; a failed Travel restarts the old track at the origin's fade up; back to the menu fades it out and the menu plays ambience only. The intro slot starts with the first card and fades with the intro's fade (a skip shortens it; no sting). An empty slot plays nothing.
 
@@ -102,7 +104,7 @@ Nothing is ducked by the cover during a cutscene (`cutscene` phase), as rule 14 
 
 **10. Pause and focus (rules 19–20).** Each frame Audio reads `session.has_stop(&"settings")` (ADR-0012's addition; the solo `game_time_paused`) and sets `stream_paused` on every playing `game_time` loop when it changes (item 4); a transition's time stop does not pause them. One-shots finish, beds and music keep playing. Focus mute is point 2.
 
-**11. Budgets.** **Proposed default — owner to confirm (Audio Open Question 5):** `Audio.tick` ≤ 0.2 ms main-thread per frame on the M1; beds and music are Ogg Vorbis **streamed** from disk (never preloaded into memory), one-shot cues are WAV or Ogg loaded at setup and held, total decoded cue memory ≤ 48 MB for the Vertical Slice; the mix thread's cost of 32 voices and two filters is profiled once (item 7). Ambience at scale (Open Question 6, 32 ponds) is revisited at Alpha.
+**11. Budgets.** **Owner-confirmed default (2026-12-16; Audio Open Question 5):** `Audio.tick` ≤ 0.2 ms main-thread per frame on the M1; beds and music are Ogg Vorbis **streamed** from disk (never preloaded into memory), one-shot cues are WAV or Ogg loaded at setup and held, total decoded cue memory ≤ 48 MB for the Vertical Slice; the mix thread's cost of 32 voices and two filters is profiled once (item 7). Ambience at scale (Open Question 6, 32 ponds) is revisited at Alpha.
 
 ### Architecture Diagram
 
@@ -174,7 +176,7 @@ func register_quip_player(play: Callable) -> void       # (player: int, line_id:
 - **Description**: The usual Godot workflow.
 - **Pros**: Visual; standard.
 - **Cons**: Can drift from this ADR silently; harder to test headless.
-- **Rejection Reason**: Proposed default; the editor layout is fine if the owner prefers it, with a CI check of names and sends.
+- **Rejection Reason**: Owner-confirmed default; the editor layout is fine if the owner prefers it, with a CI check of names and sends.
 
 ### Alternative 3: An `Area3D` audio bus override for the shack
 - **Description**: An interior bus with a low-pass, entered by an `Area3D`.
@@ -234,8 +236,8 @@ No audio code exists. When this ADR is Accepted, in the same changeset:
 - ADR-0003: the Scene Flow signal block gains `transition_phase_changed`; the registration list gains the HUD's `register_quip_player`.
 - ADR-0005 / settings-input.md rule 8: the Music volume (default 60) joins the settings file and the Audio tab.
 - ADR-0001: RetroFrame's world SubViewport sets `audio_listener_enable_3d = true` (after item 3 confirms it).
-- audio.md: Open Questions 5 and 8 answered (Proposed defaults); `interior_xfade_s` added to Other values.
-- architecture.md: Required ADRs row 13 written (Proposed); the deferred "Audio variant selection details" item points to point 5.
+- audio.md: Open Questions 5 and 8 answered (owner-confirmed defaults); `interior_xfade_s` added to Other values.
+- architecture.md: Required ADRs row 13 written (Accepted); the deferred "Audio variant selection details" item points to point 5.
 
 ## Validation Criteria
 - Unit (`tests/unit/audio/`): Formula 1 example (−27.88 dB at the floor); Formula 2 (−3.6 dB restart); Formula 4 equal power at x = 0.5 and the three-bed case; Formula 5 (≈ 3742 Hz at m 0.5); `pick_variant` never repeats over 10,000 seeded draws and is uniform within tolerance; seeded spot gaps reproduce; pool stealing (oldest lower tier; Critical never refused); slider 0 stays muted under every duck; the cover duck misses `SFX_Cover`.

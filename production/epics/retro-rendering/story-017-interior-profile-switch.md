@@ -1,7 +1,7 @@
 # Story 017: Interior light-profile switch at the zone boundary
 
 > **Epic**: Retro Rendering
-> **Status**: Blocked — BLOCKED: ADR-0010 is Proposed — accept it with `/architecture-decision accept ADR-0010` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0010 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Visual/Feel
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-retro-rendering-009` (provisional ID; no registry entry yet)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0010: Interior light-profile switch (Proposed), with ADR-0009 (Proposed) and ADR-0001
+**ADR Governing Implementation**: ADR-0010: Interior light-profile switch (Accepted), with ADR-0009 (Accepted) and ADR-0001
 **ADR Decision Summary**: `RetroFrame` holds one `Environment` per profile. On the frame a pure point-in-box test moves the player's `aim_ray` origin into or out of an `InteriorZone`, it swaps the `WorldEnvironment`'s environment, shows or hides the sun and hands `LocalLights` the zone's `LightSet`. Window panes take the outdoor horizon colour through the existing tint; a pass-through door is a closed dark slab, so the camera sees black, not the wrong side.
 **ADR Version**: 2026-12-16 (ADR-0010)
 

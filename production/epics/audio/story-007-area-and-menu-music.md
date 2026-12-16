@@ -1,7 +1,7 @@
 # Story 007: Area music, menu and intro music
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-003` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed; with ADR-0007, Accepted)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted; with ADR-0007, Accepted)
 **ADR Decision Summary**: Area music is a data slot per area on the Music bus; a slot with no file is a load-check warning and plays nothing. The menu and the intro are Scene Flow contexts (ADR-0007) that select what plays.
 **ADR Version**: 2026-12-16 (ADR-0014); 2026-12-16 (ADR-0007)
 

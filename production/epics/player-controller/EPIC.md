@@ -30,7 +30,7 @@
 | 018 | In Bed: `lie_down` and `get_up` | Integration | Ready | ADR-0006, ADR-0007 |
 | 019 | Published state and footstep events | Logic | Ready | ADR-0003 |
 | 020 | Main wiring at step 10 and the tick drivers | Integration | Ready | ADR-0006, ADR-0002 |
-| 021 | Remote pushes and co-op controller state | Integration | Blocked (ADR-0015 is Proposed) | ADR-0015, ADR-0006 |
+| 021 | Remote pushes and co-op controller state | Integration | Ready | ADR-0015, ADR-0006 |
 
 All 40 GDD acceptance criteria land in one story each (AC-1..3: 003; AC-4, 5: 004; AC-6, 8, 11: 005; AC-9, 36: 006; AC-10, 30: 007; AC-35: 008; AC-12..14, 19: 009; AC-7, 15, 16: 010; AC-17, 18, 39: 011; AC-20..22: 012; AC-23..25: 013; AC-26..28: 014; AC-29, 37: 015; AC-31, 33: 016; AC-32: 017; AC-40: 018; AC-38: 019; AC-34: 001). Story 021 has no GDD criterion: rule 21 has none that can run before Multiplayer (GDD QA gap), so it carries derived ones. Co-op parts left to Multiplayer (Alpha).
 
@@ -66,3 +66,5 @@ Player Controller is the player's body and eyes. It turns `move` and `look` into
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

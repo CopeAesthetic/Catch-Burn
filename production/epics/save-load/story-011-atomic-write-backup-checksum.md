@@ -1,7 +1,7 @@
 # Story 011: Never half-written: atomic write, backup, checksum
 
 > **Epic**: Save/Load (Repack)
-> **Status**: Blocked — BLOCKED: ADR-0012 (save file format, atomic write and threading) is not written; GDD Open Question 4 (format, checksum, write off the main thread) is its question. Run `/architecture-decision` for ADR-0012, accept it, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-save-load-004` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0012 (not written), with ADR-0008 for `restore`
+**ADR Governing Implementation**: ADR-0012 (Accepted 2026-12-16), with ADR-0008 for `restore`
 **ADR Decision Summary**: ADR-0008: a failed `restore` makes the caller discard the session; at the Vertical Slice the caller tries the backup, else the slot is Damaged and the game returns to the menu. The write method, checksum and backup promotion are ADR-0012's.
-**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0008); 2026-12-16 (ADR-0012)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW for the registry; file APIs are ADR-0012's
 **Engine Notes**: 4.4 changed `FileAccess.store_*` to return `bool`.
@@ -77,5 +77,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012 (not written); `production/epics/save-load/story-004-restore-upgrades-and-refusals.md`, `story-008-slots-and-profile-folder.md`
+- Depends on: ADR-0012 (Accepted 2026-12-16); `production/epics/save-load/story-004-restore-upgrades-and-refusals.md`, `story-008-slots-and-profile-folder.md`
 - Unlocks: `production/epics/save-load/story-013-save-write-performance.md`

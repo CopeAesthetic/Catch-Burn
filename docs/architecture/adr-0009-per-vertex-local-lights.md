@@ -1,14 +1,14 @@
 # ADR-0009: Per-Vertex Local Lights
 
 ## Status
-Proposed
+Accepted
 
-**Acceptance condition.** This ADR moves to Accepted when both of these are recorded in `production/qa/evidence/`:
+**Verification owed (was the acceptance condition).** The owner accepted this ADR on 2026-12-16 before these were recorded, so they are its first story's verification items; a result that contradicts a decision here reopens the ADR. Recorded in `production/qa/evidence/`, they were to be taken both of these are recorded in `production/qa/evidence/`:
 
 1. **Several omni lights per vertex under Forward+.** The engine prototype proved one Ember omni is honoured per vertex under Forward+ (ADR-0001 §4). A greybox shack interior lit by four `OmniLight3D`s, all on `retro_land.gdshader`, shows per-vertex light from all four (no hotspot on a subdivided quad; each light's contribution present when the others are hidden). Screenshots and the read-back values are kept.
 2. **The cost on the Mac (interim).** In the ADR-0001 AC-31 setup (1920×1080, vsync off, YAK LOCKED, CRT on, Vertex wobble on), at 23:00, frame time p99 is at or under 16.67 ms with 4 local lights in view, both in the shack interior and on the dock. The record also gives the median and p99 difference between 0 and 4 lights in view. The min-spec Windows half is owed with ADR-0001's condition 1b, before outside testers (platform decision 2026-12-14, P3).
 
-ADR-0010 must not be Accepted before this ADR (it calls `LocalLights`). Run `/architecture-decision accept ADR-0009` when both conditions are in.
+ADR-0010 (it calls `LocalLights`) was accepted after this ADR, the same day.
 
 ## Date
 2026-12-16
@@ -17,7 +17,9 @@ ADR-0010 must not be Accepted before this ADR (it calls `LocalLights`). Run `/ar
 2026-12-16. Checked against Godot 4.7.2 (installed and pinned), ADR-0001 (Accepted), ADR-0004, ADR-0007 (Accepted) and `design/gdd/retro-rendering.md` (Approved 2026-11-22).
 
 ## Decision Makers
-The owner (technical director role, solo studio), with Claude through `/architecture-decision`, run non-interactively at the owner's request on 2026-12-16. The decisions marked **Proposed default — owner to confirm** were taken on the recommended option and wait for the owner. Engine-specialist validation and TD-ADR were not run in this pass (lean review mode); the specialist's check is owed before acceptance.
+The owner (technical director role, solo studio), with Claude through `/architecture-decision`, run non-interactively at the owner's request on 2026-12-16. The decisions marked **Owner-confirmed default (2026-12-16):** were taken on the recommended option and wait for the owner. Engine-specialist validation and TD-ADR were not run in this pass (lean review mode); the specialist's check is owed before acceptance.
+
+Accepted 2026-12-16 by the owner, as written: every default this ADR proposed for the owner to confirm is confirmed, and each is now marked *Owner-confirmed default (2026-12-16)*. Engine-specialist validation was not run (lean review mode).
 
 ## Summary
 Retro Rendering rule 3 caps local light at `max_local_lights` (4) point lights in view from the active light profile, and rule 17 drops that cap to 2 as the second step of the performance fallback, but no ADR said what a local light is, how the cap is enforced or how a platform takes the fallback. This ADR makes every local light a shadowless, specular-free `OmniLight3D` listed in exactly one `LightSet`, and gives `RetroFrame` one `LocalLights` component that, each frame, shows only the active set's lights that pass a pure, unit-tested selection (in view, nearest first, at most the cap); the cap comes from a per-export-preset fallback level in the render data, never from a player setting.
@@ -41,7 +43,7 @@ Retro Rendering rule 3 caps local light at `max_local_lights` (4) point lights i
 | **Depends On** | ADR-0001 (Accepted): the land shader with `vertex_lighting`, the no-shadows rule, `RenderConfig`, the AC-3 scan. ADR-0004 (Accepted): the data pass that loads the render tuning. ADR-0007 (Accepted): the `AreaRoot` contract and its area check, which this ADR extends with the outdoor `LightSet` |
 | **Enables** | ADR-0010 (the Interior light-profile switch hands `LocalLights` the active `LightSet`) |
 | **Blocks** | Any Retro Rendering story with a lamp, a glow or a lit night scene; the greybox shack's woodstove, beer sign and window glow |
-| **Ordering Note** | Written with ADR-0010 in one pass. This ADR may be Accepted first; ADR-0010 may not be Accepted before it |
+| **Ordering Note** | Written with ADR-0010 in one pass. This ADR may be Accepted first; ADR-0010 was accepted after it |
 
 ## Context
 
@@ -67,7 +69,7 @@ Retro Rendering rule 3 lights world geometry per vertex from one directional lig
 
 **1. A local light is an `OmniLight3D` and nothing else.** `shadow_enabled = false`, `light_specular = 0`, `distance_fade_enabled = false` (this ADR does the culling). Colour, energy, `omni_range` and `omni_attenuation` are art values. `SpotLight3D`, `AreaLight3D` (new in 4.7) and any other local light type are not used in world scenes: rule 3 names point lights, and whether either type is honoured by `vertex_lighting` is unknown.
 
-**2. Every local light is listed in exactly one `LightSet`.** A `LightSet` is a `Node3D` with `@export var lights: Array[OmniLight3D]` (at most 4). An area has one outdoor `LightSet` (`AreaRoot.outdoor_lights`, added here to ADR-0007's contract) and each Interior zone has its own (ADR-0010). A light carried by a player is not a local light: **the lighter's flame is an unlit emissive surface, not an `OmniLight3D`** (rule 3 allows "local lights or unlit emissive surfaces"). *Proposed default — owner to confirm:* it keeps every light in one fixed set, so a profile's count never changes with what the player holds.
+**2. Every local light is listed in exactly one `LightSet`.** A `LightSet` is a `Node3D` with `@export var lights: Array[OmniLight3D]` (at most 4). An area has one outdoor `LightSet` (`AreaRoot.outdoor_lights`, added here to ADR-0007's contract) and each Interior zone has its own (ADR-0010). A light carried by a player is not a local light: **the lighter's flame is an unlit emissive surface, not an `OmniLight3D`** (rule 3 allows "local lights or unlit emissive surfaces"). *Owner-confirmed default (2026-12-16):* it keeps every light in one fixed set, so a profile's count never changes with what the player holds.
 
 **3. The area check counts them.** `AreaRoot.check()` (ADR-0007) also walks the area once and refuses it unless: every `Light3D` other than the sun is an `OmniLight3D`; each `OmniLight3D` appears in exactly one `LightSet`; no `LightSet` holds more than 4; every listed light has shadows off and specular 0. This is a check-time walk, not a run-time lookup. The AC-3 scan runs the same check over every area scene in CI.
 
@@ -87,7 +89,7 @@ A light outside the frustum is hidden too, which costs nothing visible because i
 | 1 | 4 | 4 |
 | 2 | 4 | 2 |
 
-`RetroFrame.setup` picks the level from an export-preset custom feature (`retro_fallback_1`, `retro_fallback_2`; none means 0) through `OS.has_feature()`. A platform's level is set by its AC-31 run and recorded in the export preset. *Proposed default — owner to confirm:* feature tags keep the choice out of the player's settings file and out of code, and make it visible in the export preset. The level is never chosen at run time from measured frame time.
+`RetroFrame.setup` picks the level from an export-preset custom feature (`retro_fallback_1`, `retro_fallback_2`; none means 0) through `OS.has_feature()`. A platform's level is set by its AC-31 run and recorded in the export preset. *Owner-confirmed default (2026-12-16):* feature tags keep the choice out of the player's settings file and out of code, and make it visible in the export preset. The level is never chosen at run time from measured frame time.
 
 ### Architecture Diagram
 

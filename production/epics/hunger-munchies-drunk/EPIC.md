@@ -23,7 +23,7 @@
 | 011 | Save section and the guest catch-up | Logic | Ready | ADR-0008 |
 | 012 | Casting, Chill and multi-player integration | Integration | Ready | ADR-0003 |
 | 013 | The Worked day | Logic | Ready | ADR-0002 |
-| 014 | Bar and feel presentation | UI | Blocked (ADR-0011 and ADR-0014 Proposed) | ADR-0011, ADR-0014 |
+| 014 | Bar and feel presentation | UI | Ready | ADR-0011, ADR-0014 |
 
 All 32 GDD acceptance criteria are covered. Left to other epics: the networked guest (Multiplayer, Alpha); the fridge screen and Stash menu (Home & Dock Menus, Inventory & Storage).
 
@@ -55,3 +55,5 @@ Hunger, Munchies & Drunk is the game's second meter and the brake on smoking. On
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

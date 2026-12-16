@@ -20,8 +20,8 @@
 | 008 | Object tint weight (Formula 3) | Logic | Ready | ADR-0001 |
 | 009 | Config knobs and the cast budget | Logic | Ready | ADR-0006, ADR-0004 |
 | 010 | Main wiring and handler registrations | Integration | Ready | ADR-0003, ADR-0006, ADR-0007 |
-| 011 | Prompt drawing, glyph and dimming | UI | Blocked (ADR-0011 is Proposed) | ADR-0011 |
-| 012 | Co-op targets and the host round trip | Integration | Blocked (ADR-0015 is Proposed) | ADR-0015, ADR-0002 |
+| 011 | Prompt drawing, glyph and dimming | UI | Ready | ADR-0011 |
+| 012 | Co-op targets and the host round trip | Integration | Ready | ADR-0015, ADR-0002 |
 
 All 26 GDD acceptance criteria land in one story each (AC-1..3: 001; AC-4..6: 002; AC-15: 003; AC-7, 8, 25: 004; AC-9, 10, 14, 21: 005; AC-11..13: 006; AC-16, 26: 007; AC-19: 008; AC-23, 24: 009; AC-17, 18, 20: 011; AC-22: 012). Stories 003 and 010 add criteria derived from ADR-0007 and ADR-0003.
 
@@ -42,7 +42,7 @@ Interaction (E) is the one way the player uses the world. While in the Gameplay 
 
 | TR-ID | Requirement | ADR Coverage |
 |-------|-------------|--------------|
-| TR-interaction-001 | One focused object within reach along `aim_ray`; glyph, verb, name; tint through `RetroTint` | ADR-0006 ⚠️ partial: the cast is decided; the prompt waits for ADR-0011 (not yet written) |
+| TR-interaction-001 | One focused object within reach along `aim_ray`; glyph, verb, name; tint through `RetroTint` | ADR-0006 + ADR-0011 ✅ (the cast in ADR-0006; the prompt in ADR-0011, Accepted 2026-12-16) |
 | TR-interaction-002 | `query`/`use` routed to the object's owner; shared objects answered by the host (rule 15) | ADR-0002 ✅ |
 | TR-interaction-003 | ≤ 0.1 ms per physics step (AC-24) | ADR-0006 ✅ |
 
@@ -53,3 +53,5 @@ Interaction (E) is the one way the player uses the world. While in the Gameplay 
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

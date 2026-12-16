@@ -22,7 +22,7 @@
 | 010 | Escape and cancel | Logic | Ready | ADR-0003 |
 | 011 | Gear and Bite Timing integration | Integration | Ready | ADR-0003, ADR-0004 |
 | 012 | Input and midnight integration | Integration | Ready | ADR-0003, ADR-0005 |
-| 013 | Gauge look and feel | Visual/Feel | Blocked (ADR-0011 and ADR-0014 Proposed) | ADR-0011, ADR-0014 |
+| 013 | Gauge look and feel | Visual/Feel | Ready | ADR-0011, ADR-0014 |
 
 All 29 GDD acceptance criteria are covered. Left to other epics: the guest's stop timing (Multiplayer, Alpha). No story wires the module into `Main`'s build order or tick; that lands with the Session Composition epic's wiring story.
 
@@ -53,3 +53,5 @@ Reel-in Needle is the fight, the third beat of every catch. Once Bite Timing rep
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

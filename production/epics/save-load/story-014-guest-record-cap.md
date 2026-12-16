@@ -1,7 +1,7 @@
 # Story 014: Guest record cap and eviction
 
 > **Epic**: Save/Load (Repack)
-> **Status**: Blocked — BLOCKED: ADR-0012 (save files) and ADR-0015 (co-op) are not written. ADR-0008 point 5 builds joins, leaves, `last_seen_s` and eviction with ADR-0015 on the slot-to-record map. Write and accept both ADRs, then add them to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012, ADR-0015 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
@@ -14,9 +14,9 @@
 **Requirement**: `TR-save-load-006` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0015 and ADR-0012 (not written), with ADR-0008 for the record map
+**ADR Governing Implementation**: ADR-0015 and ADR-0012 (Accepted 2026-12-16), with ADR-0008 for the record map
 **ADR Decision Summary**: ADR-0008: guest records are keyed by Steam ID (decimal string); `last_seen_s` is a registry record field; eviction (Formula 1) and the overnight joiner (rule 18) are built with ADR-0015 on `bind_player`'s map.
-**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012, ADR-0015 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012, 2026-12-16 (ADR-0015)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW
 **Engine Notes**: Steam IDs are 64-bit, so they are compared as decimal strings or parsed with care (never as JSON numbers).
@@ -74,5 +74,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012, ADR-0015 (not written); `production/epics/save-load/story-003-new-game-snapshot-and-slots.md`
+- Depends on: ADR-0012, ADR-0015 (Accepted 2026-12-16); `production/epics/save-load/story-003-new-game-snapshot-and-slots.md`
 - Unlocks: None

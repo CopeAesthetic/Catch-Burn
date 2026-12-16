@@ -1,7 +1,7 @@
 # Story 004: Title items, default highlight and Quit
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-001` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted)
 **ADR Decision Summary**: UI sits in root-viewport `CanvasLayer`s, each with one `UiFrame` root sized to the used rectangle; one project `Theme`; screens follow a `ScreenBase` focus contract (menus grab focus on their first item).
 **ADR Version**: 2026-12-16 (ADR-0011)
 

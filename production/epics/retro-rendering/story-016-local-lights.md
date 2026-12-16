@@ -1,7 +1,7 @@
 # Story 016: Per-vertex local lights and the cap
 
 > **Epic**: Retro Rendering
-> **Status**: Blocked — BLOCKED: ADR-0009 is Proposed — accept it with `/architecture-decision accept ADR-0009` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0009 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-retro-rendering-010` (provisional ID; no registry entry yet)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0009: Per-vertex local lights (Proposed), with ADR-0001
+**ADR Governing Implementation**: ADR-0009: Per-vertex local lights (Accepted), with ADR-0001
 **ADR Decision Summary**: Every local light is a shadowless, specular-free `OmniLight3D` listed in exactly one `LightSet`. `RetroFrame` holds one `LocalLights` component that each frame shows only the active set's lights passing a pure, unit-tested selection (in view, nearest first, at most the cap). The cap comes from a per-export-preset fallback level in the render data (4, fallback 2), never from a player setting.
 **ADR Version**: 2026-12-16 (ADR-0009)
 

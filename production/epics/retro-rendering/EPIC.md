@@ -25,8 +25,8 @@
 | 013 | CRT filter over world and UI, and Brightness behind Settings | UI | Ready | ADR-0001 |
 | 014 | Per-object tint (RetroTint) and the no-state check | Logic | Ready | ADR-0001 |
 | 015 | Performance check and the fallback order | Logic | Ready (GPU half owed: min-spec PC) | ADR-0001 |
-| 016 | Per-vertex local lights and the cap | Logic | Blocked (ADR-0009 Proposed) | ADR-0009 |
-| 017 | Interior light-profile switch at the zone boundary | Visual/Feel | Blocked (ADR-0010 Proposed) | ADR-0010, ADR-0009 |
+| 016 | Per-vertex local lights and the cap | Logic | Ready | ADR-0009 |
+| 017 | Interior light-profile switch at the zone boundary | Visual/Feel | Ready | ADR-0010, ADR-0009 |
 
 GDD acceptance criteria left out: AC-19 (two co-op peers' separate frames; Multiplayer, Alpha). AC-31's Steam Deck run waits for the Deck to become a target.
 
@@ -54,8 +54,8 @@ None of these ten has a registry ID yet, so every ID below is provisional.
 | TR-retro-rendering-006 (provisional ID) | Vibrance and YAK LOCKED blur for the local player, at internal resolution (rule 7) | ADR-0001 ✅ |
 | TR-retro-rendering-007 (provisional ID) | Per-object tint before fog, never on water or shade (rule 18, AC-33); no state, save or replication (rule 16) | ADR-0001 ✅ |
 | TR-retro-rendering-008 (provisional ID) | Deck: p99 ≤ 16.67 ms; post + upscale + CRT ≤ 1.0 ms GPU (AC-31) | ADR-0001 ✅ (Windows acceptance run owed) |
-| TR-retro-rendering-009 (provisional ID) | Interior light profile switched at the zone boundary (rule 13) | ❌ No ADR (ADR-0010 not written) |
-| TR-retro-rendering-010 (provisional ID) | Per-vertex local lights capped by `max_local_lights`, Deck fallback 4 → 2 (rules 3, 17) | ❌ No ADR (ADR-0009 not written) |
+| TR-retro-rendering-009 (provisional ID) | Interior light profile switched at the zone boundary (rule 13) | ✅ ADR-0010 (Accepted 2026-12-16) |
+| TR-retro-rendering-010 (provisional ID) | Per-vertex local lights capped by `max_local_lights`, Deck fallback 4 → 2 (rules 3, 17) | ✅ ADR-0009 (Accepted 2026-12-16) |
 
 ## Untraced Requirements
 
@@ -68,3 +68,5 @@ None of these ten has a registry ID yet, so every ID below is provisional.
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

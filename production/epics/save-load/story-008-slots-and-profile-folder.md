@@ -1,7 +1,7 @@
 # Story 008: Slots and the profile folder
 
 > **Epic**: Save/Load (Repack)
-> **Status**: Blocked — BLOCKED: ADR-0012 (save file format, atomic write and threading) is not written; slots and files are its decision. Run `/architecture-decision` for ADR-0012, accept it, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-save-load-002` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0012 (not written), wrapping ADR-0008's registry
+**ADR Governing Implementation**: ADR-0012 (Accepted 2026-12-16), wrapping ADR-0008's registry
 **ADR Decision Summary**: ADR-0008: at the Vertical Slice the Save/Load module (ADR-0012) wraps `SaveRegistry` with slots, files and save moments; the registry interface does not change.
-**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0008); 2026-12-16 (ADR-0012)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW for the registry; file APIs are ADR-0012's
 **Engine Notes**: 4.4 changed `FileAccess.store_*` to return `bool` (ADR-0012's to handle).
@@ -76,5 +76,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012 (not written); `production/epics/save-load/story-007-main-wiring.md`
+- Depends on: ADR-0012 (Accepted 2026-12-16); `production/epics/save-load/story-007-main-wiring.md`
 - Unlocks: `story-009-save-moments.md`, `story-011-atomic-write-backup-checksum.md` (in `production/epics/save-load/`)

@@ -14,6 +14,13 @@ The owner (three choices on 2026-12-15: Day, Night & Sleep and Save/Load reach S
 
 Amended 2026-12-16 after `architecture-review-2026-12-16.md` (owner approved; C1 Consequences and guidelines, N1 point 5, N3 and N4 and N6 point 4, N5 point 7 and guidelines): additions and wording, no decision reversed.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0009: the `AreaRoot` listing gains `outdoor_lights` (a `LightSet`).
+- ADR-0010: the `AreaRoot` listing gains `region_id`, `interior_zones` and `area_profile_id`.
+- ADR-0012: the wake-up save is `save_load.save_wake_up(on_done)`; the overnight waits for `on_done` before the wake.
+- ADR-0013: point 6 gains `on_area_ready` and `release`'s `owner_notice`; point 4 notes the Vertical Slice boot (menu stage, no `new_game` at boot); Key Interfaces gain `set_target`, `failure_notice`, `target_area`, `load_menu_stage`, `teardown`.
+- ADR-0015: the transition kinds gain a provisional `&"join"` for the Multiplayer GDD.
+
 ## Summary
 No ADR said where gameplay scenes sit in the tree, how a scene tells the modules where its launch point, berths, beds and shade casters are, or how a move between places is covered, so Day, Night & Sleep and Player Controller each carry a stand-in fade. This ADR puts one persistent world under `RetroFrame.get_world_viewport()` with the current area and a persistent players node side by side, gives every area a typed `AreaRoot` contract that the build checks, binds the area at the end of the build, and builds Scene Flow's transition contract at MVP as a fade-only stub (Cover, Hold, Reveal, `release()`), reached by earlier modules through a registration.
 

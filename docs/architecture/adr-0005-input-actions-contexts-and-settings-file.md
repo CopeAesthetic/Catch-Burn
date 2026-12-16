@@ -12,6 +12,10 @@ Accepted
 ## Decision Makers
 The owner (two choices on 2026-12-14: a seventh input context, Dock Menu, in which `phone` is not live; the settings file as JSON read through ADR-0004's `DataReader`). Drafted with `/architecture-decision`.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0011: the Dock Menu context's transition list gains the Deliveries stand-in screen.
+- ADR-0014: the Music volume (default 60) is in the settings file and the Audio tab (settings-input.md rule 8 already lists it).
+
 ## Summary
 Settings & Input must be the only code that reads a device, turn every input into the named actions of its rule 1 under exactly one active context, follow the active device under Godot 4.7's new device ids, capture rebinds and keep a clamped settings file per machine; the dock menus also have no context yet (review warning C4-03). This ADR has Settings & Input fill `InputMap` from data, keep its own per-action state (pressed, held, released, cancelled) from raw events with the GDD's thresholds, gate actions by a seven-context table that adds **Dock Menu**, detect the device by event type, drive menu navigation with its own `ui_*` pulses, and store settings and bindings in `user://settings.json`, clamped on load.
 

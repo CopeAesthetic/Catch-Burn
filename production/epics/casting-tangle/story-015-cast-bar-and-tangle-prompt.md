@@ -1,7 +1,7 @@
 # Story 015: Cast-power bar and tangle prompt
 
 > **Epic**: Casting & Tangle
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: UI
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-casting-tangle-004`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011 (Proposed; HUD and UI screens), with ADR-0005 for the bound glyph
+**ADR Governing Implementation**: ADR-0011 (Accepted; HUD and UI screens), with ADR-0005 for the bound glyph
 **ADR Decision Summary**: ADR-0011 is not Accepted, so how the HUD draws the cast-power bar and the tangle prompt, and its layers, are undecided. ADR-0001 puts UI in root-viewport CanvasLayers above the upscale; ADR-0005 supplies the bound-action glyph through Settings & Input.
-**ADR Version**: ADR-0011 unversioned (Proposed); 2026-12-14 (ADR-0005)
+**ADR Version**: 2026-12-16 (ADR-0011); 2026-12-14 (ADR-0005)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (UI and input changed in 4.6–4.7; ADR-0011 pending)
 **Engine Notes**: Re-read ADR-0011's Engine Compatibility once Accepted.

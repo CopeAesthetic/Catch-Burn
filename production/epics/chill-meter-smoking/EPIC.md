@@ -21,11 +21,11 @@
 | 009 | YAK LOCK bonus: spent or cleared | Logic | Ready | ADR-0003 |
 | 010 | Resets and no save section | Integration | Ready | ADR-0008, ADR-0003 |
 | 011 | Per-player meters and shared hits | Logic | Ready | ADR-0002 |
-| 012 | Meter serialised for a peer | Logic | Blocked (ADR-0015 Proposed) | ADR-0015 |
+| 012 | Meter serialised for a peer | Logic | Ready | ADR-0015 |
 | 013 | Pillar 1 with Strains, Bite Timing and Fish Database | Integration | Ready | ADR-0003 |
 | 014 | Hunger gate and Retro Rendering setters | Integration | Ready | ADR-0003, ADR-0001 |
 | 015 | `strain_next` action delivery | Integration | Ready | ADR-0005 |
-| 016 | YAK LOCKED screenshot | UI | Blocked (ADR-0011 Proposed) | ADR-0011, ADR-0001 |
+| 016 | YAK LOCKED screenshot | UI | Ready | ADR-0011, ADR-0001 |
 | 017 | Four-meter frame budget on the Steam Deck | Logic | Blocked (Steam Deck is not a first-release target) | ADR-0002 |
 
 All 34 GDD acceptance criteria are covered (AC-24 is the co-op wire form, Multiplayer/Alpha, held in Blocked story 012; AC-31 is Steam Deck-only, held in Blocked story 017 and needs an owner decision on a Mac/Windows measurement; no registry TR exists for either of those, nor for `strain_next`).
@@ -61,3 +61,5 @@ Chill Meter & Smoking is the rule behind the `smoke` action and the meter it fil
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

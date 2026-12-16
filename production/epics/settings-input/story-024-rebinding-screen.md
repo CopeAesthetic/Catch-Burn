@@ -1,7 +1,7 @@
 # Story 024: Rebinding list screen
 
 > **Epic**: Settings & Input
-> **Status**: Blocked — BLOCKED: ADR-0011 (HUD and UI layer) is not written; the epic routes the rebinding screens to it. Run `/architecture-decision` for ADR-0011, accept it, then add it to this story's ADR fields (`/create-stories` never rewrites an existing story).
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: UI
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-settings-input-004`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI layer (not yet written); ADR-0005: Input Actions, Contexts and Settings File
+**ADR Governing Implementation**: ADR-0011: HUD and UI layer (Accepted 2026-12-16); ADR-0005: Input Actions, Contexts and Settings File
 **ADR Decision Summary**: ADR-0005 owns capture, conflicts, Clear, the unbound block and Reset (stories 016–018); this story only draws them. Layering, theme and scaling are ADR-0011's.
-**ADR Version**: 2026-12-14 (ADR-0005); ADR-0011 unversioned (not written)
+**ADR Version**: 2026-12-14 (ADR-0005); 2026-12-16 (ADR-0011)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH — 4.6 dual focus
 **Engine Notes**: Key names come from `binding_label` / `OS.get_keycode_string` and differ by platform (macOS shows "Command"); screenshot on macOS.
@@ -77,5 +77,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0011 (not written); `production/epics/settings-input/story-017-conflicts-and-swap.md`, `story-018-clear-unbound-reset.md`, `story-023-settings-screen.md`
+- Depends on: ADR-0011 (Accepted 2026-12-16); `production/epics/settings-input/story-017-conflicts-and-swap.md`, `story-018-clear-unbound-reset.md`, `story-023-settings-screen.md`
 - Unlocks: None

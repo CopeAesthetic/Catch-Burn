@@ -448,7 +448,7 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
 | 1 | **Is the 3 s shade gap worth the paddle?** (Shade Sweet Spots OQ1) 5 / 2 s is the brief's. | Owner | First Godot playtest |
-| 2 | **Guest hook-set timing in co-op.** Is a guest's window timed on the guest's screen (fair under lag, trusts the guest) or the host's (strict, punishes lag)? | Multiplayer GDD, owner | When Multiplayer is designed |
+| 2 | **Answered 2026-12-16 by ADR-0015 (Accepted) point 5:** timed on the guest's screen; the host accepts within the window plus measured RTT plus `hookset_allowance_s` (0.25 s). The Multiplayer GDD may revisit. ~~**Guest hook-set timing in co-op.**~~ Is a guest's window timed on the guest's screen (fair under lag, trusts the guest) or the host's (strict, punishes lag)? | Multiplayer GDD, owner | When Multiplayer is designed |
 | 3 | **Fake nibbles.** Should the bobber sometimes twitch before FISH ON for tension? Allowed only if random and independent of the real wait and the catch (rule 4). Not in the MVP. | Owner | After the first Godot playtest |
 | 4 | **Timing assist** (Settings & Input OQ2). A longer hook-set window as an accessibility option would add to Formula 3's base. | Owner, Settings & Input | After the first Godot playtest |
 | 5 | ~~**The Needle's names and press contract.**~~ **Closed 2026-11-23 (Reel-in Needle rules 1 and 8–10):** `fish_hooked`, `catch_resolved` and `catch_cancelled` are confirmed, and so is the consumed hook-set press (rule 9, AC-29). | Reel-in Needle GDD | Closed |

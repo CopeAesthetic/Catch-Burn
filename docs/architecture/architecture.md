@@ -41,9 +41,9 @@ Networking (no API changes 4.5–4.7), Animation (4.7 `Tween.tween_await`), Navi
 ### NOT SOURCEABLE in the engine reference (never filled from memory here)
 | Gap | Who needs it | Path |
 |---|---|---|
-| Background scene loading (threaded `ResourceLoader`), two scenes alive at once on the Deck, a real load fraction | Scene Flow rule 14, Open Question 2 | Add a core/loading module reference before ADR-0013; no Scene Flow story before it is Accepted |
+| Background scene loading (threaded `ResourceLoader`), two scenes alive at once on the Deck, a real load fraction | Scene Flow rule 14, Open Question 2 | ADR-0013 (Accepted 2026-12-16) was written without the reference; verification in Scene Flow story 014 |
 | Scripting and core: autoload lifetime, signal dispatch order, `Resource` serialisation, global shader uniforms, threaded file writes | ADR-0002, ADR-0003, ADR-0004, ADR-0001 (global uniforms), ADR-0012 | Add a core/scripting module reference; until then each ADR lists the behaviour it relies on as a verification item for its first story. These features exist before 4.3, so the training is a reasonable guide, but nothing local confirms 4.7.2 behaviour |
-| GodotSteam on 4.7 (GDExtension 4.24 claims 4.4+, untested here) | Multiplayer, Save/Load slots per Steam user, Settings' Deck detection | Add a GodotSteam reference before ADR-0015; MVP uses no Steam API |
+| GodotSteam on 4.7 (GDExtension 4.24 claims 4.4+, untested here) | Multiplayer, Save/Load slots per Steam user, Settings' Deck detection | ADR-0015 (Accepted 2026-12-16) was written without the reference; verification in the first Multiplayer story; MVP uses no Steam API |
 | 3D physics interpolation behaviour for a kayak and camera above 60 Hz | Player Controller Open Question 5, AC-36 | Measured in the first Player Controller story under ADR-0006 |
 
 ---
@@ -344,7 +344,7 @@ func resolve(stat_key: StringName, base: float, loadout: Loadout) -> float      
 
 ### Traceability coverage
 
-129 requirements in the baseline (Appendix), plus TR-settings-input-010. ADR-0001 (Accepted) covers **10** (TR-retro-rendering-001 to 008, TR-shade-sweet-spots-003, and the frame setters of TR-chill-meter-smoking-004). ADR-0002 to ADR-0005 (all Accepted 2026-12-15) are routed **74** registered requirements: 55 covered, 14 partial, and the 5 rows run 1 found misrouted now go to ADR-0006 or to their system's first story (`architecture-review-2026-12-15.md`). ADR-0006 to ADR-0008 (Accepted 2026-12-16) are routed **31**: 25 covered and 6 partial (`architecture-review-2026-12-16.md`; the three budget partials are first-story criteria). The rest wait for ADR-0009 to ADR-0015 below.
+129 requirements in the baseline (Appendix), plus TR-settings-input-010. ADR-0001 (Accepted) covers **10** (TR-retro-rendering-001 to 008, TR-shade-sweet-spots-003, and the frame setters of TR-chill-meter-smoking-004). ADR-0002 to ADR-0005 (all Accepted 2026-12-15) are routed **74** registered requirements: 55 covered, 14 partial, and the 5 rows run 1 found misrouted now go to ADR-0006 or to their system's first story (`architecture-review-2026-12-15.md`). ADR-0006 to ADR-0008 (Accepted 2026-12-16) are routed **31**: 25 covered and 6 partial (`architecture-review-2026-12-16.md`; the three budget partials are first-story criteria). The rest are routed to ADR-0009 to ADR-0015 (all Accepted 2026-12-16, owner-confirmed defaults; acceptance evidence owed by each ADR's first story).
 
 ---
 
@@ -369,18 +369,18 @@ Numbers are provisional; `/architecture-decision` assigns the real ones. At `wor
 
 | # | ADR | Before | Covers |
 |---|---|---|---|
-| 8 | **ADR-0009 Per-vertex local lights** (written 2026-12-16, **Proposed** — owner to accept) (`max_local_lights`, Deck fallback 4 → 2; ADR-0001 follow-up) | Any lit night scene or lamp | retro-rendering-010 |
-| 9 | **ADR-0010 Interior light-profile switch** (written 2026-12-16, **Proposed** — owner to accept) (ADR-0001 follow-up; Retro rule 13) | The first shack interior story | retro-rendering-009 |
-| 10 | **ADR-0011 HUD and UI layer** (written 2026-12-16, **Proposed** — owner to accept) (CanvasLayer stack over the upscale, theme, UI scale Formula 5, `world_to_window`, focus handling, accessibility hooks) | The first HUD story (loop milestone) | hud-catch-banner-001/003/004, main-menu-intro-001, settings-input-004 (screens) |
-| 11 | **ADR-0012 Save file format, atomic write and threading** (written 2026-12-16, **Proposed** — owner to accept) (Save/Load Open Question 4) | The first Vertical Slice Save/Load story | save-load-002, 003, 004, 006, 007, main-menu-intro-003 |
-| 12 | **ADR-0013 Background loading** (written 2026-12-16, **Proposed** — owner to accept) (needs a core/loading engine reference first) | Any Vertical Slice Scene Flow load story | scene-flow-loading-006, main-menu-intro-002 |
-| 13 | **ADR-0014 Audio buses and cue routing** (written 2026-12-16, **Proposed** — owner to accept) | The first Audio story (VS) | audio-001, 003, 004 |
-| 14 | **ADR-0015 Net transport and replication** (written 2026-12-16, **Proposed** — owner to accept) (GodotSteam, ENet fallback; needs a GodotSteam reference first) | The Multiplayer GDD (Alpha) | bite-timing-006, save-load-005 (co-op half), player-controller-005 (remote pushes), interaction-002 (round trip) |
+| 8 | **ADR-0009 Per-vertex local lights** (written and Accepted 2026-12-16) (`max_local_lights`, Deck fallback 4 → 2; ADR-0001 follow-up) | Any lit night scene or lamp | retro-rendering-010 |
+| 9 | **ADR-0010 Interior light-profile switch** (written and Accepted 2026-12-16) (ADR-0001 follow-up; Retro rule 13) | The first shack interior story | retro-rendering-009 |
+| 10 | **ADR-0011 HUD and UI layer** (written and Accepted 2026-12-16) (CanvasLayer stack over the upscale, theme, UI scale Formula 5, `world_to_window`, focus handling, accessibility hooks) | The first HUD story (loop milestone) | hud-catch-banner-001/003/004, main-menu-intro-001, settings-input-004 (screens) |
+| 11 | **ADR-0012 Save file format, atomic write and threading** (written and Accepted 2026-12-16) (Save/Load Open Question 4) | The first Vertical Slice Save/Load story | save-load-002, 003, 004, 006, 007, main-menu-intro-003 |
+| 12 | **ADR-0013 Background loading** (written and Accepted 2026-12-16) (needs a core/loading engine reference first) | Any Vertical Slice Scene Flow load story | scene-flow-loading-006, main-menu-intro-002 |
+| 13 | **ADR-0014 Audio buses and cue routing** (written and Accepted 2026-12-16) | The first Audio story (VS) | audio-001, 003, 004 |
+| 14 | **ADR-0015 Net transport and replication** (written and Accepted 2026-12-16) (GodotSteam, ENet fallback; needs a GodotSteam reference first) | The Multiplayer GDD (Alpha) | bite-timing-006, save-load-005 (co-op half), player-controller-005 (remote pushes), interaction-002 (round trip) |
 
 ### Can defer to implementation
 - Water shader wedge storage (uniform array vs data texture): ADR-0001 verification item 5.
 - The fish parts-kit art pipeline and import post-processing that swaps imported materials for `retro_land.gdshader` (ADR-0001 rule).
-- Audio variant selection details (Audio Formula 3), once ADR-0014 exists.
+- Audio variant selection details (Audio Formula 3): decided in ADR-0014 point 5.
 - Per-system CPU and time budgets with no other architectural content (TR-shade-sweet-spots-005, AC-14; TR-casting-tangle-005, AC-30; TR-strains-unlock-chain-003, AC-18; TR-day-night-sleep-008, AC-20 and AC-22; TR-deliveries-drop-box-004, AC-20; the 0.5 ms per landing of TR-fishing-log-unc-004, AC-25): each is an acceptance criterion of that system's first story, measured there against the 16.67 ms frame; no ADR carries them.
 - Localisation: `tr()` on every player-facing string from the first UI story (engine best practice); a string-table ADR only if localisation is scoped.
 
@@ -403,11 +403,11 @@ Numbers are provisional; `/architecture-decision` assigns the real ones. At `wor
 | QQ-01 | Does Godot 4.7.2 dispatch a signal's connections in connection order, and does `emit` run them synchronously? (NOT SOURCEABLE locally; the event path depends on it) | ADR-0003 verification, first Event Hub story | Any story that subscribes to `fish_landed` |
 | QQ-02 | ~~Kinematic kayak or Jolt body; physics interpolation behaviour above 60 Hz (Player Controller OQ5)~~ Answered: kinematic `CharacterBody3D`, own per-frame interpolation, engine interpolation off (ADR-0006, Accepted) | ADR-0006 | First Player Controller story |
 | QQ-03 | ~~JSON or `Resource` files for the content databases (Fish DB OQ6)~~ Answered: JSON (ADR-0004, Accepted) | ADR-0004 | First Fish DB story |
-| QQ-04 | Background loading and two live scenes on the Deck (Scene Flow OQ2) | Core/loading reference, then ADR-0013 | Any Vertical Slice load story |
+| QQ-04 | Background loading and two live scenes on the Deck (Scene Flow OQ2) | ADR-0013 (Accepted; verification in Scene Flow story 014) | Any Vertical Slice load story |
 | QQ-05 | ~~Player record over budget: ~22 KB of log vs a 20 KB record (C3-06); Drop Box section unbounded (C3-07)~~ Answered: per-section byte budgets in the 20 KB record (Log 10 KB compact, Inventory 8 KB, others 2 KB) and a 100 KB Deliveries budget, checked by a CI fill test (ADR-0008, Accepted) | ADR-0008 (budget owner), ADR-0012 (encoding) | First Fishing Log story (record size is measured there, its AC-25) |
 | QQ-06 | ~~When the drift-off ends a line: at once, or at the wake's `place` (S-10)~~ Answered: on `overnight_started` (ADR-0003 Decision 8, Accepted) | ADR-0003, with a wording fix in the three GDDs that disagree | First Casting or Bite Timing story touching midnight |
 | QQ-07 | ~~The payout route (C3-08): Deliveries calls `price_box`; Economy and Day, Night & Sleep must stop describing a direct flow~~ Answered: ADR-0003 Decision 10 (Accepted) | ADR-0003, plus GDD wording | First Deliveries story (full MVP) |
-| QQ-08 | GodotSteam on 4.7: build, Deck detection for Settings' first-run UI scale, Steam user folders for slots | GodotSteam reference, then ADR-0015 | Alpha; MVP uses no Steam API (Settings falls back to 100% UI scale) |
+| QQ-08 | GodotSteam on 4.7: build, Deck detection for Settings' first-run UI scale, Steam user folders for slots | ADR-0015 (Accepted; verification in the first Multiplayer story) | Alpha; MVP uses no Steam API (Settings falls back to 100% UI scale) |
 | QQ-09 | Global shader uniforms for `internal_size`, `snap_step_px`, `wobble` (ADR-0001: NOT SOURCEABLE) | ADR-0001's first rendering story | First land-shader story |
 | QQ-10 | ~~ADR-0001 acceptance: the Mac interim run (AC-31 frame time, 128 wedges in the water shader, AC-12 re-run, off-axis fog)~~ Answered: Accepted 2026-12-15. Still owed: Windows GPU time and tint cost (platform decision 2026-12-14, P3) | ADR-0001 Status; the Deck run (`prototypes/retro-shade-concept/STEAM-DECK-TEST.md`) moves to the Linux/Deck milestone | Any Retro Rendering story |
 
@@ -415,8 +415,8 @@ Numbers are provisional; `/architecture-decision` assigns the real ones. At `wor
 
 ## Appendix: Technical Requirements Baseline
 
-Extracted from 23 GDDs | 129 requirements | 101 registered (73 on 2026-12-15, 28 on 2026-12-16), 28 provisional
-(`tr-registry.yaml` holds the 73 rows routed to ADR-0002 to ADR-0005 and the 28 routed to ADR-0006 to ADR-0008, plus TR-settings-input-010 (rule 8, Graphics), which has no row here. The other IDs stay provisional until `/architecture-review` registers them; cite only registered IDs in stories.)
+Extracted from 23 GDDs | 129 requirements | 120 registered (73 on 2026-12-15, 28 + 19 on 2026-12-16), 9 provisional
+(`tr-registry.yaml` holds the 73 rows routed to ADR-0002 to ADR-0005, the 28 routed to ADR-0006 to ADR-0008 and the 19 routed to ADR-0009 to ADR-0015 (registered at their acceptance, 2026-12-16; coverage not yet reviewed by `/architecture-review`), plus TR-settings-input-010 (rule 8, Graphics), which has no row here. The other IDs stay provisional until `/architecture-review` registers them; cite only registered IDs in stories.)
 
 Coverage column: the existing or required ADR that answers it. ✅ = covered by ADR-0001 (Accepted).
 

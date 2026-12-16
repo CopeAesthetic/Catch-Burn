@@ -1,7 +1,7 @@
 # Story 011: Prompt drawing, glyph and dimming
 
 > **Epic**: Interaction (E)
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Core
 > **Type**: UI
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-interaction-001`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011 (Proposed; HUD and UI: theme, layers, glyphs and the prompt), with ADR-0006 for the cast
-**ADR Decision Summary**: ADR-0011 is Proposed, so its decisions are not embedded here. Known from the GDD: the prompt is drawn on the UI layer at native resolution (no fog, dither or tint), fixed at `prompt_y_frac` of the window height, showing the active device's glyph, the verb and the name, dimmed to `prompt_dim_alpha` when Refused.
-**ADR Version**: ADR-0011 unversioned (Proposed)
+**ADR Governing Implementation**: ADR-0011 (Accepted; HUD and UI: theme, layers, glyphs and the prompt), with ADR-0006 for the cast
+**ADR Decision Summary**: ADR-0011 is Accepted, so its decisions are not embedded here. Known from the GDD: the prompt is drawn on the UI layer at native resolution (no fog, dither or tint), fixed at `prompt_y_frac` of the window height, showing the active device's glyph, the verb and the name, dimmed to `prompt_dim_alpha` when Refused.
+**ADR Version**: 2026-12-16 (ADR-0011)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (UI scaling and accessibility changes in 4.5 to 4.7 are NOT SOURCEABLE locally)
 **Engine Notes**: None until ADR-0011.

@@ -1,7 +1,7 @@
 # ADR-0012: Save File Format, Atomic Write and Threading
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-16
@@ -10,7 +10,11 @@ Proposed
 2026-12-16
 
 ## Decision Makers
-Drafted by technical-director with `/architecture-decision` in a non-interactive run the owner pre-approved (2026-12-16: "write every ADR listed as not yet written"). No owner choice has been taken on this ADR yet. Every decision marked **Proposed default — owner to confirm** was taken as the recommended option and must be confirmed or changed at acceptance (`/architecture-decision accept ADR-0012`).
+Drafted by technical-director with `/architecture-decision` in a non-interactive run the owner pre-approved (2026-12-16: "write every ADR listed as not yet written"). No owner choice has been taken on this ADR yet. Every decision marked **Owner-confirmed default (2026-12-16):** was taken as the recommended option and must be confirmed or changed at acceptance (`/architecture-decision accept ADR-0012`).
+
+Accepted 2026-12-16 by the owner, as written: every default this ADR proposed for the owner to confirm is confirmed, and each is now marked *Owner-confirmed default (2026-12-16)*. Engine-specialist validation was not run (lean review mode).
+
+Amended 2026-12-16 on the acceptance of ADR-0015: from Alpha the profile folder takes `NetTransport.local_steam_id()`, and an existing `offline` folder is offered for import once (ADR-0015 point 7).
 
 ## Summary
 Save/Load (Approved) leaves its file format, checksum and off-thread write to an ADR (Open Question 4), and ADR-0008 built only the in-memory section registry, so the Vertical Slice has no envelope, slots, safe write, save moments, quit queue or play time. This ADR wraps `SaveRegistry` in a `SaveLoad` Foundation module: one canonical-JSON file per slot behind a one-line head (magic, envelope version, SHA-256, byte length), three slots plus one backup each under a per-profile folder, a write that goes to `.tmp`, is read back and verified, then rotated in with renames to empty names only, all on one worker `Thread` that receives a finished, deep-copied plain-value snapshot; it also fixes the three save moments, the quit queue, Formula 2's play time in the header and the guest-record cap on the registry's record map.
@@ -31,7 +35,7 @@ Save/Load (Approved) leaves its file format, checksum and off-thread write to an
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0002 (Accepted): step 5, `Main.shutdown()` and `teardown()`, `auto_accept_quit = false`, `Session.stop_time` reasons. ADR-0003 (Accepted): `overnight_started`, `load_started`, `load_finished`, `transition_finished`. ADR-0004 (Accepted): the tuning file and knob schema. ADR-0007 (Accepted): `register_transitions`, back to the menu, the `area` section. ADR-0008 (Accepted): `snapshot()`, `restore()`, canonical form, record fields, budgets. ADR-0013 (Proposed, this run): Repack's read-then-load order and the Start/Repack/back-to-menu Holds. ADR-0015 (Proposed, this run): Steam IDs and the profile folder at Alpha, joins and leaves |
+| **Depends On** | ADR-0002 (Accepted): step 5, `Main.shutdown()` and `teardown()`, `auto_accept_quit = false`, `Session.stop_time` reasons. ADR-0003 (Accepted): `overnight_started`, `load_started`, `load_finished`, `transition_finished`. ADR-0004 (Accepted): the tuning file and knob schema. ADR-0007 (Accepted): `register_transitions`, back to the menu, the `area` section. ADR-0008 (Accepted): `snapshot()`, `restore()`, canonical form, record fields, budgets. ADR-0013 (Accepted): Repack's read-then-load order and the Start/Repack/back-to-menu Holds. ADR-0015 (Accepted): Steam IDs and the profile folder at Alpha, joins and leaves |
 | **Enables** | Save/Load stories 008–014; Main Menu & Intro's slot screens (TR-main-menu-intro-003); Scene Flow stories 015–017 (Start's first save, Repack's read, back to the menu); Day, Night & Sleep's wake-up save at the Vertical Slice |
 | **Blocks** | `production/epics/save-load/story-008` to `story-014` (014 also waits on ADR-0015); `production/epics/scene-flow-loading/story-015`, `story-016`; the Main Menu & Intro slot-list stories |
 | **Ordering Note** | No build step moves. `SaveLoad` is built at step 5 with the `SaveRegistry` it wraps. At the Vertical Slice `Main` no longer calls `new_game()` after the build: registration closes at the end of the build, and Start (`new_game()`) or Repack (`restore()`) runs in its transition's Hold (ADR-0013) |
@@ -67,11 +71,11 @@ CNBSAVE <envelope> <sha256-hex> <body_bytes>\n
 ```
 - `envelope` is this ADR's file version (starts at 1); the body's `save.format` stays ADR-0008's registry version. A file whose `envelope` or `format` is newer than the build is refused as "newer version" (rule 11) without parsing the body further.
 - `sha256-hex` is SHA-256 (`HashingContext`) of the body bytes; `body_bytes` is their count. The checksum detects damage, not tampering.
-- The body is `JSON.stringify(body, "", true, true)` (compact, sorted keys, full precision; ADR-0008 point 3). **Proposed default — owner to confirm:** plain UTF-8 JSON, no compression and no obfuscation. The AC-25 worst case is about 0.6 MB (25 × 20 KB records + the ~101 KB of declared world sections), a third of the 2 MB cap, so compression buys nothing that is needed; readable saves make support and the AC-11 scan simple. The cost: a player can hand-edit a save (and a host can edit guests' records). Compressing later is an envelope bump with an upgrade, not a rewrite.
+- The body is `JSON.stringify(body, "", true, true)` (compact, sorted keys, full precision; ADR-0008 point 3). **Owner-confirmed default (2026-12-16):** plain UTF-8 JSON, no compression and no obfuscation. The AC-25 worst case is about 0.6 MB (25 × 20 KB records + the ~101 KB of declared world sections), a third of the 2 MB cap, so compression buys nothing that is needed; readable saves make support and the AC-11 scan simple. The cost: a player can hand-edit a save (and a host can edit guests' records). Compressing later is an envelope bump with an upgrade, not a rewrite.
 - `header`: `{ "game_version": String, "summary": { "day_number": int, "area_id": String, "pond_id": String, "play_time_s": float, "saved_unix": int } }`. `day_number` and `area_id` are copied from the `day` and `area` world sections when the save is built; `pond_id` is `""` until Pond & Area Travel registers it; `saved_unix` is `Time.get_unix_time_from_system()` for display only (it decides nothing: Formula 1 uses `last_seen_s`). No host id (rule 8).
 - `play_time_s` lives in the header, not a section, because the slot list must show it without restoring a save (point 9).
 
-**3. Slots and the profile folder.** `user://saves/<profile>/slot_<n>.save`, `slot_<n>.bak` and, during a write only, `slot_<n>.tmp`, for `n` in 1..`save_slot_count` (3). **Proposed default — owner to confirm:** at the Vertical Slice `<profile>` is always `offline` (no Steam API before Alpha; Save/Load edge case "no Steam user"); from Alpha (ADR-0015) it is the signed-in Steam ID as a decimal string, and `offline` when none is signed in. Moving an `offline` folder into a Steam folder at Alpha is ADR-0015's migration. Steam Cloud (GDD Open Question 2) stays open; the layout keeps one folder per user under `user://`, which Steam Auto-Cloud can sync by path if the owner chooses it. The folder is created only by the first write (AC-27). Delete removes `.bak` first, then `.save` (Main Menu & Intro rule 15).
+**3. Slots and the profile folder.** `user://saves/<profile>/slot_<n>.save`, `slot_<n>.bak` and, during a write only, `slot_<n>.tmp`, for `n` in 1..`save_slot_count` (3). **Owner-confirmed default (2026-12-16):** at the Vertical Slice `<profile>` is always `offline` (no Steam API before Alpha; Save/Load edge case "no Steam user"); from Alpha (ADR-0015) it is the signed-in Steam ID as a decimal string, and `offline` when none is signed in. Moving an `offline` folder into a Steam folder at Alpha is ADR-0015's migration. Steam Cloud (GDD Open Question 2) stays open; the layout keeps one folder per user under `user://`, which Steam Auto-Cloud can sync by path if the owner chooses it. The folder is created only by the first write (AC-27). Delete removes `.bak` first, then `.save` (Main Menu & Intro rule 15).
 
 **4. Never half-written: the write sequence.** All file work runs on the worker (point 6):
 1. Write `slot_n.tmp`: `FileAccess.open(WRITE)`, `store_buffer(head + body)`, check the `bool`, `flush()`, `close()`. Any failure → delete the tmp if it exists, report `ERR_FILE_CANT_WRITE`.
@@ -103,7 +107,7 @@ A request while `SAVING` joins the running job (its `on_done` is queued on the s
 | `SAVING` (any write, Start's first save included) | The write finishes, then exit; if Start's first save fails, exit silently |
 | "Couldn't save" up with Try again / Quit without saving | Counts as Quit without saving |
 | A backup promotion running | The copy finishes, then the rules above |
-A queued quit is timed on the wall clock (`Time.get_ticks_msec()`, like ADR-0007's watchdog) and exits without saving at `quit_wait_cap_s` (10 s). **Proposed default — owner to confirm:** the cap stays 10 s until Save/Load Open Question 5 (does Steam's Exit Game or the Deck overlay kill the process sooner) is measured on Steam at Alpha; macOS and Windows window-close never kill the process (`auto_accept_quit = false`). Scene Flow Open Question 12 (a Travel longer than the cap) stays with Pond & Area Travel.
+A queued quit is timed on the wall clock (`Time.get_ticks_msec()`, like ADR-0007's watchdog) and exits without saving at `quit_wait_cap_s` (10 s). **Owner-confirmed default (2026-12-16):** the cap stays 10 s until Save/Load Open Question 5 (does Steam's Exit Game or the Deck overlay kill the process sooner) is measured on Steam at Alpha; macOS and Windows window-close never kill the process (`auto_accept_quit = false`). Scene Flow Open Question 12 (a Travel longer than the cap) stays with Pond & Area Travel.
 
 **9. Play time (Formula 2).** `SaveLoad.tick(delta)` is called by `Main._process` with the **real** `delta` and adds `min(delta, play_dt_cap_s)` to the in-memory `play_time_s` while `IN_PLAY` (overnight, loads and cutscenes included) and while `Session.has_stop(&"settings")` is false (the solo pause, ADR-0005 point 8). Play time is not game time and decides no gameplay, so this is not an exception to ADR-0002's one-game-time rule; it is the second module, after Scene Flow, that reads real `delta`, and the rule names it. `Session.has_stop(reason) -> bool` is a one-line query added to ADR-0002's `Session` (Migration Plan). `play_time_s` is written to the header at each save and read back on restore; a new game starts at 0.
 
@@ -233,7 +237,7 @@ func has_stop(reason: StringName) -> bool
 - Saves are human-readable for support.
 
 ### Negative
-- Saves are editable by players (Proposed default).
+- Saves are editable by players (owner-confirmed default).
 - A deep copy of the whole snapshot each save; measured, with a per-record fallback.
 - `Main`'s close-request handler changes, and `Session` gains `has_stop`.
 - A second real-time module (play time) beside Scene Flow.
@@ -272,7 +276,7 @@ No save code beyond ADR-0008's registry exists. When this ADR is Accepted, in th
 - ADR-0008: `evict_for_join`, `set_record_seen`; `restore` clamps a missing or too-high `left_day` (rule 11); at the Vertical Slice `Main` closes registration at the end of the build and Start/Repack call `new_game`/`restore` (ADR-0013).
 - ADR-0007 / Day, Night & Sleep: the wake-up save is `save_load.save_wake_up(on_done)` and the overnight waits for `on_done` before the wake.
 - save-load.md: Open Question 4 closed (this ADR); "save config resource" reads `data/tuning/save_load.json`.
-- architecture.md: Required ADRs row 11 written (Proposed); NOT SOURCEABLE row 2's "threaded file writes" points here; Save and load path (§5) names the file.
+- architecture.md: Required ADRs row 11 written (Accepted); NOT SOURCEABLE row 2's "threaded file writes" points here; Save and load path (§5) names the file.
 - Stories 008–014: add ADR-0012 to their ADR fields once Accepted.
 
 ## Validation Criteria

@@ -1,7 +1,7 @@
 # Story 011: Greyscale legibility and every zone in use (evidence)
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-001` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted)
 **ADR Decision Summary**: One project `Theme` and the `UiFrame` scale give every state its word, icon, pips, hatching or width; Subtitle size Large is honoured by the banner's quip.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

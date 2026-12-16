@@ -23,10 +23,10 @@
 | 011 | Scene contract scans | Logic | Ready | ADR-0007 |
 | 012 | Push-off and climb-out cutscene covers | Logic | Blocked (Vertical Slice scope) | ADR-0007 |
 | 013 | Skip hold | Logic | Blocked (Vertical Slice scope) | ADR-0007, ADR-0005 |
-| 014 | Load events and the Failed outcome | Logic | Blocked (ADR-0013 not written) | ADR-0013, ADR-0007 |
-| 015 | Start (New Sesh) | Integration | Blocked (ADR-0012, ADR-0013 not written) | ADR-0013, ADR-0012, ADR-0007 |
-| 016 | Repack and the loading card | Integration | Blocked (ADR-0012, ADR-0013 not written) | ADR-0013, ADR-0012, ADR-0007 |
-| 017 | Back to the menu | Integration | Blocked (ADR-0013 not written) | ADR-0013, ADR-0007 |
+| 014 | Load events and the Failed outcome | Logic | Ready | ADR-0013, ADR-0007 |
+| 015 | Start (New Sesh) | Integration | Ready | ADR-0013, ADR-0012, ADR-0007 |
+| 016 | Repack and the loading card | Integration | Ready | ADR-0013, ADR-0012, ADR-0007 |
+| 017 | Back to the menu | Integration | Ready | ADR-0013, ADR-0007 |
 
 GDD acceptance criteria left to other epics: AC-6, AC-7 (Player Controller); AC-26 (HUD & Catch Banner); AC-27 (ADR-0010, Retro Rendering); AC-28 (Multiplayer, Alpha); AC-14, AC-23, AC-38 (Pond & Area Travel, not designed). Stories 007–008 have no Scene Flow TR-ID (the area contract comes from ADR-0007 point 2). No epic owns the greybox home-and-pond scene ADR-0007 blocks.
 
@@ -51,7 +51,7 @@ Scene Flow & Loading moves a player from one place to another and covers the mov
 | TR-scene-flow-loading-003 | Placement only in Hold, as the owner's last act (rule 5) | ADR-0007 ✅ |
 | TR-scene-flow-loading-004 | Context changes before input is read; game time stops in solo (rules 6–7) | ADR-0007 ✅ |
 | TR-scene-flow-loading-005 | Skip a cutscene by holding `interact` for `skip_hold_s` (rule 8) | ADR-0007 ✅ (specified; built at the Vertical Slice) |
-| TR-scene-flow-loading-006 (provisional ID) | Background level load; loading screen ≥ `load_min_s`; `hold_cap_s` failure; two scenes may coexist (rules 10, 14) | ❌ No ADR (ADR-0013 not written; needs a core/loading engine reference first) |
+| TR-scene-flow-loading-006 (provisional ID) | Background level load; loading screen ≥ `load_min_s`; `hold_cap_s` failure; two scenes may coexist (rules 10, 14) | ✅ ADR-0013 (Accepted 2026-12-16) |
 | TR-scene-flow-loading-007 | Every cover drawn in the UI layer above HUD and phone (rule 11) | ADR-0007 ✅ |
 | TR-scene-flow-loading-008 | Emits `load_started`, `load_finished(kind, ok)`, `transition_finished(player, kind, ok)` | ADR-0007 ✅ (load events arrive with the load kinds in ADR-0013) |
 
@@ -66,3 +66,5 @@ Scene Flow & Loading moves a player from one place to another and covers the mov
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

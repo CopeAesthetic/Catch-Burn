@@ -1,7 +1,7 @@
 # Story 009: Start a new game: intro, set-up, first save and quit during the intro
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0013 is Proposed — accept it with `/architecture-decision accept ADR-0013` once decided; ADR-0012 is Proposed — accept it with `/architecture-decision accept ADR-0012` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-002` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013: Background Loading (Proposed; with ADR-0012, Proposed, and ADR-0007, ADR-0008, Accepted)
+**ADR Governing Implementation**: ADR-0013: Background Loading (Accepted; with ADR-0012, Accepted, and ADR-0007, ADR-0008, Accepted)
 **ADR Decision Summary**: ADR-0013 loads the home level in the background behind the cover and adds `on_area_ready`, `set_target` and an owner-reported failure to ADR-0007's transition contract; the old scene is freed only after the owner places and releases. ADR-0012: the first save is a write to `.tmp`, verified, then rotated in. ADR-0008: `new_game()` resets every section. ADR-0007: Start's context goes to Cutscene / Loading first.
 **ADR Version**: 2026-12-16 (ADR-0013); 2026-12-16 (ADR-0012); 2026-12-16 (ADR-0007); 2026-12-16 (ADR-0008)
 

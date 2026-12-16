@@ -1,7 +1,7 @@
 # Story 013: Save write performance
 
 > **Epic**: Save/Load (Repack)
-> **Status**: Blocked — BLOCKED: ADR-0012 (save file format, atomic write and threading) is not written; whether the write runs off the main thread decides whether the frame budget can hold. Run `/architecture-decision` for ADR-0012, accept it, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-save-load-004` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0012 (not written), with ADR-0008 for the budgets
+**ADR Governing Implementation**: ADR-0012 (Accepted 2026-12-16), with ADR-0008 for the budgets
 **ADR Decision Summary**: ADR-0008 sets the per-section budgets and the 20 KB record; ADR-0012's encoding may make sections smaller, never larger. The write method and threading are ADR-0012's.
-**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0008); 2026-12-16 (ADR-0012)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW for the registry; threading is ADR-0012's
 **Engine Notes**: None until ADR-0012.
@@ -74,5 +74,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012 (not written); `production/epics/save-load/story-006-budgets-and-fill-test.md`, `story-011-atomic-write-backup-checksum.md`
+- Depends on: ADR-0012 (Accepted 2026-12-16); `production/epics/save-load/story-006-budgets-and-fill-test.md`, `story-011-atomic-write-backup-checksum.md`
 - Unlocks: None

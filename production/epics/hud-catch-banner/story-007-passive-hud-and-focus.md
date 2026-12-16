@@ -1,7 +1,7 @@
 # Story 007: Passive HUD: no calls into sources, no focus
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-001` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed), with ADR-0005
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted), with ADR-0005
 **ADR Decision Summary**: The HUD and prompt are passive: Controls use `MOUSE_FILTER_IGNORE` and `FOCUS_NONE`; screens use a small `ScreenBase` focus contract over ADR-0005's pulses. The HUD only subscribes to the hub and calls nothing in a publisher.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

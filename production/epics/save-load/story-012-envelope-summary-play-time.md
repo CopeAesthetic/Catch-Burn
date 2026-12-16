@@ -1,7 +1,7 @@
 # Story 012: Envelope, slot summary and play time
 
 > **Epic**: Save/Load (Repack)
-> **Status**: Blocked — BLOCKED: ADR-0012 (save file format, atomic write and threading) is not written; the envelope and header are its decision. Run `/architecture-decision` for ADR-0012, accept it, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-save-load-002`, `TR-save-load-007` (provisional IDs)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0012 (not written), wrapping ADR-0008's snapshot
+**ADR Governing Implementation**: ADR-0012 (Accepted 2026-12-16), wrapping ADR-0008's snapshot
 **ADR Decision Summary**: ADR-0008: `format` is the registry's own version; ADR-0012 wraps the snapshot dictionary in the envelope (header, checksum). The header holds the format version, game version and slot summary, and no host ID.
-**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0008); 2026-12-16 (ADR-0012)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW
 **Engine Notes**: None until ADR-0012.
@@ -75,5 +75,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012 (not written); `production/epics/save-load/story-008-slots-and-profile-folder.md`
+- Depends on: ADR-0012 (Accepted 2026-12-16); `production/epics/save-load/story-008-slots-and-profile-folder.md`
 - Unlocks: None

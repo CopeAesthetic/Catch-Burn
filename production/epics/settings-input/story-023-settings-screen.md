@@ -1,7 +1,7 @@
 # Story 023: Settings screen: tabs, rows, ways in, back and close
 
 > **Epic**: Settings & Input
-> **Status**: Blocked — BLOCKED: ADR-0011 (HUD and UI layer: CanvasLayer stack, theme, UI scale Formula 5, focus handling) is not written. Run `/architecture-decision` for ADR-0011, accept it, then add it to this story's ADR fields (`/create-stories` never rewrites an existing story). The screen's look also waits on `/ux-design` for Settings (GDD Open Question 3).
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: UI
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-settings-input-004` (the screens part, which the epic routes to ADR-0011)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI layer (not yet written); ADR-0005: Input Actions, Contexts and Settings File
+**ADR Governing Implementation**: ADR-0011: HUD and UI layer (Accepted 2026-12-16); ADR-0005: Input Actions, Contexts and Settings File
 **ADR Decision Summary**: ADR-0005: menus call `grab_focus()` on their first item when they open (4.6 dual focus) and are tested with both keyboard/gamepad focus and mouse hover; navigation arrives as Settings & Input's `ui_*` pulses. Layering, theme and scaling are ADR-0011's.
-**ADR Version**: 2026-12-14 (ADR-0005); ADR-0011 unversioned (not written)
+**ADR Version**: 2026-12-14 (ADR-0005); 2026-12-16 (ADR-0011)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH — 4.6 dual focus; 4.7 `RichTextLabel` image size properties
 **Engine Notes**: Under 4.6 dual focus, mouse hover does not move keyboard/gamepad focus; test both paths. No UI is drawn inside a SubViewport of the retro chain (ADR-0001).
@@ -81,5 +81,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0011 (not written); `production/epics/settings-input/story-008-menu-navigation-pulses.md`, `story-020-display-settings-and-countdown.md`
+- Depends on: ADR-0011 (Accepted 2026-12-16); `production/epics/settings-input/story-008-menu-navigation-pulses.md`, `story-020-display-settings-and-countdown.md`
 - Unlocks: `production/epics/settings-input/story-024-rebinding-screen.md`

@@ -1,7 +1,7 @@
 # Story 011: Repack list and loading a save
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0013 is Proposed — accept it with `/architecture-decision accept ADR-0013` once decided; ADR-0012 is Proposed — accept it with `/architecture-decision accept ADR-0012` once decided; ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011, ADR-0012, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-003` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013: Background Loading (Proposed; with ADR-0012 and ADR-0011, both Proposed)
+**ADR Governing Implementation**: ADR-0013: Background Loading (Accepted; with ADR-0012 and ADR-0011, Accepted)
 **ADR Decision Summary**: ADR-0013 adds `set_target` for Repack so the loading card names the saved area before the level is known. ADR-0012 supplies slot summaries and the Damaged and newer-version states. ADR-0011 fixes layers, theme and focus contract.
 **ADR Version**: 2026-12-16 (ADR-0013); 2026-12-16 (ADR-0012); 2026-12-16 (ADR-0011)
 

@@ -1,7 +1,7 @@
 # Story 008: Line-state cues, context hide and pause behaviour
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed), with ADR-0003, ADR-0005, ADR-0007
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted), with ADR-0003, ADR-0005, ADR-0007
 **ADR Decision Summary**: The HUD shows the elements rule 8's table names for each line state, shows the glyph of the active device through ADR-0005's glyph source, is hidden in the Cutscene / Loading context with its queues emptied, and during Settings keeps drawing (solo: timers stop with game time; co-op: timers run on).
 **ADR Version**: 2026-12-16 (ADR-0011)
 

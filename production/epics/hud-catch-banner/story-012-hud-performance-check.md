@@ -1,7 +1,7 @@
 # Story 012: HUD CPU budget check
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-004` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted)
 **ADR Decision Summary**: The HUD is passive and redraws only on change inside the `UiFrame`; its update and draw share a CPU budget of 0.5 ms per frame, a starting value with no project frame budget split behind it yet.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

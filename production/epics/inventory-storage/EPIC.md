@@ -24,7 +24,7 @@
 | 012 | Load repair: retired ids, unknown items and over-capacity saves | Logic | Ready | ADR-0008 |
 | 013 | Dock objects, menu state and the running clock | Integration | Ready | ADR-0005, ADR-0007 |
 | 014 | Main wiring: step 10, registrations and listeners | Integration | Ready | ADR-0002, ADR-0003 |
-| 015 | Smoke & Tackle and Stash screens | UI | Blocked (ADR-0011 is Proposed) | ADR-0011, ADR-0005 |
+| 015 | Smoke & Tackle and Stash screens | UI | Ready | ADR-0011, ADR-0005 |
 
 Every GDD acceptance criterion (AC-1 to AC-27) is in exactly one story. Story 014 has derived criteria (build wiring has no GDD criterion). QL-STORY-READY skipped — Lean mode.
 
@@ -61,3 +61,5 @@ Inventory & Storage covers everything a player holds and where it is kept. Each 
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

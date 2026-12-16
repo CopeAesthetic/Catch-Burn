@@ -24,7 +24,7 @@
 | 012 | Knob load checks | Logic | Ready | ADR-0004 |
 | 013 | Frame cost with four lines | Logic | Ready | ADR-0002 |
 | 014 | The bobber reads at 29.9 m | Visual/Feel | Ready | ADR-0001 |
-| 015 | Cast-power bar and tangle prompt | UI | Blocked (ADR-0011 is Proposed) | ADR-0011, ADR-0005 |
+| 015 | Cast-power bar and tangle prompt | UI | Ready | ADR-0011, ADR-0005 |
 | 016 | Main wiring: step 11, tick and registrations | Integration | Ready | ADR-0002, ADR-0003 |
 
 Every GDD acceptance criterion (AC-1 to AC-34) is in exactly one story. AC-30 is measured on min-spec Mac and Windows hardware; its Steam Deck-class run is out of scope until the Linux/Deck milestone. Story 016 has derived criteria. QL-STORY-READY skipped — Lean mode.
@@ -62,3 +62,5 @@ TR-casting-tangle-005, by design: `architecture.md` sends it to the first story 
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

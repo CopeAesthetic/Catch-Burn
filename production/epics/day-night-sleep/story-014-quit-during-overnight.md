@@ -1,7 +1,7 @@
 # Story 014: Quit during the overnight
 
 > **Epic**: Day, Night & Sleep
-> **Status**: Blocked — BLOCKED: AC-17 restarts the game and loads the last save from disk, and save files are ADR-0012's, which is not written (ADR-0008 keeps saves in memory at MVP). Run `/architecture-decision` for ADR-0012, accept it, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-day-night-sleep-005`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0008: Save Section Registry and State Ownership (with ADR-0012, not yet written)
+**ADR Governing Implementation**: ADR-0008: Save Section Registry and State Ownership (with ADR-0012, Accepted 2026-12-16)
 **ADR Decision Summary**: ADR-0008 builds the section registry in memory at MVP; writing a save to disk and reading it back after a restart is ADR-0012's. A quit request during the overnight is queued (Save/Load rule 6): the handover finishes, the wake-up save is written, and the game exits without fading up.
-**ADR Version**: 2026-12-16 (ADR-0008); ADR-0012 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0008); 2026-12-16 (ADR-0012)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW at MVP; files are ADR-0012's
 **Engine Notes**: The quit arrives as `NOTIFICATION_WM_CLOSE_REQUEST` to `Main` with `auto_accept_quit = false` (ADR-0002).
@@ -72,5 +72,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/day-night-sleep/story-007-overnight-handover.md`, `story-009-day-save-section.md`; ADR-0012 (not written) and the Save/Load save-file story
+- Depends on: `production/epics/day-night-sleep/story-007-overnight-handover.md`, `story-009-day-save-section.md`; ADR-0012 (Accepted 2026-12-16) and the Save/Load save-file story
 - Unlocks: None

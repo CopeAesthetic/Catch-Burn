@@ -3,7 +3,7 @@
 > **Engine**: Godot 4.7 (4.7.2 stable, GDScript, Forward+, Jolt)
 > **Last Updated**: 2026-12-16
 > **Manifest Version**: 2026-12-16
-> **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008
+> **ADRs Covered**: ADR-0001 to ADR-0015 (all Accepted)
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
 `Manifest Version` is the date this manifest was generated. Stories embed it when
@@ -15,7 +15,7 @@ This manifest is a programmer's quick reference taken from the Accepted ADRs, th
 technical preferences and the engine reference docs. For the reason behind a rule,
 read its ADR. Every rule names its source.
 
-**Not covered yet** (no ADR exists; do not invent a rule): UI layer stack, theme and UI scale (ADR-0011); light profiles and the interior switch (ADR-0010); co-op networking and replication (ADR-0015); save files, slots and the envelope (ADR-0012); Vertical Slice area swap and loading (ADR-0013); the HUD prompt (ADR-0011).
+**ADR-0009 to ADR-0015** were accepted on 2026-12-16 before their acceptance evidence existed: each ADR's *Verification owed* list binds its first story, and a result that contradicts a decision reopens that ADR.
 
 ---
 
@@ -107,6 +107,46 @@ read its ADR. Every rule names its source.
 - **Pure functions with unit tests:** `RetroGrid.compute`, the vibrance ease, the blur σ machine, the CRT `line_dark` and `m`, the dither quantiser and `RetroTint.mix_linear`. — source: ADR-0001 Implementation Guidelines
 - **`RetroFrame` holds no gameplay state and never saves, loads or replicates anything.** — source: ADR-0001 D8
 
+**Local lights and light profiles (ADR-0009, ADR-0010)**
+- **A local light is an `OmniLight3D` with `shadow_enabled = false` and `light_specular = 0`, listed in exactly one `LightSet` of at most 4;** the area check enforces both. `SpotLight3D` and `AreaLight3D` never appear in a world scene. — source: ADR-0009 D1–D3
+- **Only `LocalLights` sets a local light's `visible`, `light_energy` or range at run time;** lights are found through `LightSet` exports, never by group, name or tree search (except `check_area`). — source: ADR-0009 Implementation Guidelines
+- **The light cap comes from `RenderConfig.fallback_levels` through the export preset's feature tag** (`retro_fallback_1`, `retro_fallback_2`); never a player setting, never changed at run time. — source: ADR-0009 D6
+- **`LocalLightSelect.select` is pure and deterministic (ties by index) and unit-tested; `LocalLights.update` allocates nothing per frame.** — source: ADR-0009 D5
+- **A carried flame (the lighter) is an unlit emissive surface, not a light.** — source: ADR-0009 D2
+- **The light profile switches only on a load (in Hold) or on the frame `ZoneTest.zone_at` changes, with no fade or blend.** — source: ADR-0010 D1, D4
+- **The zone test uses the local player's `aim_origin`, pushed by `Main` through `frame.set_view_origin` after Player Controller's `tick` and before presentation;** never the swayed camera, never an `Area3D` signal. `ZoneTest.zone_at` is pure and unit-tested; Interior zones never overlap. — source: ADR-0010 D3–D4
+- **An interior profile has fog off, no sun and its own fixed ambient, and never follows the clock. Only `RetroFrame` assigns `WorldEnvironment.environment` or the sun's `visible`.** — source: ADR-0010 D2
+- **Window panes are `retro_land` meshes listed in `InteriorZone.windows`, tinted at `tint_w` 1.0; a pass-through door is a closed slab at least `door_slab_min_m` thick with dark inner faces, its collider on `cast_blocking` only, its zone boundary at the mid-plane.** — source: ADR-0010 D5, D7
+- **`profile_changed` stays local to `RetroFrame`;** it is never put on the Event Hub. — source: ADR-0010 Implementation Guidelines
+
+**Save files (ADR-0012)**
+- **Only `SaveLoad` reads or writes under `user://saves/`.** — source: ADR-0012 Implementation Guidelines
+- **A save is written only at wake-up, Turn & Burn, a quit request, or as Start's first save;** `SaveLoad` refuses any other write, and any write between `load_started` and `load_finished` except Start's first save. — source: ADR-0012
+- **The worker receives only a deep-copied plain-value dictionary** (`duplicate(true)` of the snapshot plus header), never calls a module, raises an event or touches a `Node` or `Resource`; the main thread never touches a dictionary after handing it to a `SaveJob`. — source: ADR-0012
+- **Every `FileAccess.store_*` return value is checked** (`bool` since 4.4); `false` is a failed write. — source: ADR-0012
+- **A write goes to `.tmp`, is read back and verified (length, SHA-256, JSON parse), then rotated with renames to names that do not exist;** a leftover `.tmp` is deleted unread on the next slot read. — source: ADR-0012
+- **A backup promotion runs only after the Repack's `transition_finished`; a newer `envelope` or `format` is refused without falling back to an older backup.** — source: ADR-0012
+- **Quit-time waiting uses `Time.get_ticks_msec()` against `quit_wait_cap_s`; `SaveLoad.teardown()` `wait_to_finish()`es a running job.** — source: ADR-0012
+- **Play time adds `min(delta, play_dt_cap_s)` of real `delta` only while `IN_PLAY` and not `has_stop(&"settings")`; slot lists re-read summaries each time they open.** — source: ADR-0012
+- **Save tests use a test profile folder under `user://` that the test creates and removes, with hooks to fail `store_buffer` and to stop a write halfway.** — source: ADR-0012
+
+**Background loading (ADR-0013)**
+- **Scenes load only through Scene Flow's `SceneLoader`;** `poll()` never blocks; `load_threaded_get` only after `LOADED`. — source: ADR-0013 Implementation Guidelines
+- **Instantiation, `bind`, `add_child`, the area check and `free` run on the main thread, only while the cover is fully black.** — source: ADR-0013
+- **At most two scenes under `AreaSlot`, and two only during a load kind's Hold:** the old one disabled (`PROCESS_MODE_DISABLED`) and hidden before `area_ready`, freed on Reveal's first frame after the owner's `release`; on failure it is re-enabled and the new one freed. — source: ADR-0013 D3
+- **An owner of a load kind places and does its work in `on_area_ready`, never in `on_hold`.** — source: ADR-0013
+- **A failure reported before Hold is held until Hold's first frame; `hold_cap_s` is timed on the wall clock from Hold's first frame.** — source: ADR-0013
+- **The loading card shows no percentage or bar; a missing picture never fails a load.** — source: ADR-0013
+- **From the Vertical Slice, every `new_game` and `from_plain` resets all runtime state, not only saved values; every scene path is a `uid://` from `data/areas.json`, the menu stage included.** — source: ADR-0013 D7, Implementation Guidelines
+
+**Net transport (ADR-0015)**
+- **Only `NetSession` declares `@rpc`, owns a `MultiplayerPeer` or calls GodotSteam** (other code goes through `NetTransport`'s queries). — source: ADR-0015 Implementation Guidelines
+- **Every network message is a plain-value `Dictionary`; the host checks each against its sender (a peer sends only for its own slot).** — source: ADR-0015
+- **Steam IDs travel and are stored as decimal strings.** — source: ADR-0015, ADR-0012
+- **Modules stay slot-keyed and never assume slot 0 is local (`session.local_player()`); the host rolls every die; a guest never reads or writes a save.** — source: ADR-0015
+- **Joins and leaves during the overnight apply at the GDD's moments (after the wake-up save; after step 4), never inside steps 1–4.** — source: ADR-0015
+- **No co-op story starts before the GodotSteam spike (verification items 1–5) passes.** — source: ADR-0015
+
 ### Forbidden Approaches
 
 - **Never add an `[autoload]` entry to `project.godot`.** Never reach another module via `get_node`, `/root`, `get_tree().get_first_node_in_group`, a static variable or a global — autoloads hide dependencies and boot order — source: ADR-0002 Alt 1, 2
@@ -149,6 +189,14 @@ read its ADR. Every rule names its source.
 - **Never draw UI inside any SubViewport of the chain,** and never add glow, SSAO, SSR, SSIL, SDFGI, auto-exposure, MSAA, FXAA, SMAA, TAA or HDR output. — source: ADR-0001 Implementation Guidelines
 - **Never copy the retro-shade prototype's code into production;** its shaders are evidence only. — source: ADR-0001 Implementation Guidelines
 
+- **Never let the engine cull local lights or use per-light distance fade as the cap;** neither holds "at most N" or isolates profiles — source: ADR-0009 Alt 1–2
+- **Never store the light fallback level in `settings.json` or pick it from a first-run benchmark** — source: ADR-0009 Alt 4
+- **Never separate light profiles with render layers or `light_cull_mask`, never drive the zone from `Area3D` triggers, and never add hysteresis or a fade at the door** — source: ADR-0010 Alt 1, 3, 4
+- **Never write a save on the main thread, rename over an existing `.save`, or write `.save` in place** — source: ADR-0012 Alt 2, 4
+- **Never use `store_var` / `FileAccess.open_compressed` as the save format** (canonical JSON is the contract) — source: ADR-0012 Alt 1
+- **Never load a scene with synchronous `ResourceLoader.load` or switch with `SceneTree.change_scene_to_packed`** — source: ADR-0013 Alt 1–2
+- **Never use `MultiplayerSpawner` or `MultiplayerSynchronizer`, and never send a node, resource or `Object` over the network** — source: ADR-0015 Alt 2, Implementation Guidelines
+
 ### Performance Guardrails
 
 - **Settings & Input**: ≤ 0.1 ms per frame — source: ADR-0005
@@ -158,6 +206,12 @@ read its ADR. Every rule names its source.
 - **Save record**: 20 KB per player record; per-section `budget_bytes` asserted by the CI fill test — source: ADR-0008 D6
 - **Event dispatch**: synchronous, a few dozen events per second; no per-frame allocation in RetroFrame — source: ADR-0003, ADR-0001
 - **Scene Flow**: tick is a few comparisons and one alpha per frame; area check once per load — source: ADR-0007
+
+- **Local lights**: one selection over at most 4 lights per frame, no allocation — source: ADR-0009
+- **Light-profile zone test**: one point-in-box test per zone per frame; a switch is one resource assignment and at most 4 light toggles — source: ADR-0010
+- **Save write**: main thread (snapshot + deep copy) ≤ 4 ms per save at the worst case; worker ≤ 1 s, off the frame — source: ADR-0012
+- **Background load**: one status read per frame; two scenes only during a load kind's Hold, peak memory measured on the M1 — source: ADR-0013
+- **Net**: `NetSession` ≤ 0.3 ms per frame on the host; ≤ 64 kbit/s per guest each way; join burst ≤ 20 KB per guest record — source: ADR-0015
 
 ---
 
@@ -183,6 +237,9 @@ read its ADR. Every rule names its source.
 - **Interaction's `physics_tick` runs one sphere cast per local player per step, in Gameplay only,** after Player Controller's: `get_rest_info()` at the origin first, then `cast_motion()`; the player's own bodies are excluded by RID. Use the direct space state only inside `physics_tick`; tests step once after building a scene. — source: ADR-0006 D8
 - **Interactables and `cast_blocking` surfaces are `StaticBody3D`s,** never `Area3D`s. An `Interactable` is a `StaticBody3D` registered by the area root's `bind` via `services.interaction.add_interactable(self)`; `unbind()` removes them. Owners answer `query`/`use` via `register_owner`. A berthed kayak is recognised by `kayak_slot(collider_id)`. — source: ADR-0006 D8, ADR-0007 D5
 - **Fishing Log & Unc and Inventory register their save sections** in `setup` (budgets 10 KB and 8 KB; Inventory has a step 1 catch-up). — source: ADR-0008 D8
+
+- **Every hiding surface carries a `cast_blocking` collider** (the light profile relies on it). — source: ADR-0010, ADR-0006
+- **`apply_push` is called only by `NetSession` on the host's instruction, on the machine that owns the body.** — source: ADR-0015 (amends ADR-0006)
 
 ### Forbidden Approaches
 
@@ -223,6 +280,9 @@ No ADR is assigned to the Feature layer; these rules come from ADRs 0002, 0003, 
 - **The strain catalogue loads after Fish DB and is checked against its ponds;** tuning values come from `data/tuning/<system>.json` via `knobs` in `setup()`. — source: ADR-0004 D3, D5
 - **Fish DB `roll(request, Session.rng(&"catch"))`** is the only fish roll; `catch` and `wait` streams are saved. — source: ADR-0002 D5, ADR-0004
 
+- **Systems never play sound; they emit events and Audio plays the cue.** — source: ADR-0014
+- **A guest's hook-set is timed on the guest's screen; the host accepts it within the window + measured RTT + `hookset_allowance_s` (0.25 s).** — source: ADR-0015 D5
+
 ### Forbidden Approaches
 
 - **Never call a shared-state command (for example Economy's `add_cash`) outside a host-side command or overnight-step handler.** — source: ADR-0003 D2, Implementation Guidelines
@@ -255,6 +315,29 @@ No ADR is assigned to the Feature layer; these rules come from ADRs 0002, 0003, 
 - **Menus grab focus on their first item; UI scale is Settings & Input Formula 5's job** (decided in ADR-0011). — source: ADR-0005 D5, ADR-0001 D3
 - **The HUD and Audio read `value(setting)` once in `setup()` and again on `setting_changed`.** — source: ADR-0005 D9
 
+
+**UI layer (ADR-0011)**
+- **Every UI `CanvasLayer` takes its `layer` from `UILayers`;** no literal numbers; nothing at 100 or above except `COVER` and `CRT`. — source: ADR-0011 Implementation Guidelines
+- **Every UI layer has exactly one `UiFrame` root registered with `RetroFrame`;** no UI code sets its position or scale from the window size or reads `get_viewport().size` for layout. — source: ADR-0011
+- **Elements are authored at the 1280 × 720 reference in logical units; scaled panels fit 853 × 480.** — source: ADR-0011 D3
+- **The HUD's and prompt's frames are passive (`make_passive()`);** no HUD element takes focus or consumes a click. — source: ADR-0011
+- **HUD timers advance on `Session.game_dt`; screens and modals use real `delta`; `HudPresenter.tick` is the only HUD update** (no `_process` in HUD controls). HUD labels are written only when their value changes, with no per-frame allocation. — source: ADR-0011
+- **Every focusable screen extends `ScreenBase`, calls `grab_focus()` on `first_focus` when opened and on a control the mouse presses, and is tested by mouse alone, keyboard alone and gamepad alone.** No screen reads input itself; navigation arrives as `ui_*` pulses. — source: ADR-0011, ADR-0005
+- **Colours, fonts, sizes and styleboxes come from the project `Theme`; HUD timing knobs from `data/tuning/hud.json`.** — source: ADR-0011
+- **Every player-facing string goes through `tr()`; glyphs come from `SettingsInput.binding_label`.** — source: ADR-0011
+- **World-anchored UI uses `RetroFrame.is_in_view` and `world_to_window`.** — source: ADR-0011
+- **Announcements go through `Announcer.say`;** no other control sets `accessibility_live`. — source: ADR-0011
+
+**Audio (ADR-0014)**
+- **Only Audio creates audio players, plays a stream or writes an `AudioServer` bus property;** buses are built in code at setup. — source: ADR-0014 D1, Implementation Guidelines
+- **Three stages per bus, each written by one owner only:** the slider in `volume_db` (mute at 0), ducks in the bus's `AudioEffectAmplify`, the muffle in its `AudioEffectLowPassFilter`. — source: ADR-0014
+- **Ducks sum and are floored at `duck_floor_db`; the cover duck never touches `SFX_Cover`, `Voice` or `PhoneUI`.** — source: ADR-0014
+- **Every random choice comes from `session.rng(&"audio")`, in the fixed order variant, pitch, volume.** — source: ADR-0014
+- **The voice pool is fixed at `voice_pool_size` (7 channel players + cue voices); no player node is created or freed after setup. A Critical cue is never refused; a stolen voice is the oldest of a strictly lower tier.** — source: ADR-0014 D4
+- **Positional players live under Audio's `AudioEmitters` in the world viewport and set `area_mask = 0` explicitly.** — source: ADR-0014 D6
+- **Cue, ambience, music and announcer data are JSON under `res://data/audio/` with `uid://` paths; a missing sound plays nothing and never stops the game.** — source: ADR-0014
+- **Per-player cues play only for the local player; beds and music are streamed Ogg Vorbis, one-shots loaded at setup.** — source: ADR-0014
+
 ### Forbidden Approaches
 
 - **Never put `StandardMaterial3D`, `ORMMaterial3D` or a per-pixel spatial shader on world geometry** — they cannot implement snap, affine UVs or tint and invite PBR the look forbids — source: ADR-0001 Alt 3
@@ -263,12 +346,21 @@ No ADR is assigned to the Feature layer; these rules come from ADRs 0002, 0003, 
 - **Never put a world post effect at window resolution.** — source: ADR-0001 Alt 2
 - **Never draw an interactable through a `MultiMeshInstance3D`** (instance uniforms do not tint a single MultiMesh instance) — source: ADR-0001 Implementation Guidelines
 
+- **Never scale UI through the window's `content_scale_factor` or a canvas stretch mode** (breaks ADR-0001's frame) — source: ADR-0011 Alt 1
+- **Never put all UI on one `CanvasLayer` ordered by z, and never add a global screen-stack service** — source: ADR-0011 Alt 3–4
+- **Never call `Camera3D.unproject_position` outside `RetroFrame`, or add UI inside a SubViewport of the frame chain** — source: ADR-0011 Implementation Guidelines
+- **Never duck by writing a bus's `volume_db`** — source: ADR-0014 Alt 1
+- **Never use an `Area3D` audio bus override for the shack, or `AudioStreamPolyphonic` for cues** — source: ADR-0014 Alt 3–4
+
 ### Performance Guardrails
 
 - **Frame**: 60 fps on min-spec Mac (M1) and PC (GTX 1060-class) at 1080p; the world pass is W_int × 270 — source: `performance.*`, ADR-0001
 - **Wedges**: at most 128 (`max_casters` quads) uploaded per frame; nothing allocated per frame — source: ADR-0001 Performance Implications
 - **Native-resolution cost** is one textured rect (the upscale) plus, with the CRT on, one screen-texture copy and one full-rect pass — source: ADR-0001
 - **Tint and wedge loop** are part of the first rendering story's acceptance run — source: ADR-0001 Verification Required
+
+- **HUD**: one tick per frame within AC-20's 0.5 ms; `UiFrame` resizes only on grid or scale change — source: ADR-0011
+- **Audio**: `Audio.tick` ≤ 0.2 ms per frame; ≤ 48 MB of loaded cues for the Vertical Slice; beds and music streamed — source: ADR-0014
 
 ---
 
@@ -315,6 +407,7 @@ These APIs are deprecated, renamed or removed for Godot 4.7, and apply to a 3D G
 - When using `RichTextLabel` images: `width_unit`/`height_unit` replace `width_in_percent`/`height_in_percent` — since 4.7
 - When using `Control.accessibility_live`: `AccessibilityServer.AccessibilityLiveMode` replaces `DisplayServer.AccessibilityLiveMode` — since 4.7
 - When using the animation API: `AnimationPlayer.method_call_mode` → `AnimationMixer.callback_mode_method`; `playback_active` → `AnimationMixer.active`; `Skeleton3D.bone_pose_updated` → `skeleton_updated` — since 4.3
+- `AudioEffectSpectrumAnalyzer.tap_back_pos` — removed in 4.7 (source: ADR-0014)
 - Source: `docs/engine-reference/godot/deprecated-apis.md`
 
 ### Required Patterns (engine)
@@ -330,4 +423,4 @@ These APIs are deprecated, renamed or removed for Godot 4.7, and apply to a 3D G
 - **Platform:** macOS and Windows first, Linux and Steam Deck later; keyboard/mouse primary, full gamepad support. All input goes through named actions. — source: `platform.*` in project.yaml
 - **Config precedence:** `.claude/docs/technical-preferences.md` still says "Windows + Linux first" and "Gamepad Support: Partial". It is a stale legacy fallback; `platform.*` in `project.yaml` (macOS + Windows first, full gamepad) wins, per the 2026-12-14 platform decision. — source: `project.yaml`, `production/decisions/2026-12-14-platform-priority-mac-windows.md`
 - **Tests:** each system's logic has a unit test under `tests/unit/[system]/`; integration tests under `tests/integration/[system]/`; test fixtures use constant files or factories; a test frees any `Node` it builds. — source: `coding-standards.md`, ADR-0003, ADR-0005
-- **Verification items an ADR lists for its first story are rules for that story,** not optional checks. — source: ADR-0001–0008 Engine Compatibility
+- **Verification items an ADR lists for its first story are rules for that story,** not optional checks. — source: ADR-0001–0015 Engine Compatibility

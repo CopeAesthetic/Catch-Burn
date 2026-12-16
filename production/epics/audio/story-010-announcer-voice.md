@@ -1,7 +1,7 @@
 # Story 010: Announcer voice on the catch banner
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-003` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed; with ADR-0003, Accepted)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted; with ADR-0003, Accepted)
 **ADR Decision Summary**: A quip is a cue on the Voice bus chosen by line id from the cue table; a missing recording plays nothing while the banner shows text. Banner and context events come through the event hub (ADR-0003).
 **ADR Version**: 2026-12-16 (ADR-0014); 2026-12-14 (ADR-0003)
 

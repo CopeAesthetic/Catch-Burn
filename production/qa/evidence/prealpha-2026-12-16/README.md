@@ -27,13 +27,10 @@ Chill Meter rises, rarer fish open up, the Munchies come.
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests (Fish DB rarity, Economy prices, Session time/RNG, KnobSchema) | `Godot --headless --path . -s res://tests/run_unit_tests.gd` | 26 passed, 0 failed |
+| Unit tests, gdUnit4 6.2.3 (Fish DB rarity, Economy prices, Session time/RNG, KnobSchema) | `commands.test` in `project.yaml` (`Godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode`) | 26 passed, 0 failed, 0 orphans; exit 100 on a failure |
 | Scripted play-through, 13 loop checks + screenshots in this folder | `Godot --path . -s res://tests/integration/prealpha/prealpha_capture.gd` | 0 failures |
 
-`tests/run_unit_tests.gd` is a stand-in runner: gdUnit4 (the CI command in coding-standards) is
-not installed, because downloading it needs the owner's go-ahead. Test files already follow the
-gdUnit4 naming (`*_test.gd`, `test_<scenario>_<expected>`). After adding new `class_name`
-scripts, run `Godot --headless --path . --import` once so the class cache sees them.
+gdUnit4 v6.2.3 is installed in `addons/gdUnit4` (from the project's GitHub release, owner-approved 2026-12-16) and enabled as an editor plugin. After adding new `class_name` scripts, run `Godot --headless --path . --import` once so the class cache sees them. The two `remote port` errors at the start of a run are expected (gdUnit4 points the debugger at port 0 on purpose).
 
 ## Screenshots
 

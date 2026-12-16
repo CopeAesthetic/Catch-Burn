@@ -77,7 +77,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 **Co-op**
 
-21. **A player's controller is a small plain state**: mode, position, heading, `head_yaw`, pitch, velocity, capsize timer and the paddle holds' count, plus, In Bed, the player slot (which `lie_point`) and `bed_head_yaw`. That is all another peer needs to show them. The player's own look is applied on their own machine the same frame (the camera never waits on the network); the host decides what happens between kayaks (rules 18 to 20). How the state is sent and predicted belongs to Multiplayer and its ADR (Open Questions).
+21. **A player's controller is a small plain state**: mode, position, heading, `head_yaw`, pitch, velocity, capsize timer and the paddle holds' count, plus, In Bed, the player slot (which `lie_point`) and `bed_head_yaw`. That is all another peer needs to show them. The player's own look is applied on their own machine the same frame (the camera never waits on the network); the host decides what happens between kayaks (rules 18 to 20). How the state is sent and predicted belongs to Multiplayer and ADR-0015 (Accepted 2026-12-16: 20 Hz own-state sends, 100 ms snapshot interpolation, host-decided pushes).
 
 **In bed** (co-op only; owner decision 2026-11-17, cross-GDD review S4)
 

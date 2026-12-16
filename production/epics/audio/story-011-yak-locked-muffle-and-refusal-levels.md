@@ -1,7 +1,7 @@
 # Story 011: YAK LOCKED muffle and refusal cue level check
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-003` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted)
 **ADR Decision Summary**: The muffle is an `AudioEffectLowPassFilter` on Ambient and Music only; the slider stays in `volume_db` and is never touched. Cue peak levels are checked by the load check.
 **ADR Version**: 2026-12-16 (ADR-0014)
 

@@ -1,7 +1,7 @@
 # Story 014: Host authority and a guest's hook-set timing
 
 > **Epic**: Bite Timing
-> **Status**: Blocked — BLOCKED: ADR-0015 is Proposed — accept it with `/architecture-decision accept ADR-0015` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0015 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-bite-timing-006` (provisional ID; no entry in the registry yet)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0015 (Proposed; net transport and replication, Alpha)
+**ADR Governing Implementation**: ADR-0015 (Accepted; net transport and replication, Alpha)
 **ADR Decision Summary**: ADR-0015 is not Accepted, so how a guest's `fish` press reaches the host and how its timing is judged against network delay are undecided. ADR-0002 already puts rolls on the host through `GameCommand`s, and ADR-0003 keeps events plain-valued so they can be replicated.
-**ADR Version**: ADR-0015 unversioned (Proposed)
+**ADR Version**: 2026-12-16 (ADR-0015)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (networking; ADR-0015 pending)
 **Engine Notes**: Re-read ADR-0015's Engine Compatibility once Accepted.

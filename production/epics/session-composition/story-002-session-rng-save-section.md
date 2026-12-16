@@ -56,7 +56,7 @@
 
 - Story 001: seeds, streams, `register_stream`
 - Story 009: registering the section with SaveRegistry (`Main`, step 5)
-- Save files, slots and encoding (ADR-0012, not yet written)
+- Save files, slots and encoding (ADR-0012, Accepted 2026-12-16)
 
 ---
 

@@ -48,7 +48,7 @@
 ## Out of Scope
 
 - Economy story 009: the wallet section
-- The file encoding (ADR-0012, not yet written)
+- The file encoding (ADR-0012, Accepted 2026-12-16)
 
 ---
 

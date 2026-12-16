@@ -12,6 +12,10 @@ Accepted
 ## Decision Makers
 The owner (four choices on 2026-12-14: game time through `Session.game_dt`, zero autoloads, `int` player slots, dice state saved), on top of the owner decisions of 2026-12-02 (composition root with dependency injection, at most one autoload, host-authority seam in Foundation now). Drafted with `/architecture-decision`.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0010: `Main._process` pushes `frame.set_view_origin(player_controller.aim_origin(local_player))` after Player Controller's `tick` and before presentation.
+- ADR-0012: `Session.has_stop(reason)`; `Main`'s close-request handler calls Settings & Input's forced exit, then `SaveLoad.on_quit_requested()`, which calls `Main.exit_game` → `shutdown()`; the real-`delta` module list names `SaveLoad.tick` (play time) beside Scene Flow.
+
 ## Summary
 Catch n' Burn needs one agreed way to assemble its ~25 modules at boot, identify players, route shared-state changes through the host, hand out random numbers and stop game time. This ADR makes a `Main` scene the composition root with no autoloads, injects every dependency through `setup()`, keys per-player state by an `int` slot (0 = host), puts a `request(command)` host-authority seam in front of shared state, gives each dice stream its own seeded `RandomNumberGenerator` whose state is saved, and stops game time through `Session.game_dt()` instead of the engine pause.
 

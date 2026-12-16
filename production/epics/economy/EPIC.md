@@ -19,7 +19,7 @@
 | 007 | order_strain and the first-day order | Integration | Ready | ADR-0003 |
 | 008 | price_box and the overnight payout | Integration | Ready | ADR-0003 |
 | 009 | Host-run transactions, save section and wiring | Integration | Ready | ADR-0002, ADR-0008 |
-| 010 | Stand-in sell screen evidence | UI | Blocked (ADR-0011 is Proposed) | ADR-0011 |
+| 010 | Stand-in sell screen evidence | UI | Ready | ADR-0011 |
 
 GDD acceptance criteria left to other epics: none in scope. AC-21 (the sell-screen screenshots) is story 010, blocked on the stand-in screen (Deliveries & Drop Box story 011). Co-op crediting of a guest who has left is tested with fakes only until Multiplayer (Alpha, ADR-0015) exists.
 
@@ -52,3 +52,5 @@ Economy is the game's money: each player's cash in whole cents, what every catch
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

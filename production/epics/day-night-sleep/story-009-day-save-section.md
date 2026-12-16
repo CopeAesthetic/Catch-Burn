@@ -51,7 +51,7 @@
 ## Out of Scope
 
 - Save/Load epic: the registry, `snapshot()`, `restore()`
-- ADR-0012 (not written): files on disk
+- ADR-0012 (Accepted 2026-12-16): files on disk
 
 ---
 

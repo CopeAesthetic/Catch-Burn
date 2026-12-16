@@ -1,7 +1,7 @@
 # Story 012: Meter serialised for a peer
 
 > **Epic**: Chill Meter & Smoking
-> **Status**: Blocked — BLOCKED: ADR-0015 is Proposed — accept it with `/architecture-decision accept ADR-0015` once decided (net transport and replication; co-op is Alpha)
+> **Status**: Ready — unblocked 2026-12-16: ADR-0015 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
@@ -14,7 +14,7 @@
 **Requirement**: `TR-chill-meter-smoking-???` (no registry entry covers the co-op wire form; the registry has 001–006 only)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0015: Net Transport and Replication (Proposed; not yet a file)
+**ADR Governing Implementation**: ADR-0015: Net Transport and Replication (Accepted; not yet a file)
 **ADR Decision Summary**: Not yet decided. Add the ADR's summary here once accepted.
 **ADR Version**: unversioned (ADR-0015 has no file yet)
 

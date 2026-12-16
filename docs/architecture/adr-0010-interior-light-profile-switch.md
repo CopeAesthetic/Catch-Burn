@@ -1,25 +1,26 @@
 # ADR-0010: Interior Light-Profile Switch
 
 ## Status
-Proposed
+Accepted
 
-**Acceptance condition.** This ADR moves to Accepted when ADR-0009 is Accepted and these are recorded in `production/qa/evidence/`:
+**Verification owed (was the acceptance condition).** The owner accepted this ADR on 2026-12-16 before these were recorded, so they are its first story's verification items; a result that contradicts a decision here reopens the ADR. Recorded in `production/qa/evidence/`, they were to be taken these are recorded in `production/qa/evidence/`:
 
 1. **AC-32** on the greybox home scene at 23:00: the walk from the bed through the shack door to the dock and back, with screenshots from both sides of the door and the per-frame profile log, which shows the profile changing on the same frame as the zone and never otherwise; 5 s standing in the doorway with no change; the shack's outside wall unlit by the interior lights.
 2. **AC-27**: the interior at 13:00 and 23:00 from one spot, identical except the window colour, with no fog.
 3. **No hitch on the switch**: the same walk's frame log shows no frame over 16.67 ms on the crossing frames, on the Mac (interim; Windows with ADR-0001 condition 1b).
 4. **The door frames**: a frame capture while the camera is inside the door slab shows only the slab's dark inner faces, never the far side under the wrong profile.
 
-Run `/architecture-decision accept ADR-0010` when these are in.
 
 ## Date
 2026-12-16
 
 ## Last Verified
-2026-12-16. Checked against Godot 4.7.2 (installed and pinned), ADR-0001, ADR-0002, ADR-0006, ADR-0007 (all Accepted), ADR-0009 (Proposed) and `design/gdd/retro-rendering.md` (Approved 2026-11-22).
+2026-12-16. Checked against Godot 4.7.2 (installed and pinned), ADR-0001, ADR-0002, ADR-0006, ADR-0007 (all Accepted), ADR-0009 (Accepted) and `design/gdd/retro-rendering.md` (Approved 2026-11-22).
 
 ## Decision Makers
-The owner (technical director role, solo studio), with Claude through `/architecture-decision`, run non-interactively at the owner's request on 2026-12-16. The decisions marked **Proposed default — owner to confirm** were taken on the recommended option and wait for the owner. Engine-specialist validation and TD-ADR were not run in this pass (lean review mode).
+The owner (technical director role, solo studio), with Claude through `/architecture-decision`, run non-interactively at the owner's request on 2026-12-16. The decisions marked **Owner-confirmed default (2026-12-16):** were taken on the recommended option and wait for the owner. Engine-specialist validation and TD-ADR were not run in this pass (lean review mode).
+
+Accepted 2026-12-16 by the owner, as written: every default this ADR proposed for the owner to confirm is confirmed, and each is now marked *Owner-confirmed default (2026-12-16)*. Engine-specialist validation was not run (lean review mode).
 
 ## Summary
 Retro Rendering rule 13 gives each local frame the light profile of the Interior zone that holds the player's `aim_ray` origin, switched on the crossing frame with no fade or blend, and leaves the build (one environment swapped at the boundary, or light layers and cull masks) and the camera's frame inside a door to an ADR. This ADR swaps whole profiles: `RetroFrame` holds one `Environment` per profile and, on the frame a pure point-in-box test moves the origin into or out of an `InteriorZone`, swaps the `WorldEnvironment`'s environment, shows or hides the sun and hands ADR-0009's `LocalLights` the zone's `LightSet`; window panes take the outdoor horizon colour through the existing tint, and a pass-through door is a closed dark slab so the camera sees black, not the wrong side, while inside it.
@@ -40,10 +41,10 @@ Retro Rendering rule 13 gives each local frame the light profile of the Interior
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0001 (Accepted): `RetroFrame`, the `WorldEnvironment` settings, `RetroTint`, the light keys (Formula 3). ADR-0002 (Accepted): `Main._process` order. ADR-0006 (Accepted): `aim_origin(player)` with no sway or bob; the `cast_blocking` layer. ADR-0007 (Accepted): `AreaRoot`, the area check, Scene Flow binding the area in Hold. ADR-0009 (Proposed): `LightSet`, `LocalLights.set_active_set` |
+| **Depends On** | ADR-0001 (Accepted): `RetroFrame`, the `WorldEnvironment` settings, `RetroTint`, the light keys (Formula 3). ADR-0002 (Accepted): `Main._process` order. ADR-0006 (Accepted): `aim_origin(player)` with no sway or bob; the `cast_blocking` layer. ADR-0007 (Accepted): `AreaRoot`, the area check, Scene Flow binding the area in Hold. ADR-0009 (Accepted): `LightSet`, `LocalLights.set_active_set` |
 | **Enables** | The shack interior; Main Menu & Intro's pinned Dusk (rule 14) through `pin_hour`; later interior scenes |
 | **Blocks** | The first shack interior story; Retro Rendering AC-27 and AC-32 |
-| **Ordering Note** | Must not be Accepted before ADR-0009 |
+| **Ordering Note** | Accepted after ADR-0009, the same day |
 
 ## Context
 
@@ -77,13 +78,13 @@ Only the active profile's lights are lit at all, so a light can never reach the 
 
 **3. Interior zones on the area contract.** An `InteriorZone` (`Node3D`) in the area scene has `profile_id: StringName`, `boxes: Array[AABB]` (in the zone's local space, so the zone's transform orients them), `lights: LightSet` (ADR-0009) and `windows: Array[GeometryInstance3D]`. `AreaRoot` gains `region_id: StringName` (whose light keys the outdoor profile uses), `interior_zones: Array[InteriorZone]` and `area_profile_id: StringName` (empty for an outdoor scene; set for an interior that is its own scene, which then has no zones and no outdoor set). The area check adds: zones do not overlap; every `profile_id` and `region_id` is known to the data; every window pane is a `retro_land` mesh not in `retro_no_tint`.
 
-**4. The test and the switch timing.** `ZoneTest.zone_at(point, zones) -> int` is pure: the index of the first zone whose oriented box contains the point (boundary inclusive on the inside), or −1. Each rendered frame, `Main._process` calls `frame.set_view_origin(player_controller.aim_origin(session.local_player()))` **after** Player Controller's `tick` has placed the camera and **before** presentation (ADR-0002 Decision 7 order). `RetroFrame` runs the test and, if the zone changed, switches (point 1) before the frame renders. `aim_origin` carries no sway or bob (ADR-0006 point 6), so standing still in the doorway cannot flicker. *Proposed default — owner to confirm:* the call sits in `Main`, not in Player Controller, so ADR-0006's `setup` is unchanged.
+**4. The test and the switch timing.** `ZoneTest.zone_at(point, zones) -> int` is pure: the index of the first zone whose oriented box contains the point (boundary inclusive on the inside), or −1. Each rendered frame, `Main._process` calls `frame.set_view_origin(player_controller.aim_origin(session.local_player()))` **after** Player Controller's `tick` has placed the camera and **before** presentation (ADR-0002 Decision 7 order). `RetroFrame` runs the test and, if the zone changed, switches (point 1) before the frame renders. `aim_origin` carries no sway or bob (ADR-0006 point 6), so standing still in the doorway cannot flicker. *Owner-confirmed default (2026-12-16):* the call sits in `Main`, not in Player Controller, so ADR-0006's `setup` is unchanged.
 
-**5. Window panes through the existing tint.** Each window pane is an ordinary `retro_land` mesh listed in its zone's `windows`. While its zone's profile is active, `RetroFrame` sets `RetroTint.set_tint(pane, horizon_colour(time_of_day), 1.0)` every frame. At `tint_w` 1.0 the land shader's output is exactly the tint colour (ALBEDO × 0, EMISSION = tint; ADR-0001 §4), so the pane shows the outdoor horizon colour with no new shader. *Proposed default — owner to confirm:* the pane shows the key's horizon (`sky_fog_color`), not the zenith. Window panes are never `Interactable`s, so Interaction never overwrites their tint.
+**5. Window panes through the existing tint.** Each window pane is an ordinary `retro_land` mesh listed in its zone's `windows`. While its zone's profile is active, `RetroFrame` sets `RetroTint.set_tint(pane, horizon_colour(time_of_day), 1.0)` every frame. At `tint_w` 1.0 the land shader's output is exactly the tint colour (ALBEDO × 0, EMISSION = tint; ADR-0001 §4), so the pane shows the outdoor horizon colour with no new shader. *Owner-confirmed default (2026-12-16):* the pane shows the key's horizon (`sky_fog_color`), not the zenith. Window panes are never `Interactable`s, so Interaction never overwrites their tint.
 
 **6. Load and pinned profiles.** Scene Flow, in a load's Hold after the area check (ADR-0007 point 4), calls `frame.set_area_lighting(area)`: the outdoor set and keys from `region_id` (North East's on an unknown region, with the error naming it), the zones, or the area's whole-scene interior profile. Boot follows the same path, and the first revealed frame is right because Reveal waits at least one black frame after placement (ADR-0007 point 7). `frame.pin_hour(hour)` / `unpin_hour()` give the Pinned profile (rule 14): the outdoor profile at a fixed hour, set by Main Menu & Intro; a gameplay scene never pins.
 
-**7. Door frames: the pass-through door is a closed dark slab.** A door the body walks through is a closed box mesh at least `door_slab_min_m` (0.2 m) thick, with outward faces (door art) and inward faces in a flat Night-dark colour, both on `retro_land`. Its `StaticBody3D` is on layer `cast_blocking` only (ADR-0006 point 5): it stops Interaction's cast and not the body. The zone boundary is the slab's mid-plane. While the camera is inside the slab (one to four frames at walking pace) it sees the inner faces, a dark frame, never the far side under the wrong profile. Turned entries and dark thresholds need no slab. *Proposed default — owner to confirm:* the brief dark frame is the "dark threshold" rule 13 already allows, and needs no code.
+**7. Door frames: the pass-through door is a closed dark slab.** A door the body walks through is a closed box mesh at least `door_slab_min_m` (0.2 m) thick, with outward faces (door art) and inward faces in a flat Night-dark colour, both on `retro_land`. Its `StaticBody3D` is on layer `cast_blocking` only (ADR-0006 point 5): it stops Interaction's cast and not the body. The zone boundary is the slab's mid-plane. While the camera is inside the slab (one to four frames at walking pace) it sees the inner faces, a dark frame, never the far side under the wrong profile. Turned entries and dark thresholds need no slab. *Owner-confirmed default (2026-12-16):* the brief dark frame is the "dark threshold" rule 13 already allows, and needs no code.
 
 **8. Debug frame log.** In debug builds `RetroFrame` can record, per frame, the frame number, the active profile and the zone index of the origin (AC-32's evidence). It is off by default and never in release builds.
 

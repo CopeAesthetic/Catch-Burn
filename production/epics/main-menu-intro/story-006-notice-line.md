@@ -1,7 +1,7 @@
 # Story 006: Notice line and return to the title
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided; ADR-0013 is Proposed — accept it with `/architecture-decision accept ADR-0013` once decided; ADR-0012 is Proposed — accept it with `/architecture-decision accept ADR-0012` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011, ADR-0012, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-001` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed; with ADR-0013 and ADR-0012, both Proposed)
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted; with ADR-0013 and ADR-0012, Accepted)
 **ADR Decision Summary**: UI layers and the `ScreenBase` contract (ADR-0011). ADR-0013: a failed load keeps the old scene alive and the owner reports the failure, so the menu returns with the notice. ADR-0012: Save/Load reports save and delete failures as notices.
 **ADR Version**: 2026-12-16 (ADR-0011); 2026-12-16 (ADR-0013); 2026-12-16 (ADR-0012)
 

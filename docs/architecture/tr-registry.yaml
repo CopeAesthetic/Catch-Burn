@@ -564,6 +564,14 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-bite-timing-006
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "Host authority and a guest's hook-set timing (Multiplayer, provisional)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
 - id: TR-reel-in-needle-001
   system: reel-in-needle
   gdd: design/gdd/reel-in-needle.md
@@ -748,6 +756,14 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-deliveries-drop-box-003
+  system: deliveries-drop-box
+  gdd: design/gdd/deliveries-drop-box.md
+  requirement: "The MVP dock stand-in screen for The Guy and Quick Sell"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
 - id: TR-deliveries-drop-box-004
   system: deliveries-drop-box
   gdd: design/gdd/deliveries-drop-box.md
@@ -764,11 +780,43 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-hud-catch-banner-001
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "Meters, cash, stringer, fishing cues, one message line, warnings, catch banner; owns no gameplay value"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
 - id: TR-hud-catch-banner-002
   system: hud-catch-banner
   gdd: design/gdd/hud-catch-banner.md
   requirement: "Collects a landing's follow-on events in the same frame; hidden in Cutscene / Loading"
   created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-hud-catch-banner-003
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "Native-resolution UI layer outside the world chain; UI scale; world-anchored UI through `world_to_window`"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-hud-catch-banner-004
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "≤ 0.5 ms CPU (AC-20)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-audio-001
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Six buses with Settings volumes; mute when unfocused"
+  created: 2026-12-16
   revised: ""
   status: active
 
@@ -780,6 +828,22 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-audio-003
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Ambience by time of day; area music; announcer voice; ducking for covers, voice and FISH ON; YAK LOCKED muffle"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-audio-004
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Cover audio from Scene Flow's transitions"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
 - id: TR-save-load-001
   system: save-load
   gdd: design/gdd/save-load.md
@@ -788,10 +852,50 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-save-load-002
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Envelope: header, world sections, player records with host flag, Steam ID, `last_seen_s`, `left_day` (rule 8)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-003
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Saves only at wake-up, Turn & Burn and a quit request; none in the overnight or a load; queued-quit rules (rules 5–6)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-004
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Never half-written: write beside, read back, replace, one backup, checksum; ≤ 2 MB, ≤ 1 s, no Deck frame > 16.67 ms (rules 10–11, AC-25)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
 - id: TR-save-load-005
   system: save-load
   gdd: design/gdd/save-load.md
   requirement: "Co-op: the host's save holds the session; guest records by Steam ID; absent records frozen, catch up once (rules 12–16, W-1)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-006
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Guest record cap and least-recently-seen eviction (Formula 1, rule 18)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-007
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Play time counts running time with a 1 s per-frame cap, not when paused (Formula 2)"
   created: 2026-12-16
   revised: ""
   status: active
@@ -852,6 +956,14 @@ requirements:
   revised: ""
   status: active
 
+- id: TR-scene-flow-loading-006
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Background level load; loading screen ≥ `load_min_s`; `hold_cap_s` failure; two scenes may coexist (rules 10, 14; OQ2 NOT SOURCEABLE)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
 - id: TR-scene-flow-loading-007
   system: scene-flow-loading
   gdd: design/gdd/scene-flow-loading.md
@@ -864,6 +976,48 @@ requirements:
   system: scene-flow-loading
   gdd: design/gdd/scene-flow-loading.md
   requirement: "Emits `load_started`, `load_finished(kind, ok)`, `transition_finished(player, kind, ok)`"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-009
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Interior light profile switched at the zone boundary (rule 13)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+
+- id: TR-retro-rendering-010
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Per-vertex local lights capped by `max_local_lights`, Deck fallback 4 → 2 (rules 3, 17)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-main-menu-intro-001
+  system: main-menu-intro
+  gdd: design/gdd/main-menu-intro.md
+  requirement: "Title at pinned dusk; New Sesh slots, Repack, Delete, Help, Credits, Settings, Quit"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+
+- id: TR-main-menu-intro-002
+  system: main-menu-intro
+  gdd: design/gdd/main-menu-intro.md
+  requirement: "Asks Scene Flow for Start and Repack; the intro is Start's skippable cover"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-main-menu-intro-003
+  system: main-menu-intro
+  gdd: design/gdd/main-menu-intro.md
+  requirement: "Shows slot summaries and Damaged and newer-version states"
   created: 2026-12-16
   revised: ""
   status: active

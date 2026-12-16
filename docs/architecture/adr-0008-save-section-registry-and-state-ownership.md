@@ -14,6 +14,10 @@ The owner (two choices on 2026-12-16: per-section byte budgets inside the 20 KB 
 
 Amended 2026-12-16 after `architecture-review-2026-12-16.md` (owner approved; E1 Engine Compatibility): additions and wording, no decision reversed.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0012: `evict_for_join` and `set_record_seen`; `restore` clamps a missing or too-high `left_day`; at the Vertical Slice `Main` closes registration at the end of the build and Start/Repack call `new_game`/`restore`.
+- ADR-0013: at the Vertical Slice `new_game`/`restore` run in Start's/Repack's Holds, and every `new_game`/`from_plain` must reset runtime state no section holds.
+
 ## Summary
 Save/Load (Approved) says each stateful system owns a versioned save section, world or player scoped, with upgrade and catch-up steps, but no ADR defined the contract, how players map to records, what "plain values" means, or who owns the player-record budget that the Fishing Log already overruns (C3-06) and the unbounded Drop Box section (C3-07). This ADR builds `SaveRegistry` at MVP as an in-memory Foundation stub: each module registers one section of Callables in its `setup`, `snapshot()` / `restore()` / `new_game()` run them in build order, plain values are restricted to what survives a JSON round trip, and every section declares a byte budget that a CI fill test enforces.
 

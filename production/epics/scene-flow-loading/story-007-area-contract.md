@@ -43,7 +43,7 @@
 - `ShadeCaster` (a `Marker3D` with `height_m`, `crown_width_m`, `is_structure`) and `Interactable` (`StaticBody3D` with `id`, `owner_kind`) are declared here as the area's types; their behaviour belongs to Shade and Interaction.
 - `berth_radius_m` and `berth_exit_factor` are Player Controller's knobs (ADR-0006); read them from its tuning data, not code.
 - Tests use a fake `Interaction` with `add_interactable`/`remove_interactable`.
-- The light profile and Interior region are added by ADR-0010 (not written).
+- The light profile and Interior region are added by ADR-0010 (Accepted 2026-12-16).
 
 ---
 

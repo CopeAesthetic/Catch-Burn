@@ -1,7 +1,7 @@
 # Story 006: Midnight warnings, bed lines and banners through the overnight
 
 > **Epic**: HUD & Catch Banner
-> **Status**: Blocked — BLOCKED: ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-hud-catch-banner-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Proposed), with ADR-0003 and ADR-0007
+**ADR Governing Implementation**: ADR-0011: HUD and UI Layer (Accepted), with ADR-0003 and ADR-0007
 **ADR Decision Summary**: The HUD sits in the layer stack below the cover (layer 100) and is hidden in Cutscene / Loading; banners queued during a hide are kept and shown first after the wake. The HUD draws the lines the hub's warning and catch-in-progress events request and decides nothing.
 **ADR Version**: 2026-12-16 (ADR-0011)
 

@@ -1,7 +1,7 @@
 # Story 015: Start (New Sesh)
 
 > **Epic**: Scene Flow & Loading
-> **Status**: Blocked — BLOCKED: ADR-0013 (loading) and ADR-0012 (save files) are not written. Start loads the home level behind the intro and writes the first save to a slot. Write and accept both ADRs, then add them to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-scene-flow-loading-002`, `TR-scene-flow-loading-006` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013 and ADR-0012 (not written), with ADR-0007 for the contract
+**ADR Governing Implementation**: ADR-0013 and ADR-0012 (Accepted 2026-12-16), with ADR-0007 for the contract
 **ADR Decision Summary**: ADR-0007: Main Menu & Intro's Start replaces the MVP boot path at the Vertical Slice; its owner places in Hold. Start's Cover is a fade from the menu, the intro, then a fade; the first save is the last act of Hold, after `place`.
-**ADR Version**: 2026-12-16 (ADR-0007); ADR-0012, ADR-0013 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0007); ADR-0012, 2026-12-16 (ADR-0013)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: MEDIUM (loading NOT SOURCEABLE)
 **Engine Notes**: None until ADR-0013.
@@ -76,5 +76,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012, ADR-0013 (not written); `production/epics/scene-flow-loading/story-014-load-events-and-failed.md`; Main Menu & Intro and Save/Load epics
+- Depends on: ADR-0012, ADR-0013 (Accepted 2026-12-16); `production/epics/scene-flow-loading/story-014-load-events-and-failed.md`; Main Menu & Intro and Save/Load epics
 - Unlocks: None

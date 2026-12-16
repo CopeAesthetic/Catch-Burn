@@ -10,18 +10,18 @@
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | Bus tree, duck math and config check | Logic | Blocked | ADR-0014 |
-| 002 | Voice duck envelope and moment ducks | Integration | Blocked | ADR-0014 |
-| 003 | Cue table, event dispatch and variant picks | Logic | Blocked | ADR-0014 |
-| 004 | Voice pool, priority and gap limits | Logic | Blocked | ADR-0014 |
-| 005 | Ambience spot sounds, gaps and placement | Integration | Blocked | ADR-0014 |
-| 006 | Ambience beds and phase crossfade | Logic | Blocked | ADR-0014 |
-| 007 | Area music, menu and intro music | Integration | Blocked | ADR-0014 |
-| 008 | Cover audio: cover duck, Repack bed and Reveal start | Integration | Blocked | ADR-0014, ADR-0013 |
-| 009 | Overnight beds and cover cues (sleep, wake, blackout) | Integration | Blocked | ADR-0014 |
-| 010 | Announcer voice on the catch banner | Integration | Blocked | ADR-0014 |
-| 011 | YAK LOCKED muffle and refusal cue level check | Logic | Blocked | ADR-0014 |
-| 012 | Pause, focus mute and slider preview limit | Integration | Blocked | ADR-0014 |
+| 001 | Bus tree, duck math and config check | Logic | Ready | ADR-0014 |
+| 002 | Voice duck envelope and moment ducks | Integration | Ready | ADR-0014 |
+| 003 | Cue table, event dispatch and variant picks | Logic | Ready | ADR-0014 |
+| 004 | Voice pool, priority and gap limits | Logic | Ready | ADR-0014 |
+| 005 | Ambience spot sounds, gaps and placement | Integration | Ready | ADR-0014 |
+| 006 | Ambience beds and phase crossfade | Logic | Ready | ADR-0014 |
+| 007 | Area music, menu and intro music | Integration | Ready | ADR-0014 |
+| 008 | Cover audio: cover duck, Repack bed and Reveal start | Integration | Ready | ADR-0014, ADR-0013 |
+| 009 | Overnight beds and cover cues (sleep, wake, blackout) | Integration | Ready | ADR-0014 |
+| 010 | Announcer voice on the catch banner | Integration | Ready | ADR-0014 |
+| 011 | YAK LOCKED muffle and refusal cue level check | Logic | Ready | ADR-0014 |
+| 012 | Pause, focus mute and slider preview limit | Integration | Ready | ADR-0014 |
 
 Review: QL-STORY-READY skipped — Lean mode. All 12 are Blocked: every Audio requirement routes through ADR-0014 (Proposed).
 
@@ -44,10 +44,10 @@ Audio is everything the player hears: the pond's ambience for each area and time
 
 | TR-ID | Requirement | ADR Coverage |
 |-------|-------------|--------------|
-| TR-audio-001 (provisional ID) | Six buses with Settings volumes; mute when unfocused | ❌ No ADR (ADR-0014 not written) |
+| TR-audio-001 (provisional ID) | Six buses with Settings volumes; mute when unfocused | ✅ ADR-0014 (Accepted 2026-12-16) |
 | TR-audio-002 | Cues from other systems' events; a seedable random stream | ADR-0003 ✅ |
-| TR-audio-003 (provisional ID) | Ambience by time of day; area music; announcer voice; ducking for covers, voice and FISH ON; YAK LOCKED muffle | ❌ No ADR (ADR-0014 not written) |
-| TR-audio-004 (provisional ID) | Cover audio from Scene Flow's transitions | ❌ No ADR (ADR-0014 not written) |
+| TR-audio-003 (provisional ID) | Ambience by time of day; area music; announcer voice; ducking for covers, voice and FISH ON; YAK LOCKED muffle | ✅ ADR-0014 (Accepted 2026-12-16) |
+| TR-audio-004 (provisional ID) | Cover audio from Scene Flow's transitions | ✅ ADR-0014 (Accepted 2026-12-16) |
 
 ## Untraced Requirements
 
@@ -60,3 +60,5 @@ TR-audio-001, 003 and 004, waiting on ADR-0014 (audio buses and cue routing), ne
 - Logic and Integration stories have passing tests in the test root
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
+
+> **2026-12-16:** ADR-0009 to ADR-0015 accepted by the owner (as written); the stories that waited only on them are now Ready (each story's Status line says which ADR). Stories still Blocked name another reason.

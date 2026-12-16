@@ -23,6 +23,11 @@ This ADR is Accepted once 1a, 3 and 4 are recorded. 1b and 2 are owed evidence: 
 ## Decision Makers
 Owner (technical director role, solo studio), with Claude through `/architecture-decision`. The owner confirmed the assumptions, the Foundation layer and the water-shader shade on 2026-11-30. The `godot-specialist` validated the draft. TD-ADR was skipped in lean review mode.
 
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+- ADR-0009: the Risks line's fallback "then `max_local_lights` 4 → 2" is decided there (`LocalLights`, export feature tags `retro_fallback_1/2`).
+- ADR-0011: Key Interfaces gain `RetroFrame.register_ui_frame` and `is_in_view`.
+- ADR-0014: the world SubViewport sets `audio_listener_enable_3d = true` once ADR-0014's verification item 3 confirms it.
+
 ## Summary
 Retro Rendering's fixed frame order (a 270-line world, an internal-resolution post pass, a nearest upscale, a native-resolution UI and a linear-light CRT) has to be built in Godot 4.7.2 Forward+. The build must keep the 3:1 shade gap and fit the post pass, upscale and CRT into 1.0 ms of GPU time on a Steam Deck. This ADR builds that frame from an explicit chain of SubViewports at W_int × 270, not from `scaling_3d_mode` or a `CompositorEffect`. All world geometry uses one custom vertex-lit spatial shader, which carries the snap, affine UVs and tint. Water and shade use one unshaded flat-colour shader that draws the shade wedges itself. The environment uses the linear tonemapper at exposure 1.0 and depth fog from 32 m to 180 m.
 

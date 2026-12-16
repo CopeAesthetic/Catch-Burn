@@ -1,7 +1,7 @@
 # Story 013: Title diorama light, Plate fallback and intro card framing
 
 > **Epic**: Main Menu & Intro
-> **Status**: Blocked — BLOCKED: ADR-0013 is Proposed — accept it with `/architecture-decision accept ADR-0013` once decided; ADR-0011 is Proposed — accept it with `/architecture-decision accept ADR-0011` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0011, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
@@ -14,7 +14,7 @@
 **Requirement**: `TR-main-menu-intro-001` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013: Background Loading (Proposed; with ADR-0011, Proposed; ADR-0001 Accepted)
+**ADR Governing Implementation**: ADR-0013: Background Loading (Accepted; with ADR-0011, Accepted; ADR-0001 Accepted)
 **ADR Decision Summary**: ADR-0013 loads the menu diorama in the background with `ResourceLoader.load_threaded_request`; a failed load leaves the title on Plate. ADR-0011 lays UI inside the used rectangle. ADR-0001: one `DirectionalLight3D`, no shadows, world on `retro_land.gdshader`.
 **ADR Version**: 2026-12-16 (ADR-0013); 2026-12-16 (ADR-0011); 2026-12-16 (ADR-0001)
 

@@ -56,7 +56,7 @@
 
 - Story 006: `Main._process` calling the drain
 - The owning epics (Economy, Deliveries & Drop Box, Interaction, Fish DB): registering their own handlers
-- Alpha transport: making `request` asynchronous (ADR-0015, not yet written)
+- Alpha transport: making `request` asynchronous (ADR-0015, Accepted 2026-12-16)
 
 ---
 

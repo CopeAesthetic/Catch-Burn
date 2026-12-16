@@ -1,7 +1,7 @@
 # Story 006: Ambience beds and phase crossfade
 
 > **Epic**: Audio
-> **Status**: Blocked — BLOCKED: ADR-0014 is Proposed — accept it with `/architecture-decision accept ADR-0014` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0014 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,7 +14,7 @@
 **Requirement**: `TR-audio-003` (provisional ID; not in `tr-registry.yaml`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Proposed; with ADR-0003 and ADR-0002, Accepted)
+**ADR Governing Implementation**: ADR-0014: Audio Buses and Cue Routing (Accepted; with ADR-0003 and ADR-0002, Accepted)
 **ADR Decision Summary**: Phase beds are cue-table entries on the Ambient bus; `phase_changed` (ADR-0003) starts a crossfade on game time (ADR-0002), so a time stop holds the mix.
 **ADR Version**: 2026-12-16 (ADR-0014); 2026-12-14 (ADR-0003); 2026-12-14 (ADR-0002)
 

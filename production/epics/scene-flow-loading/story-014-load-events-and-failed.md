@@ -1,7 +1,7 @@
 # Story 014: Load events and the Failed outcome
 
 > **Epic**: Scene Flow & Loading
-> **Status**: Blocked — BLOCKED: ADR-0013 (Vertical Slice area swap and loading) is not written. How a scene loads in the background, and whether two scenes can coexist, are NOT SOURCEABLE from the engine reference (GDD Open Question 2). Add a core/loading engine reference, run `/architecture-decision` for ADR-0013, accept it, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-scene-flow-loading-006` (provisional ID), `TR-scene-flow-loading-008`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013 (not written), with ADR-0007 for the contract
+**ADR Governing Implementation**: ADR-0013 (Accepted 2026-12-16), with ADR-0007 for the contract
 **ADR Decision Summary**: ADR-0007 fixes the contract: a load kind (Start, Repack, Travel, back to the menu) whose Hold passes `hold_cap_s` or whose owner reports a failure goes to Failed; a failure reported during Cover is held until Hold's first frame. The load mechanism and `load_started`/`load_finished` timing are ADR-0013's.
-**ADR Version**: 2026-12-16 (ADR-0007); ADR-0013 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0007); 2026-12-16 (ADR-0013)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: MEDIUM (loading NOT SOURCEABLE)
 **Engine Notes**: Background loading and two live areas are out of ADR-0007's scope (ADR-0013).
@@ -77,5 +77,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0013 (not written); `production/epics/scene-flow-loading/story-005-hold-watchdog.md`
+- Depends on: ADR-0013 (Accepted 2026-12-16); `production/epics/scene-flow-loading/story-005-hold-watchdog.md`
 - Unlocks: `story-015-start-new-sesh.md`, `story-016-repack-and-loading-card.md`, `story-017-back-to-the-menu.md` (in `production/epics/scene-flow-loading/`)

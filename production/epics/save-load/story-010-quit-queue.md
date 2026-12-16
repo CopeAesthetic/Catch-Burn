@@ -1,7 +1,7 @@
 # Story 010: The quit queue
 
 > **Epic**: Save/Load (Repack)
-> **Status**: Blocked — BLOCKED: ADR-0012 (save files) and ADR-0013 (loading) are not written. The queue's rules depend on when a file is written and when a scene load runs. Write and accept both ADRs, then add them to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0012, ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-save-load-003` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0012 and ADR-0013 (not written), with ADR-0007 for `transition_finished`
+**ADR Governing Implementation**: ADR-0012 and ADR-0013 (Accepted 2026-12-16), with ADR-0007 for `transition_finished`
 **ADR Decision Summary**: ADR-0007: Scene Flow announces `transition_finished` when a transition returns to Idle and `load_started`/`load_finished` for load kinds (ADR-0013). A quit during the overnight or a Travel is queued and runs after it; during Repack, Start before its first save, and back to the menu it exits at once; an aborted overnight's queued quit exits without saving.
-**ADR Version**: 2026-12-16 (ADR-0007); ADR-0012, ADR-0013 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0007); ADR-0012, 2026-12-16 (ADR-0013)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: LOW for the logic; loading is NOT SOURCEABLE
 **Engine Notes**: None until the ADRs.
@@ -76,5 +76,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0012, ADR-0013 (not written); `production/epics/save-load/story-009-save-moments.md`
+- Depends on: ADR-0012, ADR-0013 (Accepted 2026-12-16); `production/epics/save-load/story-009-save-moments.md`
 - Unlocks: None

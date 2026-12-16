@@ -1,7 +1,7 @@
 # Story 017: Back to the menu
 
 > **Epic**: Scene Flow & Loading
-> **Status**: Blocked — BLOCKED: ADR-0013 (loading) is not written. Back to the menu loads the menu scene before freeing the area. Write and accept ADR-0013, then add it to this story's ADR fields.
+> **Status**: Ready — unblocked 2026-12-16: ADR-0013 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
@@ -14,9 +14,9 @@
 **Requirement**: `TR-scene-flow-loading-002`, `TR-scene-flow-loading-006` (provisional ID)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0013 (not written), with ADR-0007 for the contract
+**ADR Governing Implementation**: ADR-0013 (Accepted 2026-12-16), with ADR-0007 for the contract
 **ADR Decision Summary**: ADR-0007: Save/Load requests back to the menu through `register_transitions` (Turn & Burn). For this kind Scene Flow is the owner: it loads the menu scene and releases once it has loaded, then frees the area. It is a load kind with no loading screen and no minimum, and announces no load events.
-**ADR Version**: 2026-12-16 (ADR-0007); ADR-0013 unversioned (not written)
+**ADR Version**: 2026-12-16 (ADR-0007); 2026-12-16 (ADR-0013)
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: MEDIUM (loading NOT SOURCEABLE)
 **Engine Notes**: `unbind()` runs before the area is freed.
@@ -76,5 +76,5 @@
 
 ## Dependencies
 
-- Depends on: ADR-0013 (not written); `production/epics/scene-flow-loading/story-014-load-events-and-failed.md`; Save/Load and Main Menu & Intro epics
+- Depends on: ADR-0013 (Accepted 2026-12-16); `production/epics/scene-flow-loading/story-014-load-events-and-failed.md`; Save/Load and Main Menu & Intro epics
 - Unlocks: None

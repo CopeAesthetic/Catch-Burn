@@ -1,7 +1,7 @@
 # Story 012: Co-op targets and the host round trip
 
 > **Epic**: Interaction (E)
-> **Status**: Blocked — BLOCKED: ADR-0015 is Proposed — accept it with `/architecture-decision accept ADR-0015` once decided
+> **Status**: Ready — unblocked 2026-12-16: ADR-0015 Accepted by the owner (as written). Its acceptance evidence is owed by the ADR's first story.
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: L
@@ -14,9 +14,9 @@
 **Requirement**: `TR-interaction-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-**ADR Governing Implementation**: ADR-0015 (Proposed; how `query` and `use` reach the host and how a stale answer is refused), with ADR-0002 for host authority
+**ADR Governing Implementation**: ADR-0015 (Accepted; how `query` and `use` reach the host and how a stale answer is refused), with ADR-0002 for host authority
 **ADR Decision Summary**: ADR-0002 settles that shared objects are answered by the host and `use` of shared state is a `GameCommand` through `Session.request`. ADR-0015 is not Accepted, so the wire format and stale-answer handling are not embedded here.
-**ADR Version**: ADR-0015 unversioned (Proposed); ADR-0002 2026-12-14
+**ADR Version**: 2026-12-16 (ADR-0015); ADR-0002 2026-12-14
 
 **Engine**: Godot 4.7.2 (GDScript) | **Risk**: HIGH (networking behaviour not yet decided)
 **Engine Notes**: None until ADR-0015.
