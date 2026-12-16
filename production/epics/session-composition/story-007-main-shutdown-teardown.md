@@ -63,8 +63,8 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/main/main.gd
-- tests/integration/session/main_shutdown_test.gd
+- src/main/main.gd (`auto_accept_quit = false` in `_ready`; a close request marks the quit and the next `_process` runs `shutdown()`; `shutdown()` runs once: `teardown()` in reverse build order, frees Node modules last-built-first, then calls `quit_game`, a Callable tests replace)
+- tests/integration/session/main_shutdown_test.gd (new, 8 tests)
 
 ---
 
@@ -82,7 +82,9 @@
 **Required evidence**:
 - Integration: `tests/integration/session/main_shutdown_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 8/8 pass (full suite 106/106, `commands.test`); headless boot clean; real-game quit check (window close and pause-menu Quit) clean in `production/qa/evidence/sprint-001/sc-007/`
+
+**Completion notes (Godot 4.7.2, verification item 2)**: every `teardown()` runs before any module's `_exit_tree`, and a parent's `_exit_tree` runs after its children's, as ADR-0002 assumes; no ADR revision needed. Addition (owner decision 2026-12-16): the close request does not run `shutdown()` at once. It marks the quit, and the next frame's `_process` runs `shutdown()` first, because the pause menu's Quit sends the request from inside the HUD's tick, and an immediate free would free the HUD mid-call and leave `Main._process` calling a freed module. The scan treats only handling the request (`==` or a `match` arm) as forbidden; the HUD sending it is allowed.
 
 ---
 

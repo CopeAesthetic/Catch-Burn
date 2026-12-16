@@ -34,6 +34,8 @@ var dock_screen: DockScreen
 var build_order: Array[String] = []
 ## When false, [method _ready] builds nothing: tests run [method run_build_list] with stubs.
 var build_on_ready: bool = true
+## What [method shutdown] calls last; quits the tree. Tests replace it so the runner keeps going.
+var quit_game: Callable
 
 var _ticking: Array = []    # modules with tick(delta), in build order
 var _physics: Array = []    # modules with physics_tick(delta), in build order
@@ -41,6 +43,8 @@ var _built: bool = false
 var _modules: Dictionary[String, Object] = {}   # step name -> module, Nodes and RefCounted alike
 var _data: Dictionary = {}                      # step 3's parsed files, read by later steps
 var _knobs: Dictionary = {}                     # step 3's validated tuning, per module
+var _shut_down: bool = false
+var _quit_requested: bool = false
 
 
 ## One step of the build list: the step's name (also the module's node name) and
@@ -55,7 +59,13 @@ class BuildStep extends RefCounted:
 		make = p_make
 
 
+func _init() -> void:
+	quit_game = _quit_tree
+
+
 func _ready() -> void:
+	# Quit-time work runs in shutdown(), not in _exit_tree (ADR-0002 Decision 1).
+	get_tree().auto_accept_quit = false
 	if not build_on_ready:
 		return
 	var report := build(SessionConfig.new())
@@ -299,6 +309,9 @@ func _rng_new_game(_p: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _quit_requested:
+		shutdown()
+		return
 	if not _built:
 		return
 	session.drain_commands()
@@ -314,14 +327,40 @@ func _physics_process(delta: float) -> void:
 		m.call(&"physics_tick", delta)
 
 
+## A close request (the window, or the pause menu's Quit) only marks the quit: the next
+## frame's [method _process] runs [method shutdown] first, outside any module's code, so no
+## module is freed while one of its own methods is running (story SC-007).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		shutdown()
+		_quit_requested = true
 
 
-## Tears down in reverse build order, then quits.
+## Quits the game (ADR-0002 Decision 1). Calls [code]teardown()[/code] once on every built
+## module that has one, in reverse build order, so a module can still call the modules it was
+## given in setup; then frees the Node modules, last built first; then calls
+## [member quit_game]. Runs once: a second call does nothing. Only this method calls teardown.
 func shutdown() -> void:
+	if _shut_down:
+		return
+	_shut_down = true
 	_built = false
+	_ticking.clear()
+	_physics.clear()
+	var order := build_order.duplicate()
+	order.reverse()
+	for step_name: String in order:
+		var m: Object = _modules.get(step_name)
+		if m != null and m.has_method(&"teardown"):
+			m.call(&"teardown")
+	for step_name: String in order:
+		var m: Object = _modules.get(step_name)
+		if m is Node:
+			(m as Node).free()
+	_modules.clear()
+	quit_game.call()
+
+
+func _quit_tree() -> void:
 	get_tree().quit()
 
 
