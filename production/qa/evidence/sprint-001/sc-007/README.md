@@ -7,7 +7,7 @@ How: `quit_check.gd.txt` (a copy of the scratch script) boots the real `main.tsc
 - `window`: the window's close request, propagated from the root.
 - `menu`: the pause menu's **Quit** driven by keys (Esc, Down, Enter). This request comes from inside the HUD's own tick, which is the path that would have freed the HUD mid-call if shutdown ran immediately.
 
-Result: both runs exit with code 0 and log no errors, warnings or leaked objects (`quit_window.log`, `quit_menu.log`). The game quit within the frame after the request; the script's "still running" line never printed. No module has a `teardown()` yet, so this checks the reverse free and the quit path, not module quit-time work.
+Result: both runs exit with code 0 and log no errors, warnings or leaked objects (`quit_window.txt`, `quit_menu.txt`). The game quit within the frame after the request; the script's "still running" line never printed. No module has a `teardown()` yet, so this checks the reverse free and the quit path, not module quit-time work.
 
 No screenshot: quitting leaves nothing on screen to capture. The logs are the evidence.
 
