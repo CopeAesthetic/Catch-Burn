@@ -37,33 +37,1065 @@
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A
 #   line in any other shape is reported as unsupported layout, with its number.
 
-version: 1
-last_updated: ""
+version: 5
+last_updated: 2026-12-16
 
-requirements: []
+# 2026-12-16 /architecture-review (ADRs 0009-0015): registered ADR-0001's nine
+# baseline requirements under their provisional IDs, which no entry held:
+# TR-retro-rendering-001 to 008 and TR-shade-sweet-spots-003 (architecture.md,
+# Appendix). Appended at the end of each system's list, so they sit after 009/010
+# and 005 respectively.
 
-# --- EXAMPLE ENTRIES (remove when first real entries are added) ---
-#
-# - id: TR-combat-001
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Player takes damage from enemies based on attack power minus defence"
-#   created: 2026-03-10
-#   revised: ""
-#   status: active
-#
-# - id: TR-combat-002
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Combo window timing is 0.4 seconds between hits"
-#   created: 2026-03-10
-#   revised: "2026-04-01"
-#   status: active
-#
-# - id: TR-combat-003
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Old damage formula using raw stats"
-#   created: 2026-03-10
-#   revised: ""
-#   status: "superseded-by: TR-combat-001"
+# 2026-12-15 /architecture-review (ADRs 0002-0005): registered the 73 baseline
+# requirements (docs/architecture/architecture.md, Appendix) that the baseline
+# routes to ADR-0002 to ADR-0005, with their baseline IDs and wording. The other
+# 56 baseline IDs are still provisional until a review registers them.
+# 2026-12-15 /architecture-review re-run (ADRs 0002-0005): added
+# TR-settings-input-010 (rule 8, Graphics settings), which had no baseline row.
+# 2026-12-16 /architecture-review (ADRs 0006-0008): registered the 28 baseline
+# rows routed to ADR-0006 to ADR-0008 with their baseline IDs, in current GDD
+# wording (day-night-sleep-008, save-load-008, inventory-storage-005,
+# fishing-log-unc-004 and deliveries-drop-box-005 reworded from the baseline).
+
+requirements:
+- id: TR-settings-input-001
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Every input is a named action; no other system reads a device (rules 1–2)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-002
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Two bindings per action per family; both families live; active device by threshold (rules 3–5, Formula 4)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-003
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Exactly one input context; non-live actions dropped; leaving a context sends `cancelled` (rules 6–7)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-004
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Rebinding: capture, conflict swap, no action left unbound, reset per family (rules 10–14)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-005
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "One settings file per machine, never in a save; load clamps and validates (rules 15–16)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-006
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Solo pause `game_time_paused` stops everything on game time; no pause in co-op (rule 17)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-007
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Forced exits: overnight, scene load, Turn & Burn, quit request (rule 20)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-008
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "A dock-menu input context (C4-03; Inventory AC-19–21 wait on it)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-009
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "≤ 0.1 ms per frame; an input reaches gameplay in the frame it arrives (AC-41)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-settings-input-010
+  system: settings-input
+  gdd: design/gdd/settings-input.md
+  requirement: "Graphics settings apply at run time; a display mode or window size change reverts after 10 s unless confirmed and is never written unconfirmed (rule 8)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-001
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "One clock, advancing only in Gameplay and Phone contexts and unpaused; stopped in solo transitions (rules 1–2)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-002
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "Publishes `time_of_day`, `phase`, `is_night`, `seconds_to_midnight`, `day_number`; emits `phase_changed` (rule 3)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-003
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "Two warnings in real seconds, once a day, none for a player in bed; no named signal yet (rule 4, C5-01)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-004
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "Midnight drift-off waits up to 20 s of game time for any catch in progress (rule 6, Formula 3)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-006
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "`wake_in_bed(player, reason)` shared by the overnight and the blackout; never two at once (rule 9)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-007
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "Co-op: host clock, overnight when all are in bed, per-player steps only for players in the session (rules 7–8)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-005
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "Overnight handover: context change before input is read, steps 1–4 in fixed order, wake-up save, step 5 (rule 8)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-008
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "≤ 0.05 ms per frame (AC-20); overnight ≤ 3.3 s, black hold ≤ 1.5 s for steps 1–4 (AC-22)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-day-night-sleep-009
+  system: day-night-sleep
+  gdd: design/gdd/day-night-sleep.md
+  requirement: "`day_number` and `time_of_day` saved; a bad value clamped on load (rule 10)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-fish-database-spawn-tables-001
+  system: fish-database-spawn-tables
+  gdd: design/gdd/fish-database-spawn-tables.md
+  requirement: "Fish and junk catalogue in data files; JSON or resources is open (OQ6)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fish-database-spawn-tables-002
+  system: fish-database-spawn-tables
+  gdd: design/gdd/fish-database-spawn-tables.md
+  requirement: "Pure catch rules: request → result (Formulas 1, 2, 4); no per-player state"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fish-database-spawn-tables-003
+  system: fish-database-spawn-tables
+  gdd: design/gdd/fish-database-spawn-tables.md
+  requirement: "Random source injected; same seed and requests give the same results (AC-28)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fish-database-spawn-tables-004
+  system: fish-database-spawn-tables
+  gdd: design/gdd/fish-database-spawn-tables.md
+  requirement: "The host rolls every catch"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fish-database-spawn-tables-005
+  system: fish-database-spawn-tables
+  gdd: design/gdd/fish-database-spawn-tables.md
+  requirement: "10,000 back-to-back requests within the Deck frame budget (AC-49)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fish-database-spawn-tables-006
+  system: fish-database-spawn-tables
+  gdd: design/gdd/fish-database-spawn-tables.md
+  requirement: "Stable ids; an unknown id in a logged set changes nothing (AC-41)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-gear-item-database-001
+  system: gear-item-database
+  gdd: design/gdd/gear-item-database.md
+  requirement: "Item catalogue with stable ids, retired flag, starting kit, in data files"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-gear-item-database-002
+  system: gear-item-database
+  gdd: design/gdd/gear-item-database.md
+  requirement: "One modifier rule `resolve(stat_key, base, loadout)`: flats add, percents add clamped 0.5–2.0, smoking factors multiply"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-gear-item-database-003
+  system: gear-item-database
+  gdd: design/gdd/gear-item-database.md
+  requirement: "Gear owns the stat-key list and per-key bands; each system owns its base values"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-gear-item-database-004
+  system: gear-item-database
+  gdd: design/gdd/gear-item-database.md
+  requirement: "A retired id loads as an inert item"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-player-controller-002
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "`aim_ray` for every other system"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-player-controller-001
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "Walking and paddling from `move`/`look`, bank slide, no fall or stuck state (rules 7–14, Formulas 1, 3–5); smooth camera above 60 Hz (AC-36)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-player-controller-003
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "Published states: On foot, Kayak, Boarding, Disembarking, Capsized, In Bed"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-player-controller-004
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "`place(point)` is the only placement; `lie_down`, `get_up` (rules 17, 22)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-player-controller-005
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "`apply_push(impulse, source)`; soft capsize that costs no items (rules 18–20, Formula 6)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-player-controller-006
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "One wake point per player slot (rule 17)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-player-controller-007
+  system: player-controller
+  gdd: design/gdd/player-controller.md
+  requirement: "≤ 0.2 ms per physics step for four controllers on the host, on min-spec hardware (AC-34)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-interaction-001
+  system: interaction
+  gdd: design/gdd/interaction.md
+  requirement: "One focused object within reach along `aim_ray`; glyph, verb, name; tint through `RetroTint`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-interaction-002
+  system: interaction
+  gdd: design/gdd/interaction.md
+  requirement: "`query`/`use` routed to the object's owner; shared objects answered by the host (rule 15)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-interaction-003
+  system: interaction
+  gdd: design/gdd/interaction.md
+  requirement: "≤ 0.1 ms per physics step (AC-24)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-shade-sweet-spots-001
+  system: shade-sweet-spots
+  gdd: design/gdd/shade-sweet-spots.md
+  requirement: "Wedges are a pure function of casters, `pond_north_deg` and the clock; `is_water`, `in_shade`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-shade-sweet-spots-002
+  system: shade-sweet-spots
+  gdd: design/gdd/shade-sweet-spots.md
+  requirement: "No sweet spots at night"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-shade-sweet-spots-004
+  system: shade-sweet-spots
+  gdd: design/gdd/shade-sweet-spots.md
+  requirement: "Same shade for every peer; the host's `in_shade` counts (rule 10)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-shade-sweet-spots-005
+  system: shade-sweet-spots
+  gdd: design/gdd/shade-sweet-spots.md
+  requirement: "≤ 0.2 ms with 128 casters and 100 tests a frame (AC-14)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-shade-sweet-spots-003
+  system: shade-sweet-spots
+  gdd: design/gdd/shade-sweet-spots.md
+  requirement: "Wedge quads handed to the frame each frame, up to `max_casters` (rule 3)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-inventory-storage-001
+  system: inventory-storage
+  gdd: design/gdd/inventory-storage.md
+  requirement: "Per-player stringer, Cooler, Tackle Box loadout, owned gear, dresser, fridge"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-inventory-storage-002
+  system: inventory-storage
+  gdd: design/gdd/inventory-storage.md
+  requirement: "Stringer keeps the best fish when full; one capped stack per Cooler slot"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-inventory-storage-004
+  system: inventory-storage
+  gdd: design/gdd/inventory-storage.md
+  requirement: "`loadout(player)` for every gear resolve"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-inventory-storage-006
+  system: inventory-storage
+  gdd: design/gdd/inventory-storage.md
+  requirement: "Dock menus (Smoke & Tackle, Stash) at MVP need their own input context (C4-03)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-inventory-storage-003
+  system: inventory-storage
+  gdd: design/gdd/inventory-storage.md
+  requirement: "Carries out spoilage (overnight step 1) and the blackout loss; catch-up step for a frozen guest"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-inventory-storage-005
+  system: inventory-storage
+  gdd: design/gdd/inventory-storage.md
+  requirement: "Player section within its 8 KB budget (AC-26)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-fishing-log-unc-001
+  system: fishing-log-unc
+  gdd: design/gdd/fishing-log-unc.md
+  requirement: "Per-player rows per species per pond, filled from `fish_landed`, `fish_sold`, `item_received`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fishing-log-unc-002
+  system: fishing-log-unc
+  gdd: design/gdd/fishing-log-unc.md
+  requirement: "Emits `entry_logged`, `personal_best_set`, `trophy_landed`, `rarity_completed`; `has_reached(key)`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fishing-log-unc-003
+  system: fishing-log-unc
+  gdd: design/gdd/fishing-log-unc.md
+  requirement: "Supplies the logged set for each catch request"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-fishing-log-unc-004
+  system: fishing-log-unc
+  gdd: design/gdd/fishing-log-unc.md
+  requirement: "≤ 0.5 ms per landing; player section within its 10 KB budget in a compact shape (AC-25)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-fishing-log-unc-005
+  system: fishing-log-unc
+  gdd: design/gdd/fishing-log-unc.md
+  requirement: "Session-only at MVP, in the in-memory section (D1)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-casting-tangle-001
+  system: casting-tangle
+  gdd: design/gdd/casting-tangle.md
+  requirement: "`fish` press, hold, release, cancel → charge and cast to the aim point; per-player line state"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-casting-tangle-002
+  system: casting-tangle
+  gdd: design/gdd/casting-tangle.md
+  requirement: "`is_water` once per cast; the outcome is deterministic (rule 1)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-casting-tangle-003
+  system: casting-tangle
+  gdd: design/gdd/casting-tangle.md
+  requirement: "Emits `line_landed`, `line_lost(player, reason)`, `line_reeled_in`, `cast_refused`; reads `can_fish`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-casting-tangle-004
+  system: casting-tangle
+  gdd: design/gdd/casting-tangle.md
+  requirement: "Tangle mash and the Settings accessibility modes (assist mash rate)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-casting-tangle-005
+  system: casting-tangle
+  gdd: design/gdd/casting-tangle.md
+  requirement: "≤ 0.05 ms with four lines (AC-30)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-bite-timing-001
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "Wait drawn from its own wait dice (Formulas 1–2), using `in_shade` and `is_night`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-bite-timing-002
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "Catch request at the bite from a separate catch-dice stream; simultaneous bites taken in player order"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-bite-timing-003
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "1.5 s hook-set; `bite_started`, `fish_hooked`, `catch_cancelled`, `catch_ended`; `catch_in_progress` for the whole catch"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-bite-timing-004
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "No bite while the clock is held at 24:00 (rule 14)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-bite-timing-005
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "Bonus flags spent only when the fish is landed"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-bite-timing-006
+  system: bite-timing
+  gdd: design/gdd/bite-timing.md
+  requirement: "Host authority and a guest's hook-set timing (Multiplayer, provisional)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-reel-in-needle-001
+  system: reel-in-needle
+  gdd: design/gdd/reel-in-needle.md
+  requirement: "Per-player gauge on game time; rarity speed and zones; gear resolve; YAK LOCKED 1.25×"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-reel-in-needle-002
+  system: reel-in-needle
+  gdd: design/gdd/reel-in-needle.md
+  requirement: "`fish_landed` announced before `catch_resolved` ends the catch (rule 9); `catch_cancelled` closes it silently"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-reel-in-needle-003
+  system: reel-in-needle
+  gdd: design/gdd/reel-in-needle.md
+  requirement: "Presentation events `needle_stopped`, `fish_escaped`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-chill-meter-smoking-001
+  system: chill-meter-smoking
+  gdd: design/gdd/chill-meter-smoking.md
+  requirement: "Per-player meter on game time; five states; 60 s YAK LOCKED; re-arm below 50"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-chill-meter-smoking-002
+  system: chill-meter-smoking
+  gdd: design/gdd/chill-meter-smoking.md
+  requirement: "A hit takes weed from the Cooler; `can_smoke` from Hunger"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-chill-meter-smoking-003
+  system: chill-meter-smoking
+  gdd: design/gdd/chill-meter-smoking.md
+  requirement: "Emits `smoked`, `yak_locked`, `yak_ended`, `smoke_refused`; publishes the Chill state and the strain in effect"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-chill-meter-smoking-004
+  system: chill-meter-smoking
+  gdd: design/gdd/chill-meter-smoking.md
+  requirement: "Drives the frame's vibrance and blur for the local player"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-chill-meter-smoking-006
+  system: chill-meter-smoking
+  gdd: design/gdd/chill-meter-smoking.md
+  requirement: "≤ 0.05 ms for four meters (AC-31)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-chill-meter-smoking-005
+  system: chill-meter-smoking
+  gdd: design/gdd/chill-meter-smoking.md
+  requirement: "Saves nothing; resets on `day_started`"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-hunger-munchies-drunk-001
+  system: hunger-munchies-drunk
+  gdd: design/gdd/hunger-munchies-drunk.md
+  requirement: "Per-player Hunger, Munchies and Drunk on game time; each hit speeds them"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-hunger-munchies-drunk-002
+  system: hunger-munchies-drunk
+  gdd: design/gdd/hunger-munchies-drunk.md
+  requirement: "`can_fish` and `can_smoke` gates"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-hunger-munchies-drunk-003
+  system: hunger-munchies-drunk
+  gdd: design/gdd/hunger-munchies-drunk.md
+  requirement: "Eat and drink; the blackout calls `wake_in_bed(player, blackout)` and removes carried fish and the Cooler"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-hunger-munchies-drunk-004
+  system: hunger-munchies-drunk
+  gdd: design/gdd/hunger-munchies-drunk.md
+  requirement: "Overnight charge and top-up on `day_started`; a catch-up step; plain-value section"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-strains-unlock-chain-001
+  system: strains-unlock-chain
+  gdd: design/gdd/strains-unlock-chain.md
+  requirement: "Four strains per pond, unlocked from the Log; a fixed starter strain at the loop milestone (D2)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-strains-unlock-chain-002
+  system: strains-unlock-chain
+  gdd: design/gdd/strains-unlock-chain.md
+  requirement: "`tier_for(strain, pond)`, `highest_unlocked_tier`; `strain_unlocked` event"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-strains-unlock-chain-003
+  system: strains-unlock-chain
+  gdd: design/gdd/strains-unlock-chain.md
+  requirement: "`catalogue` < 1 ms, `tier_for` < 0.01 ms (AC-18)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-economy-001
+  system: economy
+  gdd: design/gdd/economy.md
+  requirement: "One wallet per player in whole cents; `cash_changed`"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-economy-002
+  system: economy
+  gdd: design/gdd/economy.md
+  requirement: "Prices from rarity, weight, trophy, area; Quick Sell; repeat-Legendary factor; items by tier"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-economy-003
+  system: economy
+  gdd: design/gdd/economy.md
+  requirement: "Deliveries calls `price_box` and `order_strain`; Economy never calls Deliveries"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-economy-004
+  system: economy
+  gdd: design/gdd/economy.md
+  requirement: "The host runs every transaction (rule 15)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-economy-005
+  system: economy
+  gdd: design/gdd/economy.md
+  requirement: "One payout route (C3-08)"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-deliveries-drop-box-001
+  system: deliveries-drop-box
+  gdd: design/gdd/deliveries-drop-box.md
+  requirement: "One Drop Box world section keyed by player, run by the host"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-deliveries-drop-box-002
+  system: deliveries-drop-box
+  gdd: design/gdd/deliveries-drop-box.md
+  requirement: "Overnight steps 2 and 3: payout through Economy, arrivals; absent guests still credited"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-deliveries-drop-box-003
+  system: deliveries-drop-box
+  gdd: design/gdd/deliveries-drop-box.md
+  requirement: "The MVP dock stand-in screen for The Guy and Quick Sell"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-deliveries-drop-box-004
+  system: deliveries-drop-box
+  gdd: design/gdd/deliveries-drop-box.md
+  requirement: "≤ 250 ms of the overnight with 200 catches and 50 lines (AC-20)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-deliveries-drop-box-005
+  system: deliveries-drop-box
+  gdd: design/gdd/deliveries-drop-box.md
+  requirement: "Deliveries world section within a 100 KB budget; an overrun is this system's to fix"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-hud-catch-banner-001
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "Meters, cash, stringer, fishing cues, one message line, warnings, catch banner; owns no gameplay value"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-hud-catch-banner-002
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "Collects a landing's follow-on events in the same frame; hidden in Cutscene / Loading"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-hud-catch-banner-003
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "Native-resolution UI layer outside the world chain; UI scale; world-anchored UI through `world_to_window`"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-hud-catch-banner-004
+  system: hud-catch-banner
+  gdd: design/gdd/hud-catch-banner.md
+  requirement: "≤ 0.5 ms CPU (AC-20)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-audio-001
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Six buses with Settings volumes; mute when unfocused"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-audio-002
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Cues from other systems' events; a seedable random stream"
+  created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-audio-003
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Ambience by time of day; area music; announcer voice; ducking for covers, voice and FISH ON; YAK LOCKED muffle"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-audio-004
+  system: audio
+  gdd: design/gdd/audio.md
+  requirement: "Cover audio from Scene Flow's transitions"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-001
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Section registry: name, world or player scope, version, upgrades, catch-up step; stable ids and plain values only (rule 9; MVP stub, D1)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-002
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Envelope: header, world sections, player records with host flag, Steam ID, `last_seen_s`, `left_day` (rule 8)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-003
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Saves only at wake-up, Turn & Burn and a quit request; none in the overnight or a load; queued-quit rules (rules 5–6)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-004
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Never half-written: write beside, read back, replace, one backup, checksum; ≤ 2 MB, ≤ 1 s, no Deck frame > 16.67 ms (rules 10–11, AC-25)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-005
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Co-op: the host's save holds the session; guest records by Steam ID; absent records frozen, catch up once (rules 12–16, W-1)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-006
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Guest record cap and least-recently-seen eviction (Formula 1, rule 18)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-007
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Play time counts running time with a 1 s per-frame cap, not when paused (Formula 2)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-008
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "A player record within 20 KB (AC-25), split into per-section budgets: Fishing Log 10 KB, Inventory 8 KB, other player sections 2 KB"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-save-load-009
+  system: save-load
+  gdd: design/gdd/save-load.md
+  requirement: "Load: upgrade old sections in order, keep unknown sections and ids, create missing sections from new-game values (rule 11)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-001
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "One per-player contract `transition(kind, owner, target)`; Cover, Hold, Reveal; the owner calls `release()` (rules 1–3)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-002
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Kinds: Start, Repack, Push-off, Climb-out, Back to menu, Overnight, Travel (rule 4)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-003
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Placement only in Hold, as the owner's last act (rule 5)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-004
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Context changes before input is read; game time stops in solo (rules 6–7)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-005
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Skip a cutscene by holding `interact` for `skip_hold_s` (rule 8)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-006
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Background level load; loading screen ≥ `load_min_s`; `hold_cap_s` failure; two scenes may coexist (rules 10, 14; OQ2 NOT SOURCEABLE)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-007
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Every cover drawn in the UI layer above HUD and phone (rule 11)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-scene-flow-loading-008
+  system: scene-flow-loading
+  gdd: design/gdd/scene-flow-loading.md
+  requirement: "Emits `load_started`, `load_finished(kind, ok)`, `transition_finished(player, kind, ok)`"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-009
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Interior light profile switched at the zone boundary (rule 13)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+
+- id: TR-retro-rendering-010
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Per-vertex local lights capped by `max_local_lights`, Deck fallback 4 → 2 (rules 3, 17)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-001
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Fixed frame order: world → post → nearest upscale → native UI → optional CRT (rule 1)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-002
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "270-line world at an even integer width from the window (Formula 1), bars outside 4:3–21:9"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-003
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Per-vertex light, vertex snap, affine UVs, nearest textures; no shadows, glow, AA, AE, SS effects or HDR output (rules 3, 8, 9)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-004
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Fixed depth fog 32–180 m; light, tint and fog colour follow the clock (rule 4)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-005
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Flat hard-edged shade on water only, ≥ 3:1 against lit water at casting range at Brightness 0.8 with CRT on (rules 5–6, AC-12)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-006
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Vibrance and YAK LOCKED blur for the local player, at internal resolution (rule 7)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-007
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Per-object tint before fog, never on water or shade (rule 18, AC-33); no state, save or replication (rule 16)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-008
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Deck: p99 ≤ 16.67 ms; post + upscale + CRT ≤ 1.0 ms GPU (AC-31)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-main-menu-intro-001
+  system: main-menu-intro
+  gdd: design/gdd/main-menu-intro.md
+  requirement: "Title at pinned dusk; New Sesh slots, Repack, Delete, Help, Credits, Settings, Quit"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+
+- id: TR-main-menu-intro-002
+  system: main-menu-intro
+  gdd: design/gdd/main-menu-intro.md
+  requirement: "Asks Scene Flow for Start and Repack; the intro is Start's skippable cover"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-main-menu-intro-003
+  system: main-menu-intro
+  gdd: design/gdd/main-menu-intro.md
+  requirement: "Shows slot summaries and Damaged and newer-version states"
+  created: 2026-12-16
+  revised: ""
+  status: active

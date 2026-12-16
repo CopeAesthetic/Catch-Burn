@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "areas": [
+    { "id": "north_east", "name": "North East", "ponds": ["lil_puffin_pond"] }
+  ],
+  "ponds": [
+    { "id": "lil_puffin_pond", "name": "Lil' Puffin' Pond", "area": "north_east" }
+  ],
+  "rarities": ["common", "uncommon", "rare", "epic", "legendary", "lost_legend"],
+  "entries": [
+    { "id": "pumpkinseed", "name": "Pumpkinseed", "pond": "lil_puffin_pond", "rarity": "common", "weight_min_lb": 0.2, "weight_max_lb": 0.9, "tags": ["panfish"] },
+    { "id": "yellow_perch", "name": "Yellow Perch", "pond": "lil_puffin_pond", "rarity": "common", "weight_min_lb": 0.3, "weight_max_lb": 1.4, "tags": ["panfish"] },
+    { "id": "brown_bullhead", "name": "Brown Bullhead", "pond": "lil_puffin_pond", "rarity": "common", "weight_min_lb": 0.5, "weight_max_lb": 2.2, "tags": ["catfish"] },
+    { "id": "chain_pickerel", "name": "Chain Pickerel", "pond": "lil_puffin_pond", "rarity": "uncommon", "weight_min_lb": 1.0, "weight_max_lb": 4.5, "tags": ["pike"] },
+    { "id": "black_crappie", "name": "Black Crappie", "pond": "lil_puffin_pond", "rarity": "uncommon", "weight_min_lb": 0.4, "weight_max_lb": 2.3, "tags": ["panfish"] },
+    { "id": "smallmouth_bass", "name": "Smallmouth Bass", "pond": "lil_puffin_pond", "rarity": "rare", "weight_min_lb": 1.2, "weight_max_lb": 5.5, "tags": ["bass"] },
+    { "id": "largemouth_bass", "name": "Largemouth Bass", "pond": "lil_puffin_pond", "rarity": "rare", "weight_min_lb": 1.5, "weight_max_lb": 8.0, "tags": ["bass"] },
+    { "id": "brook_trout", "name": "Brook Trout", "pond": "lil_puffin_pond", "rarity": "epic", "weight_min_lb": 0.8, "weight_max_lb": 4.0, "tags": ["trout"] },
+    { "id": "landlocked_atlantic_salmon", "name": "Landlocked Atlantic Salmon", "pond": "lil_puffin_pond", "rarity": "legendary", "weight_min_lb": 3.0, "weight_max_lb": 12.0, "tags": ["trout"] },
+    { "id": "silver_trout", "name": "Silver Trout", "pond": "lil_puffin_pond", "rarity": "lost_legend", "weight_min_lb": 0.6, "weight_max_lb": 1.6, "tags": ["trout"] }
+  ],
+  "junk": [
+    { "id": "old_boot", "name": "Old Boot", "value_lo_cents": 5, "value_hi_cents": 15 },
+    { "id": "beer_can", "name": "Beer Can", "value_lo_cents": 5, "value_hi_cents": 10 },
+    { "id": "tire", "name": "Tire", "value_lo_cents": 10, "value_hi_cents": 40 },
+    { "id": "soggy_pizza_box", "name": "Soggy Pizza Box", "value_lo_cents": 1, "value_hi_cents": 5 },
+    { "id": "lost_lighter", "name": "Lost Lighter", "value_lo_cents": 25, "value_hi_cents": 75 }
+  ]
+}

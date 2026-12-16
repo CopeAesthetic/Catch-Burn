@@ -27,12 +27,30 @@
 -->
 
 <!-- STATUS -->
-Epic:
-Feature: Audio GDD (design/gdd/audio.md)
-Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 Approved
+Epic: all 25 epics have stories
+Feature: Pre-alpha build playable (solo, Lil' Puffin' Pond, full day loop)
+Task: 2026-12-16 wrote ADR-0009..0015 (Proposed), stories for 18 epics, pre-alpha build + tests
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
+- Branch: test/adr-0001-acceptance-checks. Stage: Technical Setup -> pre-alpha build exists
+- ADRs 0001-0015 all Accepted (0009-0015 accepted 2026-12-16 by the owner as written; their acceptance evidence is owed by each first story; amendment notes added to 0001-0008; GDD OQs closed)
+- Stories: all 25 epics; 341 Ready, 10 Blocked on non-ADR reasons (Deck-only ACs, GDD OQs, unbuilt modules, VS scope, ADR-0005 amendment). TR registry 121 entries; control manifest covers ADR-0001..0015
+- Pre-alpha: project.godot at root, code in src/, data in data/. Run: Godot --path . ; README + 13 screenshots in production/qa/evidence/prealpha-2026-12-16/
+- Tests: gdUnit4 6.2.3 in addons/ (owner-approved), 26/26 pass via commands.test; prealpha_capture.gd 13/13 loop checks pass
+- Known departures (README): no disk save, no menu/intro/audio, HUD ahead of ADR-0011, no Drunk/shop/equip, solo only, res:// area paths
+- Owner decisions owed: Windows PC (ADR-0001 1b, 2); Mac signing; the 10 blocked stories' own questions
+- Owed: /architecture-review of ADR-0009..0015 (coverage verdicts); ADR-0001's 9 TRs never registered
+- Git: a92ffc0, cadb995, 978daef pushed to origin (branch test/adr-0001-acceptance-checks); no PR
+- Alpha milestone: production/milestones/alpha.md (draft, 2026-12-16; owner put co-op IN alpha; brief's Release path updated to match; target date and [PROPOSED] gates open; uncommitted)
+<!-- /CHECKPOINT -->
+
+---
+
+## Notes
+
+### 2026-11-25 - Audio second design review checkpoint (replaced by the technical-setup gate, 2026-11-30)
+
 - Branch: setup/studio-template
 - Status 2026-11-25: Audio second design review (lean, standard tier) APPROVED: 0 blocking, 3 recommended (applied after approval, not re-reviewed), 3 new nice-to-have. All 2 blockers + 9 recommended of the first review verified fixed. Index row 29 Approved; tracker 23 started / 22 reviewed / 22 approved
 - Files: design/gdd/audio.md (status + 3 fixes), design/gdd/reviews/audio-review-log.md (2nd entry appended; audio.md deliberately NOT stamped), design/gdd/systems-index.md (row 29, approved count, Last Updated, VS tracker text)
@@ -42,11 +60,6 @@ Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 App
 - No registry change; no sibling GDD edited by this review
 - Next: Flip Phone & FishMail or Home & Dock Menus (Vertical Slice, /design-system); optional /consistency-check
 - Git: NOT committed (audio.md, review log, index; large earlier uncommitted batch)
-<!-- /CHECKPOINT -->
-
----
-
-## Notes
 
 ### 2026-11-24 - Audio Designed checkpoint (replaced by the Audio first design review, 2026-11-25)
 
@@ -390,3 +403,244 @@ Task: /design-review Audio - second review 2026-11-25 APPROVED; index row 29 App
 - Verified all 11 first-review items; registry values and worked examples re-derive; 18 related GDDs unchanged since the first review
 - Owner: Approved, log appended, 3 recommended applied after approval (not re-reviewed)
 - Git: still NOT committed
+
+## 2026-11-30 — retro-shade-concept Phase 6 debrief (in progress)
+- Scripted run done: AC-12 strict 30/30 PASS (worst C 3.065); AC-2 exact; AC-25 10.5:1; OQ2 a/b/c/e answered; AC-31 + tint cost NOT ASSESSED (Metal GPU timers 0); AC-12 25 m wedge only 3 rows (AC wording needs fix). Findings in prototypes/retro-shade-concept/README.md
+- Q1 Hypothesis: CONFIRMED (owner). Far wedges (>15 m) read as cast spots. Dusk reads as dusk (closes Retro OQ6)
+- Q2 (best moment) was dismissed when asked; re-ask in plain text. Q3-Q5 pending
+- Q2 Best moment: owner declined — too early in the build for a best-moment narrative (tech prototype, not a feel test)
+- Q3 Worst moment: owner declined — too early in the build; no broken moment reported
+- Q4 Surprise: none
+- Q5 Verdict: PROCEED — 'I'd like to see more of where this is going before a verdict to pivot or kill'. Next: Phase 7 report
+- 2026-11-30: Phase 7 done: prototypes/retro-shade-concept/REPORT.md written, prototypes/index.md created (owner approved). Phase 8 CD-PLAYTEST skipped (lean). Verdict PROCEED. README status set to concluded
+- Next-step sessions started from the main session: Steam Deck test breakdown; rendering ADR; GDD follow-ups + stale headers + /review-all-gdds; owner decisions (Save/Load at MVP, date vs scope, stage). /create-architecture waits for the ADR and the owner decisions
+
+## 2026-11-30 — Technical Setup owner decisions (side session)
+
+Record: `production/decisions/2026-11-30-technical-setup-owner-decisions.md`
+- D1 Save/Load at MVP: in-memory stub on the real section contract (rule 9 registry = Foundation code); no disk, slots or save UI; Save/Load stays Vertical Slice
+- D2 Date vs scope: 2027-02-14 = loop milestone (kill-test build, 14 systems trimmed to loop-critical ACs, fixed starter strain, cash/log stubbed); full 19-system MVP dated after ~4 weeks of measured velocity. 591 MVP ACs counted
+- D3 Stage: both gates' concerns accepted (6 + 9); stage Concept -> **Technical Setup** (set-stage.sh, both files verified)
+- Written: decision record; Accepted Risks in both gate reports (+ addendum in tech-setup gate); game-concept.md MVP Definition + Scope Tiers
+- Owed (other sessions' files): systems-index rows 16/19/22/24 + Priority Tiers + Next Steps; save-load.md MVP note; deliveries AC-18 + deps note; fishing-log AC-22 note; game-brief.md line 4 + MVP frame; `/cut` or `/scope-check` for the loop-critical trim
+- Next: rendering ADR (Deck frame time first), then /create-architecture
+- Git: NOT committed
+
+## 2026-11-30 — Steam Deck frame-time test prepared (side session)
+
+- Guide: `prototypes/retro-shade-concept/STEAM-DECK-TEST.md` (templates → export → copy to Deck → Konsole check → Game Mode AC-31 run → results back → rule 17 fallback; PC Vulkan fallback marked not-Deck)
+- `main.gd` gained `-- --perf [--taps=4] [--lights=2] [--secs=60] [--out=]`: 1280x800 Dusk 20:30, YAK LOCKED, CRT, wobble, 4 Ember omni lights; per-frame wall-clock + GPU of world/blur/post/out/root; post+upscale+CRT = blur+post+out; tint A/B 500 cubes; writes perf_*.tsv/_frames.tsv/_frame.png. Smoke-tested on the Mac (Metal timers 0 → reports NO / NOT MEASURED)
+- `export_presets.cfg` (Linux x86_64, embedded PCK, → build/linux/, gitignored). Root .gitignore ignores export_presets.cfg by name: committing needs `git add -f`
+- Export templates 4.7.2 installed on the Mac (SHA-512 checked); Linux export verified (73.6 MB x86-64 ELF)
+- AC-31, Deck tint cost, Deck GPU timers: NOT ASSESSED until the owner runs it on a Deck
+- Git: NOT committed
+
+## 2026-11-30 — ADR-0001 rendering pipeline (side session, /architecture-decision)
+- Written: `docs/architecture/adr-0001-rendering-pipeline.md`, **Proposed** (owner approved the write). Layer Foundation (owner). godot-specialist: 0 blocking, minor notes folded in; TD-ADR skipped (lean)
+- Decision: SubViewport chain at W_int x 270 (not scaling_3d / Compositor, deliberate departure from rendering.md), post at internal res, UI native in root CanvasLayers, CRT on hint_screen_texture in linear light, one vertex-lit land shader (snap, affine, tint instance uniforms), one unshaded water shader that tests the shade wedges itself (owner choice over the prototype's overlay mesh), LINEAR tonemap 1.0, FOG_MODE_DEPTH 32-180
+- Acceptance condition: (1) Deck AC-31; (2) Deck tint cost with every mesh on the tint shader; (3) AC-12 re-run with water-shader shade + 128 wedges in the Deck run; (4) fog f = 0 at 29.9 m at frame edges/corners (prototype: depth fog stronger than radial off-axis)
+- Follow-up ADRs named: max_local_lights; Interior light-profile switch (rule 13)
+- Not written (outside this session's scope): docs/registry/architecture.yaml candidates; tr-registry (owned by /architecture-review)
+- GDD changes implied (for the GDD follow-ups session): Retro rule 5 + Shade rule 3/Visual-Audio "overdraw is the union" -> water-shader OR test; Formula 4 `d` note; OQ2 answered; rule 18 route; Shade AC-14 note
+- Git: NOT committed
+
+## 2026-11-30 — GDD follow-ups, stale references, /review-all-gdds Run 3 (side session)
+- Part 1 written (owner approved): Retro Rendering (AC-12 on a 6–14 m wedge at the default 75° vertical FOV; Formula 4 measured-fog note; OQ6 closed; OQ2 (a)(b-scale)(c)(d)(e) answered, CompositorEffect + Deck tint cost open); Shade (header Approved, Casting/`is_water` refs, Casting as Hard dependent, OQ5 closed); headers to Approved for Bite, Casting, Deliveries, Economy, HUD, Reel-in; systems-index status/tracker/Next Steps; Settings & Input names Inventory & Storage; Fish DB review-log bookkeeping note (4th review entry never written). Registry untouched, so no /consistency-check
+- Not done here (from other sessions' notes above, owner to route): ADR-0001's implied GDD edits (Retro rule 5 / Shade rule 3 "overdraw is the union", rule 18 route, Shade AC-14); owner-decision owed edits (index rows 16/19/22/24 + Priority Tiers, save-load MVP note, deliveries AC-18, fishing-log AC-22)
+
+## Session Extract — /review-all-gdds 2026-11-30
+- Verdict: FAIL
+- GDDs reviewed: 23 of 23 present
+- Phases not run: None (agents list uncovered cross-edges in the report's Coverage gaps)
+- Flagged for revision: day-night-sleep, settings-input, gear-item-database, inventory-storage, deliveries-drop-box, save-load (index rows set to Needs Revision; C3-01 changes only one of the last two)
+- Blocking issues: 6 — C1-01 Gear lacks `cast_distance` per-key cap; C2-01 Inventory AC-15 vs rule 10/Hunger AC-21; C3-01 guest eviction inside the overnight (Deliveries vs Save/Load, owner picks); C3-04 DNS AC-13 fish in the Cooler; C4-01 Settings "13 actions" vs 15; C4-02 "minimum text size" read by 6 GDDs, undefined in Settings
+- Recommended next: fix the 6 blockers (5 one-liners + owner call on C3-01), then /review-all-gdds since-last-review; clear C4-03, C5-01, S-10, C3-06, C3-08 before interface ADRs
+- Report: design/gdd/gdd-cross-review-2026-11-30.md
+- Git: NOT committed
+<!-- CONSISTENCY-CHECK: 2026-11-30 | GDDs checked: 23 | Conflicts found: 0 | Log: docs/consistency-failures.md -->
+
+## 2026-12-01 — Deck perf mode extended for ADR-0001 acceptance (side session)
+
+- Asked by the rendering-adr session; owner approved. `--perf` now: shade in `shaders/water_shade.gdshader` (128 wedges, point-in-quad per fragment; overlay mesh hidden), tint uniforms live on all 56 land meshes, debug HUD hidden in the 60 s AC-31 sample (+15 s HUD-on reference), Sky.radiance_size 32 + 15 s moving-clock segment, tint median/p99 frame deltas. Run ≈ 3 min. `--wedges=N`; `--capture --water-shade` → `retro-shade-2026-11-30/water-shade/`
+- Mac checks: perf smoke run OK (GPU timers 0 on Metal, as expected); water-shade AC-12 into scratchpad: 30/30 strict PASS, worst C 3.065 (same as overlay). Not evidence; ADR session owns the evidence run
+- Linux build re-exported 2026-12-01. STEAM-DECK-TEST.md + README updated
+- Still NOT ASSESSED until a Deck run: AC-31, Deck tint cost, Deck GPU timers, ADR-0001 conditions 1–2
+- Git: NOT committed
+- 2026-11-30 (cont.): all 6 /review-all-gdds blockers fixed with owner approval (C3-01: Save/Load defers overnight-joiner record + eviction to handover end, AC-34; C4-02: "minimum text size" refs dropped). Registry notes C1-09/C4-13 cleared; /consistency-check PASS. Index: DNS, Settings, Gear, Inventory, Save/Load = Needs Revision pending /design-review; Deliveries back to Approved. Addendum in design/gdd/gdd-cross-review-2026-11-30.md. Git: NOT committed
+
+## 2026-12-01 — /design-review of the 5 Needs Revision GDDs (side session)
+- All 5 APPROVED, lean, 0 blocking each: Gear (C1-01), Inventory (C2-01), Day, Night & Sleep (C3-04), Settings & Input (C4-01), Save/Load (C3-01). New entries in design/gdd/reviews/
+- systems-index: 23/23 Approved, 0 Needs Revision; Status, Last Updated and tracker updated
+- Owner-approved wording fixes made during the reviews: Gear knobs row (six per-key overrides); Inventory OQ4/OQ5 closed + grams-per-hit notes; DNS rule 8 + co-op edge case name the overnight joiner's slot (after wake-up save, before step 5), "Cooler's contents"; Settings Formula 4 (18 rows, 2.1 s), 28 Settings rows, AC-7 R/Q; Save/Load rule 18/F1/edge/AC-34 match DNS, OQ1 Inventory answered
+- Report Warnings untouched (C1-03, C3-06/07/08/10, C4-03, C4-09, C5-01, S-10, C-STALE). Registry not edited
+- Git: NOT committed
+
+## Session Extract — /review-all-gdds 2026-12-01
+- Verdict: CONCERNS (since-last-review; consistency + design theory, run in-session, no subagents)
+- GDDs reviewed: 12 of 23 present (5 changed + 7 dependents; Deliveries/Economy eviction sections also read)
+- Phases not run: None (fresh-context subagent pass not run; noted in report)
+- Flagged for revision: None in the index (owner kept all 23 Approved); Warnings on save-load.md (W-1) and casting-tangle.md (W-2, fixed except base-values half)
+- Blocking issues: None
+- Recommended next: settle W-1 (absent guest records vs overnight steps) with the save-format ADR; then /create-architecture
+- Report: design/gdd/gdd-cross-review-2026-12-01.md
+- Git: NOT committed
+- 2026-12-01 (cont.): W-1 settled (owner: frozen, catch up once). Absent guest records are skipped by overnights; on restore after a day has passed, the stringer spoils once and Hunger applies one night. Edits: Save/Load rule 14 + edge + AC-35; Inventory rule 11 + AC-27; Hunger rule 14 + AC-32; DNS rule 8 note. Report addendum written. Not re-reviewed, not committed
+- 2026-12-02: W-1 re-reviews done (4 side sessions, lean): Inventory & Storage APPROVED (5th, 6 fixes applied); Day, Night & Sleep APPROVED (5th, 4 fixes applied); Hunger APPROVED (3 recommended logged, not applied); Save/Load 5th NEEDS REVISION (rule 14 froze steps 2-3, which credit absent guests) -> revised with owner decisions -> 6th APPROVED 2026-12-02. Systems index unchanged (all four rows already Approved, 23 approved). OPEN: Day, Night & Sleep Edge Case "guest leaves during the overnight" (copied as they leave) contradicts Save/Load rule 16 (copied after step 4, left_day = new day). Git: NOT committed
+- 2026-12-02 (cont.): Day, Night & Sleep's overnight-leave Edge Case and rule 8 note fixed to match Save/Load rule 16 (copy after step 4, left_day = new day); owner approved, after approval, not re-reviewed. Git: NOT committed
+
+## 2026-12-02 — /create-architecture (side session, guided, lean, workflow standard)
+- Phase 0: 23 GDDs read by section; TR baseline 143 reqs, all provisional (tr-registry empty); ADR-0001 covers 9 (retro-rendering). NOT SOURCEABLE: loading, scripting/core, GodotSteam, physics interpolation
+- Owner decisions (2026-12-02): proceed with HIGH-risk flags; composition root + DI (one boot node, at most one autoload); typed event hub for announcements + direct calls for queries/commands; layer map approved (Scene Flow -> Foundation; overnight step slots registered by Feature systems; host-authority seam Foundation now, net transport Alpha)
+- Next: draft Phases 2-6, then ask to write docs/architecture/architecture.md (new file)
+- Correction: TR baseline is 129 reqs (not 143), 10 covered by ADR-0001, 119 gaps
+- Phases 2-6 drafted (guided: minor, recorded here): ownership tables per layer; data flow (frame path via Session.game_dt; synchronous ordered Event Hub dispatch, needed by Needle rule 9 + HUD rule 11; catch path; overnight slots; MVP in-memory save; 13-step boot order); API boundaries (Session, EventHub, SaveRegistry, overnight slots, transition, roll/resolve)
+- ADR plan, must-have in order: accept ADR-0001 (Deck run); 0002 composition/session/game time (+authority seam, rng streams); 0003 event & interface contracts (C5-01, S-10, C3-08, C5-02/03); 0004 content data format; 0005 input actions/contexts/settings file (C4-03); 0006 kayak body & physics; 0007 scene structure & transitions (MVP fade-only stub); 0008 save section registry (D1, W-1, C3-06/07). Should-have: 0009 local lights, 0010 interior profile, 0011 HUD/UI layer, 0012 save file+threading (VS), 0013 background loading (VS), 0014 audio (VS), 0015 net transport (Alpha)
+- Draft: scratchpad architecture.md; awaiting owner OK to write docs/architecture/architecture.md
+- 2026-12-02: architecture.md v1 WRITTEN (owner approved). Sign-off gates skipped (lean). Handoff given; not committed
+
+### 2026-12-14 - Platform priority decision (branch docs/platform-mac-windows-first)
+
+- Owner decided: Mac + Windows primary; Linux + Steam Deck later (Deck rules dormant, not deleted). Min spec M1 Mac / GTX 1060-class PC at 1080p; 60 fps / 16.67 ms budget unchanged. No Windows PC yet: ADR-0001 may be Accepted on Mac evidence (conditions 1a, 3, 4); PC GPU-time (1b) and tint cost (2) owed before outside testers. Gamepad stays at MVP.
+- Record: production/decisions/2026-12-14-platform-priority-mac-windows.md
+- Next: its follow-up changeset (project.yaml platform block, game-concept Platform rows, ADR-0001 amendment, architecture.md QQ-10, Deck-named perf ACs, checkpoint), then ADR-0002
+- Git: NOT committed
+
+### 2026-12-14 - ADR-0002 written (Proposed)
+
+- docs/architecture/adr-0002-game-composition-session-and-game-time.md: main.tscn composition root, zero autoloads, setup() before add_child, bind(services) for scene roots; int player slots (0 = host); Session.request(GameCommand) seam (never read results synchronously; session_defer_commands debug queue); per-stream RNG (catch, wait saved; audio local), FNV-1a seed derivation, 64-bit seeds/states never as JSON numbers; Session.game_dt(delta, player) with named stops (settings, transition, overnight); Main ticks game-time modules explicitly; shutdown on WM close request.
+- godot-specialist review: 2 blocking (exit_tree teardown order; 64-bit JSON precision) + 8 minor, all folded in. TD-ADR skipped (lean). GDD sync: 9 GDDs, no conflicts.
+- Registry: 12 stances added (3 state, 2 interface, 2 api, 5 forbidden); registry.sh validate clean.
+- ADR-0008 must honour the exact 64-bit round-trip rule for the rng section.
+- Next: ADR-0003 event and interface contracts
+- Git: NOT committed
+
+## 2026-12-14 — ADR-0003 Event Hub and Interface Contracts (Proposed)
+- Written: docs/architecture/adr-0003-event-hub-and-interface-contracts.md. Owner choices: S-10 lines end on `overnight_started`; past-tense renames with GDD edits; Godot connection order + first-story test (fallback: hub-managed list)
+- Rule: calls only to modules built earlier; later = event; lower asks higher = registration. Hunger now built before Chill (ADR-0002 diagram + architecture.md §6 edited)
+- Closes C5-01, C2-03, C5-02, C5-03, S-10, C3-08. GDD sync applied (wording only, all stay Approved): bite-timing, hud-catch-banner, reel-in-needle, audio (event rows only; cue ids keep `fish_on`), fishing-log-unc (player first), hunger, chill, casting-tangle, day-night-sleep, economy; architecture.md names
+- Renames: fish_on→fish_bit, catch_over→catch_finished, line_in_shade→line_shade_checked, needle_stop→needle_stopped, personal_best→personal_best_set, blackout(signal)→blacked_out, bonus_not_ready→bonus_withheld, strain_next changes→kind_chosen
+- Godot specialist: 2 blocking folded in (CatchResult to_dict/from_dict over the wire; wrapper type-check scope); TD-ADR skipped (lean)
+- Registry: +10 (4 interfaces, 2 api_decisions, 4 forbidden_patterns); validate exit 0
+- Next: ADR-0004 (content data format), ADR-0005 (input actions and contexts). Git: NOT committed
+
+## 2026-12-14 — ADR-0004 Content Data Format (Proposed)
+- Written: docs/architecture/adr-0004-content-data-format.md. Owner choices: JSON for everything under res://data/; fish one file per area (content/world.json lists area files; gear.json, strains.json; tuning/<system>.json)
+- All data (content + every tuning file) checked at build step 4; Main.build() returns DataReport; real start shows error screen, headless quit(1); never repaired except GDD-sanctioned FALLBACK knobs (HUD AC-18)
+- Content DBs are RefCounted held by Main (ADR-0002 §1 + diagram step 4 amended; architecture.md §6 step 4 amended). Fish DB OQ6 and Gear OQ8 closed
+- Godot specialist: 4 blocking folded in (load→load_catalogue, read-only via getters + make_read_only, step-4 tuning + held DBs, no quit in tests). TD-ADR skipped (lean)
+- Registry: +8 (1 state, 1 interface, 2 api, 4 forbidden); validate exit 0 (30 entries)
+- Next: ADR-0005 (input actions, contexts, settings file; dock-menu context C4-03). Git: NOT committed
+
+## 2026-12-15 — ADR-0005 Input Actions, Contexts and Settings File (Proposed)
+- Written: docs/architecture/adr-0005-input-actions-contexts-and-settings-file.md. Owner choices: new Dock Menu context (phone not live; closes C4-03); settings file user://settings.json via DataReader (clamp on load)
+- Settings & Input sole device reader; own edge state (one _process frame); physics reads held/axis only; menu nav by its own ui_* InputEventAction pulses (nav ui_* have no InputMap events; only navigation ui_* erased, never ui_text_*); device by event class (4.7 ids); physical_keycode bindings; tmp+rename
+- Build order swapped: step 3 = data pass, step 4 = Settings & Input (ADR-0002 diagram, architecture.md §6, ADR-0004 13x step 4→3)
+- GDD sync: settings-input (Dock Menu row, 3 transitions, rule 20 step 4), inventory-storage (rule 15, OQ2 closed, AC-20 note)
+- Godot specialist: 3 blocking folded in (verified on installed 4.7.2 in a scratch project): double menu move, own-pulse re-entry, over-broad ui_* erase. TD-ADR skipped (lean)
+- Registry: +8 new; 3 ADR-0004 entries superseded_by ADR-0005 and re-added as *_v2 with step 3; validate exit 0 (41)
+- ADRs 0002-0005 all Proposed. Next: /architecture-review in a FRESH session; then ADR-0006 (kayak physics), 0007 (scene structure), 0008 (save sections); ADR-0001 Mac interim run. Git: NOT committed
+
+## Session Extract — /architecture-review 2026-12-15
+- Verdict: CONCERNS
+- Requirements: 73 total (routed to ADR-0002 to ADR-0005) — 52 covered (Proposed), 16 partial, 5 gaps
+- New TR-IDs registered: 73
+- GDD revision flags: None
+- Top ADR gaps: per-system performance budgets (interaction, shade, casting, strains); Interaction focus along aim_ray; none needs a new ADR in this scope
+- Report: docs/architecture/architecture-review-2026-12-15.md
+- Follow-up same day: C1–C4 and ADR-0005's TR citations fixed in ADRs 0002–0005 (branch docs/architecture-review-adr-0002-0005). Open: I2–I6, I8, five ❌ rows, stale architecture.md passages. Git: NOT committed
+
+## Session Extract — /architecture-review 2026-12-15 (re-run, ADRs 0002-0005)
+- Verdict: CONCERNS (run 1's C1–C4 resolved; no new blocking conflict; all four ADRs still Proposed)
+- Requirements: 74 total — 55 covered (Proposed), 14 partial, 5 gaps
+- New TR-IDs registered: TR-settings-input-010 (rule 8, Graphics settings); registry.sh validate exit 0
+- GDD revision flags: None
+- Top ADR gaps: N1 KnobSchema lacks bool/enum knobs for the CLAMP settings file (0004/0005); N2 setting owners never read values at setup (0003/0005); open I2–I6, I8, rest of I7/I9; five ❌ rows and stale passages (now incl. ADR-0001 Accepted) in architecture.md
+- Report: docs/architecture/architecture-review-2026-12-15.md (run 1 renamed to architecture-review-2026-12-15-run1.md)
+- Git: NOT committed
+- 2026-12-15 (cont.): review follow-ups applied (owner approved the changeset; wording only, ADRs 0002-0005 stay Proposed). ADR-0002: teardown() contract (I3), Depends On no longer names ADR-0001 (false edge gone in adr-dep-graph), Enables + Related (I9). ADR-0003: Decision 8 matches Bite Timing rules 10/12 (I8), take_mg Alpha note (N3). ADR-0004: bool_knob/enum_knob for CLAMP (N1), read-only setters (I6), check_actions named (I7). ADR-0005: liveness at query time (I2), nav-only consumption (I4), verification item 2 _input half (I5), check_actions + teardown in API (I7), owners read value() at setup (N2), rule 20 double cite (N4), TR-settings-input-010 cited. architecture.md v2: ADR-0001 Accepted, ADR audit rows 0002-0005, coverage counts, Required ADRs marks, QQ-03/06/07/10 answered, Data Flow §1/§2, 5 ❌ rows re-routed (interaction-001/003 + player-controller-002 -> 0006; three perf budgets -> first-story ACs). registry.sh validate clean. Next: /architecture-decision accept ADR-0002, then 0003, 0004, 0005 (a re-run review will read the ADRs as CHANGED). Git: NOT committed
+- 2026-12-15: ADR-0002 ACCEPTED (owner, /architecture-decision accept). Date 2026-12-14 kept. No stories existed to unblock. "ADR-0002 (Proposed)" mentions updated in ADR-0003, 0004, 0005 and architecture.md (audit row, Required ADRs row 1, Document Status). Partials left: TR-day-night-sleep-007, reel-in-needle-001, chill-meter-smoking-006; verification items 1-5 owed by the first Session story. Next: accept ADR-0003, then 0004, 0005. Git: NOT committed
+- 2026-12-15: ADR-0003 ACCEPTED (owner, /architecture-decision accept). Date 2026-12-14 kept. No stories to unblock. Mentions updated: ADR-0004/0005 Depends On; architecture.md Document Status, audit row, Required ADRs row 2, QQ-06/07, coverage paragraph. Left: 8 partial TRs (see review); verification items 1-5 owed by the first Event Hub story (connection-order dispatch, QQ-01). Next: accept ADR-0004, then 0005. Git: NOT committed
+- 2026-12-15: ADR-0004 ACCEPTED (owner, /architecture-decision accept). Date 2026-12-14 kept. No stories to unblock. Mentions updated: ADR-0005 Depends On; architecture.md Document Status, audit row, Required ADRs row 3, QQ-03, coverage paragraph. Left: 3 partial TRs (fish-db-005, inventory-storage-004, economy-002); first content story proves make_read_only, read-only setters, headless quit(1); export check (item 3). Next: accept ADR-0005. Git: NOT committed
+- 2026-12-15: ADR-0005 ACCEPTED (owner, /architecture-decision accept). Date 2026-12-14 kept. No stories to unblock. ADRs 0001-0005 now ALL Accepted. Mentions updated: ADR-0002/0003 Related; architecture.md Document Status, audit row, Required ADRs row 4, coverage paragraph. Owed: verification items (first Settings & Input story: 1, 2 incl. _input half, 3, 4, 5; Settings screen story: 6; Windows checks wait for the PC). Next: fresh-session /architecture-review (ADRs changed after the last report), then ADR-0006 kayak physics, 0007 scene structure, 0008 save sections. Git: NOT committed
+
+## 2026-12-15 — ADR-0006 written (Proposed)
+- docs/architecture/adr-0006-kayak-body-and-player-physics.md: kinematic CharacterBody3D (foot capsule grounded; kayak floating cylinder at water height); Main._physics_process -> physics_tick (PC then Interaction), game_dt 0 skips; own interpolation (engine physics_interpolation off, jitter_fix 0.5); steps = ramp collision; 5 named collision layers; aim_origin/aim_direction; Interaction sphere cast (start-overlap get_rest_info, then cast_motion); register_bed_handlers on DNS; set_kayak from Inventory
+- godot-specialist BLOCKING fixed: floating move_and_slide leaves velocity unchanged -> own Formula 5 on stored velocity, wall_min_slide_angle 0 (verified 4.7.2 Jolt probe: 45° 3.18, 10° 0.78, head-on 0, sloped bank = wall)
+- Sync (wording, GDDs stay Approved): player-controller.md (tuning JSON, rule 9 ramps + edge case, AC-34 min-spec, Game Feel smooth line, OQ5 closed); interaction.md (tuning JSON); architecture.md (QQ-02 answered, Interaction rows sphere cast, Required ADRs row 5 written/Proposed); ADR-0003 registration list + register_bed_handlers
+- Registry: +11 stances (52 total), validate all 0
+- Next: /architecture-decision accept ADR-0006 when settled; fresh-session /architecture-review; ADR-0007, ADR-0008. Nothing committed
+
+## 2026-12-15/16 — ADR-0007 written (Proposed)
+- docs/architecture/adr-0007-scene-structure-and-transitions.md: one world under the world viewport (AreaSlot = Scene Flow, Players = Player Controller); AreaRoot typed-export contract + area check (CI); data/areas.json with uid:// paths; area loaded+bound after build step 12, area_ready(area_id), reveal_boot(); Interactable extends StaticBody3D, register_owner; TransitionRequest with on_hold/on_ended Callables, release(player, ok); context + time stop on accept; real-time fades, wall-clock watchdog; cover CanvasLayer 100 under CRT 110; register_transitions on DNS and Save/Load. MVP: fade-only stub
+- Owner choices 2026-12-15: registration (no build reorder); area bound at end of build; ADR-0002/0006 physics-tick wording fixed here
+- godot-specialist BLOCKING fixed: CRT must stay topmost (ADR-0001) -> cover 100, CRT 110. Verified on 4.7.2: exports set before add_child (no global transforms outside tree), layer order, freed bodies gone next physics step, instance id = collider_id, find_world_3d(), delta capped after stall
+- Sync (wording): ADR-0001 CRT layer 110; ADR-0002 Decision 7 physics sentence, step 9, Services MVP fields; ADR-0003 area_ready, register_transitions, register_owner; ADR-0006 amends note; architecture.md step 9, row 6, Scene Flow sketch; player-controller.md and day-night-sleep.md stand-in fades -> Scene Flow fade stub (DNS AC-22 now 3.3 s only)
+- Registry: +11 (63 total), validate all 0
+- Next: accept ADR-0006 then ADR-0007; ADR-0008; fresh-session /architecture-review. Nothing committed
+
+## 2026-12-16 — ADR-0008 written (Proposed)
+- docs/architecture/adr-0008-save-section-registry-and-state-ownership.md: SaveRegistry RefCounted at step 5 (all of Save/Load at MVP, in memory, D1); SectionDef (name, scope, version, to_plain, from_plain -> Error, new_game, pure upgrades n->n+1, catch_up + step 1|4, budget_bytes); JSON-safe plain values + canonical form (sorted, full precision, integral floats -> int); snapshot shape {format, world, players{record}}; slot->record map ("host" at MVP); restore: upgrades before any from_plain; catch-up step 1 then 4
+- Owner choices 2026-12-16: per-section byte budgets in the 20 KB record (Log 10 KB compact, Inventory 8 KB, others 2 KB); Deliveries 100 KB declared, owner fixes overrun. Closes C3-06, C3-07 (QQ-05)
+- godot-specialist BLOCKING fixed: from_plain returns Error (Callable runtime error returns null); kept records canonicalised (int -> N.0 growth); StringName caught only by is_plain typeof check
+- Sync (wording): fishing-log-unc OQ4 closed; inventory-storage OQ6 closed; deliveries-drop-box 100 KB budget; save-load record budget split; architecture.md QQ-05, row 7, Save/Load sketch
+- Registry: +8 (71 total), validate all 0
+- Next: accept ADR-0006, then 0007, then 0008 (each depends on the previous); fresh-session /architecture-review. Nothing committed
+
+## 2026-12-16 — ADR-0006 Accepted
+- Owner accepted ADR-0006 (deps 0001-0005 all Accepted; no stories: production/epics absent). Status edited; Date kept 2026-12-15
+- architecture.md: ADRs Referenced, ADR Audit row, Required ADRs row 5, QQ-02; ADR-0007 Depends On now names ADR-0006 Accepted
+- Owed in first stories: 40° ramp/corners, AC-36 on 120 Hz Mac, top_level under world viewport, per-step budgets
+- Next: accept ADR-0007, then ADR-0008; fresh-session /architecture-review. Nothing committed
+
+## 2026-12-16 — ADR-0007 Accepted
+- Owner accepted ADR-0007 (deps 0001-0006 all Accepted; no stories). Status edited; Date kept 2026-12-15
+- architecture.md: ADRs Referenced, ADR Audit row, Required ADRs row 6; ADR-0008 Depends On names ADR-0007 Accepted
+- Owed in first stories: CRT-on cover screenshot, boot load time on the Mac, uid:// area paths + export filter
+- Next: accept ADR-0008; fresh-session /architecture-review. Nothing committed
+
+## 2026-12-16 — ADR-0008 Accepted
+- Owner accepted ADR-0008 (deps 0002, 0003, 0004, 0007 all Accepted; no stories). Status edited; Date kept 2026-12-16
+- architecture.md: ADRs Referenced (0001-0008 all Accepted), ADR Audit row, Required ADRs row 7, QQ-05
+- Owed in first stories: byte-stable write-back over two load-save cycles; Fishing Log 10 KB and Deliveries 100 KB budgets measured
+- All ADRs required before code (0001-0008) are Accepted. Next: fresh-session /architecture-review; then /create-control-manifest, /create-epics. Nothing committed
+
+## Session Extract — /architecture-review 2026-12-16 (ADRs 0006-0008)
+- Verdict: CONCERNS (all three Accepted; no blocking cross-ADR conflict)
+- Requirements: 31 total — 25 covered, 6 partial, 0 gaps
+- New TR-IDs registered: 28 (baseline IDs kept; dns-008, save-load-008, inventory-storage-005, fishing-log-unc-004, deliveries-drop-box-005 in current GDD wording); registry.sh validate exit 0 (102 entries)
+- GDD revision flags: None (stale wording: deliveries-drop-box 4.25 s -> 3.3 s; Deck-named DNS AC-20, Fishing Log AC-25)
+- Top ADR gaps: C1 Player Controller's own placeholder_fade_s vs ADR-0007 "place only in Hold"; N1 kayak not an Interactable (no route from a cast hit); N2/N6 PlayerController.setup lacks scene_flow, boot placement unnamed
+- Report: docs/architecture/architecture-review-2026-12-16.md
+- Git: NOT committed
+
+## 2026-12-16 — Review findings fixed (ADRs 0006-0008)
+- Owner chose C1 option (b) and approved the whole changeset
+- Edited: ADR-0006 (point 10 own fade, kayak_slot, setup scene, points 5/7/8, verification item 1), ADR-0007 (point 4 close_registration + boot placement + area section, point 5 kayak, point 7 real-time wording, guidelines, Consequences, Ordering Note, diagram), ADR-0008 (typed Dictionary); architecture.md (§4, §6 steps 9/13, place guarantee, Can defer budgets, Appendix counts/rows, coverage paragraph); GDD wording: deliveries-drop-box, day-night-sleep AC-20, fishing-log-unc AC-25, player-controller AC-20 + States; docs/registry/architecture.yaml (2 entries revised); report gained "Addressed after the review"
+- registry.sh validate exit 0. Nothing committed
+
+## 2026-12-16 — Alpha kickoff
+- Owner approved production/milestones/alpha.md as written (Status ACTIVE; [PROPOSED] markers removed; target date still open until after Sprint 1)
+- /sprint-plan new: production/sprints/sprint-001.md + production/sprint-status.yaml written (2026-12-17..12-30; 10 stories: SC-001/003/004/005/007/008, EH-001/002/003/006). Parallel track: GodotSteam spike, 5 missing GDDs, owner-question batch, /architecture-review ADR-0009..0015
+- Next: /qa-plan sprint before implementation. Nothing committed
+<!-- QA-PLAN: 2026-12-16 | System: sprint-001 | Plan written: production/qa/qa-plan-sprint-001-2026-12-16.md -->
+
+## Session Extract — /architecture-review 2026-12-16 (ADRs 0009-0015)
+- Verdict: CONCERNS (all seven Accepted; no gaps)
+- Requirements: 25 total — 20 covered, 5 partial, 0 gaps
+- New TR-IDs registered: 9 (ADR-0001's baseline: TR-retro-rendering-001..008, TR-shade-sweet-spots-003); registry v5, 130 entries, validate clean
+- GDD revision flags: None
+- Top ADR gaps: C1 Depends On cycle 0012<->0013<->0015 (0014 blocked); C2 amendment notes never folded into Key Interfaces of ADR-0002/0003/0007 (hits Sprint 1 EH-003, SC-003, SC-007); modules/core.md reference missing (ADR-0013)
+- Report: docs/architecture/architecture-review-2026-12-16-adr-0009-0015.md; C1 logged in docs/consistency-failures.md. Nothing committed
+- 2026-12-16: review C2 fixed (owner approved): amendment notes folded into Key Interfaces of ADR-0002 (Main _ready/_process/shutdown, exit_game, Session.has_stop), ADR-0003 (transition_phase_changed, register_quip_player), ADR-0007 (ADR-0013 Scene Flow calls, on_area_ready, &"join", AreaRoot exports from 0009/0010). Report gained "Addressed after the review". Sprint 1 EH-003 now tests against a table with transition_phase_changed. Story files NOT edited: SC-003 ACs do not yet name has_stop (add it, or leave it to the first SaveLoad story); SC-007 ACs cover the MVP close-request path, which ADR-0002 still names. Open: C1, N1, E2, architecture.md items. Nothing committed
+- 2026-12-16: SC-003 gained a has_stop AC + implementation note ("any scope counts"); QA plan SC-003 section +2 tests (sprint ~66). Nothing committed
+- 2026-12-16: SC-001 implemented (owner approved changeset): Session master seed + derive_seed/draw_master_seed + close_registration (ADR-0002 Key Interfaces note, Main calls it), error paths; tests/unit/session/session_streams_test.gd 11/11; suite 35/35; headless boot clean. Story Status still Ready (no /story-done run); sprint-status.yaml untouched. Nothing committed
+- 2026-12-16: SC-004 implemented (owner approved): register_command build-time-only + duplicate refusal, request drops unknown kind / non-plain args (GameCommand.is_plain), drain_commands documented; session_commands_test.gd 12/12; suite 47/47; boot clean. Status still Ready (no /story-done). Nothing committed
+- 2026-12-16: SC-005 implemented (owner chose the full conversion): Main.build runs mvp_build_list through run_build_list (setup before add_child, RefCounted held, build_order, stop on data error); RetroFrame resize hook -> _ready; tests/integration/session/main_build_order_test.gd 8/8; suite 55/55; headless boot clean; loop capture 13/13 + 13 shots in production/qa/evidence/sprint-001/sc-005/. Status still Ready. Nothing committed
+- 2026-12-16: SC-008 implemented (owner approved): src/areas/services.gd doc comments (bind rule, per-field; frame = pre-alpha addition owed an ADR-0007 amendment, ADR not edited); tests/unit/session/services_bind_test.gd 5/5; suite 60/60; boot clean. File left at src/areas/ (story listed src/session/). Status still Ready. Nothing committed
+- 2026-12-16: EH-001 done in code (owner approved): tests/unit/event_hub/event_hub_dispatch_test.gd 9/9 (suite 69/69); ADR-0003 items 1-5 verified on 4.7.2, Verification Result row added; finding: float silently truncates to an int listener, wrappers are the type boundary; get_argument_count reliable for EH-005. Parse-time literal test dropped (gdUnit counts parse errors). Status still Ready. Nothing committed
+- 2026-12-16: EH-002 done in code (owner approved; owner kept rarity_index + pond, ADR-0003 amended): catch_result.gd strict from_dict; catch_result_round_trip_test.gd 10/10; suite 79/79; boot clean. Status still Ready. Nothing committed
+- 2026-12-16: EH-003 done in code (owner approved; owner added focus_changed/stash_changed/message_posted to ADR-0003): event_hub.gd regenerated from the table (64 signals, +8); event_hub_signals_test.gd 6/6; suite 85/85; boot clean; loop capture 13/13 in production/qa/evidence/sprint-001/eh-003/. message_posted free English text = localization owed. Status still Ready. Nothing committed. Sprint 1 Must Haves all code-complete
+- 2026-12-16: EH-006 done in code (owner approved, with empty EventHub.setup()): Main hub step calls setup; Main.make_services(); ADR-0003 lists setup(); main_builds_event_hub_test.gd 6/6; suite 91/91; boot clean; loop capture 13/13 in production/qa/evidence/sprint-001/eh-006/. Status still Ready. Nothing committed
+- 2026-12-16: SC-003 done in code (owner approved): Session time docs, has_stop (any scope), is_time_stopped removed; session_game_time_test.gd 10/10 replaces session_time_test.gd (deleted); suite 98/98; boot clean. Status still Ready. Nothing committed. Sprint 1: only SC-007 (Nice) left
+- 2026-12-16: SC-007 done in code (owner approved; owner chose shutdown at frame start): Main auto_accept_quit=false, close request -> next _process runs shutdown (teardown reverse, free reverse, quit_game); main_shutdown_test.gd 8/8; suite 106/106; boot clean; real quit check (window + pause-menu Quit) exit 0, no errors, in production/qa/evidence/sprint-001/sc-007/ (logs as .txt, since .gitignore drops *.log). Exit order verified (ADR-0002 item 2). Sprint 1: all 10 stories code-complete. Not committed
+- 2026-12-16: PR opened (owner asked): https://github.com/CopeAesthetic/Catch-Burn/pull/1 test/adr-0001-acceptance-checks -> setup/studio-template (repo has no main), 8 commits, 0 checks (no CI). Not bound in the app (gh not installed). Not merged

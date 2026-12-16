@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "areas": [
+    { "id": "lil_puffin_pond", "scene": "res://src/areas/lil_puffin_pond/lil_puffin_pond.tscn" }
+  ],
+  "initial_area": "lil_puffin_pond"
+}

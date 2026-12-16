@@ -100,3 +100,50 @@ Reviewed-Content-Hash: design/game-brief.md 1a218db75ccfe8ec87b9840e3e7f567cd484
 Reviewed-Content-Hash: design/gdd/game-concept.md 6431198d13ab0cc49b8a421e7638f8201858afd0
 Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-17.md d1192ce59076874af13d5f0964980e877f570f6b
 Reviewed-Content-Hash: design/gdd/systems-index.md 35292696851abbe2372a6733b1a4b865929c64d2
+
+## Review — 2026-12-01 (fourth review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 4
+Summary: Re-review after `/review-all-gdds` Run 3 (2026-11-30) set this GDD to Needs Revision for C3-04. The fix holds: AC-13 uses two fish on the stringer, the spoilage edge case is stringer only, and Open Question 4 is closed by Inventory & Storage rule 11. The registry values for the eight entries this GDD owns match. One new interface gap came from the C3-01 fix on the Save/Load side: its rule 18 put an overnight joiner's record "after the wake-up save and before the fade up", a slot this GDD's handover did not name. It is not blocking, because Multiplayer owns the join, and it was fixed after approval. Run in a session that did not write the fix.
+Prior verdict resolved: Yes (C3-04)
+Findings:
+- [RECOMMENDED] Rule 8 / Edge Cases (co-op): an overnight joiner's record (Save/Load rule 18) had no named slot in the handover, and its order against step 5's `place` was unstated. Fixed after approval (owner): created or restored after the wake-up save and before step 5, so step 5 places the joiner.
+- [RECOMMENDED] Rule 8 step 1 / AC-13: "the Cooler's other contents" implied a fish in the Cooler. Fixed after approval: "the Cooler's contents".
+- [RECOMMENDED] Rule 6: still said Reel-in Needle "is not" designed. Fixed after approval.
+- [RECOMMENDED] Report Warnings still open: S-10 (when the drift-off ends a line), C5-01 (no warning or wake signal), C2-03 (Chill not told of a blackout wake), C3-08 (payout route in the Economy row). Left as report Warnings.
+- [NICE] Player Fantasy and Tuning Knobs are absent (advisory at standard). "(Designed …)" labels and the bidirectional-check paragraph are stale (C-STALE). The Game Feel hold budget does not count the joiner's record time (co-op only).
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md a00d3b9454de5c2417138684d5a44154ebee125f
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/inventory-storage.md 2004c0f619b2b41ac2a215ce256e31879cc5204f
+Reviewed-Content-Hash: design/gdd/save-load.md 8f86efdbd7f86400207ae2aaadbb75436e08b101
+Reviewed-Content-Hash: design/gdd/game-concept.md 43a33fab9084de9f4f702e1e31fa01815f9777b8
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-30.md ff1a2258481e8d63d998249e3a6957e0672e7913
+
+## Review — 2026-12-01 (fifth review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 4
+Summary: Re-review of the W-1 note added after the fourth review ("frozen, catch up once" for absent guest records). It agrees with Save/Load rules 14 and 18 and AC-35, Inventory & Storage rule 11 and AC-27, Hunger, Munchies & Drunk rule 14 and AC-32, and this GDD's rule 7, co-op Edge Cases and AC-12 to AC-17. An overnight joiner who left on day n is restored after the wake-up save at day n+1 and catches up exactly once, and no route lets a guest dodge spoilage or gain a refill. The four findings are wording and one missing co-op edge case. The owner approved all four, and they were applied after approval. Registry: 8 owned entries searched (63 lines), no value changed, no conflict. Run in a session that did not write the W-1 edits.
+Prior verdict resolved: Yes (W-1 note checked)
+Findings:
+- [RECOMMENDED] Rule 8 (joiner sentence): "no record changes inside steps 1 to 4" was too broad, since steps 1 and 4 change records and Save/Load rule 16 copies a leaving guest's. Fixed after approval: "no record is created, restored or removed", as in Save/Load rule 18.
+- [RECOMMENDED] Rule 8 note / Edge Cases (co-op): a guest who leaves during the handover was not covered, and a snapshot of "in the session" taken at the handover's start could charge two nights (step 4 on the departed record, then the catch-up). Fixed after approval: read as each step runs, and a new edge case.
+- [RECOMMENDED] Edge Cases (join during the overnight): "no overnight step touches it" did not mention the one-time catch-up of a returning guest. Fixed after approval.
+- [RECOMMENDED] Rule 8 note: lacked "after a day has passed" and the `drunk` reset, and was silent on steps 2 and 3. Fixed after approval: an absent guest's boxed catches are paid and due orders arrive, waiting in the box (Deliveries & Drop Box rule 16).
+- [NICE] The Game Feel hold budget (4.25 s / 3.3 s) does not count an overnight joiner's restore and catch-up (co-op only). `Last Verified` still reads 2026-11-22. The Interactions table's Inventory row could say "players in the session only". Not applied.
+- [NICE] Cross-doc, for the Save/Load owner: its rule 14 says only boxed catches are world state paid every overnight; it could also name an absent guest's due orders arriving (this GDD's note now says so, from Deliveries & Drop Box rule 16). Not blocking.
+- Out of scope (carried report Warnings, not re-assessed): S-10, C5-01, C2-03, C3-08.
+Note: the day-night-sleep.md hash below is of the document with the four fixes applied.
+Reviewed-Content-Hash: design/gdd/day-night-sleep.md f7f967424209b4f997959f041ed4c5d9df568ad6
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/save-load.md 6b32f3caabba80da0fa98114ee414f3362135ed8
+Reviewed-Content-Hash: design/gdd/inventory-storage.md b3a908ccd45b45cf70f5c82a23f8ca3213df0ef9
+Reviewed-Content-Hash: design/gdd/hunger-munchies-drunk.md 4096f83a04065ec0d958a71539d77d1dad67b631
+Reviewed-Content-Hash: design/gdd/deliveries-drop-box.md 2b45fc83afec66f8ac1a60b512710eba0901411d
+Reviewed-Content-Hash: design/gdd/chill-meter-smoking.md 87c197f08479e0eb7912b950a17662687ed6775b
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-12-01.md ba10142f00ebc10aa66be06ada16e36ff2255b64

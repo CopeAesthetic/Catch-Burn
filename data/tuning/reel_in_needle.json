@@ -1,0 +1,4 @@
+{ "format": 1, "speed_base": [0.55, 0.75, 0.95, 1.2, 1.45, 1.7], "green_base": [0.26, 0.21, 0.17, 0.14, 0.115, 0.095],
+  "blue_base": [0.07, 0.06, 0.05, 0.045, 0.04, 0.035], "pulls_base": [3, 4, 5, 6, 8, 10], "junk_pulls": 2, "junk_speed_mult": 0.8,
+  "yak_speed_mult": 1.25, "trophy_pulls": 2, "pulls_start": 1, "pulls_green": 1, "pulls_blue": 3, "pulls_miss": 1,
+  "needle_ramp": 0.05, "ramp_max_mult": 2.0, "stop_pause_s": 0.4, "edge_margin": 0.04, "zone_gap": 0.02 }

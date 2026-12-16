@@ -1,0 +1,196 @@
+class_name DayNightSleep
+extends Node
+## Day, Night & Sleep (Foundation, step 6). The clock, phases, midnight warnings and grace,
+## the bed, and the overnight's fixed step order (design/gdd/day-night-sleep.md, ADR-0003).
+
+var time_of_day: float = 7.0     # in-game hours, 6.0 .. 24.0
+var day_number: int = 1
+var phase: StringName = &"dawn"
+
+var _session: Session
+var _events: EventHub
+var _k: Dictionary
+var _steps: Dictionary = {1: [], 2: [], 3: []}   # int -> Array[Callable]
+var _catch_reporters: Array[Callable] = []
+var _wake_placer: Callable
+var _request_transition: Callable
+var _current_area: Callable
+var _release: Callable
+var _warned: Dictionary = {}
+var _grace_left: float = -1.0
+var _overnight_running: bool = false
+
+
+static func knob_schema() -> KnobSchema:
+	return KnobSchema.new().knob("day_length_s", 120, 7200).knob("sunrise_hour", 4, 8).knob("dawn_end_hour", 5, 10) \
+		.knob("dusk_start_hour", 16, 21).knob("warn1_lead_s", 10, 600).knob("warn2_lead_s", 5, 300) \
+		.knob("midnight_grace_s", 0, 120).knob("new_game_hour", 4, 20)
+
+
+func setup(session: Session, events: EventHub, save: SaveRegistry, knobs: Dictionary) -> void:
+	_session = session
+	_events = events
+	_k = knobs
+	var def := SectionDef.new()
+	def.name = &"day"
+	def.scope = SectionDef.Scope.WORLD
+	def.to_plain = _to_plain
+	def.from_plain = _from_plain
+	def.new_game = _new_game
+	def.budget_bytes = 256
+	save.register_section(def)
+
+
+## In-game hours per real second.
+func clock_rate() -> float:
+	return (24.0 - float(_k["sunrise_hour"])) / float(_k["day_length_s"])
+
+
+## The hour night starts: the first warning's lead before midnight (registry: night_start_hour).
+func night_start_hour() -> float:
+	return 24.0 - float(_k["warn1_lead_s"]) * clock_rate()
+
+
+func is_night() -> bool:
+	return time_of_day >= night_start_hour()
+
+
+func seconds_to_midnight() -> float:
+	return (24.0 - time_of_day) / clock_rate()
+
+
+func sunrise_hour() -> float:
+	return float(_k["sunrise_hour"])
+
+
+## Overnight slots 1-3: spoilage, payout, deliveries. Slot 4 is day_started.
+func register_overnight_step(slot: int, handler: Callable) -> void:
+	(_steps[slot] as Array).append(handler)
+
+
+func register_catch_reporter(reporter: Callable) -> void:
+	_catch_reporters.append(reporter)
+
+
+func register_wake_placer(placer: Callable) -> void:
+	_wake_placer = placer
+
+
+## Scene Flow's callbacks (ADR-0007 D9). [param release] is the owner's call back after Hold.
+func register_transitions(request: Callable, current_area: Callable, release: Callable) -> void:
+	_request_transition = request
+	_current_area = current_area
+	_release = release
+
+
+func catch_in_progress(player: int) -> bool:
+	for r in _catch_reporters:
+		if r.call(player):
+			return true
+	return false
+
+
+func tick(delta: float) -> void:
+	var dt := _session.game_dt(delta)
+	if dt <= 0.0 or _overnight_running:
+		return
+	if time_of_day < 24.0:
+		time_of_day = minf(24.0, time_of_day + dt * clock_rate())
+		_update_phase()
+		_check_warnings()
+		if time_of_day >= 24.0:
+			_grace_left = float(_k["midnight_grace_s"])
+	else:
+		# Midnight grace: a catch in progress may finish, up to midnight_grace_s.
+		_grace_left -= dt
+		if _grace_left <= 0.0 or not catch_in_progress(_session.local_player()):
+			start_overnight(&"midnight")
+
+
+func _update_phase() -> void:
+	var p: StringName
+	if is_night():
+		p = &"night"
+	elif time_of_day >= float(_k["dusk_start_hour"]):
+		p = &"dusk"
+	elif time_of_day >= float(_k["dawn_end_hour"]):
+		p = &"day"
+	else:
+		p = &"dawn"
+	if p != phase:
+		phase = p
+		_events.announce_phase_changed(p)
+
+
+func _check_warnings() -> void:
+	var s := seconds_to_midnight()
+	if s <= float(_k["warn1_lead_s"]) and not _warned.has(&"getting_late"):
+		_warned[&"getting_late"] = true
+		_events.announce_warning_raised(_session.local_player(), &"getting_late")
+	if s <= float(_k["warn2_lead_s"]) and not _warned.has(&"last_call"):
+		_warned[&"last_call"] = true
+		_events.announce_warning_raised(_session.local_player(), &"last_call")
+
+
+## Bed query for Interaction (registered by Interaction in its setup).
+func bed_query(_player: int, _id: StringName) -> Dictionary:
+	if _overnight_running:
+		return {"usable": false, "verb": "Sleep", "label": "Bed"}
+	return {"usable": true, "verb": "Sleep", "label": "Bed"}
+
+
+func bed_use(_player: int, _id: StringName) -> void:
+	start_overnight(&"bed")
+
+
+## Starts the overnight: announced before the transition's Cover (ADR-0003 D4).
+func start_overnight(reason: StringName) -> void:
+	if _overnight_running:
+		return
+	_overnight_running = true
+	_events.announce_overnight_started(reason)
+	var req := TransitionRequest.new()
+	req.kind = &"overnight"
+	req.player = _session.local_player()
+	req.on_hold = _overnight_hold
+	req.on_ended = _overnight_ended
+	_request_transition.call(req)
+
+
+func _overnight_hold(player: int) -> void:
+	_session.stop_time(&"overnight")
+	for slot in [1, 2, 3]:
+		for h: Callable in _steps[slot]:
+			h.call()
+	day_number += 1
+	time_of_day = float(_k["sunrise_hour"])
+	_warned.clear()
+	_grace_left = -1.0
+	_update_phase()
+	_events.announce_day_started(day_number)
+	_session.resume_time(&"overnight")
+	var area: AreaRoot = _current_area.call()
+	_wake_placer.call(player, area.wake_point(player))
+	_release.call(player, true)
+
+
+func _overnight_ended(player: int, _outcome: StringName) -> void:
+	_overnight_running = false
+	_events.announce_woke_in_bed(player, &"overnight")
+
+
+func _to_plain(_p: int) -> Dictionary:
+	return {"time_of_day": time_of_day, "day_number": day_number}
+
+
+func _from_plain(_p: int, d: Dictionary) -> Error:
+	time_of_day = clampf(float(d.get("time_of_day", 7.0)), 6.0, 24.0)
+	day_number = maxi(1, int(d.get("day_number", 1)))
+	return OK
+
+
+func _new_game(_p: int) -> void:
+	time_of_day = float(_k["new_game_hour"])
+	day_number = 1
+	phase = &""
+	_update_phase()

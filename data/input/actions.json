@@ -1,0 +1,20 @@
+{ "format": 1,
+  "actions": [
+    { "id": "move_forward", "keys": ["W", "Up"], "joy_axis": [1, -1] },
+    { "id": "move_back", "keys": ["S", "Down"], "joy_axis": [1, 1] },
+    { "id": "move_left", "keys": ["A", "Left"], "joy_axis": [0, -1] },
+    { "id": "move_right", "keys": ["D", "Right"], "joy_axis": [0, 1] },
+    { "id": "interact", "keys": ["E"], "joy_buttons": [0] },
+    { "id": "fish", "keys": ["Space"], "mouse_buttons": [1], "joy_buttons": [2] },
+    { "id": "smoke", "keys": ["F"], "joy_buttons": [3] },
+    { "id": "eat", "keys": ["Q"], "joy_buttons": [9] },
+    { "id": "strain_next", "keys": ["R"], "joy_buttons": [10] },
+    { "id": "phone", "keys": ["Tab"], "joy_buttons": [4] },
+    { "id": "pause", "keys": ["Escape"], "joy_buttons": [6] },
+    { "id": "menu_up", "keys": ["W", "Up"], "joy_buttons": [11] },
+    { "id": "menu_down", "keys": ["S", "Down"], "joy_buttons": [12] },
+    { "id": "menu_accept", "keys": ["E", "Enter", "Space"], "joy_buttons": [0] },
+    { "id": "menu_back", "keys": ["Escape", "Tab", "Backspace"], "joy_buttons": [1] }
+  ],
+  "look": { "joy_axis_x": 2, "joy_axis_y": 3, "stick_deg_per_s": 140.0, "deadzone": 0.2 }
+}

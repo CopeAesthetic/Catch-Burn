@@ -1,9 +1,9 @@
 # Bite Timing
 
-> **Status**: Revised 2026-11-23 after its second `/design-review` (lean, NEEDS REVISION, 2 blocking, all fixed; the first had 2 blocking, also fixed); awaiting re-review
+> **Status**: Approved 2026-11-23 (third `/design-review`, lean: APPROVED, 0 blocking, 5 recommended open; log: `design/gdd/reviews/bite-timing-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first and second `/design-review` (lean) 2026-11-23 each NEEDS REVISION with 2 blocking, all fixed the same day. 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 1 (The High Is the Progression)
 
@@ -36,7 +36,7 @@ Three owner decisions were made on 2026-11-22 and are marked in the rules: a bon
    - asks Gear & Item Database for the player's resolved `bite_wait` and `sweet_spot_bonus` (Gear Formula 1, with this system's bases);
    - computes the average wait (Formula 1) and draws the actual wait from it (Formula 2), using the session's **wait dice**: a random stream of its own, separate from the catch dice of rule 7, so a wait draw can never move any player's catch sequence (a test passes a fixed seed to each). Every landing takes exactly one wait draw, whatever the jitter or the floor do with it, and lines that land in the same step draw in player order, so a fixed wait seed always gives the same waits.
 
-   Nothing that happens during the wait changes it: not the sun moving the shade, not night beginning, not a smoke or a change in Chill. The shade answer is published once as `line_in_shade(player, bool)` for the HUD's hint ("Line in the SHADE: quick bites"), and that is all the player is told.
+   Nothing that happens during the wait changes it: not the sun moving the shade, not night beginning, not a smoke or a change in Chill. The shade answer is published once as `line_shade_checked(player, in_shade)` for the HUD's hint ("Line in the SHADE: quick bites"), and that is all the player is told.
 3. **The wait runs on game time.** It stops while `game_time_paused` is true (Settings & Input rule 17, the solo pause) and resumes where it was. In co-op, game time never pauses, so an open phone does not stop it.
 4. **Nothing leaks before FISH ON.** Until the wait ends: no catch is rolled, no flag is read, nothing about the wait's length or the fish is published, and the bobber floats without a tell. This keeps Casting & Tangle's rule 8 contract: reeling in and recasting to chase shade is free, but it can never be used to dodge a slow wait or fish for a rarity, because there is nothing to see. (Formula 2 also makes recasting useless once a line has waited: see its note.)
 5. **Reeling in early ends the wait.** `line_reeled_in(player)` from Casting (its rule 8) ends the wait at once: nothing is rolled, nothing is reported, no flag is touched, and the player is Idle here.
@@ -48,7 +48,7 @@ Three owner decisions were made on 2026-11-22 and are marked in the rules: a bon
    2. Casting & Tangle is called with `bite_started(player)`, so the line is Busy and stops reading `fish` (its rule 8);
    3. the catch request is built and sent (rule 7), and the catch result is held, not shown;
    4. the hook-set window opens (rule 8);
-   5. `fish_on(player)` is emitted for the HUD and Audio.
+   5. `fish_bit(player)` is emitted for the HUD and Audio.
 7. **The catch request is built at FISH ON from the values at that moment** (Fish Database, "How a cast becomes a catch"; Chill Meter & Smoking rule 11):
 
    | Field | Comes from |
@@ -74,9 +74,9 @@ Three owner decisions were made on 2026-11-22 and are marked in the rules: a bon
     1. sets `catch_in_progress(player)` false;
     2. calls Casting & Tangle `catch_ended(player)`, except after `line_lost`, when Casting has already made the line Idle (its rule 12);
     3. sends the flag report (rule 11);
-    4. emits `catch_over(player, outcome)` for the HUD and Audio.
+    4. emits `catch_finished(player, outcome)` for the HUD and Audio.
 
-    A wait that ends without a bite (reel-in, line lost) is not a catch: no `catch_over`, no `catch_ended`, no report.
+    A wait that ends without a bite (reel-in, line lost) is not a catch: no `catch_finished`, no `catch_ended`, no report.
 11. **A bonus flag is spent only when its fish is landed** (owner decision 2026-11-22). When the outcome is `landed` and the catch result says it spent a flag, this system reports it once: `yak_bonus_spent(player)` to Chill Meter & Smoking, or `lost_legend_spent(player)` to Lost Legends. On any other outcome nothing is reported, so the flag stays raised and the next FISH ON builds a new request with it (a fresh roll: the bonus may pay an Epic this time and a Legendary the next). The flag's owner still applies its own lapse rules in the meantime (Chill rule 11); a flag that lapsed is simply absent from the next request. A missed hook-set or a fish that got away never costs the player a guaranteed fish (Pillar 2).
 12. **A lost line ends whatever is under way.** `line_lost(player, reason)` from Casting & Tangle (its rule 12: a capsize, the midnight drift-off or blackout, a scene load) ends a wait silently (rule 5) and ends a catch as `line_lost`. If the catch was Hooked, Reel-in Needle is told `catch_cancelled(player)` so it closes the gauge (provisional name). Nothing is caught, nothing is spent.
 
@@ -128,8 +128,8 @@ While the clock is held at midnight, a Waiting line stays Waiting with its wait 
 | Lost Legends *(Alpha, not designed)* | `lost_legend_due(player)` | `lost_legend_spent(player)`, only for a landed fish | Lost Legends owns when the flag is raised; provisional |
 | Reel-in Needle (Designed 2026-11-23) | `catch_resolved(player, landed or lost)` | `fish_hooked(player, catch_result)`; `catch_cancelled(player)` | The Needle owns everything after the hook-set (its rules 1 and 8–10) |
 | Settings & Input (Approved) | `fish` pressed (the hook-set); `game_time_paused` | — | Settings owns the binding and the pause |
-| HUD & Catch Banner (Designed 2026-11-23) | — | `line_in_shade`, `fish_on`, the window's time left, `catch_over(player, outcome)` | The HUD owns how it looks |
-| Audio (Designed 2026-11-24) | — | `fish_on`, `catch_over` | Audio owns the sounds |
+| HUD & Catch Banner (Designed 2026-11-23) | — | `line_shade_checked`, `fish_bit`, the window's time left, `catch_finished(player, outcome)`, `catch_in_progress(player)` (the midnight lines; HUD rule 15, cross-GDD review C5-02) | The HUD owns how it looks |
+| Audio (Designed 2026-11-24) | — | `fish_bit`, `catch_finished` | Audio owns the sounds |
 | Multiplayer *(Alpha, not designed)* | — | Per-player state; the host rolls | Multiplayer owns replication and the guest's press timing |
 | Save/Load (Approved) | — | Nothing: saves are written on waking and on Turn & Burn, never mid-catch; a load starts Idle | None |
 
@@ -247,7 +247,7 @@ The hookset_window formula is defined as:
 - **If the clock reaches 24:00 with a line Waiting**: the wait freezes (rule 14). In solo, nothing is in progress, so the drift-off comes at once and `line_lost` ends the wait silently. In co-op, the wait stays frozen until another player's catch ends or the grace runs out, and then the drift-off ends it the same way.
 - **If a wait reaches 0 in the same step the clock reaches 24:00**: rule 14 holds from that step, so there is no FISH ON. The line stays Waiting with its wait frozen, and solo drift-off or co-op grace then proceed as above. A wait that reached 0 one step earlier was a bite, and the catch holds the clock.
 - **If the clock reaches 24:00 during a hook-set window**: the catch is already in progress, so the window runs on. A hook-set leads to the Needle, and the grace covers the whole catch, up to `midnight_grace_s`.
-- **If the grace runs out while a catch is Hooked or Biting**: the drift-off moves the player, Casting sends `line_lost`, and the catch ends as `line_lost`. The Needle gets `catch_cancelled`. The fish is not caught and no flag is spent.
+- **If the grace runs out while a catch is Hooked or Biting**: the overnight starts (`overnight_started`, ADR-0003), Casting sends `line_lost`, and the catch ends as `line_lost`. The Needle gets `catch_cancelled`. The fish is not caught and no flag is spent.
 
 **Flags**
 
@@ -262,7 +262,7 @@ The hookset_window formula is defined as:
 - **If the strain in effect is from another pond, or there is none**: `tier_for` returns 0 and the request is sober, junk included. This system does not check it.
 - **If a strain is in effect but the meter reads Sober**: the request passes `chill_state` 0 as published, and Fish Database treats it as 1 when the tier is above 0 (its Edge Cases).
 - **If no lure is equipped**: the request carries no lure bias.
-- **If Fish Database refuses the request** (it is not Ready, which cannot happen once the game has started): a debug build stops with the error. A release build ends the catch as `hook_missed`, so the line is never left Busy. Rule 6 stops after the request: no window opens and `fish_on` is not emitted, so the HUD never announces a bite it cannot offer; `catch_over(hook_missed)` still goes out, and the HUD shows the miss line only after a `fish_on`.
+- **If Fish Database refuses the request** (it is not Ready, which cannot happen once the game has started): a debug build stops with the error. A release build ends the catch as `hook_missed`, so the line is never left Busy. Rule 6 stops after the request: no window opens and `fish_bit` is not emitted, so the HUD never announces a bite it cannot offer; `catch_finished(hook_missed)` still goes out, and the HUD shows the miss line only after a `fish_bit`.
 - **If the Needle never reports the end of a Hooked catch** (a bug): this system has no timeout of its own. `line_lost` (the drift-off, a capsize or a scene load) still ends it. A debug build logs any Hooked catch older than 120 s.
 - **If Hold mode is on** (Settings & Input): the presses Hold mode adds while `fish` is held belong to Casting's tangle and never count as a hook-set. Only a real `fish` press does.
 
@@ -303,8 +303,8 @@ The hookset_window formula is defined as:
 | Day, Night & Sleep (Approved) | Soft | `catch_in_progress(player)` from FISH ON to the end of the catch (its rule 6) |
 | Chill Meter & Smoking (Approved) | Soft | `yak_bonus_spent(player)`, sent only when the fish is landed |
 | Lost Legends *(Alpha, not designed)* | Hard (index row 15) | `lost_legend_spent(player)`, sent only when the fish is landed; the request that carries its flag |
-| HUD & Catch Banner (Designed 2026-11-23) | Hard (index row 26) | `line_in_shade`, `fish_on`, the time left in the window, `catch_over(player, outcome)` |
-| Audio (Designed 2026-11-24) | Soft | `fish_on`, `catch_over` |
+| HUD & Catch Banner (Designed 2026-11-23) | Hard (index row 26) | `line_shade_checked`, `fish_bit`, the time left in the window, `catch_finished(player, outcome)` |
+| Audio (Designed 2026-11-24) | Soft | `fish_bit`, `catch_finished` |
 
 *"Hard" means this system cannot do its job as designed without the neighbour. The "Without it" column is the fallback the tests and the build order use, not a supported mode of play.*
 
@@ -346,7 +346,7 @@ The art-director lens was applied using the art bible (`design/art/art-bible.md`
 | FISH ON | The bobber dunks under and jerks. Ripple rings pulse out from it (as in the sketch), staying inside the 1.2 m disc that Casting allows. The headline "FISH ON" appears at the far end of the owner-fixed ramp (`#D8342B`), and the hook-set bar appears under it. | A sharp two-note rising chirp (the sketch's `bite`), with a splash hiss. This is the highest-priority cue in the fishing mix. |
 | Hook set | The bar disappears and FISH ON stays up. From here the Needle owns the red-to-green ramp and its chevrons. | A short reel click, then the Needle's sounds |
 | `hook_missed` | The bobber pops back up and the line goes slack. The line "Too slow. It spat the hook." appears in Label Cream. | A soft comic "bloop", never a fail sting |
-| `line_in_shade` | A one-line hint, "Line in the SHADE: quick bites" or "Line on OPEN WATER: slower bites" (the sketch's wording, HUD & Catch Banner's call) | None |
+| `line_shade_checked` | A one-line hint, "Line in the SHADE: quick bites" or "Line on OPEN WATER: slower bites" (the sketch's wording, HUD & Catch Banner's call) | None |
 
 **Style constraints**
 
@@ -380,13 +380,13 @@ This system publishes what the HUD needs and draws nothing itself. HUD & Catch B
 
 | Element | Shown when | Content |
 |---|---|---|
-| Shade hint | Waiting | One line, from `line_in_shade` |
+| Shade hint | Waiting | One line, from `line_shade_checked` |
 | FISH ON headline | From FISH ON until the catch ends | "FISH ON", large headline type, shaking during Biting |
 | Hook-set bar and prompt | Biting | A pill bar that drains over `hookset_window`, with the prompt "[glyph] SET THE HOOK!" |
 | Miss line | `hook_missed` | "Too slow. It spat the hook." for about 1.5 s |
 
 - **The glyph follows the player's binding** for `fish` and the active device (Settings & Input).
-- **It follows the UI scale option and the minimum text size.** Nothing is carried by colour alone: the bar's time left is its fill length, and the prompt has a glyph and a word.
+- **It follows the UI scale option** (Settings & Input Formula 5). Nothing is carried by colour alone: the bar's time left is its fill length, and the prompt has a glyph and a word.
 
 > **📌 UX Flag — Bite Timing**: This system has UI requirements. In Pre-Production, run `/ux-design` for the HUD elements above before writing epics.
 
@@ -414,12 +414,12 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-1** (Logic, rules 1–2) — **GIVEN** a fake Casting, **WHEN** `line_landed(p, point)` arrives, **THEN** the state is Waiting and a fake Shade receives exactly one `in_shade(point)` call; **WHEN** the fake Shade's answer flips mid-wait, **THEN** no further call is made and the wait is unchanged.
 - **AC-2** (Logic, rule 2, Formula 2) — **GIVEN** a fixed seed, **WHEN** the same landing is replayed, **THEN** the drawn wait is identical; **GIVEN** `is_night` turns true mid-wait, **THEN** the wait is unchanged.
 - **AC-3** (Logic, rule 3) — **GIVEN** a wait with 3.0 s left, **WHEN** `game_time_paused` is true for 10 s, **THEN** 3.0 s are still left when it clears; the same for a window with 1.0 s left.
-- **AC-4** (Logic, rule 4) — **GIVEN** a Waiting line, **THEN** no catch request has been sent, no flag has been read, and no signal other than `line_in_shade` has been emitted since landing.
-- **AC-5** (Logic, rule 5) — **GIVEN** a Waiting line, **WHEN** `line_reeled_in` arrives, **THEN** the state is Idle, and no request, `catch_over`, `catch_ended` or flag report is produced.
-- **AC-6** (Logic, rule 6) — **GIVEN** a wait reaching 0, **THEN** in that one step, in order: `catch_in_progress` true, `bite_started` to the fake Casting, one request to the fake Fish Database, the window opened, `fish_on` emitted; the state is Biting.
+- **AC-4** (Logic, rule 4) — **GIVEN** a Waiting line, **THEN** no catch request has been sent, no flag has been read, and no signal other than `line_shade_checked` has been emitted since landing.
+- **AC-5** (Logic, rule 5) — **GIVEN** a Waiting line, **WHEN** `line_reeled_in` arrives, **THEN** the state is Idle, and no request, `catch_finished`, `catch_ended` or flag report is produced.
+- **AC-6** (Logic, rule 6) — **GIVEN** a wait reaching 0, **THEN** in that one step, in order: `catch_in_progress` true, `bite_started` to the fake Casting, one request to the fake Fish Database, the window opened, `fish_bit` emitted; the state is Biting.
 - **AC-7** (Integration, rule 7) — **GIVEN** fakes publishing pond P, strain S with `tier_for` 3, `chill_state` 2, logged set {a, b}, lure (`bass`, 2.0), Lost Legend due false, YAK bonus due true, **WHEN** FISH ON, **THEN** the request carries exactly those values and the injected random source; **GIVEN** `yak_bonus_due` raised after landing but before FISH ON, **THEN** the request carries it.
 - **AC-8** (Logic, rule 8) — **GIVEN** Biting with a 1.5 s window, **WHEN** `fish` is pressed at 1.49 s, **THEN** `fish_hooked` reaches the fake Needle with the held catch result and the state is Hooked; **WHEN** no press by 1.5 s, **THEN** the outcome is `hook_missed`; **GIVEN** `fish` held since before FISH ON and never re-pressed, **THEN** the outcome is `hook_missed`; **GIVEN** the press in the same step as FISH ON, **THEN** Hooked.
-- **AC-9** (Logic, rules 9–10) — **GIVEN** Hooked, **WHEN** `catch_resolved(landed)` arrives, **THEN** `catch_in_progress` false, `catch_ended` to Casting, `catch_over(landed)` emitted, state Idle; the same for `lost` and `hook_missed`. **GIVEN** `line_lost` while Biting or Hooked, **THEN** outcome `line_lost`, no `catch_ended`, and (Hooked) `catch_cancelled` to the Needle.
+- **AC-9** (Logic, rules 9–10) — **GIVEN** Hooked, **WHEN** `catch_resolved(landed)` arrives, **THEN** `catch_in_progress` false, `catch_ended` to Casting, `catch_finished(landed)` emitted, state Idle; the same for `lost` and `hook_missed`. **GIVEN** `line_lost` while Biting or Hooked, **THEN** outcome `line_lost`, no `catch_ended`, and (Hooked) `catch_cancelled` to the Needle.
 - **AC-10** (Integration, rule 11) — **GIVEN** a catch result that spent the YAK LOCK bonus, **WHEN** the outcome is `landed`, **THEN** the fake Chill receives `yak_bonus_spent` once; **WHEN** the outcome is `lost`, `hook_missed` or `line_lost`, **THEN** it receives nothing and the next FISH ON's request still carries the flag. The same with Lost Legend due and `lost_legend_spent`. **GIVEN** a result that reports a raised flag as not spent, **THEN** nothing is sent on any outcome.
 - **AC-11** (Logic, rule 14) — **GIVEN** two players, A Hooked and B Waiting with 0.5 s left, **WHEN** the fake clock reaches 24.0, **THEN** B never reaches FISH ON while the clock is held, and `catch_in_progress` for B stays false; **WHEN** A's catch ends, **THEN** B is still Waiting with 0.5 s left and no `catch_in_progress` is true, so the fake Day, Night & Sleep's drift-off condition holds.
 - **AC-12** (Logic, rule 15) — **GIVEN** Waiting, **WHEN** a second `line_landed` arrives, **THEN** it is ignored and the original wait continues; **GIVEN** Idle, **WHEN** `catch_resolved` or `line_reeled_in` arrives, **THEN** nothing changes.
@@ -434,7 +434,7 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-21** (Visual, Visual/Audio) — **GIVEN** a FISH ON at Sober and at YAK LOCKED vibrance, **THEN** a retained screenshot shows the headline at `#D8342B`, brighter than any world pixel, the bar in Label Cream on Plate, and the ripple inside 1.2 m of the bobber.
 - **AC-22** (Feel, Game Feel) — **GIVEN** the Godot prototype, **THEN** FISH ON's sound and headline appear in the same frame as the wait ends (frame capture, retained), and a retained playtest note records each tester's misses while looking at the screen: **pass** when attentive testers miss at most 1 FISH ON in 20 (a starting target, untuned; the owner confirms or changes it at the first playtest). An attentive tester is one told to watch the screen, with the phone closed and no second task; the build logs each FISH ON as hooked or missed, and a miss counts only when the tester confirms they were looking. The note also answers playtest questions 1–3, which are findings, not criteria.
 - **AC-23** (Logic, rule 8, edge case) — **GIVEN** Biting with a 1.5 s window, **WHEN** `fish` is pressed in the step the window runs out, **THEN** the state is Hooked; **WHEN** it is pressed one step later, **THEN** the outcome is `hook_missed`.
-- **AC-24** (Logic, edge case) — **GIVEN** a wait reaching 0 and `line_lost` arriving in the same step, **THEN** there is no FISH ON, no request, no `catch_in_progress`, no `catch_over` and no flag report; the wait ends silently.
+- **AC-24** (Logic, edge case) — **GIVEN** a wait reaching 0 and `line_lost` arriving in the same step, **THEN** there is no FISH ON, no request, no `catch_in_progress`, no `catch_finished` and no flag report; the wait ends silently.
 - **AC-25** (Integration, edge cases) — **GIVEN** Hold mode on and `fish` held through FISH ON, **THEN** the presses Hold mode adds never hook and the outcome is `hook_missed`, while a real new press hooks; **GIVEN** the phone open at FISH ON, **THEN** the window runs on (`game_time_paused` false) and with no press the outcome is `hook_missed`.
 - **AC-26** (Integration, edge cases) — **GIVEN** Lost Legend due and the YAK LOCK bonus both raised and a fake Fish Database that gives the cast to the Legend, **WHEN** the fish is landed, **THEN** only `lost_legend_spent` is sent and `yak_bonus_due` is still raised for the next request; **GIVEN** a Fish Database that refuses the request, **THEN** a release build ends the catch as `hook_missed` and sends `catch_ended` (the line is never left Busy), and a debug build stops with the error.
 - **AC-27** (Logic, rule 17, edge case) — **GIVEN** two players reaching FISH ON in the same step, **THEN** each gets its own request, window and outcome, taken in player order, so a fixed seed gives the same result every run; **WHEN** one misses the hook-set, **THEN** the other's catch is unaffected. **GIVEN** two lines landing in the same step, **THEN** their waits are drawn in player order, one wait draw each, and a fixed wait seed gives the same two waits every run.
@@ -448,7 +448,7 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
 | 1 | **Is the 3 s shade gap worth the paddle?** (Shade Sweet Spots OQ1) 5 / 2 s is the brief's. | Owner | First Godot playtest |
-| 2 | **Guest hook-set timing in co-op.** Is a guest's window timed on the guest's screen (fair under lag, trusts the guest) or the host's (strict, punishes lag)? | Multiplayer GDD, owner | When Multiplayer is designed |
+| 2 | **Answered 2026-12-16 by ADR-0015 (Accepted) point 5:** timed on the guest's screen; the host accepts within the window plus measured RTT plus `hookset_allowance_s` (0.25 s). The Multiplayer GDD may revisit. ~~**Guest hook-set timing in co-op.**~~ Is a guest's window timed on the guest's screen (fair under lag, trusts the guest) or the host's (strict, punishes lag)? | Multiplayer GDD, owner | When Multiplayer is designed |
 | 3 | **Fake nibbles.** Should the bobber sometimes twitch before FISH ON for tension? Allowed only if random and independent of the real wait and the catch (rule 4). Not in the MVP. | Owner | After the first Godot playtest |
 | 4 | **Timing assist** (Settings & Input OQ2). A longer hook-set window as an accessibility option would add to Formula 3's base. | Owner, Settings & Input | After the first Godot playtest |
 | 5 | ~~**The Needle's names and press contract.**~~ **Closed 2026-11-23 (Reel-in Needle rules 1 and 8–10):** `fish_hooked`, `catch_resolved` and `catch_cancelled` are confirmed, and so is the consumed hook-set press (rule 9, AC-29). | Reel-in Needle GDD | Closed |

@@ -1,0 +1,166 @@
+class_name SceneFlow
+extends Node
+## Scene Flow (Foundation, step 8). MVP fade-only transition contract (ADR-0007 D6-D7):
+## Cover (fade out) -> Hold (owner works, places the player, calls release) -> Reveal (fade in).
+## Cover timers run on real delta. Background loading waits for ADR-0013 (Proposed).
+
+var _session: Session
+var _events: EventHub
+var _input: SettingsInput
+var _frame: RetroFrame
+var _k: Dictionary
+var _areas: Dictionary = {}       # StringName -> scene path
+var _slot: Node3D
+var _area: AreaRoot
+var _cover: ColorRect
+var _req: TransitionRequest
+var _state: StringName = &"boot"
+var _t: float = 0.0
+var _released: bool = false
+var _hold_start_ms: int = 0
+var _context_before: StringName = &"gameplay"
+
+
+static func knob_schema() -> KnobSchema:
+	return KnobSchema.new().knob("cover_fade_s", 0.05, 2.0).knob("pushoff_s", 0.0, 10.0).knob("climbout_s", 0.0, 10.0) \
+		.knob("hold_cap_s", 5, 600).knob("overnight_hold_s", 0.0, 5.0)
+
+
+func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame,
+		day: DayNightSleep, areas: Dictionary, knobs: Dictionary) -> void:
+	_session = session
+	_events = events
+	_input = input
+	_frame = frame
+	_k = knobs
+	for a: Dictionary in areas["areas"]:
+		_areas[StringName(a["id"])] = String(a["scene"])
+	_slot = Node3D.new()
+	_slot.name = "AreaSlot"
+	frame.get_world_viewport().add_child(_slot)
+	var layer := CanvasLayer.new()
+	layer.layer = UILayers.COVER
+	layer.name = "Cover"
+	add_child(layer)
+	_cover = ColorRect.new()
+	_cover.color = Color.BLACK
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_cover)
+	day.register_transitions(transition, current_area, release)
+
+
+## Boot only: instantiates, binds, adds and checks the initial area. Returns false on a failed check.
+func load_initial_area(area_id: StringName, services: Services, report: DataReport) -> bool:
+	if not _areas.has(area_id):
+		report.add("res://data/areas.json", String(area_id), "unknown area id")
+		return false
+	var packed := load(_areas[area_id]) as PackedScene
+	if packed == null:
+		report.add(_areas[area_id], "", "scene failed to load")
+		return false
+	_area = packed.instantiate() as AreaRoot
+	_area.bind(services)
+	_slot.add_child(_area)
+	if not _area.check(report):
+		return false
+	_events.announce_area_ready(area_id)
+	return true
+
+
+## Fades the boot cover up.
+func reveal_boot() -> void:
+	_state = &"reveal"
+	_t = 0.0
+	_req = null
+
+
+func current_area() -> AreaRoot:
+	return _area
+
+
+func state(_player: int) -> StringName:
+	return _state
+
+
+func busy() -> bool:
+	return _state != &"idle"
+
+
+## Starts a transition; false when one is already running (one per player).
+func transition(req: TransitionRequest) -> bool:
+	if _state != &"idle":
+		return false
+	_req = req
+	_state = &"cover"
+	_t = 0.0
+	_released = false
+	_context_before = _input.context if _input.context != &"cutscene_loading" else &"gameplay"
+	_input.set_context(&"cutscene_loading")
+	_session.stop_time(&"transition")
+	_events.announce_load_started(req.kind)
+	return true
+
+
+## The owner's only call back: its Hold work is done.
+func release(_player: int, _ok: bool = true) -> void:
+	_released = true
+
+
+## Real-time tick (Main._process).
+func tick(delta: float) -> void:
+	var fade := float(_k["cover_fade_s"])
+	match _state:
+		&"boot":
+			_cover.color.a = 1.0
+		&"idle":
+			_cover.color.a = 0.0
+		&"cover":
+			_t += delta
+			_cover.color.a = clampf(_t / fade, 0.0, 1.0)
+			if _t >= fade:
+				_state = &"hold"
+				_t = 0.0
+				_hold_start_ms = Time.get_ticks_msec()
+				if _req.on_hold.is_valid():
+					_req.on_hold.call(_req.player)
+		&"hold":
+			_cover.color.a = 1.0
+			_t += delta
+			if _released and _t >= _min_hold(_req.kind):
+				_state = &"reveal"
+				_t = 0.0
+			elif Time.get_ticks_msec() - _hold_start_ms > int(float(_k["hold_cap_s"]) * 1000.0):
+				push_error("SceneFlow: hold watchdog fired for %s" % _req.kind)
+				_state = &"reveal"
+				_t = 0.0
+		&"reveal":
+			_t += delta
+			_cover.color.a = 1.0 - clampf(_t / fade, 0.0, 1.0)
+			if _t >= fade:
+				_state = &"idle"
+				_cover.color.a = 0.0
+				if _req != null:
+					_finish()
+
+
+func _min_hold(kind: StringName) -> float:
+	match kind:
+		&"push_off":
+			return float(_k["pushoff_s"])
+		&"climb_out":
+			return float(_k["climbout_s"])
+		&"overnight":
+			return float(_k["overnight_hold_s"])
+	return 0.0
+
+
+func _finish() -> void:
+	var req := _req
+	_req = null
+	_session.resume_time(&"transition")
+	_input.set_context(_context_before)
+	_events.announce_load_finished(req.kind, true)
+	if req.on_ended.is_valid():
+		req.on_ended.call(req.player, &"ok")
+	_events.announce_transition_finished(req.player, req.kind, true)

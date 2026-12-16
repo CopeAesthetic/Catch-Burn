@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "items": [
+    { "id": "grandpas_cane_pole", "name": "Grandpa's Cane Pole", "kind": "rod", "rarity": "common", "stats": [] },
+    { "id": "graphite_pro_rod", "name": "Graphite Pro Rod", "kind": "rod", "rarity": "rare", "stats": [ { "key": "green_zone", "percent": 0.2 } ] },
+    { "id": "one_hitter", "name": "One Hitter", "kind": "smoking_item", "rarity": "common", "stats": [ { "key": "chill_per_hit", "factor": 1.0 }, { "key": "grams_per_hit", "factor": 0.5 } ] },
+    { "id": "lunchbox_cooler", "name": "Lunchbox", "kind": "cooler", "rarity": "common", "stash_slots": 4, "stats": [] },
+    { "id": "rope_stringer", "name": "Rope Stringer", "kind": "stringer", "rarity": "common", "stringer_slots": 5, "stats": [] },
+    { "id": "rental_kayak", "name": "Rental Kayak", "kind": "kayak", "rarity": "common", "stats": [] }
+  ],
+  "foods": [
+    { "id": "sunflower_seeds", "name": "Sunflower Seeds", "rarity": "common", "hunger": 20, "munchies": 20 },
+    { "id": "gas_station_cheese_puffs", "name": "Gas-Station Cheese Puffs", "rarity": "common", "hunger": 25, "munchies": 25 },
+    { "id": "gummy_worms", "name": "Gummy Worms", "rarity": "common", "hunger": 25, "munchies": 45 }
+  ],
+  "starting_kit": {
+    "equipped": { "rod": "grandpas_cane_pole", "smoking_item": "one_hitter", "cooler": "lunchbox_cooler", "stringer": "rope_stringer", "kayak": "rental_kayak" },
+    "cooler_food": [ { "food": "gas_station_cheese_puffs", "count": 2 } ],
+    "cash_cents": 0
+  }
+}

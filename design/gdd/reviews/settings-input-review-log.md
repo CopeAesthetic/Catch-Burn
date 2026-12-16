@@ -163,3 +163,24 @@ Reviewed-Content-Hash: design/gdd/day-night-sleep.md d1cb6f473bab9174ff38dd42861
 Reviewed-Content-Hash: design/gdd/save-load.md a45ffeb3848986459010d95696027ac9fac7c1a7
 Reviewed-Content-Hash: design/gdd/retro-rendering.md 681d8deebf030d3fb3f51cd19185b91d465ef184
 Reviewed-Content-Hash: design/gdd/player-controller.md 793585eaf318d56602d430d3398fa3e2557daa51
+
+## Review — 2026-12-01 (seventh review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 4
+Summary: Re-review after `/review-all-gdds` Run 3 (2026-11-30) set this GDD to Needs Revision for C4-01. The fix holds: rule 1 lists 15 actions (`move`, `look`, `fish`, `interact`, `smoke`, `eat`, `strain_next`, `phone`, `menu`, four `ui_*` directions, `ui_accept`, `ui_cancel`), and the Summary and AC-2 say 15. The D-pad defaults for `eat` and `strain_next` share inputs with `ui_left` and `ui_right`, but no context has both live, so rules 12 and 16 see no collision. The registry values match (`assist_mash_rate` 5, 853 × 480, 75°). Two counts left over from before the new actions and the Music slider were found and fixed after approval. Run in a session that did not write the fix.
+Prior verdict resolved: Yes (C4-01)
+Findings:
+- [RECOMMENDED] Formula 4 (why these values): "the rebinding list's 13 or more rows … 1.6 s" was left from 13 actions. Fixed after approval (owner): 18 rows on keyboard & mouse, 14 on gamepad, 2.1 s.
+- [RECOMMENDED] Visual/Audio: "27 rows" against rule 8's 28 since Music was added. Fixed after approval.
+- [RECOMMENDED] AC-7: the Phone-context check did not press R or Q (`eat`, `strain_next`). Fixed after approval.
+- [RECOMMENDED] Report Warnings still open: C4-03 (no dock-menu context for Inventory's Smoke & Tackle and Stash), C4-09 (no Hunger row for `eat` in Interactions or Downstream), C-STALE :465. Left as report Warnings.
+- [NICE] Player Fantasy and Tuning Knobs are absent (advisory at standard). The 2026-11-17 recommended items (held-binding scope, disconnect overlay consumption, FOV unit label, countdown "leaving by choice" wording, index row 24) were not rechecked as open or closed here.
+Reviewed-Content-Hash: design/gdd/settings-input.md 5843d571cc611500fbd9fe632ccefa085efb1281
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/hunger-munchies-drunk.md 8a7ffe21d0e8d313dd5e01efee817fc325d36ada
+Reviewed-Content-Hash: design/gdd/inventory-storage.md 2004c0f619b2b41ac2a215ce256e31879cc5204f
+Reviewed-Content-Hash: design/gdd/game-concept.md 43a33fab9084de9f4f702e1e31fa01815f9777b8
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-30.md ff1a2258481e8d63d998249e3a6957e0672e7913

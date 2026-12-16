@@ -1,8 +1,8 @@
 # Gear & Item Database
 
-> **Status**: Approved 2026-11-16 (third review, lean); recommended items and Open Question 1 settled after approval
+> **Status**: **Approved 2026-12-01** (fourth review, lean, 0 blocking: the C1-01 fix confirmed). Before that: Needs Revision 2026-11-30 (`/review-all-gdds` Run 3, blocker C1-01, fixed the same day; see `design/gdd/gdd-cross-review-2026-11-30.md`). Before that: Approved 2026-11-16 (third review, lean); recommended items and Open Question 1 settled after approval
 > **Author**: owner + design-system skill
-> **Last Updated**: 2026-11-17 (kayak ladder numbers from the Player Controller doc; Open Question 3 closed)
+> **Last Updated**: 2026-11-30 (`cast_distance` per-key `pct_cap` +0.30 recorded in Formula 1 and the stat table, AC-37 added; cross-GDD review C1-01). Before that 2026-11-17 (kayak ladder numbers from the Player Controller doc; Open Question 3 closed)
 > **Last Verified**: 2026-11-16
 > **Implements Pillar**: Pillar 1 (The High Is the Progression); Pillar 2 (Chill First, Never Punishing); Pillar 4 (Budget Charm)
 > **Creative Director Review (CD-GDD-ALIGN)**: SKIPPED 2026-11-16 — lean mode
@@ -67,7 +67,7 @@ The stat keys are this system's list, and a modifier naming any other key fails 
 
 | Stat key | Kinds allowed | Base owned by | What it changes |
 |---|---|---|---|
-| `cast_distance` | percent | Casting & Tangle | How far a full charge throws |
+| `cast_distance` | percent | Casting & Tangle | How far a full charge throws. Carries its own `pct_cap` +0.30 (Casting & Tangle Formula 2; owner decision 2026-11-22) |
 | `tangle_escape` | percent | Casting & Tangle | How fast mashing frees a tangle |
 | `bite_wait` | percent | Bite Timing | The average wait before FISH ON (5 s open, 2 s shade). Carries its own `pct_floor` −0.3: gear shortens a wait by at most 30% (Bite Timing Formula 1; owner decision 2026-11-22) |
 | `sweet_spot_bonus` | percent | Bite Timing | How much shade shortens the wait. The percent applies to the 3 s that shade saves (5 s open − 2 s shade): +20% makes the gap 3.6 s, so the shade wait becomes 1.4 s (owner decision 2026-11-16). Carries its own `pct_cap` +0.5, so the gap (at most 4.5 s) stays below the 5 s open wait (Bite Timing Formula 1; owner decision 2026-11-22) |
@@ -175,7 +175,7 @@ The sums and the product run over every modifier on that stat key in the player'
 | `pct_cap` | float | 0 to 3 (start +1.0) | data file | The highest the summed percent may reach. |
 | `factor` | float | 0.25 to 4 | data file | Multipliers, from the smoking item and the mask only. |
 
-`pct_floor` and `pct_cap` are global, and a stat key may carry its own pair in the data to override them. Five keys do: `sweet_spot_bonus` (`pct_cap` +0.5) and `bite_wait` (`pct_floor` −0.3), both set by Bite Timing (its Formula 1; owner decision 2026-11-22); and `needle_speed` (`pct_floor` −0.25), `green_zone` and `blue_zone` (`pct_cap` +0.25 each), set by Reel-in Needle so gear is worth under two rarity steps on the needle (its Formula 1; owner decision 2026-11-23; answers cross-GDD review D-04).
+`pct_floor` and `pct_cap` are global, and a stat key may carry its own pair in the data to override them. Six keys do: `cast_distance` (`pct_cap` +0.30; floor stays the global −0.5), set by Casting & Tangle so the longest cast stays at 29.9 m, inside Retro Rendering's fog (Casting Formulas 2 and 4, Retro Rendering Formula 4; owner decision 2026-11-22; recorded here 2026-11-30, cross-GDD review C1-01); `sweet_spot_bonus` (`pct_cap` +0.5) and `bite_wait` (`pct_floor` −0.3), both set by Bite Timing (its Formula 1; owner decision 2026-11-22); and `needle_speed` (`pct_floor` −0.25), `green_zone` and `blue_zone` (`pct_cap` +0.25 each), set by Reel-in Needle so gear is worth under two rarity steps on the needle (its Formula 1; owner decision 2026-11-23; answers cross-GDD review D-04).
 
 **Output Range:** for percent-stacked stats, from half the base to twice the base before factors, at the starting floor and cap (owner decision 2026-11-16: no gear combination more than halves or doubles a stat). For the stackable flat stats, from the base up to the base plus `flat_max`. Never below 0. With the shipped smoking data, factors reach at most ×6 (Dab Rig 3.0 × Gas Mask 2).
 
@@ -305,7 +305,7 @@ Every value below lives in the data file; none is written in code (data rule 7).
 |---|---|---|---|---|
 | `pct_floor` | −0.5 | −0.9 to 0 (rule 8) | How far summed percent gear can lower a stat (−0.5: never below half the base) | Formula 1; owner decision 2026-11-16 |
 | `pct_cap` | +1.0 | 0 to 3 (rule 8) | How far summed percent gear can raise a stat (+1.0: never above double) | Formula 1; owner decision 2026-11-16 |
-| Per-key `pct_floor` / `pct_cap` override | none | same ranges (rule 8) | A tighter or looser band for one stat key | Formula 1 |
+| Per-key `pct_floor` / `pct_cap` override | six keys: `cast_distance` cap +0.30, `sweet_spot_bonus` cap +0.5, `bite_wait` floor −0.3, `needle_speed` floor −0.25, `green_zone` and `blue_zone` cap +0.25 each | same ranges (rule 8) | A tighter or looser band for one stat key; each is set by the system that owns the base | Formula 1 (the paragraph under its variables) |
 | `flat_max` for `hookset_window` | +0.5 s | 0.1 to 1.0 s, so the window never passes 2.5 s; no single item's flat above it (rule 10) | How much gear can widen the hook-set window; too high removes the reaction test | Formula 1; proposal (Open Question 13) |
 | `flat_max` for `line_forgiveness` | +2 | 1 to 4; no single item's flat above it (rule 10) | How many misses gear can absorb; too high removes the needle's miss penalty | Formula 1; proposal (Open Question 13) |
 | Each item's percent amounts | per item | −0.5 to +1.0 each (rule 9) | That item's effect on cast, bite, needle and drain | Content file; Open Question 2 |
@@ -415,6 +415,7 @@ Tests that load lure data use a fixture Fish Database (tag list `bass`, `panfish
 - **AC-34** — automated — **GIVEN** the fixture Fish Database held in Unloaded, **WHEN** this database is told to load, **THEN** it stays Unloaded and checks nothing, and a `resolve` call is refused with an error naming the state; and **WHEN** the fixture reaches Ready, **THEN** this database moves to Checking.
 - **AC-35** — automated — **GIVEN** test data whose starting kit names an item id that does not exist, or puts the Lunchbox in the rod slot, **WHEN** it loads, **THEN** the state is Failed and the report names the starting-kit entry. (Data rule 6; AC-16 is its positive case.)
 - **AC-36** — automated — **GIVEN** the database is Ready, **WHEN** `resolve` is called with the stat key `luck`, **THEN** the call is refused with an error naming the key and no value is returned.
+- **AC-37** — automated (added 2026-11-30, cross-GDD review C1-01) — **GIVEN** test data with the Baitcaster (+25% `cast_distance`) and a test lure with +20% `cast_distance`, **WHEN** `cast_distance` is resolved with base 23 m, **THEN** it is 29.9 m (1.30 × base, the per-key cap), never 33.35 m (1.45 ×); **AND GIVEN** the Baitcaster alone, **THEN** it is 28.75 m.
 
 **Not acceptance criteria: playtest questions**
 
@@ -422,7 +423,7 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 
 **Gaps found by the QA check**
 
-- **No performance criterion yet**: the budget is now set (60 fps on Steam Deck). A stat resolve is a few additions, so a criterion like the Fish Database's AC-49 can be added when a build exists on that hardware.
+- **No performance criterion yet**: the budget is now set (60 fps on min-spec hardware (platform decision 2026-12-14, P2)). A stat resolve is a few additions, so a criterion like the Fish Database's AC-49 can be added when a build exists on that hardware.
 - **AC-1 cannot pass yet**: lines, most lures, The Unc Stick, kayaks and foods have words, not numbers (Open Questions 2–4 and 6).
 - **AC-18 to AC-20, AC-25, AC-30 and AC-31 wait on other systems.**
 
@@ -437,7 +438,7 @@ Is a +10% step noticeable within a few catches; does the Dab Rig with the Gas Ma
 | 5 | ~~**Cough stun**~~ **Closed 2026-11-22 (owner, Chill Meter & Smoking)**: there is no cough stun, so the Scientific Bong's line is dropped. It now matches the Beaker Bong's numbers; giving it a distinct trait is content work. | Owner, in the Chill Meter doc | Closed |
 | 6 | ~~**Food amounts**~~ **Closed 2026-11-22 (owner, Hunger, Munchies & Drunk Formula 3)**: the ladder is tiny 10, small 25, medium 45, large 70, huge 90, full 100, one ladder for both columns; each shipped food's amounts are in that GDD's food table. Data rule 11 checks them. | Hunger, Munchies & Drunk doc | Done |
 | 7 | **Regional legendary snacks**: sold only in their region, or everywhere once that region is open? | Shop and Economy docs | Alpha |
-| 8 | **JSON or Godot resource files?** Shared with the Fish Database. | Architecture decision | Technical Setup |
+| 8 | ~~**JSON or Godot resource files?** Shared with the Fish Database.~~ **Closed 2026-12-14 (owner, ADR-0004)**: JSON, `res://data/content/gear.json`; knobs in `res://data/tuning/gear_db.json`. | Architecture decision | Done |
 | 9 | **Feasibility is unchecked**: `docs/engine-reference/godot/modules/` has no scripting reference. | Technical director | Technical Setup |
 | 10 | ~~**No performance budget.**~~ **Closed 2026-11-16**: 60 fps on Steam Deck (16.67 ms), in `project.yaml`. | Owner | Done |
 | 11 | **Item prices**, including The Unc Stick's late-game price. **Answered 2026-11-23** by Economy Formula 5 (rarity × kind, with a per-item override), except The Unc Stick's own price (Economy Open Question 2). | Economy doc | Unc Stick at Alpha |

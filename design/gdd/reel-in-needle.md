@@ -1,9 +1,9 @@
 # Reel-in Needle
 
-> **Status**: Designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); re-review 2026-11-23 NEEDS REVISION (1 blocking and 9 recommended, all revised the same day); second re-review 2026-11-23 **APPROVED** (lean, 0 blocking, 6 recommended items open; log: `design/gdd/reviews/reel-in-needle-review-log.md`)
+> **Status**: Approved 2026-11-23 (third `/design-review`, lean: APPROVED, 0 blocking, 6 recommended open; log: `design/gdd/reviews/reel-in-needle-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 NEEDS REVISION (3 blocking, fixed the same day); second 2026-11-23 NEEDS REVISION (1 blocking and 9 recommended, all revised the same day). 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); the concept's Mastery goal ("landing a Legendary on a faster needle")
 
@@ -49,7 +49,7 @@ Four owner decisions were made on 2026-11-23 and are marked in the rules: junk p
    - **otherwise it touched the green zone** (edges included): pulls + `pulls_green` (1);
    - **otherwise, a miss**: if a spare miss is left, one is used up and pulls do not change ("the line held"); if none is left, pulls − `pulls_miss` (1).
 
-   The stop is published as `needle_stop(player, result, pulls, pulls_needed)`, with `result` one of `blue`, `green`, `held` or `miss`, for the HUD and Audio.
+   The stop is published as `needle_stopped(player, result, pulls, pulls_needed)`, with `result` one of `blue`, `green`, `held` or `miss`, for the HUD and Audio.
 6. **A stop that decides the fight ends it at once**, in the step of the press:
    - **pulls below 0** → the fish escapes: the fight ends as `lost` (rule 9);
    - **pulls at or above the pulls needed** → the fish is landed: the fight ends as `landed` (rule 8).
@@ -60,12 +60,12 @@ Four owner decisions were made on 2026-11-23 and are marked in the rules: junk p
 **Ending the fight**
 
 8. **Landed.** In the step of the stop that reaches the pulls needed, this system emits, in this order:
-   1. `needle_stop(player, result, pulls, pulls_needed)` for the deciding stop (rule 5), for the HUD and Audio;
+   1. `needle_stopped(player, result, pulls, pulls_needed)` for the deciding stop (rule 5), for the HUD and Audio;
    2. `fish_landed(player, catch_result)`: Fishing Log & Unc logs it (its rule 3; it ignores junk) and Inventory & Storage puts it on the stringer (its rule 3; a Lost Legend never goes on it);
    3. `catch_resolved(player, landed)` to Bite Timing, which ends the catch, lowers `catch_in_progress` and sends any landed-only bonus report (Bite Timing rules 10 and 11).
 
    The landing is announced before the catch ends, so every system that hears `fish_landed` has the catch before Bite Timing reports a bonus flag as spent.
-9. **Lost.** In the step of the stop that takes pulls below 0, this system emits `needle_stop` for that stop, then `fish_escaped(player)` for the HUD and Audio ("It got away."), then `catch_resolved(player, lost)` to Bite Timing. Nothing else is lost: no gear, no bait, no money (Pillar 2). A bonus flag on the catch stays raised for the next bite (Bite Timing rule 11).
+9. **Lost.** In the step of the stop that takes pulls below 0, this system emits `needle_stopped` for that stop, then `fish_escaped(player)` for the HUD and Audio ("It got away."), then `catch_resolved(player, lost)` to Bite Timing. Nothing else is lost: no gear, no bait, no money (Pillar 2). A bonus flag on the catch stays raised for the next bite (Bite Timing rule 11).
 10. **Cancelled.** `catch_cancelled(player)` from Bite Timing (sent when `line_lost` ends a Hooked catch: a capsize, the midnight drift-off or blackout, a scene load; Bite Timing rule 12) closes the gauge at once, in any state. Nothing is emitted: no `fish_landed`, no `fish_escaped`, no `catch_resolved` (Bite Timing has already ended the catch).
 
 **Modifiers**
@@ -114,8 +114,8 @@ While the solo pause is on, the needle and the pause timer both stop (rule 3).
 | Inventory & Storage (Approved) | — | `fish_landed(player, catch_result)` | Inventory owns the stringer and keep-the-best |
 | Day, Night & Sleep (Approved) | — (the midnight grace reaches this system as `catch_cancelled`, through Casting and Bite Timing) | — | Bite Timing owns `catch_in_progress` for the whole catch |
 | Lost Legends *(Alpha, not designed)* | — | `fish_landed` for a Lost Legend (its fight uses rarity 5's numbers) | Lost Legends owns release and repeats; provisional |
-| HUD & Catch Banner (Designed 2026-11-23) | — | The gauge each step (needle position, zones, pulls, pulls needed), `needle_stop`, `fish_escaped`, and `fish_landed` for the banner | The HUD owns how it looks |
-| Audio (Designed 2026-11-24) | — | `needle_stop` (by result), `fish_escaped`, `fish_landed` | Audio owns the sounds |
+| HUD & Catch Banner (Designed 2026-11-23) | — | The gauge each step (needle position, zones, pulls, pulls needed), `needle_stopped`, `fish_escaped`, and `fish_landed` for the banner | The HUD owns how it looks |
+| Audio (Designed 2026-11-24) | — | `needle_stopped` (by result), `fish_escaped`, `fish_landed` | Audio owns the sounds |
 | Multiplayer *(Alpha, not designed)* | — | Per-player fights; the host places the zones | Multiplayer owns replication and the guest's stop timing |
 | Save/Load (Approved) | — | Nothing: saves are never written mid-catch; a load starts Idle | None |
 
@@ -351,8 +351,8 @@ The stop_score formula is defined as:
 | Fishing Log & Unc (Approved) | Event source, not a dependency (its Dependencies; the systems index's cut loop) | `fish_landed(player, catch_result)` |
 | Inventory & Storage (Approved) | Hard (its Dependencies) | `fish_landed(player, catch_result)` |
 | Lost Legends *(Alpha, not designed)* | Soft | `fish_landed` for a Lost Legend |
-| HUD & Catch Banner (Designed 2026-11-23) | Hard (index row 26) | The gauge each step, `needle_stop`, `fish_escaped`, `fish_landed` |
-| Audio (Designed 2026-11-24) | Soft | `needle_stop`, `fish_escaped`, `fish_landed` |
+| HUD & Catch Banner (Designed 2026-11-23) | Hard (index row 26) | The gauge each step, `needle_stopped`, `fish_escaped`, `fish_landed` |
+| Audio (Designed 2026-11-24) | Soft | `needle_stopped`, `fish_escaped`, `fish_landed` |
 
 ### Not dependencies
 
@@ -441,7 +441,7 @@ This system publishes what the HUD needs and draws nothing itself. HUD & Catch B
 | Prompt | The first sweep of each fight | "[glyph] STOP THE NEEDLE" |
 
 - **The glyph follows the player's binding** for `fish` and the active device (Settings & Input).
-- **It follows the UI scale option and the minimum text size.** Nothing is carried by colour alone: the zones differ in width, hatching and end caps, the pulls bar by filled segments, and the stop result by its word.
+- **It follows the UI scale option** (Settings & Input Formula 5). Nothing is carried by colour alone: the zones differ in width, hatching and end caps, the pulls bar by filled segments, and the stop result by its word.
 - **The gauge never takes UI focus.** `fish` is a gameplay action, and in Godot 4.6 and later mouse focus and keyboard/gamepad focus are separate (engine reference, UI module), so no Control in the gauge may grab either.
 
 > **📌 UX Flag — Reel-in Needle**: This system has UI requirements. In Pre-Production, run `/ux-design` for the HUD elements above before writing epics.
@@ -491,12 +491,12 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-2** (Logic, rule 2) — **GIVEN** a fight under way, **WHEN** the fake Chill's `yak_locked` turns true and the fake Gear's answers change, **THEN** the speed (before the per-stop speed-up), zone widths, pulls needed and spare are unchanged, and Gear was asked exactly once for each of the four keys at the start.
 - **AC-3** (Logic, rule 3) — **GIVEN** a needle at 0.30 moving right, **WHEN** `game_time_paused` is true for 10 s, **THEN** it is still at 0.30 moving right when the pause clears; **GIVEN** a stop pause with 0.2 s left, **THEN** 0.2 s are still left after the same pause.
 - **AC-4** (Logic, rule 4, Formula 3) — **GIVEN** a fixed seed and Common zones with best gear (green 0.325, blue 0.0875), **WHEN** 10,000 placements are drawn, **THEN** every green and blue lies inside [0.04, 0.96], they never overlap, and the space between them is at least 0.02; blue sits left of green in 50% ± 2% of draws. **GIVEN** u1 0.5 and u2 0.25 with green 0.26 and blue 0.07, **THEN** green is 0.37–0.63 and blue 0.16–0.23.
-- **AC-5** (Logic, rule 5) — **GIVEN** zones placed by the test (blue 0.20–0.25, green 0.50–0.70) and pulls 1, spare 0, **WHEN** a stop scores on blue, **THEN** pulls is 4; on green, 2; at 0.40, `miss` and 0. **GIVEN** spare 1, **WHEN** a stop misses, **THEN** the result is `held`, pulls is unchanged and spare is 0. **GIVEN** the needle exactly at 0.70 (green's edge), **THEN** green. Each stop emits one `needle_stop` with the result and the new pulls.
+- **AC-5** (Logic, rule 5) — **GIVEN** zones placed by the test (blue 0.20–0.25, green 0.50–0.70) and pulls 1, spare 0, **WHEN** a stop scores on blue, **THEN** pulls is 4; on green, 2; at 0.40, `miss` and 0. **GIVEN** spare 1, **WHEN** a stop misses, **THEN** the result is `held`, pulls is unchanged and spare is 0. **GIVEN** the needle exactly at 0.70 (green's edge), **THEN** green. Each stop emits one `needle_stopped` with the result and the new pulls.
 - **AC-6** (Logic, rule 6, Formula 2) — **GIVEN** a stop that leaves pulls between 0 and the pulls needed, **WHEN** `fish` is pressed 0.1, 0.2 and 0.3 s later, **THEN** no further stop is scored; **WHEN** 0.4 s have passed, **THEN** the zones have new places, the speed is 1.05× what it was, and the needle moves on from the stop position in the same direction.
 - **AC-7** (Logic, rule 7) — **GIVEN** a fight with no press, **WHEN** 600 s of game time pass, **THEN** the state is still Fighting, pulls is unchanged and no `fish_landed`, `fish_escaped` or `catch_resolved` has been emitted.
 - **AC-8** (Integration, rule 8) — **GIVEN** a Common at pulls 2 of 3 with the real Fishing Log and a fake Inventory and Bite Timing, **WHEN** a green stop is scored, **THEN** in that same step `fish_landed(p, catch_result)` reaches both, then `catch_resolved(p, landed)` reaches Bite Timing, in that order, the state is Idle, and the Log's `caught` for that entry has risen by 1.
 - **AC-9** (Logic, rule 9) — **GIVEN** pulls 0 and spare 0, **WHEN** a stop misses, **THEN** in that same step `fish_escaped(p)` then `catch_resolved(p, lost)` are emitted and the state is Idle; no `fish_landed` is emitted.
-- **AC-10** (Logic, rule 10) — **GIVEN** a fight in Fighting, and separately one in the stop pause, **WHEN** `catch_cancelled(p)` arrives, **THEN** the state is Idle and no `fish_landed`, `fish_escaped`, `needle_stop` or `catch_resolved` is emitted.
+- **AC-10** (Logic, rule 10) — **GIVEN** a fight in Fighting, and separately one in the stop pause, **WHEN** `catch_cancelled(p)` arrives, **THEN** the state is Idle and no `fish_landed`, `fish_escaped`, `needle_stopped` or `catch_resolved` is emitted.
 - **AC-11** (Logic, rule 11) — **GIVEN** `yak_locked` true at the start of a Legendary fight with no gear, **THEN** the starting speed is 1.8125 and the zones and pulls needed equal a non-YAK Legendary's; **GIVEN** `yak_locked` false at the start and true one step later, **THEN** the starting speed is 1.45.
 - **AC-12** (Logic, rule 12) — **GIVEN** a junk catch result, with no gear, **THEN** the pulls needed are 2, the speed is 0.44 and the zones are 0.26 and 0.07; **GIVEN** the same with a trophy flag set by test data, **THEN** the pulls needed are still 2.
 - **AC-13** (Logic, rule 16) — **GIVEN** a fight, **WHEN** a second `fish_hooked` arrives, **THEN** it is ignored and the fight goes on unchanged; **GIVEN** Idle, **WHEN** `catch_cancelled` arrives, **THEN** nothing changes and nothing is emitted.
@@ -505,7 +505,7 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 - **AC-16** (Logic, Formula 4) — **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.52–0.56, **WHEN** `fish` is pressed in the next step (the needle reaches 0.5242), **THEN** the result is `blue` and the needle is drawn at 0.5242; **GIVEN** blue at 0.525–0.565, no green touched and spare 0, **THEN** `miss`. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left) and a zone placed by the test at 0.995–1.0, **THEN** the zone is scored and the needle is drawn at 0.995. **GIVEN** a needle at 0.500 moving right at 1.45 sweeps/s and blue placed at 0.510–0.520, **WHEN** `fish` is pressed in the next step (the needle would be at 0.5242), **THEN** the result is `blue`, the needle is drawn at 0.5200 and its position is set to 0.5200 moving right; **WHEN** the pause ends and one step passes, **THEN** the speed is 1.5225 (the 5% speed-up of rule 6, the stop being a non-deciding one: pulls 4 of 8) and the needle is at 0.5454 (0.5200 + 1.5225 ÷ 60); it is not at 0.5496, which would mean it jumped to 0.5242 first.
 - **AC-17** (Config, Formulas 1–3) — **WHEN** data loads, **THEN** it fails, naming the knob, in each of these cases, each its own test on a fixture with that one fault: (a) any knob outside the range in the Tuning Knobs table (e.g. `stop_pause_s` 1.5); (b) a `speed_base` that falls as rarity rises; (c) a `green_base`, `blue_base` or `pulls_base` that moves the easy way as rarity rises; (d) a `blue_base` not below its rarity's `green_base`; (e) `pulls_blue` not above `pulls_green`; (f) a `pulls_miss` above `pulls_start` (`pulls_start` 1, `pulls_miss` 2); (g) a `pulls_needed` (any class, trophy or not) not above `pulls_start`; (h) the widest geared zones with `green + 2 × blue + 2 × zone_gap + 2 × edge_margin` of 1 or more (`green_base` 0.5 and `blue_base` 0.2 for Common); (i) any rarity whose best-geared green window, using the loaded per-key limits, is not below the no-gear green window two rarities lower (a `needle_speed` per-key floor of −0.5). **GIVEN** the shipped data, **THEN** it loads.
 - **AC-18** (Integration, Gear & Item Database) — **GIVEN** the real Gear with the shipped data, **WHEN** a Legendary fight starts with the Baitcaster equipped, **THEN** its speed is 1.595 (+10%); with the Graphite Pro Rod, a Common's green is 0.312; with Grandpa's Cane Pole and no line, the Common values of AC-14.
-- **AC-19** (Integration, Bite Timing) — **GIVEN** the real Bite Timing and this system with a fake Fish Database whose result spent the YAK LOCK bonus, **WHEN** the hook is set in the FISH ON step and the fish is landed, **THEN** the hook-set press scored no stop, Bite Timing emits `catch_over(landed)`, `catch_in_progress` is false, and Chill receives `yak_bonus_spent` once, after `fish_landed`; **WHEN** the same fish is lost, **THEN** Chill receives nothing.
+- **AC-19** (Integration, Bite Timing) — **GIVEN** the real Bite Timing and this system with a fake Fish Database whose result spent the YAK LOCK bonus, **WHEN** the hook is set in the FISH ON step and the fish is landed, **THEN** the hook-set press scored no stop, Bite Timing emits `catch_finished(landed)`, `catch_in_progress` is false, and Chill receives `yak_bonus_spent` once, after `fish_landed`; **WHEN** the same fish is lost, **THEN** Chill receives nothing.
 - **AC-20** (Integration, Settings & Input) — **GIVEN** Hold mode on and `fish` held down from the hook-set press onwards, **THEN** no stop is scored however long it is held (Hold mode's assist presses belong to the tangle); **WHEN** it is released and pressed again, **THEN** exactly one stop is scored; **GIVEN** the phone open during a fight, **THEN** no stop is scored, the needle keeps moving and no outcome is emitted; **WHEN** the phone closes and `fish` is pressed, **THEN** a stop is scored.
 - **AC-21** (Integration, Day, Night & Sleep) — **GIVEN** the real clock, a fight under way at 24:00 and `midnight_grace_s` 20, **WHEN** the fight is landed at 15 s, **THEN** `fish_landed` is emitted and the drift-off follows; **WHEN** instead no deciding stop comes by 20 s, **THEN** `catch_cancelled` arrives, nothing is emitted, and no fish reaches the stringer or the log.
 - **AC-22** (Logic, edge cases) — **GIVEN** the stop pause ending in a step, **WHEN** `fish` is pressed in that step, **THEN** a stop is scored; **GIVEN** two presses in one step, **THEN** one stop is scored; **GIVEN** `catch_cancelled` and a press in the same step, **THEN** no stop is scored and nothing is emitted; **GIVEN** `yak_locked` turning true in the same step as `fish_hooked`, **THEN** the fight is not under YAK LOCKED.
@@ -516,7 +516,7 @@ The `qa-lead` lens was applied: every core rule and formula has a criterion, for
 
 - **AC-27** (Logic, rule 5, Formula 4) — **GIVEN** zones placed by the test (green 0.50–0.60, blue 0.61–0.64) and a needle at 0.5900 moving right at 1.7 sweeps/s (a Lost Legend's speed, used as a test value; the step is 0.0283), **WHEN** `fish` is pressed in the next step, **THEN** `S` (0.5900–0.6183) touches both zones, the result is `blue` (+3, not +1), and the needle is drawn at 0.6183. **GIVEN** a needle at 0.99 moving right at 1.2 sweeps/s (it bounces and ends at 0.99 moving left), green placed at 0.97–0.99 and blue at 0.995–1.0, **THEN** both are touched and the result is `blue`.
 - **AC-28** (Logic, Formula 2, rule 6) — **GIVEN** a Lost Legend fight (10 pulls needed, spare 0) and a scripted player who alternates a green stop and a miss, **THEN** pulls goes 2, 1, 2, 1… with no outcome emitted; the speed after the 14th stop is 1.7 × 1.05¹⁴ = 3.3659, and after the 15th, 16th and 30th stops it is 3.4 (2 × `speed_0`), unchanged.
-- **AC-29** (Logic, rules 6 and 10, Edge Cases) — **GIVEN** a stop that lands the fish, **WHEN** `catch_cancelled(p)` arrives one step later, **THEN** `needle_stop`, `fish_landed` and `catch_resolved(landed)` were already emitted in the step of the stop, and the cancel finds no fight and emits nothing. **GIVEN** the same deciding stop and `catch_cancelled(p)` in the same step, **THEN** the cancel is handled first: no stop is scored and nothing is emitted.
+- **AC-29** (Logic, rules 6 and 10, Edge Cases) — **GIVEN** a stop that lands the fish, **WHEN** `catch_cancelled(p)` arrives one step later, **THEN** `needle_stopped`, `fish_landed` and `catch_resolved(landed)` were already emitted in the step of the stop, and the cancel finds no fight and emits nothing. **GIVEN** the same deciding stop and `catch_cancelled(p)` in the same step, **THEN** the cancel is handled first: no stop is scored and nothing is emitted.
 
 **Gaps found by the `qa-lead` lens:** the guest's stop timing waits on Multiplayer (AC-23 covers only the host's own per-player handling); AC-25 needs the HUD; whether the windows feel fair at each rarity, and whether 60 s of a 1.25× needle under YAK LOCKED is funny or a slog, are playtest questions, not criteria (Game Feel); there is no project performance budget to give this system a per-step cost limit.
 

@@ -1,0 +1,11 @@
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=21561443)	60%; charging; (no estimate) present: true
+19:22  up 75 days,  6:09, 1 user, load averages: 5.48 4.06 4.29
+ %CPU COMM
+ 55.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+ 41.3 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/157.0.810
+ 16.9 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+ 16.9 /Applications/Ableton Live 12 Suite.app/Contents/MacOS/Live
+ 14.9 /System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/cores
+ 14.2 /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/157.0.810
+ 11.1 /Users/copeaesthetic/Library/Android/sdk/emulator/qemu/darwin-aarch64/qemu-system-aarch64-headless

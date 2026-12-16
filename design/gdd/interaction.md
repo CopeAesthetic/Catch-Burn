@@ -81,7 +81,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 14. **Each player's target, prompt and tint are local to that player.** They are decided on that player's machine the same frame, so the prompt never waits on the network (Player Controller rule 21 says the same for the camera). A friend facing the same object has their own prompt and tint; one player's tint is not shown to others.
 
-15. **`query` and `use` go to wherever the object's state lives.** Shared objects (the bed, The Drop Box, the Map) are answered by the host. Personal ones (the Tackle Box and Cooler loadouts) are answered locally. The prompt's `usable` and `text` can therefore be one round trip old; if the answer has changed when the press arrives, the owner refuses it and the player sees the dimmed prompt (Edge Cases). How the answer is sent belongs to Multiplayer and its ADR.
+15. **`query` and `use` go to wherever the object's state lives.** Shared objects (the bed, The Drop Box, the Map) are answered by the host. Personal ones (the Tackle Box and Cooler loadouts) are answered locally. The prompt's `usable` and `text` can therefore be one round trip old; if the answer has changed when the press arrives, the owner refuses it and the player sees the dimmed prompt (Edge Cases). How the answer is sent belongs to Multiplayer and ADR-0015 (Accepted 2026-12-16).
 
 ### States and Transitions
 
@@ -124,7 +124,7 @@ A press moves no state: Interaction sends `use` and the owner decides what chang
 
 ## Formulas
 
-All `data file` values live in the interaction config resource, not in code. Δt is the physics step (1/60 s at the project default) unless a formula says otherwise.
+All `data file` values live in `data/tuning/interaction.json` (ADR-0004), not in code. Δt is the physics step (1/60 s at the project default) unless a formula says otherwise.
 
 **Specialist lens:** the `systems-designer` lens was applied (every variable worked at its minimum, maximum and zero). Findings that shaped the formulas: a sphere as thick as the reach gives a zero-length cast, so `target_radius_m` is tied to `reach_m` (Formula 1); with no extra held reach the prompt blinks at the edge of range (Formula 1, `reach_exit_factor` 1.0); with no lockout a double press toggles the bed twice (Formula 2); a tint of 0 is invisible and a tint of 1 erases the object's own colour (Formula 3). There is no feedback loop anywhere in this system, because no output feeds back into a gain.
 
@@ -198,7 +198,7 @@ Applied per rendered frame (`Δt_frame` is the frame's time), per channel, to th
 
 ### Reference values
 
-Not formulas, but quantities Core Rules state. They live in the same config resource.
+Not formulas, but quantities Core Rules state. They live in the same tuning file.
 
 | Value | Default | Range | Used by |
 |---|---|---|---|
@@ -388,7 +388,7 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 - **AC-21** (Integration, rule 13) — **GIVEN** a player walking at 2.5 m/s with a prompt showing, **THEN** the body's speed and the camera are the same as with no prompt.
 - **AC-22** (Integration, rule 9, rule 14) — **GIVEN** two players on foot, both facing the Drop Box (a stub owner answering usable), **WHEN** one presses `interact`, **THEN** one `use` is sent and the other's prompt is still Ready; **WHEN** both press in the same step, **THEN** two `use` requests reach the owner. Tint and prompt show only on the machine of the player who faces the object.
 - **AC-23** (Logic, config) — **GIVEN** a config with `target_radius_m` 0.3 and `reach_m` 1.0, **WHEN** it loads, **THEN** the load is refused, naming `target_radius_m`; **GIVEN** `reach_m` 0.5, **THEN** refused, naming `reach_m`.
-- **AC-24** (Logic, performance) — **GIVEN** one local player on the Steam Deck, **WHEN** profiled for 60 s of walking in the shack, **THEN** this system's work averages under 0.1 ms per physics step (starting budget, to confirm in the first Godot profile).
+- **AC-24** (Logic, performance) — **GIVEN** one local player on min-spec hardware (platform decision 2026-12-14, P2), **WHEN** profiled for 60 s of walking in the shack, **THEN** this system's work averages under 0.1 ms per physics step (starting budget, to confirm in the first Godot profile).
 
 **Gaps found by the `qa-lead` lens**
 - Rules 14 and 15 (co-op) are tested locally with stubs (AC-22); Multiplayer's GDD must add the networked version, including the stale-answer case in Edge Cases.
@@ -406,6 +406,6 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 | 3 | **"Get out" while fishing near the dock.** It shows whenever `at_berth` is true, which is a 3 m radius and under 1.5 m/s. Should it also need the player to have been moving toward the dock, or to be facing it? Playtest question 5 decides. | Owner | First Godot playtest |
 | 4 | **Verb and name text** (rule 7) is provisional. "Check FishMail", "Open" and the menu names need the writer; the wording of "Go to bed" and "Get up" is already in Day, Night & Sleep. | Writer; UX spec | With the UX spec |
 | 5 | **Prompt layout with the HUD.** Where the prompt sits against any aiming mark and the catch banner, and whether it is owned here or by HUD & Catch Banner. **Answered 2026-11-23** (HUD & Catch Banner, UI Requirements): Interaction owns and draws the prompt; the HUD reserves a prompt band at 0.55 to 0.75 of the window height (this system's `prompt_y_frac` range, 0.62 by default) that no HUD element enters, draws no aiming mark at the MVP, and owns the layout around the band. | UX spec; HUD & Catch Banner | Closed |
-| 6 | **The request over the network.** How `query` and `use` reach the host, how an answer that is a round trip old is refused (Edge Cases), and whether guests can use shared objects while the host is in a menu. | Multiplayer; its ADR | Multiplayer design (Alpha) |
+| 6 | **The request over the network.** How `query` and `use` reach the host, how an answer that is a round trip old is refused (Edge Cases), and whether guests can use shared objects while the host is in a menu. | Multiplayer; ADR-0015 (transport, Accepted) | Multiplayer design (Alpha) |
 | 7 | **Resolved 2026-11-17** (design review, C-06; owner: soft both ways): Day, Night & Sleep's list now says Soft. ~~**Hard or soft on Day, Night & Sleep.** Its GDD lists Interaction as a hard dependent; here it is soft (every object but the bed works without it).~~ | Owner, with Day, Night & Sleep | Done |
 | 8 | **Resolved 2026-11-17** (cross-GDD review C-13): systems index rows 14, 19 and 25 list Interaction (E). ~~**Index rows.** Inventory & Storage, Flip Phone & FishMail and Pond & Area Travel do not list Interaction in the systems index.~~ | `/map-systems` update | Done |

@@ -1,0 +1,42 @@
+extends SceneTree
+## SC-007 real-game quit check. Arg "window": the window's close request reaches Main.
+## Arg "menu": Esc, Down, Enter on the pause menu's Quit (the keyboard path, inside the HUD tick).
+var main: Main
+var mode: String
+
+func _initialize() -> void:
+	mode = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "window"
+	main = (load("res://src/main/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	_run.call_deferred()
+
+func _key(code: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.pressed = down
+	main.input.handle_event(e)
+
+func _tap(code: Key) -> void:
+	_key(code, true)
+	await process_frame
+	_key(code, false)
+	await process_frame
+
+func _run() -> void:
+	for i in 30:
+		await process_frame
+	print("auto_accept_quit=", auto_accept_quit, " modules=", main.build_order.size())
+	var hud := main.hud
+	if mode == "window":
+		root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	else:
+		await _tap(KEY_ESCAPE)
+		print("paused=", main.session.has_stop(&"settings"))
+		await _tap(KEY_DOWN)
+		_key(KEY_ENTER, true)
+	for i in 10:
+		await process_frame
+		if not is_instance_valid(hud):
+			print("frame ", i, ": modules freed, hud valid=", is_instance_valid(hud), " main children=", main.get_child_count())
+			break
+	print("still running after 10 frames: quit did not take effect")
