@@ -30,12 +30,34 @@ var needle: ReelInNeedle
 var hud: HudCatchBanner
 var dock_screen: DockScreen
 
+## Each build step's name, in the order it ran (ADR-0002 Decision 1).
+var build_order: Array[String] = []
+## When false, [method _ready] builds nothing: tests run [method run_build_list] with stubs.
+var build_on_ready: bool = true
+
 var _ticking: Array = []    # modules with tick(delta), in build order
 var _physics: Array = []    # modules with physics_tick(delta), in build order
 var _built: bool = false
+var _modules: Dictionary[String, Object] = {}   # step name -> module, Nodes and RefCounted alike
+var _data: Dictionary = {}                      # step 3's parsed files, read by later steps
+var _knobs: Dictionary = {}                     # step 3's validated tuning, per module
+
+
+## One step of the build list: the step's name (also the module's node name) and
+## [code]make[/code], which constructs the module and calls its [code]setup[/code], returning
+## the module, or [code]null[/code] for a step that builds none (the data pass).
+class BuildStep extends RefCounted:
+	var name: String
+	var make: Callable
+
+	func _init(p_name: String, p_make: Callable) -> void:
+		name = p_name
+		make = p_make
 
 
 func _ready() -> void:
+	if not build_on_ready:
+		return
 	var report := build(SessionConfig.new())
 	if not report.ok():
 		_fatal(report)
@@ -43,31 +65,209 @@ func _ready() -> void:
 	_built = true
 
 
-## Builds the game. Returns the data report; on any error nothing after step 3 is built.
+## Builds the game from [method mvp_build_list], then runs the boot tail. Returns the data
+## report; on any data error the build stops after step 3 and nothing later is built.
 func build(config: SessionConfig) -> DataReport:
 	var report := DataReport.new()
-	# 1 Session & Composition
-	session = Session.new()
-	session.name = "Session"
-	session.setup(config)
-	add_child(session)
-	# 2 Event Hub
-	events = EventHub.new()
-	events.name = "EventHub"
-	add_child(events)
-	# 3 Content, tuning and the action table (ADR-0004): load and check everything first.
-	var fish_data := DataReader.read("res://data/content/fish.json", report)
-	var gear_data := DataReader.read("res://data/content/gear.json", report)
-	var strain_data := DataReader.read("res://data/content/strains.json", report)
-	var actions := DataReader.read("res://data/input/actions.json", report)
-	var areas := DataReader.read("res://data/areas.json", report)
-	if not report.ok():
+	if not run_build_list(mvp_build_list(config, report), report):
 		return report
-	FishDB.check(fish_data, report)
-	GearDB.check(gear_data, report)
-	StrainCatalogue.check(strain_data, fish_data, report)
-	SettingsInput.check_actions(actions, report)
-	var knobs := {
+	# Tick order = build order.
+	_ticking = [day, frame, scene_flow, player_controller, interaction, shade, hunger, chill, casting, bite, needle, hud, dock_screen]
+	_physics = [player_controller, interaction]
+	# The initial area, then close registration, new game, boot placement, reveal.
+	if not scene_flow.load_initial_area(StringName(_data["areas"]["initial_area"]), make_services(), report):
+		return report
+	session.close_registration()
+	save.close_registration()
+	save.new_game()
+	player_controller.place(session.local_player(), scene_flow.current_area().wake_point(session.local_player()))
+	scene_flow.reveal_boot()
+	events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Walk out to the dock. (Tab: Unc's log and controls)")
+	return report
+
+
+## Runs [param steps] in order (ADR-0002 Decision 1). For each step the module is made and
+## set up first; a [Node] module is then named and added as a child, so its [code]_ready[/code]
+## runs after [code]setup[/code]; a pure [RefCounted] module is held, never added to the tree.
+## Every step's name is appended to [member build_order]. Stops and returns [code]false[/code]
+## as soon as [param report] holds an error.
+func run_build_list(steps: Array[BuildStep], report: DataReport) -> bool:
+	for step: BuildStep in steps:
+		var module: Object = step.make.call()
+		build_order.append(step.name)
+		if module != null:
+			_modules[step.name] = module
+			if module is Node:
+				(module as Node).name = step.name
+				add_child(module as Node)
+		if not report.ok():
+			return false
+	return true
+
+
+## The bundle a scene root receives in [code]bind[/code] (ADR-0002 Decision 2, ADR-0007), filled
+## from the modules built so far; a field whose module is not built yet stays null.
+func make_services() -> Services:
+	var services := Services.new()
+	services.session = session
+	services.events = events
+	services.day = day
+	services.frame = frame
+	services.interaction = interaction
+	return services
+
+
+## The module built by the step named [param step_name], or [code]null[/code].
+func module(step_name: String) -> Object:
+	return _modules.get(step_name)
+
+
+## The MVP build list, in the initialisation order of architecture.md §6. Each step's
+## [code]make[/code] constructs one module and calls its [code]setup[/code] with exactly the
+## references it needs, all from steps before it. Building the list runs nothing.
+func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildStep]:
+	return [
+		# 1 Session & Composition
+		BuildStep.new("Session", func() -> Object:
+			session = Session.new()
+			session.setup(config)
+			return session),
+		# 2 Event Hub
+		BuildStep.new("EventHub", func() -> Object:
+			events = EventHub.new()
+			events.setup()
+			return events),
+		# 3 Content, tuning and the action table (ADR-0004): load and check everything first.
+		BuildStep.new("DataPass", func() -> Object:
+			_data_pass(report)
+			return null),
+		BuildStep.new("FishDB", func() -> Object:
+			fish_db = FishDB.new()
+			fish_db.setup(_data["fish"], _knobs["fish_db"])
+			return fish_db),
+		BuildStep.new("GearDB", func() -> Object:
+			gear_db = GearDB.new()
+			gear_db.setup(_data["gear"])
+			return gear_db),
+		BuildStep.new("StrainCatalogue", func() -> Object:
+			strain_catalogue = StrainCatalogue.new()
+			strain_catalogue.setup(_data["strains"])
+			return strain_catalogue),
+		# 4 Settings & Input
+		BuildStep.new("SettingsInput", func() -> Object:
+			input = SettingsInput.new()
+			input.setup(session, events, _data["actions"])
+			return input),
+		# 5 Save registry (Session's rng section first)
+		BuildStep.new("SaveRegistry", func() -> Object:
+			save = SaveRegistry.new()
+			var rng_def := SectionDef.new()
+			rng_def.name = &"rng"
+			rng_def.scope = SectionDef.Scope.WORLD
+			rng_def.to_plain = _rng_to_plain
+			rng_def.from_plain = _rng_from_plain
+			rng_def.new_game = _rng_new_game
+			rng_def.budget_bytes = 512
+			save.register_section(rng_def)
+			return save),
+		# 6 Day, Night & Sleep
+		BuildStep.new("DayNightSleep", func() -> Object:
+			day = DayNightSleep.new()
+			day.setup(session, events, save, _knobs["day_night_sleep"])
+			return day),
+		# 7 Retro Rendering
+		BuildStep.new("RetroFrame", func() -> Object:
+			frame = RetroFrame.new()
+			frame.setup(day, _knobs["retro_rendering"])
+			return frame),
+		# 8 Scene Flow
+		BuildStep.new("SceneFlow", func() -> Object:
+			scene_flow = SceneFlow.new()
+			scene_flow.setup(session, events, input, frame, day, _data["areas"], _knobs["scene_flow"])
+			return scene_flow),
+		# 10 Core
+		BuildStep.new("PlayerController", func() -> Object:
+			player_controller = PlayerController.new()
+			player_controller.setup(session, events, input, frame, day, scene_flow, gear_db, _knobs["player_controller"])
+			return player_controller),
+		BuildStep.new("Interaction", func() -> Object:
+			interaction = Interaction.new()
+			interaction.setup(session, events, input, player_controller, day, _knobs["interaction"])
+			interaction.set_world(frame.get_world_viewport().find_world_3d())
+			return interaction),
+		BuildStep.new("ShadeSweetSpots", func() -> Object:
+			shade = ShadeSweetSpots.new()
+			shade.setup(events, frame, day, scene_flow, _knobs["shade"])
+			return shade),
+		BuildStep.new("InventoryStorage", func() -> Object:
+			inventory = InventoryStorage.new()
+			inventory.setup(session, events, gear_db, fish_db, strain_catalogue, player_controller, interaction, day, save, _knobs["inventory_storage"])
+			return inventory),
+		BuildStep.new("FishingLogUnc", func() -> Object:
+			fishing_log = FishingLogUnc.new()
+			fishing_log.setup(events, fish_db, save)
+			return fishing_log),
+		# 11 Feature (Hunger before Chill)
+		BuildStep.new("StrainsUnlockChain", func() -> Object:
+			strains = StrainsUnlockChain.new()
+			strains.setup(events, fish_db, fishing_log, strain_catalogue)
+			return strains),
+		BuildStep.new("Economy", func() -> Object:
+			economy = Economy.new()
+			economy.setup(events, fish_db, strain_catalogue, fishing_log, save, _knobs["economy"])
+			return economy),
+		BuildStep.new("DeliveriesDropBox", func() -> Object:
+			deliveries = DeliveriesDropBox.new()
+			deliveries.setup(session, events, inventory, economy, strain_catalogue, strains, interaction, day, save)
+			return deliveries),
+		BuildStep.new("HungerMunchiesDrunk", func() -> Object:
+			hunger = HungerMunchiesDrunk.new()
+			hunger.setup(session, events, input, inventory, gear_db, save, _knobs["hunger_munchies_drunk"])
+			return hunger),
+		BuildStep.new("ChillMeterSmoking", func() -> Object:
+			chill = ChillMeterSmoking.new()
+			chill.setup(session, events, input, frame, inventory, hunger, gear_db, strain_catalogue, shade, _knobs["chill_meter_smoking"])
+			return chill),
+		BuildStep.new("CastingTangle", func() -> Object:
+			casting = CastingTangle.new()
+			casting.setup(session, events, input, frame, day, player_controller, shade, gear_db, inventory, hunger, _knobs["casting"])
+			return casting),
+		BuildStep.new("BiteTiming", func() -> Object:
+			bite = BiteTiming.new()
+			bite.setup(session, events, input, day, shade, fish_db, gear_db, inventory, fishing_log, strains, chill, casting, _knobs["bite_timing"])
+			return bite),
+		BuildStep.new("ReelInNeedle", func() -> Object:
+			needle = ReelInNeedle.new()
+			needle.setup(session, events, input, gear_db, inventory, chill, bite, _knobs["reel_in_needle"])
+			return needle),
+		# 12 Presentation
+		BuildStep.new("HudCatchBanner", func() -> Object:
+			hud = HudCatchBanner.new()
+			hud.setup(session, events, input, frame, day, player_controller, inventory, fishing_log, strains, economy, hunger, chill,
+				casting, bite, needle, fish_db, gear_db, strain_catalogue, shade, _knobs["hud"])
+			return hud),
+		BuildStep.new("DockScreen", func() -> Object:
+			dock_screen = DockScreen.new()
+			dock_screen.setup(session, events, input, frame, deliveries, economy, inventory, strain_catalogue, shade, fish_db)
+			return dock_screen),
+	]
+
+
+## Step 3's data pass: reads every content, input and tuning file, checks them, and keeps
+## them for the module steps. Errors go to [param report], which stops the build.
+func _data_pass(report: DataReport) -> void:
+	_data["fish"] = DataReader.read("res://data/content/fish.json", report)
+	_data["gear"] = DataReader.read("res://data/content/gear.json", report)
+	_data["strains"] = DataReader.read("res://data/content/strains.json", report)
+	_data["actions"] = DataReader.read("res://data/input/actions.json", report)
+	_data["areas"] = DataReader.read("res://data/areas.json", report)
+	if not report.ok():
+		return
+	FishDB.check(_data["fish"], report)
+	GearDB.check(_data["gear"], report)
+	StrainCatalogue.check(_data["strains"], _data["fish"], report)
+	SettingsInput.check_actions(_data["actions"], report)
+	_knobs = {
 		"fish_db": DataReader.knobs("fish_db", FishDB.knob_schema(), report),
 		"day_night_sleep": DataReader.knobs("day_night_sleep", DayNightSleep.knob_schema(), report),
 		"retro_rendering": DataReader.knobs("retro_rendering", RetroFrame.knob_schema(), report),
@@ -84,95 +284,6 @@ func build(config: SessionConfig) -> DataReport:
 		"reel_in_needle": DataReader.knobs("reel_in_needle", ReelInNeedle.knob_schema(), report),
 		"hud": DataReader.knobs("hud", HudCatchBanner.knob_schema(), report),
 	}
-	if not report.ok():
-		return report
-	fish_db = FishDB.new()
-	fish_db.setup(fish_data, knobs["fish_db"])
-	gear_db = GearDB.new()
-	gear_db.setup(gear_data)
-	strain_catalogue = StrainCatalogue.new()
-	strain_catalogue.setup(strain_data)
-	# 4 Settings & Input
-	input = _add(SettingsInput.new(), "SettingsInput")
-	input.setup(session, events, actions)
-	# 5 Save registry (Session's rng section first)
-	save = SaveRegistry.new()
-	var rng_def := SectionDef.new()
-	rng_def.name = &"rng"
-	rng_def.scope = SectionDef.Scope.WORLD
-	rng_def.to_plain = _rng_to_plain
-	rng_def.from_plain = _rng_from_plain
-	rng_def.new_game = _rng_new_game
-	rng_def.budget_bytes = 512
-	save.register_section(rng_def)
-	# 6 Day, Night & Sleep
-	day = _add(DayNightSleep.new(), "DayNightSleep")
-	day.setup(session, events, save, knobs["day_night_sleep"])
-	# 7 Retro Rendering
-	frame = _add(RetroFrame.new(), "RetroFrame")
-	frame.setup(day, knobs["retro_rendering"])
-	# 8 Scene Flow
-	scene_flow = _add(SceneFlow.new(), "SceneFlow")
-	scene_flow.setup(session, events, input, frame, day, areas, knobs["scene_flow"])
-	# 10 Core
-	player_controller = _add(PlayerController.new(), "PlayerController")
-	player_controller.setup(session, events, input, frame, day, scene_flow, gear_db, knobs["player_controller"])
-	interaction = _add(Interaction.new(), "Interaction")
-	interaction.setup(session, events, input, player_controller, day, knobs["interaction"])
-	interaction.set_world(frame.get_world_viewport().find_world_3d())
-	shade = _add(ShadeSweetSpots.new(), "ShadeSweetSpots")
-	shade.setup(events, frame, day, scene_flow, knobs["shade"])
-	inventory = _add(InventoryStorage.new(), "InventoryStorage")
-	inventory.setup(session, events, gear_db, fish_db, strain_catalogue, player_controller, interaction, day, save, knobs["inventory_storage"])
-	fishing_log = _add(FishingLogUnc.new(), "FishingLogUnc")
-	fishing_log.setup(events, fish_db, save)
-	# 11 Feature (Hunger before Chill)
-	strains = _add(StrainsUnlockChain.new(), "StrainsUnlockChain")
-	strains.setup(events, fish_db, fishing_log, strain_catalogue)
-	economy = _add(Economy.new(), "Economy")
-	economy.setup(events, fish_db, strain_catalogue, fishing_log, save, knobs["economy"])
-	deliveries = _add(DeliveriesDropBox.new(), "DeliveriesDropBox")
-	deliveries.setup(session, events, inventory, economy, strain_catalogue, strains, interaction, day, save)
-	hunger = _add(HungerMunchiesDrunk.new(), "HungerMunchiesDrunk")
-	hunger.setup(session, events, input, inventory, gear_db, save, knobs["hunger_munchies_drunk"])
-	chill = _add(ChillMeterSmoking.new(), "ChillMeterSmoking")
-	chill.setup(session, events, input, frame, inventory, hunger, gear_db, strain_catalogue, shade, knobs["chill_meter_smoking"])
-	casting = _add(CastingTangle.new(), "CastingTangle")
-	casting.setup(session, events, input, frame, day, player_controller, shade, gear_db, inventory, hunger, knobs["casting"])
-	bite = _add(BiteTiming.new(), "BiteTiming")
-	bite.setup(session, events, input, day, shade, fish_db, gear_db, inventory, fishing_log, strains, chill, casting, knobs["bite_timing"])
-	needle = _add(ReelInNeedle.new(), "ReelInNeedle")
-	needle.setup(session, events, input, gear_db, inventory, chill, bite, knobs["reel_in_needle"])
-	# 12 Presentation
-	hud = _add(HudCatchBanner.new(), "HudCatchBanner")
-	hud.setup(session, events, input, frame, day, player_controller, inventory, fishing_log, strains, economy, hunger, chill,
-		casting, bite, needle, fish_db, gear_db, strain_catalogue, shade, knobs["hud"])
-	dock_screen = _add(DockScreen.new(), "DockScreen")
-	dock_screen.setup(session, events, input, frame, deliveries, economy, inventory, strain_catalogue, shade, fish_db)
-	# Tick order = build order.
-	_ticking = [day, frame, scene_flow, player_controller, interaction, shade, hunger, chill, casting, bite, needle, hud, dock_screen]
-	_physics = [player_controller, interaction]
-	# The initial area, then close registration, new game, boot placement, reveal.
-	var services := Services.new()
-	services.session = session
-	services.events = events
-	services.day = day
-	services.frame = frame
-	services.interaction = interaction
-	if not scene_flow.load_initial_area(StringName(areas["initial_area"]), services, report):
-		return report
-	save.close_registration()
-	save.new_game()
-	player_controller.place(session.local_player(), scene_flow.current_area().wake_point(session.local_player()))
-	scene_flow.reveal_boot()
-	events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Walk out to the dock. (Tab: Unc's log and controls)")
-	return report
-
-
-func _add(n: Node, n_name: String) -> Node:
-	n.name = n_name
-	add_child(n)
-	return n
 
 
 func _rng_to_plain(_p: int) -> Dictionary:

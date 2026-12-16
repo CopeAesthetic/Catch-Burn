@@ -1,65 +1,177 @@
 class_name EventHub
 extends Node
-## Event Hub (Foundation, built second). Typed announcements only: no state, no logic (ADR-0003).
-## Emitters call announce_<name>(), which only emits. Listeners connect in setup() with default flags.
-## Pre-alpha additions beyond ADR-0003's table: focus_changed (Interaction prompt, ADR-0011 Proposed),
-## stash_changed and message_posted (HUD message line). Each is owed an ADR-0003 table edit.
+## Event Hub (Foundation, built second by Main). Typed, past-tense announcements only: no game
+## state, no logic, no queue (ADR-0003). Each signal has an announce_<name> wrapper with the same
+## typed parameters that only emits; emitters call the wrapper, never emit. The wrappers are the
+## type boundary: signal parameter types are not checked at emit on 4.7.2 (story EH-001).
+## Listeners connect in setup(), in build order, with default flags.
+## The signals and their order mirror ADR-0003 Key Interfaces; a new signal is an ADR edit first.
 
+
+## Nothing to set up at MVP; kept so Main builds every module the same way (ADR-0002 Decision 1,
+## story EH-006).
+func setup() -> void:
+	pass
+
+
+# --- Day, Night & Sleep ---
+## Owner: Day, Night & Sleep. &"dawn", &"day", &"dusk", &"night"
 signal phase_changed(phase: StringName)
+## Owner: Day, Night & Sleep. overnight step 4
 signal day_started(day_number: int)
+## Owner: Day, Night & Sleep. &"getting_late", &"last_call"
 signal warning_raised(player: int, which: StringName)
+## Owner: Day, Night & Sleep. &"bed", &"midnight"; before the transition
 signal overnight_started(reason: StringName)
+## Owner: Day, Night & Sleep. &"overnight", &"blackout"; after place
 signal woke_in_bed(player: int, reason: StringName)
+
+# --- Scene Flow & Loading ---
+## Owner: Scene Flow & Loading.
 signal load_started(kind: StringName)
+## Owner: Scene Flow & Loading.
 signal load_finished(kind: StringName, ok: bool)
+## Owner: Scene Flow & Loading.
 signal transition_finished(player: int, kind: StringName, ok: bool)
+## Owner: Scene Flow & Loading. &"cutscene", &"fade_out", &"hold", &"reveal", &"idle"; raised by Scene Flow as each phase starts, a forced cancel's fade included; Audio's cover audio (added by ADR-0014 point 8)
+signal transition_phase_changed(player: int, kind: StringName, phase: StringName)
+## Owner: Scene Flow & Loading. after bind, add_child and the area check; before placement (added by ADR-0007)
 signal area_ready(area_id: StringName)
+
+# --- Player Controller ---
+## Owner: Player Controller. &"on_foot", &"kayak", &"boarding", &"disembarking", &"capsized", &"in_bed"
 signal player_state_changed(player: int, state: StringName)
+## Owner: Player Controller.
 signal capsized(player: int)
+
+# --- Interaction ---
+## Owner: Interaction. the prompt's verb and target label, &"" verb when nothing is in focus; listener: HUD (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 signal focus_changed(player: int, verb: String, label: String)
+
+# --- Inventory & Storage ---
+## Owner: Inventory & Storage.
 signal catch_kept(player: int, caught: CatchResult)
+## Owner: Inventory & Storage. &"stringer_full", &"bumped"
 signal catch_let_go(player: int, caught: CatchResult, reason: StringName)
+## Owner: Inventory & Storage. the stringer, cooler or stash contents changed; listeners re-read Inventory (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 signal stash_changed(player: int)
+
+# --- Fishing Log & Unc ---
+## Owner: Fishing Log & Unc.
 signal entry_logged(player: int, entry: StringName, weight_lb: float, is_trophy: bool)
+## Owner: Fishing Log & Unc.
 signal personal_best_set(player: int, entry: StringName, weight_lb: float, is_trophy: bool, previous_best_lb: float)
+## Owner: Fishing Log & Unc.
 signal trophy_landed(player: int, entry: StringName, weight_lb: float)
+## Owner: Fishing Log & Unc.
 signal rarity_completed(player: int, pond: StringName, rarity: StringName)
+## Owner: Fishing Log & Unc.
 signal pond_completed(player: int, pond: StringName)
+## Owner: Fishing Log & Unc.
+signal area_completed(player: int, area: StringName)
+## Owner: Fishing Log & Unc.
+signal log_completed(player: int, total: int)
+## Owner: Fishing Log & Unc.
+signal title_raised(player: int, step: int)
+## Owner: Fishing Log & Unc.
+signal story_unlocked(player: int, story: StringName)
+
+# --- Strains & Unlock Chain ---
+## Owner: Strains & Unlock Chain.
 signal strain_unlocked(player: int, strain: StringName)
+
+# --- Economy (cents are int) ---
+## Owner: Economy.
 signal cash_changed(player: int, cash: int, delta: int, reason: StringName)
+## Owner: Economy.
 signal fish_sold(player: int, entry: StringName)
+
+# --- Deliveries & Drop Box ---
+## Owner: Deliveries & Drop Box.
 signal item_received(player: int, item: StringName)
+
+# --- Chill Meter & Smoking ---
+## Owner: Chill Meter & Smoking.
 signal smoked(player: int, strain: StringName, chill_gain: float, mg_taken: int)
+## Owner: Chill Meter & Smoking. &"yak_locked", &"no_weed", &"no_item", &"munchies"
 signal smoke_refused(player: int, reason: StringName)
+## Owner: Chill Meter & Smoking.
 signal kind_chosen(player: int, strain: StringName, form: StringName)
+## Owner: Chill Meter & Smoking.
 signal yak_locked(player: int)
+## Owner: Chill Meter & Smoking.
 signal yak_ended(player: int)
+## Owner: Chill Meter & Smoking. before bonus_lapsed(&"sober")
 signal sobered(player: int)
+## Owner: Chill Meter & Smoking.
 signal bonus_raised(player: int)
+## Owner: Chill Meter & Smoking.
+signal bonus_withheld(player: int)
+## Owner: Chill Meter & Smoking. &"tier", &"sober", &"left_pond"
 signal bonus_lapsed(player: int, reason: StringName)
+
+# --- Hunger, Munchies & Drunk ---
+## Owner: Hunger, Munchies & Drunk.
 signal munchies_started(player: int)
+## Owner: Hunger, Munchies & Drunk.
 signal munchies_maxed(player: int)
+## Owner: Hunger, Munchies & Drunk.
 signal munchies_cleared(player: int)
+## Owner: Hunger, Munchies & Drunk.
 signal ate(player: int, food: StringName, munchies_before: float, munchies_after: float)
+## Owner: Hunger, Munchies & Drunk. &"no_food", &"stuffed"
 signal eat_refused(player: int, reason: StringName)
+## Owner: Hunger, Munchies & Drunk.
+signal drank(player: int, drunk: float)
+## Owner: Hunger, Munchies & Drunk.
+signal blacked_out(player: int)
+
+# --- Casting & Tangle ---
+## Owner: Casting & Tangle. Casting's closed list
 signal cast_refused(player: int, reason: StringName)
+## Owner: Casting & Tangle.
 signal charge_cancelled(player: int)
+## Owner: Casting & Tangle.
 signal line_landed(player: int, point: Vector3)
+## Owner: Casting & Tangle.
 signal line_reeled_in(player: int)
+## Owner: Casting & Tangle. &"left_kayak" and Casting's other reasons
 signal line_lost(player: int, reason: StringName)
+## Owner: Casting & Tangle.
 signal line_tangled(player: int)
+## Owner: Casting & Tangle.
 signal tangle_freed(player: int)
+
+# --- Bite Timing ---
+## Owner: Bite Timing.
 signal line_shade_checked(player: int, in_shade: bool)
+## Owner: Bite Timing. FISH ON
 signal fish_bit(player: int)
+## Owner: Bite Timing. listener: Reel-in Needle
 signal fish_hooked(player: int, result: CatchResult)
+## Owner: Bite Timing. listener: Reel-in Needle
 signal catch_cancelled(player: int)
+## Owner: Bite Timing. &"landed", &"lost", &"hook_missed", &"line_lost"
 signal catch_finished(player: int, outcome: StringName)
+
+# --- Reel-in Needle (emits fish_landed before calling Bite Timing's catch_resolved) ---
+## Owner: Reel-in Needle.
 signal needle_stopped(player: int, result: StringName, pulls: int, pulls_needed: int)
+## Owner: Reel-in Needle.
 signal fish_escaped(player: int)
+## Owner: Reel-in Needle. Raised before Reel-in Needle calls Bite Timing's catch_resolved.
 signal fish_landed(player: int, result: CatchResult)
+
+# --- Any module: the HUD message line ---
+## Owner: Any module: the HUD message line. one line of player-facing text; free English for now, localization owed (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 signal message_posted(player: int, text: String)
+
+# --- Settings & Input (ADR-0005). Machine-local: no player parameter (ADR-0005 point 10), never replicated (ADR-0015 skips them) ---
+## Owner: Settings & Input. ADR-0005 point 4's seven contexts
 signal input_context_changed(context: StringName)
+## Owner: Settings & Input. &"keyboard_mouse", &"gamepad"
 signal active_device_changed(family: StringName)
+## Owner: Settings & Input. a Settings value was applied; listeners re-read SettingsInput.value(setting)
 signal setting_changed(setting: StringName)
 
 
@@ -86,6 +198,9 @@ func announce_load_finished(kind: StringName, ok: bool) -> void:
 
 func announce_transition_finished(player: int, kind: StringName, ok: bool) -> void:
 	transition_finished.emit(player, kind, ok)
+
+func announce_transition_phase_changed(player: int, kind: StringName, phase: StringName) -> void:
+	transition_phase_changed.emit(player, kind, phase)
 
 func announce_area_ready(area_id: StringName) -> void:
 	area_ready.emit(area_id)
@@ -123,6 +238,18 @@ func announce_rarity_completed(player: int, pond: StringName, rarity: StringName
 func announce_pond_completed(player: int, pond: StringName) -> void:
 	pond_completed.emit(player, pond)
 
+func announce_area_completed(player: int, area: StringName) -> void:
+	area_completed.emit(player, area)
+
+func announce_log_completed(player: int, total: int) -> void:
+	log_completed.emit(player, total)
+
+func announce_title_raised(player: int, step: int) -> void:
+	title_raised.emit(player, step)
+
+func announce_story_unlocked(player: int, story: StringName) -> void:
+	story_unlocked.emit(player, story)
+
 func announce_strain_unlocked(player: int, strain: StringName) -> void:
 	strain_unlocked.emit(player, strain)
 
@@ -156,6 +283,9 @@ func announce_sobered(player: int) -> void:
 func announce_bonus_raised(player: int) -> void:
 	bonus_raised.emit(player)
 
+func announce_bonus_withheld(player: int) -> void:
+	bonus_withheld.emit(player)
+
 func announce_bonus_lapsed(player: int, reason: StringName) -> void:
 	bonus_lapsed.emit(player, reason)
 
@@ -173,6 +303,12 @@ func announce_ate(player: int, food: StringName, munchies_before: float, munchie
 
 func announce_eat_refused(player: int, reason: StringName) -> void:
 	eat_refused.emit(player, reason)
+
+func announce_drank(player: int, drunk: float) -> void:
+	drank.emit(player, drunk)
+
+func announce_blacked_out(player: int) -> void:
+	blacked_out.emit(player)
 
 func announce_cast_refused(player: int, reason: StringName) -> void:
 	cast_refused.emit(player, reason)

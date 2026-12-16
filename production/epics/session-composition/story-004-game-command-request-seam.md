@@ -64,9 +64,9 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/session/session.gd
-- src/session/game_command.gd
-- tests/unit/session/session_commands_test.gd
+- src/session/session.gd (`register_command` refused after `close_registration` or twice; `request` drops unknown kinds and non-plain args with `push_error`; `drain_commands` named and documented)
+- src/session/game_command.gd (doc comments; `GameCommand.is_plain`)
+- tests/unit/session/session_commands_test.gd (new, 12 tests)
 
 ---
 
@@ -84,7 +84,7 @@
 **Required evidence**:
 - Logic: `tests/unit/session/session_commands_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 12/12 pass (full suite 47/47, `commands.test`); headless boot clean
 
 ---
 

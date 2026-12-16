@@ -12,7 +12,7 @@ Accepted
 ## Decision Makers
 The owner (four choices on 2026-12-14: game time through `Session.game_dt`, zero autoloads, `int` player slots, dice state saved), on top of the owner decisions of 2026-12-02 (composition root with dependency injection, at most one autoload, host-authority seam in Foundation now). Drafted with `/architecture-decision`.
 
-Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each. Folded into Key Interfaces 2026-12-16 (architecture review of ADR-0009–0015, finding C2), each line marked with its source:
 - ADR-0010: `Main._process` pushes `frame.set_view_origin(player_controller.aim_origin(local_player))` after Player Controller's `tick` and before presentation.
 - ADR-0012: `Session.has_stop(reason)`; `Main`'s close-request handler calls Settings & Input's forced exit, then `SaveLoad.on_quit_requested()`, which calls `Main.exit_game` → `shutdown()`; the real-`delta` module list names `SaveLoad.tick` (play time) beside Scene Flow.
 
@@ -103,9 +103,14 @@ main.tscn  (Main: composition root, the only place that constructs modules)
 ```gdscript
 ## The composition root. Not an autoload. Builds every module once, in order.
 class_name Main extends Node
-func _ready() -> void          # build(); then SaveRegistry.new_game() (MVP) or restore() (VS)
-func _process(delta: float) -> void   # drains deferred commands, then ticks game-time modules in build order
-func shutdown() -> void        # on NOTIFICATION_WM_CLOSE_REQUEST: teardown() on each module that has one, reverse build order; free; quit
+func _ready() -> void          # build(); then SaveRegistry.new_game() (MVP). VS: no new_game at boot; Start's / Repack's Hold calls SaveLoad.new_game() / apply_read() (ADR-0012, ADR-0013)
+func _process(delta: float) -> void   # drains deferred commands, then ticks game-time modules in build order;
+		# after Player Controller's tick and before presentation: frame.set_view_origin(player_controller.aim_origin(local_player)) (ADR-0010)
+		# real-delta modules: Scene Flow and, from VS, SaveLoad.tick (play time; ADR-0012)
+func shutdown() -> void        # teardown() on each module that has one, reverse build order; free; quit
+		# MVP: called on NOTIFICATION_WM_CLOSE_REQUEST. VS: the close request calls Settings & Input's forced exit,
+		# then SaveLoad.on_quit_requested(), which calls exit_game when the quit may proceed (ADR-0012 point 8)
+func exit_game() -> void       # VS (ADR-0012): handed to SaveLoad.setup as a Callable; runs shutdown()
 
 ## Session & Composition. Built first; a child of Main, injected everywhere it is used.
 class_name Session extends Node
@@ -118,11 +123,13 @@ func is_host() -> bool                       # true in solo
 func is_solo() -> bool
 func rng(stream: StringName) -> RandomNumberGenerator
 func register_stream(stream: StringName, saved: bool) -> void   # build time only
+func close_registration() -> void              # Main, once every module is built; register_stream is refused after it (added in story SC-001, 2026-12-16)
 func rng_section() -> Dictionary              # saved streams' seed and state, as strings; Main registers it with SaveRegistry at step 5
 func restore_rng(section: Dictionary) -> void # seed first, then state
 func game_dt(delta: float, player: int = WORLD) -> float
 func stop_time(reason: StringName, player: int = WORLD) -> void # WORLD = every player
 func resume_time(reason: StringName, player: int = WORLD) -> void
+func has_stop(reason: StringName) -> bool   # a stop with this reason is in place (added by ADR-0012; SaveLoad play time and Audio query only &"settings", the solo pause)
 func register_command(kind: StringName, handler: Callable) -> void   # build time only; kept in a Dictionary[StringName, Callable]
 func request(command: GameCommand) -> void   # solo: handler runs now; never returns a result
 

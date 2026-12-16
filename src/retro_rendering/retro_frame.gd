@@ -79,6 +79,10 @@ func setup(day: DayNightSleep, knobs: Dictionary) -> void:
 	_upscale.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_upscale)
 	_build_environment()
+
+
+## Main adds RetroFrame after setup (ADR-0002 Decision 1), so the window hook waits for the tree.
+func _ready() -> void:
 	get_viewport().size_changed.connect(_on_window_resized)
 	_on_window_resized()
 

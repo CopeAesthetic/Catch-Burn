@@ -64,7 +64,8 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- tests/unit/event_hub/event_hub_dispatch_test.gd
+- tests/unit/event_hub/event_hub_dispatch_test.gd (new, 9 tests; probe node, errors recorded with a Godot `Logger`)
+- docs/architecture/adr-0003-event-hub-and-interface-contracts.md (new Verification Result row)
 
 ---
 
@@ -82,7 +83,9 @@
 **Required evidence**:
 - Logic: `tests/unit/event_hub/event_hub_dispatch_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 9/9 pass (full suite 69/69, `commands.test`)
+
+**Completion notes (Godot 4.7.2)**: items 1, 2, 3 and 5 verified as ADR-0003 states; `get_argument_count()` is reliable (EH-005 can use it). Item 4: signal types are not checked at `emit`; a String errors only at the typed listener, and a float is silently truncated for an `int` listener. The typed `announce_*` wrappers are the type boundary (a Variant String is a runtime error at the call, nothing emitted). The stop condition did not trigger: EH-003 may proceed. The parse-time case (a String literal passed to a typed wrapper) was seen in a scratch probe but is not asserted, because gdUnit4 reports the analyzer's parse errors as test errors.
 
 ---
 

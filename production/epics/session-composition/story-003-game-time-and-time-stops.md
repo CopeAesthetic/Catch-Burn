@@ -30,12 +30,13 @@
 
 ## Acceptance Criteria
 
-*From ADR-0002 Decision 6 and its Validation Criteria, scoped to this story:*
+*From ADR-0002 Decision 6, its Validation Criteria and its Key Interfaces (`has_stop`, added by ADR-0012 and folded in 2026-12-16), scoped to this story:*
 
 - [ ] `game_dt(delta, player)` returns `0.0` while any stop applies to that player and `delta` otherwise, tested per reason (`&"settings"`, `&"transition"`, `&"overnight"`) and per player slot.
 - [ ] A stop placed for `WORLD` applies to every player; a stop that names a player applies only to that player.
 - [ ] `resume_time(reason, player)` lifts only that reason: `game_dt` stays `0.0` while another reason still applies and returns `delta` once none does.
 - [ ] No script under `src/` uses `SceneTree.paused` or `Engine.time_scale` to stop game time (scan test).
+- [ ] `has_stop(reason)` returns `true` while a stop with that reason is in place, for `WORLD` or for any player, and `false` once it is lifted; other reasons do not affect it (ADR-0002 Key Interfaces, added by ADR-0012).
 
 ---
 
@@ -46,6 +47,7 @@
 - `game_dt(delta: float, player: int = WORLD) -> float`, `stop_time(reason: StringName, player: int = WORLD) -> void`, `resume_time(reason: StringName, player: int = WORLD) -> void`. `WORLD` (`-1`) is for world timers such as the clock.
 - Who places which stop is the owner's story, not this one: Settings & Input places `&"settings"` only in solo, Scene Flow places `&"transition"` for a solo transition, Day, Night & Sleep places `&"overnight"`.
 - ADR-0002 is silent on two cases; this story proposes and records the answer in the method's doc comment: placing the same reason twice for the same scope is one stop (a reason name is the identity, so one `resume_time` lifts it), and a per-player stop does not stop the `WORLD` clock. In co-op which stops are per-player is Day, Night & Sleep's and Multiplayer's call; the `player` parameter is already in the signature for that.
+- `has_stop(reason: StringName) -> bool` is a query over the same stop set. ADR-0012 does not say whether a stop for one player counts, and its only callers (SaveLoad's play time, Audio's pause) ask about `&"settings"`, the solo pause. This story answers "any scope counts" and records that in the doc comment; if co-op needs it narrowed, it gains a `player` parameter then.
 - Tests free any `Session` they build.
 
 ---
@@ -63,8 +65,9 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/session/session.gd
-- tests/unit/session/session_game_time_test.gd
+- src/session/session.gd (time logic unchanged; doc comments record: one stop per reason and scope, a player stop never stops the WORLD clock, resume lifts only its own scope; `has_stop` added, any scope counts; unused `is_time_stopped` removed)
+- tests/unit/session/session_game_time_test.gd (new, 10 tests)
+- tests/unit/session/session_time_test.gd (deleted; its 3 tests are covered by the new file)
 
 ---
 
@@ -82,7 +85,7 @@
 **Required evidence**:
 - Logic: `tests/unit/session/session_game_time_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 10/10 pass (full suite 98/98, `commands.test`); headless boot clean
 
 ---
 

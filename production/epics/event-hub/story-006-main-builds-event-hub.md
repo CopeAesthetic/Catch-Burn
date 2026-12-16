@@ -62,9 +62,12 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/main/main.gd
-- src/session/services.gd
-- tests/integration/event_hub/main_builds_event_hub_test.gd
+- src/main/main.gd (EventHub step calls `events.setup()`; new `make_services()`, used by `build()`)
+- src/event_hub/event_hub.gd (empty documented `setup()`)
+- docs/architecture/adr-0003-event-hub-and-interface-contracts.md (Key Interfaces lists `setup()`)
+- tests/unit/event_hub/event_hub_signals_test.gd (allows `setup()` as the hub's one non-wrapper method)
+- tests/integration/event_hub/main_builds_event_hub_test.gd (new, 6 tests)
+- src/areas/services.gd unchanged (`events` was already a typed field, filled by Main)
 
 ---
 
@@ -82,7 +85,7 @@
 **Required evidence**:
 - Integration: `tests/integration/event_hub/main_builds_event_hub_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 6/6 pass (full suite 91/91, `commands.test`); headless boot clean; loop capture 13/13 in `production/qa/evidence/sprint-001/eh-006/`
 
 ---
 

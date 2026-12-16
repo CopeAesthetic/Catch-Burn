@@ -61,8 +61,8 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/session/services.gd
-- tests/unit/session/services_bind_test.gd
+- src/areas/services.gd (already existed there from the pre-alpha; doc comments added: the bind rule and one line per field; `frame` marked as a pre-alpha addition owed an ADR-0007 amendment)
+- tests/unit/session/services_bind_test.gd (new, 5 tests)
 
 ---
 
@@ -80,7 +80,7 @@
 **Required evidence**:
 - Logic: `tests/unit/session/services_bind_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 5/5 pass (full suite 60/60, `commands.test`); headless boot clean
 
 ---
 

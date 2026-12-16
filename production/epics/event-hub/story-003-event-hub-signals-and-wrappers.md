@@ -66,8 +66,9 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/event_hub/event_hub.gd
-- tests/unit/event_hub/event_hub_signals_test.gd
+- src/event_hub/event_hub.gd (regenerated from ADR-0003's table: 64 signals grouped by owner with doc comments, one `announce_*` wrapper each; 8 table signals added, none of the 56 existing ones changed)
+- tests/unit/event_hub/event_hub_signals_test.gd (new, 6 tests; expected table in one constant)
+- docs/architecture/adr-0003-event-hub-and-interface-contracts.md (table gains `focus_changed`, `stash_changed`, `message_posted`, owner decision; amendment line)
 
 ---
 
@@ -85,7 +86,7 @@
 **Required evidence**:
 - Logic: `tests/unit/event_hub/event_hub_signals_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 6/6 pass (full suite 85/85, `commands.test`); headless boot clean; loop capture 13/13 in `production/qa/evidence/sprint-001/eh-003/`
 
 ---
 

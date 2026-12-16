@@ -37,8 +37,14 @@
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A
 #   line in any other shape is reported as unsupported layout, with its number.
 
-version: 4
+version: 5
 last_updated: 2026-12-16
+
+# 2026-12-16 /architecture-review (ADRs 0009-0015): registered ADR-0001's nine
+# baseline requirements under their provisional IDs, which no entry held:
+# TR-retro-rendering-001 to 008 and TR-shade-sweet-spots-003 (architecture.md,
+# Appendix). Appended at the end of each system's list, so they sit after 009/010
+# and 005 respectively.
 
 # 2026-12-15 /architecture-review (ADRs 0002-0005): registered the 73 baseline
 # requirements (docs/architecture/architecture.md, Appendix) that the baseline
@@ -393,6 +399,14 @@ requirements:
   gdd: design/gdd/shade-sweet-spots.md
   requirement: "≤ 0.2 ms with 128 casters and 100 tests a frame (AC-14)"
   created: 2026-12-15
+  revised: ""
+  status: active
+
+- id: TR-shade-sweet-spots-003
+  system: shade-sweet-spots
+  gdd: design/gdd/shade-sweet-spots.md
+  requirement: "Wedge quads handed to the frame each frame, up to `max_casters` (rule 3)"
+  created: 2026-12-16
   revised: ""
   status: active
 
@@ -993,6 +1007,70 @@ requirements:
   system: retro-rendering
   gdd: design/gdd/retro-rendering.md
   requirement: "Per-vertex local lights capped by `max_local_lights`, Deck fallback 4 → 2 (rules 3, 17)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-001
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Fixed frame order: world → post → nearest upscale → native UI → optional CRT (rule 1)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-002
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "270-line world at an even integer width from the window (Formula 1), bars outside 4:3–21:9"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-003
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Per-vertex light, vertex snap, affine UVs, nearest textures; no shadows, glow, AA, AE, SS effects or HDR output (rules 3, 8, 9)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-004
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Fixed depth fog 32–180 m; light, tint and fog colour follow the clock (rule 4)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-005
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Flat hard-edged shade on water only, ≥ 3:1 against lit water at casting range at Brightness 0.8 with CRT on (rules 5–6, AC-12)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-006
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Vibrance and YAK LOCKED blur for the local player, at internal resolution (rule 7)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-007
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Per-object tint before fog, never on water or shade (rule 18, AC-33); no state, save or replication (rule 16)"
+  created: 2026-12-16
+  revised: ""
+  status: active
+
+- id: TR-retro-rendering-008
+  system: retro-rendering
+  gdd: design/gdd/retro-rendering.md
+  requirement: "Deck: p99 ≤ 16.67 ms; post + upscale + CRT ≤ 1.0 ms GPU (AC-31)"
   created: 2026-12-16
   revised: ""
   status: active

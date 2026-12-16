@@ -32,7 +32,7 @@
 
 *From ADR-0003 Decision 3, Key Interfaces and Validation Criteria, scoped to this story:*
 
-- [ ] `CatchResult` has exactly the fields in ADR-0003's Key Interfaces (`is_junk`, `entry`, `rarity`, `weight_lb`, `weight_fraction`, `is_trophy`, `is_lost_legend`, `flag_spent`), typed as listed, with `entry`, `rarity` and `flag_spent` as `StringName` ids.
+- [ ] `CatchResult` has exactly the fields in ADR-0003's Key Interfaces (`is_junk`, `entry`, `rarity`, `rarity_index`, `pond`, `weight_lb`, `weight_fraction`, `is_trophy`, `is_lost_legend`, `flag_spent`), typed as listed, with `entry`, `rarity`, `pond` and `flag_spent` as `StringName` ids. *(`rarity_index` and `pond` added 2026-12-16 with the ADR-0003 amendment, owner decision.)*
 - [ ] `to_dict()` returns only plain values (`StringName` written as `String`), and `CatchResult.from_dict(to_dict())` gives an equal result for every field, including after `JSON.stringify` (full precision) and `JSON.new().parse()`.
 - [ ] `from_dict` converts `String` ids back to `StringName` and accepts an integral `float` where JSON returns one; `flag_spent` holds only `&"none"`, `&"yak_bonus"` or `&"lost_legend"`.
 
@@ -62,8 +62,9 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/event_hub/catch_result.gd
-- tests/unit/event_hub/catch_result_round_trip_test.gd
+- src/event_hub/catch_result.gd (doc comments, `FIELDS`/`FLAGS`; strict `from_dict`: missing, wrongly typed, non-integral or unknown-flag input is `push_error` + null, extra keys ignored)
+- tests/unit/event_hub/catch_result_round_trip_test.gd (new, 10 tests)
+- docs/architecture/adr-0003-event-hub-and-interface-contracts.md (Key Interfaces: `rarity_index`, `pond`, `from_dict` policy; amendment line)
 
 ---
 
@@ -81,7 +82,7 @@
 **Required evidence**:
 - Logic: `tests/unit/event_hub/catch_result_round_trip_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 10/10 pass (full suite 79/79, `commands.test`); headless boot clean
 
 ---
 

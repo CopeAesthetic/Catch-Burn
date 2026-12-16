@@ -67,10 +67,10 @@
 
 *The code and test files this story creates or changes. `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- project.godot
-- src/main/main.tscn
-- src/main/main.gd
-- tests/integration/session/main_build_order_test.gd
+- src/main/main.gd (one build list, `mvp_build_list`, run by `run_build_list`: setup before `add_child`, RefCounted held, `build_order`, stop on the first data error; data pass is step 3's own step; `module()`, `build_on_ready`)
+- src/retro_rendering/retro_frame.gd (window-resize hook moved from `setup()` to `_ready()`)
+- tests/integration/session/main_build_order_test.gd (new, 8 tests)
+- project.godot and src/main/main.tscn unchanged (already met AC 1)
 
 ---
 
@@ -88,7 +88,7 @@
 **Required evidence**:
 - Integration: `tests/integration/session/main_build_order_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 8/8 pass (full suite 55/55); headless boot clean; regression capture 13/13 in `production/qa/evidence/sprint-001/sc-005/`
 
 ---
 

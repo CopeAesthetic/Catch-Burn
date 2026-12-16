@@ -12,7 +12,11 @@ Accepted
 ## Decision Makers
 The owner (three choices on 2026-12-14: the midnight drift-off ends a line when the overnight starts; every Event Hub signal is past tense and the GDDs are renamed to match; dispatch relies on Godot's connection order, proven by a test in the first Event Hub story), on top of the owner decision of 2026-12-02 (a typed Event Hub for announcements plus direct calls for queries and commands). Drafted with `/architecture-decision`.
 
-Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each. Folded into Key Interfaces 2026-12-16 (architecture review of ADR-0009–0015, finding C2), each line marked with its source:
+
+Amended 2026-12-16 by story EH-002 (owner): `CatchResult` gains `rarity_index` and `pond`, which the pre-alpha already carried and Economy, Fishing Log and Inventory read. Both are plain values or ids, so Decision 3 holds. `from_dict` refuses a missing field and ignores an unknown one. Additions only.
+
+Amended 2026-12-16 by story EH-003 (owner): the signal table gains `focus_changed` (Interaction), `stash_changed` (Inventory & Storage) and `message_posted` (any module, for the HUD message line). The pre-alpha already emitted all three. `message_posted` carries free English text, so localization is owed. Additions only.
 - ADR-0014: the Scene Flow signal block gains `transition_phase_changed`; the registration list gains the HUD's `register_quip_player`.
 
 ## Summary
@@ -29,6 +33,7 @@ Catch n' Burn's ~25 modules need one agreed way to tell each other things: which
 | **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `breaking-changes.md`, `deprecated-apis.md`, `current-best-practices.md`. No module file covers signals or core scripting |
 | **Post-Cutoff APIs Used** | None. The `announce_*` wrappers return `void`, so the 4.7 typed-return rule for overrides (ADR-0002) does not touch them; tests use the real hub, not a fake |
 | **Verification Required** | (1) `emit` calls every connected `Callable` synchronously, before `emit` returns, for connections made without `CONNECT_DEFERRED` (NOT SOURCEABLE locally). (2) Connections are called in the order they were made: observed engine behaviour, not a documented guarantee (NOT SOURCEABLE locally; architecture.md QQ-01). (3) An `emit` from inside a listener runs its own listeners to completion before the outer dispatch continues (depth-first) (NOT SOURCEABLE locally). (4) Typed signal parameters (`signal x(player: int)`) are not enforced at `emit` time; a wrong type fails at the typed listener's call instead, so the hub's typed `announce_*` wrappers are what type-check emitters (NOT SOURCEABLE locally: whether the 4.5–4.7 analyzer checks `emit` is not covered by `breaking-changes.md`, so the test checks both outcomes). (5) A listener whose argument count does not match its signal is not refused at `connect`; it errors at `emit`, and dispatch goes on to the other listeners (NOT SOURCEABLE locally; `Callable.get_argument_count()` is not in the reference and is unverified). Items 1–5 are proven by `tests/unit/event_hub/` in the first Event Hub story, before any story that subscribes to `fish_landed` |
+| **Verification Result** | 2026-12-16, story EH-001, Godot 4.7.2.stable on macOS (`tests/unit/event_hub/event_hub_dispatch_test.gd`, 9 tests). (1) VERIFIED: listeners run synchronously, before `emit` returns. (2) VERIFIED: in connection order, both orders tested. (3) VERIFIED: a nested `emit` runs depth-first. (4) VERIFIED, with one addition: typed signal parameters are not checked at `emit`; a String sent to an `int` listener errors for that listener only and the others still run, but a **float sent to an `int` listener is silently truncated** (2.7 arrives as 2) with no error. A typed `announce_*` wrapper refuses a String (a runtime error at the call, nothing emitted; a String literal is a parse error) and converts a float to `int` before the emit, so the wrappers are the type boundary and emitters must never `emit` hub signals directly (control manifest). (5) VERIFIED: an arity mismatch is not refused at `connect`; it errors at `emit` and dispatch reaches the other listeners. `Callable.get_argument_count()` reports the bound method's count, minus bound arguments, so story EH-005's arity check can use it. gdUnit4's `auto_free()` and `assert_error(...).is_runtime_error` work on 6.2.3; `monitor_signals` / `assert_signal` remain unchecked |
 
 ## ADR Dependencies
 
@@ -136,6 +141,7 @@ build order (ADR-0002) = setup order = connect order = dispatch order per signal
 ## Event Hub (Foundation). Built second by Main. Typed announcements only: no state, no logic.
 class_name EventHub extends Node
 # Each signal has a wrapper `func announce_<name>(<same typed params>) -> void` that only emits.
+func setup() -> void   # nothing at MVP; Main calls it at build step 2 so every module is built the same way (added 2026-12-16, story EH-006)
 
 # Day, Night & Sleep
 signal phase_changed(phase: StringName)                         # &"dawn", &"day", &"dusk", &"night"
@@ -147,13 +153,17 @@ signal woke_in_bed(player: int, reason: StringName)             # &"overnight", 
 signal load_started(kind: StringName)
 signal load_finished(kind: StringName, ok: bool)
 signal transition_finished(player: int, kind: StringName, ok: bool)
+signal transition_phase_changed(player: int, kind: StringName, phase: StringName)   # &"cutscene", &"fade_out", &"hold", &"reveal", &"idle"; raised by Scene Flow as each phase starts, a forced cancel's fade included; Audio's cover audio (added by ADR-0014 point 8)
 signal area_ready(area_id: StringName)                          # after bind, add_child and the area check; before placement (added by ADR-0007)
 # Player Controller
 signal player_state_changed(player: int, state: StringName)     # &"on_foot", &"kayak", &"boarding", &"disembarking", &"capsized", &"in_bed"
 signal capsized(player: int)
+# Interaction
+signal focus_changed(player: int, verb: String, label: String)   # the prompt's verb and target label, &"" verb when nothing is in focus; listener: HUD (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 # Inventory & Storage
 signal catch_kept(player: int, caught: CatchResult)
 signal catch_let_go(player: int, caught: CatchResult, reason: StringName)   # &"stringer_full", &"bumped"
+signal stash_changed(player: int)                               # the stringer, cooler or stash contents changed; listeners re-read Inventory (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 # Fishing Log & Unc
 signal entry_logged(player: int, entry: StringName, weight_lb: float, is_trophy: bool)
 signal personal_best_set(player: int, entry: StringName, weight_lb: float, is_trophy: bool, previous_best_lb: float)
@@ -207,6 +217,8 @@ signal catch_finished(player: int, outcome: StringName)        # &"landed", &"lo
 signal needle_stopped(player: int, result: StringName, pulls: int, pulls_needed: int)
 signal fish_escaped(player: int)
 signal fish_landed(player: int, result: CatchResult)
+# Any module: the HUD message line
+signal message_posted(player: int, text: String)                # one line of player-facing text; free English for now, localization owed (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 # Settings & Input (ADR-0005). Machine-local: no player parameter (ADR-0005 point 10), never replicated (ADR-0015 skips them)
 signal input_context_changed(context: StringName)               # ADR-0005 point 4's seven contexts
 signal active_device_changed(family: StringName)                # &"keyboard_mouse", &"gamepad"
@@ -217,13 +229,15 @@ class_name CatchResult extends RefCounted
 var is_junk: bool
 var entry: StringName          # stable id of the fish or junk item
 var rarity: StringName
+var rarity_index: int          # 0 Common .. 4 Legendary, 5 Lost Legend; junk 0 (added 2026-12-16, story EH-002: Economy prices, Fishing Log completion, Inventory keep rank)
+var pond: StringName           # pond id the catch came from; &"" for junk (added 2026-12-16, story EH-002)
 var weight_lb: float
 var weight_fraction: float     # 0..1 up the entry's range
 var is_trophy: bool
 var is_lost_legend: bool
 var flag_spent: StringName     # &"none", &"yak_bonus", &"lost_legend"
 func to_dict() -> Dictionary    # plain values, for the network (ADR-0015) and the save
-static func from_dict(d: Dictionary) -> CatchResult
+static func from_dict(d: Dictionary) -> CatchResult   # missing field, wrong type or unknown flag: push_error, null; unknown extra key ignored (EH-002)
 
 ## Registrations named by this ADR (on Day, Night & Sleep; built before the modules that register)
 func register_catch_reporter(reporter: Callable) -> void   # (player: int) -> bool; Bite Timing, Casting
@@ -233,6 +247,9 @@ func register_transitions(request: Callable, current_area: Callable) -> void # S
 
 ## Registration on Interaction (added by ADR-0007)
 func register_owner(owner_kind: StringName, query: Callable, use: Callable) -> void   # interactable owners built after Interaction
+
+## Registration on HUD (added by ADR-0014 point 9)
+func register_quip_player(play: Callable) -> void   # (player: int, line_id: StringName) -> void; Audio, built after HUD within step 12
 ```
 
 ### Implementation Guidelines

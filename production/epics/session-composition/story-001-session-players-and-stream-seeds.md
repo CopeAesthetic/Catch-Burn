@@ -68,9 +68,12 @@
 
 *The code and test files this story creates or changes. `/create-stories` lists the planned ones; `/dev-story` replaces the list with the files it changed; `/story-done` checks scope against it.*
 
-- src/session/session.gd
-- src/session/session_config.gd
-- tests/unit/session/session_streams_test.gd
+- src/session/session.gd (master seed, `derive_seed`, `draw_master_seed`, `close_registration`, error paths, doc comments)
+- src/main/main.gd (one line: `session.close_registration()` at the end of the build)
+- tests/unit/session/session_streams_test.gd (new, 11 tests)
+- tests/unit/session/session_time_test.gd (its two stream tests moved to session_streams_test.gd)
+- docs/architecture/adr-0002-game-composition-session-and-game-time.md (Key Interfaces: `close_registration`)
+- src/session/session_config.gd unchanged (already matched)
 
 ---
 
@@ -88,7 +91,7 @@
 **Required evidence**:
 - Logic: `tests/unit/session/session_streams_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-16; 11/11 pass (full suite 35/35, `commands.test`); headless boot clean
 
 ---
 

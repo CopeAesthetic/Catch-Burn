@@ -14,7 +14,7 @@ The owner (three choices on 2026-12-15: Day, Night & Sleep and Save/Load reach S
 
 Amended 2026-12-16 after `architecture-review-2026-12-16.md` (owner approved; C1 Consequences and guidelines, N1 point 5, N3 and N4 and N6 point 4, N5 point 7 and guidelines): additions and wording, no decision reversed.
 
-Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
+Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each. The interface items are folded into Key Interfaces 2026-12-16 (architecture review of ADR-0009–0015, finding C2), each marked with its source:
 - ADR-0009: the `AreaRoot` listing gains `outdoor_lights` (a `LightSet`).
 - ADR-0010: the `AreaRoot` listing gains `region_id`, `interior_zones` and `area_profile_id`.
 - ADR-0012: the wake-up save is `save_load.save_wake_up(on_done)`; the overnight waits for `on_done` before the wake.
@@ -133,20 +133,26 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 		save: SaveRegistry, day: DayNightSleep, areas: AreaCatalogue, knobs: Dictionary) -> void
 		# creates AreaSlot under frame.get_world_viewport() and the cover layer; registers with save and day
 func tick(delta: float) -> void                         # Main._process; real time
-func load_initial_area(area_id: StringName, services: Services) -> void   # boot only, after step 12
+func load_initial_area(area_id: StringName, services: Services) -> void   # MVP boot only, after step 12
+func load_menu_stage() -> void                          # VS boot and back to the menu (added by ADR-0013)
 func reveal_boot() -> void
 func transition(req: TransitionRequest) -> bool         # false = refused
-func release(player: int, ok: bool = true) -> void      # the owner's only call back
+func release(player: int, ok: bool = true, owner_notice: bool = false) -> void   # the owner's only call back; owner_notice added by ADR-0013
+func set_target(player: int, area_id: StringName, entry: StringName = &"") -> void   # Repack, from Hold (added by ADR-0013)
+func failure_notice(player: int) -> String              # "" when the owner posts its own (added by ADR-0013)
+func target_area(player: int) -> StringName             # for Audio's loading ambience (added by ADR-0013)
+func teardown() -> void                                 # settle an in-flight load if required (added by ADR-0013, its item 8)
 func state(player: int) -> StringName                   # &"idle", &"cover", &"hold", &"reveal", &"failed"
 func current_area() -> AreaRoot                         # never null after boot
 
 class_name TransitionRequest extends RefCounted
-var kind: StringName
+var kind: StringName                                    # point 3's kinds; &"join" provisional for the Multiplayer GDD (ADR-0015)
 var player: int
 var target_area: StringName                             # empty: stays in the current area
 var entry: StringName
 var on_hold: Callable                                   # (player: int) -> void
 var on_ended: Callable                                  # (player: int, outcome: StringName) -> void
+var on_area_ready: Callable = Callable()                 # (player: int) -> void; load kinds only (added by ADR-0013)
 
 ## Registration on Day, Night & Sleep and on Save/Load (built before Scene Flow)
 func register_transitions(request: Callable, current_area: Callable) -> void
@@ -164,6 +170,10 @@ class_name AreaRoot extends Node3D
 @export var lie_points: Array[Marker3D]
 @export var bedside_points: Array[Marker3D]
 @export var casters: Array[ShadeCaster]
+@export var outdoor_lights: LightSet                    # added by ADR-0009
+@export var region_id: StringName                       # added by ADR-0010
+@export var interior_zones: Array[InteriorZone]         # added by ADR-0010
+@export var area_profile_id: StringName                 # empty = outdoor scene (added by ADR-0010)
 func bind(services: Services) -> void                   # before add_child; registers Interactables
 func unbind() -> void                                   # before free; removes them
 func check(report: DataReport) -> bool                  # the area check
