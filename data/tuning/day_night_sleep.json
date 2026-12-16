@@ -1,0 +1,2 @@
+{ "format": 1, "day_length_s": 1080, "sunrise_hour": 6.0, "dawn_end_hour": 8.0, "dusk_start_hour": 19.0,
+  "warn1_lead_s": 180, "warn2_lead_s": 60, "midnight_grace_s": 20, "new_game_hour": 7.0 }

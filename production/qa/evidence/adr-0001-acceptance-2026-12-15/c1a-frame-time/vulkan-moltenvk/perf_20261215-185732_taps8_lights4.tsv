@@ -1,0 +1,52 @@
+info	date	2026-12-15T18:57:32
+info	godot	4.7.2-stable (official) (debug build)
+info	os	macOS / macOS
+info	cpu	Apple M3 Pro
+info	gpu	Apple / Apple M3 Pro
+info	driver	vulkan, API 1.2.334, method forward_plus
+info	window	1280x800 (screen 1728x1117 @ 120.0 Hz, vsync mode 0)
+info	frame	out 1920x1080, internal 480x270
+info	settings	time 20.50 (Dusk), Brightness 1.0, vibrance 1.0, YAK blur on (blur_px 2.0), yak_blur_taps 8, CRT true, wobble true, dither true, local lights 4
+info	shade	in the water shader (ADR-0001 Decision 5): 128 wedges sent, 128 with a corner in view (6 trees + 122 mesh-less casters)
+info	tint	56 visible world meshes on land.gdshader with instance uniforms set (tint_w 0); 1 others (water plane)
+info	sky	radiance_size 0 (Sky.RADIANCE_SIZE_32 = 0)
+info	hud	debug HUD hidden during the AC-31 sample, so out = upscale + CRT; shown only in the hud_on segment
+info	args	--perf --size=1920x1080 --out=/Users/copeaesthetic/Claude Repo/Catch-Burn/production/qa/evidence/adr-0001-acceptance-2026-12-15/c1a-frame-time/vulkan-moltenvk
+
+stat	metric (ms)	frames	mean	median	p95	p99	max	zero_samples
+stat	ac31_wall_frame	11732	5.114	3.249	13.262	16.323	66.391	0
+stat	ac31_world_gpu	11732	1.098	1.179	1.885	2.071	6.001	0
+stat	ac31_blur_gpu	11732	0.101	0.112	0.122	0.168	1.334	0
+stat	ac31_post_gpu	11732	0.118	0.123	0.134	0.798	1.414	0
+stat	ac31_out_gpu	11732	0.975	1.009	1.276	1.953	2.383	0
+stat	ac31_post_upscale_crt_gpu	11732	1.194	1.258	1.862	2.216	2.619	0
+stat	ac31_root_gpu	11732	0.191	0.192	0.249	0.279	1.091	0
+
+result	gpu_timers_return_numbers	YES	(world viewport: 0 of 11732 samples are 0, mean 1.098 ms)
+result	ac31_frame_p99_le_16.67ms	PASS	(p99 16.323 ms over 11732 frames, 60.0 s)
+result	ac31_post_upscale_crt_mean_le_1.0ms	FAIL	(mean 1.194 ms = blur + post + out GPU)
+result	c1a_out_is_1920x1080	YES	(out 1920x1080, internal 480x270)
+result	c1a_vsync_off	YES	(vsync mode 0; 0 = disabled)
+result	c1a_max_casters_wedges_in_view	YES	(128 of 128 wedges sent have a corner in view; condition needs 128)
+result	c1b_owed	the post_upscale_crt GPU line needs Vulkan GPU timers on a GTX 1060-class Windows PC; on Metal it reads NOT MEASURED
+
+stat	hud_on_wall_frame	2812	5.335	3.362	13.155	15.440	25.860	0
+stat	hud_on_out_gpu	2812	1.118	1.085	1.787	2.069	12.083	0
+stat	hud_on_post_upscale_crt_gpu	2812	1.366	1.325	2.056	2.321	12.318	0
+
+stat	sky_clock_wall_frame	2833	5.298	3.401	12.802	15.141	21.782	0
+stat	sky_clock_world_gpu	2833	1.289	1.236	1.978	2.136	2.609	0
+result	sky_clock_world_gpu_vs_static	+0.191 ms	(moving clock 1.289 ms vs AC-31 static 1.098 ms, world GPU mean)
+
+stat	tint_none_world_gpu	1879	1.246	1.185	1.917	2.138	2.588	0
+stat	tint_none_frame	1879	5.323	3.330	13.314	18.009	26.401	0
+stat	tint_notint_world_gpu	2225	0.503	0.452	1.109	1.270	2.499	0
+stat	tint_notint_frame	2225	4.495	2.012	14.810	17.405	26.302	0
+stat	tint_tint_world_gpu	1962	0.928	1.103	1.540	1.963	2.506	0
+stat	tint_tint_frame	1962	5.097	3.038	13.928	16.965	28.579	0
+stat	tint_notint_world_gpu	1895	0.651	0.526	1.262	1.825	2.565	0
+stat	tint_notint_frame	1895	5.278	2.722	15.952	17.363	38.713	0
+stat	tint_tint_world_gpu	2100	0.510	0.453	1.105	1.357	2.383	0
+stat	tint_tint_frame	2100	4.762	2.139	14.600	17.220	20.171	0
+result	tint_cost_500_cubes_world_gpu	+0.142 ms	(tint 0.719 ms vs land_notint 0.577 ms; no cubes 1.246 ms)
+result	tint_cost_500_cubes_frame	median +0.221 ms, p99 -0.291 ms	(tint minus land_notint, wall-clock, mean of 2 runs each)

@@ -45,7 +45,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 8. **There is no jump, sprint, crouch, climb or fall.** The brief lists none, nothing in the game asks for one, and each is a way to get stuck or hurt (Pillar 2). Gravity only holds the body to the floor.
 
-9. **The walkable area is the home scene's own collision: the shack inside, the porch, the path and the dock.** Every edge that drops to the water or the bank beyond has a collider (a rail or an invisible wall), so a player on foot can never enter the water or leave the area. Walkable surfaces are authored with steps no taller than `step_height_m` and slopes no steeper than `floor_max_angle_deg`; the body climbs those without a jump. Level and art follow this; it is what lets the controller have no fall state.
+9. **The walkable area is the home scene's own collision: the shack inside, the porch, the path and the dock.** Every edge that drops to the water or the bank beyond has a collider (a rail or an invisible wall), so a player on foot can never enter the water or leave the area. Walkable surfaces are authored with steps no taller than `step_height_m` and slopes no steeper than `floor_max_angle_deg`; the body climbs those without a jump. A step's collision is a ramp no steeper than `floor_max_angle_deg` (ADR-0006: the body has no step-up), so the visible step is climbed as a slope. Level and art follow this; it is what lets the controller have no fall state.
 
 **In the kayak**
 
@@ -61,7 +61,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 **Boarding, disembarking and placing**
 
-15. **Getting in.** On the dock the kayak waits at its berth. `interact` on it (Interaction owns the prompt) requests Scene Flow's push-off transition (Scene Flow & Loading rule 4; skippable by holding `interact`, its rule 8; this system puts the player in the Kayak state during its Hold and releases it) (until Scene Flow exists, this system's own `placeholder_fade_s` fade, with `move`, `look` and `interact` dropped by this system itself); at its end the player is in the kayak at the pond's `launch_point` facing the launch heading, with `head_yaw` 0 and velocity 0. `at_berth` is false at that moment, because `launch_point` is authored clear of the berth (Reference values).
+15. **Getting in.** On the dock the kayak waits at its berth. `interact` on it (Interaction owns the prompt) requests Scene Flow's push-off transition (Scene Flow & Loading rule 4; skippable by holding `interact`, its rule 8; this system puts the player in the Kayak state during its Hold and releases it) (at MVP Scene Flow's fade-only transition, without the cutscene or the skip; ADR-0007); at its end the player is in the kayak at the pond's `launch_point` facing the launch heading, with `head_yaw` 0 and velocity 0. `at_berth` is false at that moment, because `launch_point` is authored clear of the berth (Reference values).
 
 16. **Getting out.** `at_berth` is true when the kayak is within `berth_radius_m` of its berth and slower than `berth_max_speed_mps` (Formula 8). While it is true, Interaction offers "get out" on `interact` ("paddling back to the dock prompts E to get out", brief). Choosing it requests Scene Flow's climb-out transition (Scene Flow & Loading rule 4; skippable as the push-off; this system puts the player on foot during its Hold and releases it, as for the push-off); at its end the player is on foot at the dock's `disembark_point` and the kayak is tied at its berth.
 
@@ -88,19 +88,19 @@ Every number below is a **starting value, untuned**, defined with its range in F
 | State | Entered by | Live actions | What the body does |
 |---|---|---|---|
 | **On foot** | `place(point)`; the end of Disembarking | `move`, `look` | Walks (rules 7 to 9) |
-| **Boarding** | `interact` on the kayak at the dock | none (this system drops input itself; once Scene Flow exists its Cutscene / Loading context also holds it) | Held while Scene Flow plays the push-off (at MVP, the `placeholder_fade_s` fade); placed at `launch_point` in its Hold, behind full cover (at MVP, at the fade's end) |
+| **Boarding** | `interact` on the kayak at the dock | none (Scene Flow's Cutscene / Loading context holds it) | Held while Scene Flow plays the push-off (at MVP, its fade only; ADR-0007); placed at `launch_point` in its Hold, behind full cover |
 | **Kayak** | the end of Boarding; the end of Capsized | `move`, `look` | Paddles, turns, looks (rules 10 to 14) |
 | **Capsized** | a push over the tip threshold while in the kayak | none | Dunked for `capsize_duration_s`, then righted |
-| **Disembarking** | `interact` while `at_berth` | none (as Boarding) | Held while Scene Flow plays the climb-out (at MVP, the `placeholder_fade_s` fade); placed at `disembark_point` in its Hold, behind full cover (at MVP, at the fade's end) |
+| **Disembarking** | `interact` while `at_berth` | none (as Boarding) | Held while Scene Flow plays the climb-out (at MVP, its fade only; ADR-0007); placed at `disembark_point` in its Hold, behind full cover |
 | **In Bed** | `lie_down(bed)` (co-op only; Day, Night & Sleep rule 7) | `look`, limited (rule 22) | Lies still at the player slot's `lie_point` |
 
 | From | To | Trigger |
 |---|---|---|
 | On foot | Boarding | `interact` on the kayak |
-| Boarding | Kayak | In the push-off's Hold, before this system releases it (Scene Flow & Loading rule 5; at MVP, the end of the `placeholder_fade_s` fade) |
+| Boarding | Kayak | In the push-off's Hold, before this system releases it (Scene Flow & Loading rule 5) |
 | Boarding | On foot | Scene Flow aborts the push-off (its rule 14): the player stays on the dock, the kayak at its berth (added 2026-11-24, consistency check, not re-reviewed) |
 | Kayak | Disembarking | `interact` while `at_berth` |
-| Disembarking | On foot | In the climb-out's Hold, before this system releases it (Scene Flow & Loading rule 5; at MVP, the end of the `placeholder_fade_s` fade) |
+| Disembarking | On foot | In the climb-out's Hold, before this system releases it (Scene Flow & Loading rule 5) |
 | Disembarking | Kayak | Scene Flow aborts the climb-out (its rule 14): the player stays in the kayak at its berth (added 2026-11-24, consistency check, not re-reviewed) |
 | Kayak | Capsized | `apply_push` over the tip threshold, and not within `capsize_grace_s` of the last capsize |
 | Capsized | Kayak | `capsize_duration_s` has passed |
@@ -110,7 +110,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 Phone, Settings and the other contexts do not change this system's state: they only stop its input (rule 2), so a kayak with the phone open coasts to rest and stays a kayak.
 
-**This system publishes its state** (owner decision 2026-11-17, cross-GDD review C-02, C-15 and D-20). Interaction, Casting & Tangle, Chill Meter & Smoking and Day, Night & Sleep read it (Day, Night & Sleep stops counting a player as in bed when they leave In Bed by any route, its rule 7). Casting & Tangle ignores `fish` in every state but On foot and Kayak, so Boarding, Disembarking, Capsized and In Bed never start a cast, including during the MVP's `placeholder_fade_s` fade. Chill Meter & Smoking ignores `smoke` while Boarding, Disembarking or Capsized, and allows it In Bed. The Puff-Go's *usable while paddling* (Gear & Item Database) means it takes no `smoking` paddle hold (rule 13); every other smoking item can be smoked in the Kayak state and holds the paddle. Each of those systems confirms its side when its GDD is written.
+**This system publishes its state** (owner decision 2026-11-17, cross-GDD review C-02, C-15 and D-20). Interaction, Casting & Tangle, Chill Meter & Smoking and Day, Night & Sleep read it (Day, Night & Sleep stops counting a player as in bed when they leave In Bed by any route, its rule 7). Casting & Tangle ignores `fish` in every state but On foot and Kayak, so Boarding, Disembarking, Capsized and In Bed never start a cast, including during a fade (Scene Flow's or this system's own). Chill Meter & Smoking ignores `smoke` while Boarding, Disembarking or Capsized, and allows it In Bed. The Puff-Go's *usable while paddling* (Gear & Item Database) means it takes no `smoking` paddle hold (rule 13); every other smoking item can be smoked in the Kayak state and holds the paddle. Each of those systems confirms its side when its GDD is written.
 
 ### Interactions with Other Systems
 
@@ -130,7 +130,7 @@ Phone, Settings and the other contexts do not change this system's state: they o
 
 ## Formulas
 
-All `data file` values live in the player controller's config resource, not in code. Every easing below is exponential, `1 − e^(−k·Δt)`, which is between 0 and 1 for any step, so it never overshoots and gives the same motion at any frame rate. Δt is the physics step (1/60 s at the project default). Positive yaw turns right (clockwise seen from above); `pitch` is up-positive.
+All `data file` values live in `data/tuning/player_controller.json` (ADR-0004), not in code. Every easing below is exponential, `1 − e^(−k·Δt)`, which is between 0 and 1 for any step, so it never overshoots and gives the same motion at any frame rate. Δt is the physics step (1/60 s at the project default). Positive yaw turns right (clockwise seen from above); `pitch` is up-positive.
 
 **Specialist lens:** the `systems-designer` lens was applied (every variable worked at its minimum, maximum and zero). Findings that shaped the formulas: speed and velocity never reach exactly 0 without a snap (Formulas 1 and 4); faster gear would grow the camera roll without a cap (Formula 7); an outside push is unbounded without a cap on the velocity it applies (Formula 6); there is no positive feedback loop anywhere in this system, because no output feeds back into a gain.
 
@@ -306,7 +306,7 @@ The at_berth formula is defined as:
 
 ### Reference values
 
-Not formulas, but quantities Core Rules state. They live in the same config resource.
+Not formulas, but quantities Core Rules state. They live in the same tuning file.
 
 | Value | Default | Range | Used by |
 |---|---|---|---|
@@ -317,7 +317,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 | `floor_max_angle_deg` | 40° | 30–50 | Rule 9 |
 | `kayak_radius_m` | 0.8 m (a circle on the water plane) | 0.5–1.2 | Rule 14, Edge Cases |
 | `stuck_timeout_s` | 2.0 s | 1–5 | Edge Cases (on foot; how long the wedged test must hold) |
-| `placeholder_fade_s` | 0.5 s (to black and back) | 0.2–1.0 | Boarding and Disembarking until Scene Flow exists; the stuck placement, `lie_down` and `get_up` (rule 22), which stay this system's own fade after Scene Flow exists |
+| `placeholder_fade_s` | 0.5 s (to black and back) | 0.2–1.0 | The stuck placement, `lie_down` and `get_up` (rule 22), which stay this system's own fade; Boarding and Disembarking use Scene Flow's fade from MVP (ADR-0007) |
 
 `launch_point`, `disembark_point`, the berth marker, the bed's `place` point (slot 1; rule 17) and each player slot's `lie_point` (the lying eye position and facing) and `bedside_point` are placed in each scene, not tuned. Each `launch_point` is authored more than `berth_radius_m × berth_exit_factor` (3.75 m at the defaults) from its berth marker, so `at_berth` is false the moment boarding ends; the scene check in AC-31 verifies it.
 
@@ -361,7 +361,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 
 - **If two players on foot meet**: they pass through each other. Bodies on foot do not collide, so nobody can block a doorway or the dock. Kayaks do collide, because the bump is the fun (rule 18).
 - **If the body is wedged**: *wedged* means the body capsule overlaps solid geometry it cannot depenetrate from, or all four horizontal directions relative to the body (forward, back, left, right) are blocked at once (a bad collider, or an object a bug left in a doorway). Pressing `move` against a wall, rail or dock edge is **not** wedged: one free direction is enough, so a player leaning on a rail with `move` held for any length of time stays where they are. When the wedged test has held continuously for `stuck_timeout_s` (the timer resets on any frame it fails), the player is placed at the scene's default place point (the shack door) through this system's `placeholder_fade_s` fade (rule 17: `place` never fades by itself), so a player on foot can never be softlocked and the camera never cuts (design review 2026-11-17).
-- **If a step is taller than `step_height_m` or a slope steeper than `floor_max_angle_deg`**: the body cannot climb it, so it is a wall. Scenes are authored so no walkable route needs one (rule 9); a scene check verifies it (Acceptance Criteria).
+- **If a step is taller than `step_height_m` or a slope steeper than `floor_max_angle_deg`**: it has no ramp collision (ADR-0006), so the body cannot climb it and it is a wall. Scenes are authored so no walkable route needs one (rule 9); a scene check verifies it (Acceptance Criteria).
 - **If the frame rate drops**: movement runs on the fixed physics step, so speeds and stopping distances do not change. At 6 m/s a step moves the kayak 0.1 m, less than `kayak_radius_m`, so it cannot pass through a post.
 
 ## Dependencies
@@ -373,7 +373,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 | Settings & Input (`design/gdd/settings-input.md`, Approved) | Hard | `move`, `look` (its Formulas 1 to 3); field of view; the active input context; `game_time_paused` | Nothing moves; there is no input |
 | Gear & Item Database (`design/gdd/gear-item-database.md`, Approved) | Soft | The equipped kayak's `paddle_speed` and `tip_resistance`; `stat_value` (its Formula 1) | Every kayak behaves as the Rental |
 | Inventory & Storage (MVP, not designed) | Soft | The equipped kayak: the loadout the caller passes to Gear's `stat_value` (Gear & Item Database, Detailed Design). Added 2026-11-17, cross-GDD review C-09 | Every kayak behaves as the Rental |
-| Scene Flow & Loading (`design/gdd/scene-flow-loading.md`, Approved 2026-11-24) | Soft | Plays the push-off and climb-out; calls `place` on a load or arrival; `placeholder_fade_s` stays this system's own for `get_up`, `lie_down` and the stuck placement | At MVP this system plays its own `placeholder_fade_s` fade (0.5 s to black and back) and drops `move`, `look` and `interact` itself; Scene Flow's cutscenes replace it |
+| Scene Flow & Loading (`design/gdd/scene-flow-loading.md`, Approved 2026-11-24) | Soft | Plays the push-off and climb-out; calls `place` on a load or arrival; `placeholder_fade_s` stays this system's own for `get_up`, `lie_down` and the stuck placement | At MVP Scene Flow's transitions are fade-only (ADR-0007); its cutscenes and skip come at the Vertical Slice |
 | Multiplayer (Alpha, not designed) | Soft | `apply_push(impulse_mps, source)`; when a guest is placed | Solo: nothing is pushed and nothing tips |
 
 **Downstream (other systems depend on this):**
@@ -430,7 +430,7 @@ Not formulas, but quantities Core Rules state. They live in the same config reso
 - **Look**: applied on the same rendered frame as the input, with no smoothing (Formula 2). Nothing in this system adds a frame.
 - **Move**: responds on the next physics step (16.7 ms at 60 Hz). Walking reaches two-thirds speed in 0.1 s and stops in 0.25 m, so walking up to the fridge or the Tackle Box never overshoots.
 - **No snap anywhere**: no state change moves the camera without a fade, except a capsize, which is a dip, not a cut. The stuck placement fades too (Edge Cases), and so do lying down and getting up (rule 22).
-- **Smooth above 60 Hz**: physics runs at 60 Hz, but the camera must not. Heading, body yaw and position are shown interpolated (the engine's 3D physics interpolation, or integration per rendered frame; the ADR in Open Question 5 picks), so a 90°/s turn on a 144 Hz display shows 144 distinct yaw values a second, not 60 repeated pairs (AC-36).
+- **Smooth above 60 Hz**: physics runs at 60 Hz, but the camera must not. Heading, body yaw and position are shown interpolated (our own blend of the last two physics poses each rendered frame, engine physics interpolation off; ADR-0006), so a 90°/s turn on a 144 Hz display shows 144 distinct yaw values a second, not 60 repeated pairs (AC-36).
 
 **Comfort**: no head bob on foot; kayak roll capped at 3.5°; one `sway_scale` for the deferred camera-bob slider; the vertical field of view runs from 60° to 100°.
 
@@ -493,7 +493,7 @@ Physics runs at the project's default 60 Hz. Numbers are checked to ±2% unless 
 
 **Getting in, out and placed (rules 15 to 17; Formula 8)**
 
-- **AC-20** (Integration, rule 15) — **GIVEN** a player on foot facing the kayak at the dock, **WHEN** `interact` is pressed, **THEN** the state goes Boarding then Kayak, and the kayak is at `launch_point` facing the launch heading with `head_yaw` 0 and speed 0, and `at_berth` is false. (At MVP, before Scene Flow exists, Boarding is the `placeholder_fade_s` fade of 0.5 s, and `move`, `look` and `interact` read zero during it.)
+- **AC-20** (Integration, rule 15) — **GIVEN** a player on foot facing the kayak at the dock, **WHEN** `interact` is pressed, **THEN** the state goes Boarding then Kayak, and the kayak is at `launch_point` facing the launch heading with `head_yaw` 0 and speed 0, and `at_berth` is false. (At MVP Boarding is Scene Flow's fade-only push-off, ADR-0007, and `move`, `look` and `interact` read zero during it through the Cutscene / Loading context.)
 - **AC-21** (Logic, Formula 8) — **GIVEN** a Rental coasting from 4.5 m/s with the paddle released 5.7 m from its berth, **WHEN** it reaches 3.0 m out, **THEN** `at_berth` turns true; **WHEN** it then drifts to 3.5 m out at 1.0 m/s, **THEN** it stays true; at 3.8 m out, **THEN** false. A kayak at 2.0 m out moving at 2.0 m/s reads false.
 - **AC-22** (Integration, rule 16) — **GIVEN** `at_berth` is true, **WHEN** `interact` is pressed, **THEN** the state goes Disembarking then On foot at `disembark_point`, and the kayak is at its berth.
 - **AC-23** (Logic, rule 17) — **GIVEN** a capsized kayak at 3 m/s with two holds up and `head_yaw` 60°, **WHEN** `place(bed)` is called, **THEN** the player is On foot at the bed's point and facing, speed 0, pitch 0, `head_yaw` 0, no hold, no capsize, and the kayak is at its berth.
@@ -516,7 +516,7 @@ Physics runs at the project's default 60 Hz. Numbers are checked to ±2% unless 
 - **AC-31** (Integration, rule 9) — **GIVEN** the home scene, **WHEN** a scripted walker holds `move` into every edge of the shack, porch, path and dock for 10 s each, **THEN** the body never enters the water or leaves the walkable area, and every walkable route has no step over 0.3 m and no slope over 40°. The same scene check verifies that every `launch_point` is more than `berth_radius_m × berth_exit_factor` (3.75 m) from its berth marker. The walker is not placed at the shack door during the 10 s hold (AC-32).
 - **AC-32** (Integration, edge case) — **GIVEN** a test collider that leaves the body overlapping solid geometry it cannot leave, **WHEN** the wedged test holds for 2.0 s, **THEN** the player is placed at the shack door's point through the 0.5 s fade. **GIVEN** a player on foot against a rail or wall with one direction free, **WHEN** `move` is held into it for 10 s, **THEN** no placement happens and the body has not moved. **WHEN** the wedged test fails on any frame before 2.0 s, **THEN** the timer restarts.
 - **AC-33** (Integration, edge case) — **GIVEN** two players on foot in co-op, **WHEN** one walks into the other in the shack doorway, **THEN** they pass through each other.
-- **AC-34** (Logic, performance) — **GIVEN** four players' controllers running on the host, **WHEN** profiled on the Steam Deck for 60 s of paddling, **THEN** this system's work averages under 0.2 ms per physics step (starting budget, to confirm in the first Godot profile).
+- **AC-34** (Logic, performance) — **GIVEN** four players' controllers running on the host, **WHEN** profiled on min-spec hardware (platform decision 2026-12-14) for 60 s of paddling, **THEN** this system's work averages under 0.2 ms per physics step (starting budget, to confirm in the first Godot profile).
 
 **Added by the design review (2026-11-17)**
 
@@ -541,7 +541,7 @@ Physics runs at the project's default 60 Hz. Numbers are checked to ±2% unless 
 | 2 | **Recentring.** Should `head_yaw` drift back toward the bow while paddling forward? It never recentres now (rule 11); the hull drawn on the kayak is the heading cue instead (owner decision 2026-11-17), and Game Feel question 6 tests whether it is enough. | Owner | First Godot playtest |
 | 3 | **Diagonal keys in the kayak.** W with A gives 0.7 of each (Settings & Input Formula 1). Keep it, or let the kayak read its two keyboard axes unnormalised? The second option is a change to Settings & Input. | Owner, with Settings & Input | First Godot playtest |
 | 4 | **The field of view is vertical** (rule 4). At 16:9 the Settings range of 60–100° is about 92–130° horizontal (the 75° default is about 108°), and players often expect horizontal numbers. Should the Settings row say "vertical", or change its range? | Owner, with Settings & Input | Before the Settings screen is built |
-| 5 | **How the kayak is built.** A kinematic body on a flat water plane (what the formulas assume) or a physics body in Jolt; and whether to use the engine's 3D physics interpolation (rebuilt in 4.5; the engine reference only notes the move to `SceneTree` with the API unchanged, so how it behaves for a kayak and a camera is NOT SOURCEABLE there) or per-frame integration, so the camera is smooth on displays above 60 Hz (Game Feel, AC-36). It must be decided with the ADR. | Technical director (`/architecture-decision`) | Before the first Player Controller story |
+| 5 | **How the kayak is built.** A kinematic body on a flat water plane (what the formulas assume) or a physics body in Jolt; and whether to use the engine's 3D physics interpolation (rebuilt in 4.5; the engine reference only notes the move to `SceneTree` with the API unchanged, so how it behaves for a kayak and a camera is NOT SOURCEABLE there) or per-frame integration, so the camera is smooth on displays above 60 Hz (Game Feel, AC-36). It must be decided with the ADR. *Closed 2026-12-15 by ADR-0006: a kinematic `CharacterBody3D` on the flat water plane; our own per-frame interpolation, engine physics interpolation off.* | Technical director (`/architecture-decision`) | Before the first Player Controller story |
 | 6 | **Pushes and capsizes in co-op.** How an impulse is computed from a collision, a deliberate "tip a friend" action, and what a capsize looks like to others. Formula 6's numbers are provisional until then. | Multiplayer GDD | Multiplayer design (Alpha) |
 | 7 | **Do Drunk or YAK LOCKED change movement?** This GDD gives neither a hook. *Drunk closed 2026-11-22: no hook (Hunger, Munchies & Drunk; Drunk does nothing before the blackout, and Munchies changes no movement).* YAK LOCKED is still Chill Meter & Smoking's to answer; if it wants a hook, it adds a named modifier here. | Chill Meter & Smoking GDD | Its owed edits |
 | 8 | **Four berths per dock, four lie/bedside pairs per shack, and a guest join point** (Edge Cases, rule 22). Every dock needs four berth markers and a join point, and every shack four `lie_point` and `bedside_point` pairs; no GDD places a joining guest yet. | Level design; Multiplayer | Before the Vertical Slice dock and shack are built |

@@ -1,0 +1,89 @@
+set	size	time	bright	crt	vib	wedge	rows	patch_h	inset	strict	Y_lit	Y_shade	C	pass
+ac12	1280x800	6.00	0.8	0	0.0	near6-14m	19	8	3	true	0.2505	0.0448	3.168	PASS
+ac12	1280x800	6.00	0.8	0	0.0	ac25m(20-30m)	3	1	1	false	0.2468	0.0431	3.189	PASS
+ac12	1280x800	6.00	0.8	0	1.0	near6-14m	19	8	3	true	0.2496	0.0448	3.161	PASS
+ac12	1280x800	6.00	0.8	0	1.0	ac25m(20-30m)	3	1	1	false	0.2471	0.0434	3.181	PASS
+ac12	1280x800	6.00	0.8	1	0.0	near6-14m	19	8	3	true	0.2326	0.0414	3.091	PASS
+ac12	1280x800	6.00	0.8	1	0.0	ac25m(20-30m)	3	1	1	false	0.2084	0.0360	3.006	PASS
+ac12	1280x800	6.00	0.8	1	1.0	near6-14m	19	8	3	true	0.2318	0.0414	3.083	PASS
+ac12	1280x800	6.00	0.8	1	1.0	ac25m(20-30m)	3	1	1	false	0.2086	0.0362	3.000	PASS
+ac12	1280x800	6.00	1.2	0	0.0	near6-14m	19	8	3	true	0.3759	0.0668	3.646	PASS
+ac12	1280x800	6.00	1.2	0	0.0	ac25m(20-30m)	3	1	1	false	0.3729	0.0664	3.632	PASS
+ac12	1280x800	6.00	1.2	0	1.0	near6-14m	19	8	3	true	0.3755	0.0664	3.656	PASS
+ac12	1280x800	6.00	1.2	0	1.0	ac25m(20-30m)	3	1	1	false	0.3683	0.0671	3.574	PASS
+ac12	1280x800	6.00	1.2	1	0.0	near6-14m	19	8	3	true	0.3487	0.0621	3.558	PASS
+ac12	1280x800	6.00	1.2	1	0.0	ac25m(20-30m)	3	1	1	false	0.3139	0.0562	3.428	PASS
+ac12	1280x800	6.00	1.2	1	1.0	near6-14m	19	8	3	true	0.3482	0.0617	3.565	PASS
+ac12	1280x800	6.00	1.2	1	1.0	ac25m(20-30m)	3	1	1	false	0.3098	0.0567	3.373	PASS
+ac12	1280x800	13.50	0.8	0	0.0	near6-14m	19	8	3	true	0.2654	0.0486	3.197	PASS
+ac12	1280x800	13.50	0.8	0	0.0	ac25m(20-30m)	3	1	1	false	0.2632	0.0476	3.209	PASS
+ac12	1280x800	13.50	0.8	0	1.0	near6-14m	19	8	3	true	0.2652	0.0488	3.191	PASS
+ac12	1280x800	13.50	0.8	0	1.0	ac25m(20-30m)	3	1	1	false	0.2622	0.0484	3.171	PASS
+ac12	1280x800	13.50	0.8	1	0.0	near6-14m	19	8	3	true	0.2464	0.0450	3.120	PASS
+ac12	1280x800	13.50	0.8	1	0.0	ac25m(20-30m)	3	1	1	false	0.2221	0.0397	3.032	PASS
+ac12	1280x800	13.50	0.8	1	1.0	near6-14m	19	8	3	true	0.2463	0.0453	3.109	PASS
+ac12	1280x800	13.50	0.8	1	1.0	ac25m(20-30m)	3	1	1	false	0.2212	0.0408	2.988	FAIL
+ac12	1280x800	13.50	1.2	0	0.0	near6-14m	19	8	3	true	0.3999	0.0720	3.688	PASS
+ac12	1280x800	13.50	1.2	0	0.0	ac25m(20-30m)	3	1	1	false	0.3998	0.0706	3.729	PASS
+ac12	1280x800	13.50	1.2	0	1.0	near6-14m	19	8	3	true	0.3990	0.0717	3.690	PASS
+ac12	1280x800	13.50	1.2	0	1.0	ac25m(20-30m)	3	1	1	false	0.3940	0.0707	3.678	PASS
+ac12	1280x800	13.50	1.2	1	0.0	near6-14m	19	8	3	true	0.3709	0.0668	3.603	PASS
+ac12	1280x800	13.50	1.2	1	0.0	ac25m(20-30m)	3	1	1	false	0.3364	0.0597	3.523	PASS
+ac12	1280x800	13.50	1.2	1	1.0	near6-14m	19	8	3	true	0.3698	0.0665	3.602	PASS
+ac12	1280x800	13.50	1.2	1	1.0	ac25m(20-30m)	3	1	1	false	0.3312	0.0597	3.474	PASS
+ac12	1280x800	20.98	0.8	0	0.0	near6-14m	19	8	3	true	0.2497	0.0449	3.158	PASS
+ac12	1280x800	20.98	0.8	0	0.0	ac25m(20-30m)	3	1	1	false	0.2436	0.0424	3.177	PASS
+ac12	1280x800	20.98	0.8	0	1.0	near6-14m	19	8	3	true	0.2496	0.0447	3.163	PASS
+ac12	1280x800	20.98	0.8	0	1.0	ac25m(20-30m)	3	1	1	false	0.2463	0.0432	3.178	PASS
+ac12	1280x800	20.98	0.8	1	0.0	near6-14m	19	8	3	true	0.2318	0.0415	3.080	PASS
+ac12	1280x800	20.98	0.8	1	0.0	ac25m(20-30m)	3	1	1	false	0.2056	0.0354	2.992	FAIL
+ac12	1280x800	20.98	0.8	1	1.0	near6-14m	19	8	3	true	0.2318	0.0414	3.084	PASS
+ac12	1280x800	20.98	0.8	1	1.0	ac25m(20-30m)	3	1	1	false	0.2079	0.0361	2.996	FAIL
+ac12	1280x800	20.98	1.2	0	0.0	near6-14m	19	8	3	true	0.3751	0.0670	3.634	PASS
+ac12	1280x800	20.98	1.2	0	0.0	ac25m(20-30m)	3	1	1	false	0.3682	0.0671	3.572	PASS
+ac12	1280x800	20.98	1.2	0	1.0	near6-14m	19	8	3	true	0.3735	0.0664	3.639	PASS
+ac12	1280x800	20.98	1.2	0	1.0	ac25m(20-30m)	3	1	1	false	0.3754	0.0666	3.647	PASS
+ac12	1280x800	20.98	1.2	1	0.0	near6-14m	19	8	3	true	0.3481	0.0622	3.547	PASS
+ac12	1280x800	20.98	1.2	1	0.0	ac25m(20-30m)	3	1	1	false	0.3102	0.0567	3.376	PASS
+ac12	1280x800	20.98	1.2	1	1.0	near6-14m	19	8	3	true	0.3463	0.0617	3.549	PASS
+ac12	1280x800	20.98	1.2	1	1.0	ac25m(20-30m)	3	1	1	false	0.3156	0.0564	3.438	PASS
+ac12	1920x1080	6.00	0.8	1	0.0	near6-14m	19	8	3	true	0.2302	0.0411	3.075	PASS
+ac12	1920x1080	6.00	0.8	1	0.0	ac25m(20-30m)	3	1	1	false	0.2266	0.0398	3.082	PASS
+ac12	1920x1080	6.00	0.8	1	1.0	near6-14m	19	8	3	true	0.2296	0.0411	3.068	PASS
+ac12	1920x1080	6.00	0.8	1	1.0	ac25m(20-30m)	3	1	1	false	0.2273	0.0399	3.084	PASS
+ac12	1920x1080	13.50	0.8	1	0.0	near6-14m	19	8	3	true	0.2440	0.0447	3.105	PASS
+ac12	1920x1080	13.50	0.8	1	0.0	ac25m(20-30m)	3	1	1	false	0.2414	0.0438	3.107	PASS
+ac12	1920x1080	13.50	0.8	1	1.0	near6-14m	19	8	3	true	0.2440	0.0449	3.098	PASS
+ac12	1920x1080	13.50	0.8	1	1.0	ac25m(20-30m)	3	1	1	false	0.2408	0.0448	3.068	PASS
+ac12	1920x1080	20.98	0.8	1	0.0	near6-14m	19	8	3	true	0.2294	0.0412	3.065	PASS
+ac12	1920x1080	20.98	0.8	1	0.0	ac25m(20-30m)	3	1	1	false	0.2240	0.0391	3.073	PASS
+ac12	1920x1080	20.98	0.8	1	1.0	near6-14m	19	8	3	true	0.2295	0.0411	3.069	PASS
+ac12	1920x1080	20.98	0.8	1	1.0	ac25m(20-30m)	3	1	1	false	0.2258	0.0398	3.072	PASS
+ac2	Fog Pale	want #C9CFC6	got c9cfc6	dev 0	PASS
+ac2	Lit Water	want #7FA3A0	got 7fa3a0	dev 0	PASS
+ac2	Shade Water	want #2F4A4C	got 2f4a4c	dev 0	PASS
+ac2	Spruce	want #3E5A45	got 3e5a45	dev 0	PASS
+ac2	Weathered Wood	want #7A6248	got 7a6248	dev 0	PASS
+ac2	Reed Ochre	want #B59A5A	got b59a5a	dev 0	PASS
+ac2	Ember	want #E08A3C	got e08a3c	dev 0	PASS
+
+note	hdr_request_output	false
+note	renderer	Apple M3 Pro (Apple9) 3.2
+note	ac12_worst_C	2.988
+note	ac2_worst_dev_8bit	0
+note	oq2c_fog_centre_f	0.443 (view depth 100 m predicts 0.459)
+note	oq2c_fog_edge_f	0.901 (radial at 48.5 deg off-axis predicts 0.803; view depth predicts 0.459)
+note	oq2a_vertex_lighting	centre Y 0.0008, 2 m out Y 0.0008, ratio 1.00
+note	oq2a_per_pixel_control	centre Y 0.7987, 2 m out Y 0.2163, ratio 3.69
+note	oq2b_scaling3d_1280x800	scale 0.3375 -> distinct rows 245, distinct cols 399 (want 270 x 432); row run lengths { 3: 235, 2: 9 }
+note	oq2b_scaling3d_1920x1080	scale 0.2500 -> distinct rows 259, distinct cols 451 (want 270 x 480); row run lengths { 4: 258 }
+note	oq2b_scaling3d_2560x1440	scale 0.1875 -> distinct rows 259, distinct cols 460 (want 270 x 480); row run lengths { 5: 172, 6: 86 }
+note	ac25_cream_vs_plate_on_line_row	10.51:1 (row 192)
+note	perf_sober_crt_off	frame mean 5.110 ms, median 3.154 ms, p99 18.133 ms
+note	perf_sober_crt_on	frame mean 5.137 ms, median 3.049 ms, p99 17.402 ms
+note	perf_yak_crt_off	frame mean 5.556 ms, median 3.807 ms, p99 17.396 ms
+note	perf_yak_crt_on_AC31	frame mean 6.113 ms, median 4.605 ms, p99 17.592 ms
+note	tint_cost_no_instance_uniforms	median frame 3.437 ms (500 cubes)
+note	tint_cost_instance_uniforms_w0.25	median frame 2.585 ms (500 cubes)
+note	tint_cost_no_instance_uniforms	median frame 2.913 ms (500 cubes)
+note	tint_cost_instance_uniforms_w0.25	median frame 3.157 ms (500 cubes)

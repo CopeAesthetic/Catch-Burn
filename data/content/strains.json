@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "tiers": ["reggie", "home_grown", "top_shelf", "straight_fire"],
+  "strains": [
+    { "id": "bluegill_dream", "name": "Bluegill Dream", "pond": "lil_puffin_pond", "tier": 1 },
+    { "id": "devil_driftwood", "name": "Devil Driftwood", "pond": "lil_puffin_pond", "tier": 2 },
+    { "id": "trout_runtz", "name": "Trout Runtz", "pond": "lil_puffin_pond", "tier": 3 },
+    { "id": "silver_smoke", "name": "Silver Smoke", "pond": "lil_puffin_pond", "tier": 4 }
+  ]
+}

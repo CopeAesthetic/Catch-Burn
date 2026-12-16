@@ -1,0 +1,41 @@
+; Catch n' Burn — Godot 4.7.2 project (pre-alpha).
+; No [autoload] entries, ever (ADR-0002). Input map left empty: the action table
+; is data/input/actions.json, applied by Settings & Input (ADR-0005).
+
+config_version=5
+
+[application]
+
+config/name="Catch n' Burn"
+config/description="High Times = High Tips"
+run/main_scene="res://src/main/main.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/auto_accept_quit=false
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="disabled"
+window/hdr/request_hdr_output=false
+
+[layer_names]
+
+3d_physics/layer_1="solid"
+3d_physics/layer_2="cast_blocking"
+3d_physics/layer_3="interactable"
+3d_physics/layer_4="foot_body"
+3d_physics/layer_5="kayak"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+textures/canvas_textures/default_texture_filter=0
+anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/screen_space_aa=0
+anti_aliasing/quality/use_debanding=false

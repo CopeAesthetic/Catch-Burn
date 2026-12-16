@@ -7,7 +7,9 @@
 # V vibrance step, Y YAK blur, F wobble, H dither, G tint cube, P 500-cube stress.
 # Scripted run: Godot --path . -- --capture --out=<abs dir>
 # Perf run (AC-31 + tint cost, for the Steam Deck; see STEAM-DECK-TEST.md):
-#   <binary> -- --perf [--out=<abs dir>] [--taps=8|4] [--lights=4|2] [--secs=60]
+#   <binary> -- --perf [--out=<abs dir>] [--taps=8|4] [--lights=4|2] [--secs=60] [--size=1920x1080]
+# ADR-0001 acceptance (2026-12-15): --size=WxH sets the scripted frame size (default 1280x800);
+#   --fog-check --out=<abs dir> runs condition 4 (off-axis fog at casting range).
 extends Node
 
 const H_INT := 270
@@ -96,13 +98,18 @@ var wedge_buf := PackedVector4Array()
 var plate: ColorRect
 var sky: Sky
 var wedges_drawn := 0
+# ADR-0001 acceptance additions (2026-12-15)
+var run_size := Vector2i(1280, 800)
+var fog_check := false
+var fog_override := Color(0, 0, 0, 0)  # alpha > 0 replaces the key's fog colour (condition 4 probe)
 
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	capture_mode = args.has("--capture")
 	perf_mode = args.has("--perf") and not capture_mode
-	scripted = capture_mode or perf_mode
+	fog_check = args.has("--fog-check") and not capture_mode and not perf_mode
+	scripted = capture_mode or perf_mode or fog_check
 	water_shade = perf_mode or args.has("--water-shade")
 	for a in args:
 		if a.begins_with("--out="):
@@ -115,17 +122,23 @@ func _ready() -> void:
 			perf_secs = a.substr(7).to_float()
 		elif a.begins_with("--wedges="):
 			perf_wedges = clampi(a.substr(9).to_int(), 0, MAX_CASTERS)
+		elif a.begins_with("--size="):
+			var p := a.substr(7).split("x")
+			if p.size() == 2 and p[0].to_int() > 0 and p[1].to_int() > 0:
+				run_size = Vector2i(p[0].to_int(), p[1].to_int())
 	land_shader = load("res://shaders/land.gdshader")
 	land_notint_shader = load("res://shaders/land_notint.gdshader")
 	water_shader = load("res://shaders/water.gdshader")
 	_make_textures()
 	_build()
 	set_water_shade(water_shade)
-	set_out_size(Vector2i(1280, 800) if scripted else get_window().size)
+	set_out_size(run_size if scripted else get_window().size)
 	if capture_mode:
 		run_capture()
 	elif perf_mode:
 		run_perf()
+	elif fog_check:
+		run_fog_check()
 
 
 # ---------------------------------------------------------------- build
@@ -420,7 +433,7 @@ func update_world() -> void:
 		k.amb = Color.BLACK
 		k.e = 0.0
 	env.ambient_light_color = (k.amb as Color).linear_to_srgb()
-	env.fog_light_color = (k.hz as Color).linear_to_srgb()
+	env.fog_light_color = fog_override if fog_override.a > 0.0 else (k.hz as Color).linear_to_srgb()
 	sky_mat.set_shader_parameter("horizon", (k.hz as Color).linear_to_srgb())
 	sky_mat.set_shader_parameter("zenith", (k.zn as Color).linear_to_srgb())
 	sun.light_color = (k.sun as Color).linear_to_srgb()
@@ -612,8 +625,9 @@ func measure_gap(img: Image, x0: float, x1: float, z_near: float, z_far: float) 
 
 
 func run_capture() -> void:
-	# --water-shade (ADR-0001 condition 3) writes to its own subfolder so the overlay-mesh evidence stays
-	var dir := evidence_dir + "/retro-shade-2026-11-30" + ("/water-shade" if water_shade else "")
+	# --water-shade (ADR-0001 condition 3) writes to --out exactly as given, so the overlay-mesh evidence
+	# under retro-shade-2026-11-30/ stays as it was
+	var dir := evidence_dir if water_shade else evidence_dir + "/retro-shade-2026-11-30"
 	DirAccess.make_dir_recursive_absolute(dir)
 	var log := FileAccess.open(dir + "/results.tsv", FileAccess.WRITE)
 	var notes := []
@@ -1010,7 +1024,13 @@ func run_perf() -> void:
 	log.store_line("result\tgpu_timers_return_numbers\t%s\t(world viewport: %d of %d samples are 0, mean %.3f ms)" % ["YES" if timer_ok else "NO", world.zeros, world.n, world.mean])
 	log.store_line("result\tac31_frame_p99_le_16.67ms\t%s\t(p99 %.3f ms over %d frames, %.1f s)" % ["PASS" if wall.p99 <= 16.67 else "FAIL", wall.p99, wall.n, perf_secs])
 	log.store_line("result\tac31_post_upscale_crt_mean_le_1.0ms\t%s\t(mean %.3f ms = blur + post + out GPU)" % ["NOT MEASURED" if not timer_ok else ("PASS" if puc.mean <= 1.0 else "FAIL"), puc.mean])
-	log.store_line("result\tac31_valid_only_on\tSteam Deck, 1280x800 window, frame limiter off")
+	# ADR-0001 condition 1a (interim, platform decision 2026-12-14 P3): the p99 line above, at out 1920x1080
+	# on the owner's M3 Pro with vsync off and max_casters wedges on screen. These lines record those terms.
+	var vs := DisplayServer.window_get_vsync_mode()
+	log.store_line("result\tc1a_out_is_1920x1080\t%s\t(out %dx%d, internal %dx%d)" % ["YES" if out_size == Vector2i(1920, 1080) else "NO", out_size.x, out_size.y, w_int, H_INT])
+	log.store_line("result\tc1a_vsync_off\t%s\t(vsync mode %d; 0 = disabled)" % ["YES" if vs == DisplayServer.VSYNC_DISABLED else "NO", vs])
+	log.store_line("result\tc1a_max_casters_wedges_in_view\t%s\t(%d of %d wedges sent have a corner in view; condition needs %d)" % ["YES" if on_screen >= MAX_CASTERS else "NO", on_screen, wedges_drawn, MAX_CASTERS])
+	log.store_line("result\tc1b_owed\tthe post_upscale_crt GPU line needs Vulkan GPU timers on a GTX 1060-class Windows PC; on Metal it reads NOT MEASURED")
 	var raw := FileAccess.open(base + "_frames.tsv", FileAccess.WRITE)
 	if raw:
 		raw.store_line("frame\twall_ms\tworld_gpu\tblur_gpu\tpost_gpu\tout_gpu\troot_gpu")
@@ -1069,4 +1089,170 @@ func run_perf() -> void:
 		if line.begins_with("result") or line.begins_with("stat\tac31_wall") or line.begins_with("stat\tac31_post_upscale"):
 			print(line)
 	print("PERF DONE -> ", base, ".tsv")
+	get_tree().quit()
+
+
+# ---------------------------------------------------------------- ADR-0001 condition 4: off-axis fog at casting range
+# Godot's depth fog is not view depth (oq2c), so a surface at cast_max_m near the frame edge may get f > 0.
+# This puts small camera-facing cards at the camera distance of water at cast_max_m, hypot(29.9, EYE), on the
+# rays through the frame's left and right edge pixels, its four corner pixels and its centre, then reads f on
+# the world viewport (before the post pass, so no dither, Brightness or vibrance). Two cards per point:
+#   lit   - Lit Water under the Sunset key: the literal check, but 8-bit only resolves f to f_res (logged)
+#   probe - a black card with the fog colour forced to white: what reads back is f itself, resolved to
+#           about 0.0003 by the steep foot of the sRGB curve
+# Control cards past fog_start_m (40, 60, 100, 150 m) must read f > 0 on both cards, so a pass is not vacuous.
+# Writes fog_check.tsv and the world images to --out (else user://).
+const CAST_MAX_M := 29.9
+const FOG_START_M := 32.0
+const FOG_END_M := 180.0
+
+
+static func lin_of(c: Color) -> Color:
+	return c.srgb_to_linear()
+
+
+func run_fog_check() -> void:
+	var dir := evidence_dir if evidence_dir != "" else ProjectSettings.globalize_path("user://")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var log := FileAccess.open(dir.path_join("fog_check.tsv"), FileAccess.WRITE)
+	if log == null:
+		printerr("FOG: cannot write ", dir, " (", FileAccess.get_open_error(), ")")
+		get_tree().quit(1)
+		return
+	var d_cast := sqrt(CAST_MAX_M * CAST_MAX_M + EYE * EYE)
+	var head := [
+		"date\t%s" % Time.get_datetime_string_from_system(),
+		"godot\t%s" % Engine.get_version_info().string,
+		"gpu\t%s / %s, driver %s, method %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_current_rendering_method()],
+		"fog\tmode %d (depth = %d), begin %.1f m, end %.1f m, curve %.2f, density %.2f, sky_affect %.2f" % [env.fog_mode, Environment.FOG_MODE_DEPTH, env.fog_depth_begin, env.fog_depth_end, env.fog_depth_curve, env.fog_density, env.fog_sky_affect],
+		"camera\tfov %.1f (keep %s), eye %.2f m, pitch %.3f rad" % [cam.fov, "height" if cam.keep_aspect == Camera3D.KEEP_HEIGHT else "width", EYE, -0.05],
+		"cast\tcast_max_m %.1f -> camera distance of water at that range %.3f m (hypot with eye height)" % [CAST_MAX_M, d_cast],
+		"read\tworld viewport (W_int x 270, before post), 3x3 pixels around each point, worst f kept",
+	]
+	for h in head:
+		log.store_line("info\t" + h)
+		print(h)
+	log.store_line("")
+	log.store_line("set\tsize\tw_int\tpoint\tpx\tpy\toff_axis_deg\tdist_m\tcard\tgot\twant\tf\tf_res\tsmoothstep_pred\tlinear_pred\tpass")
+
+	tree_root.visible = false
+	tint_cube.visible = false
+	water_mi.visible = false
+	shade_mi.visible = false
+	t = 20.9833  # Sunset, the AC-12 worst case
+	brightness = 1.0; crt_on = false; v_shown = 0.0; sigma = 0.0
+	cam_pos = Vector3(0, EYE, 0); yaw = 0.0; pitch = -0.05
+	var k := key_blend(t)
+	var wl: Vector3 = k.wl
+	var lit_lin := lin_of(Color.html(PALETTE["Lit Water"]))
+	var lit_want := Color(minf(1.0, lit_lin.r * wl.x), minf(1.0, lit_lin.g * wl.y), minf(1.0, lit_lin.b * wl.z))
+	var fog_lin: Color = k.hz
+
+	var all_lit := true
+	var all_probe := true
+	var all_ctl := true
+	var worst_f := 0.0
+	var worst_res := 0.0
+	for sz in [Vector2i(1280, 800), Vector2i(1920, 1080)]:
+		set_out_size(sz)
+		var W := w_int
+		var pts := [
+			["edge_left", Vector2i(0, 135), d_cast], ["edge_right", Vector2i(W - 1, 135), d_cast],
+			["corner_tl", Vector2i(0, 0), d_cast], ["corner_tr", Vector2i(W - 1, 0), d_cast],
+			["corner_bl", Vector2i(0, H_INT - 1), d_cast], ["corner_br", Vector2i(W - 1, H_INT - 1), d_cast],
+			["centre", Vector2i(W / 2, 135), d_cast],
+			["ctl_centre_40m", Vector2i(W / 2, 60), 40.0], ["ctl_centre_100m", Vector2i(W / 2, 210), 100.0],
+			["ctl_right_60m", Vector2i(W - 1, 60), 60.0], ["ctl_left_150m", Vector2i(0, 210), 150.0],
+		]
+		for card in ["lit", "probe"]:
+			fog_override = Color(1, 1, 1, 1) if card == "probe" else Color(0, 0, 0, 0)
+			var mat := water_material("#000000" if card == "probe" else PALETTE["Lit Water"])
+			mat.set_shader_parameter("water_light", Vector3(1, 1, 1) if card == "probe" else wl)
+			update_world()
+			var root := Node3D.new()
+			world_vp.add_child(root)
+			var placed := []
+			for p in pts:
+				var sp := Vector2(p[1]) + Vector2(0.5, 0.5)
+				var ray := cam.project_ray_normal(sp)
+				var pos := cam.project_ray_origin(sp) + ray * float(p[2])
+				var q := QuadMesh.new()
+				q.size = Vector2.ONE * float(p[2]) * 0.03  # about 6 internal pixels across
+				var mi := add_mesh(root, q, mat, pos)
+				mi.look_at(cam.global_position, Vector3.UP)
+				placed.append([p, rad_to_deg(ray.angle_to(-cam.global_basis.z))])
+			var img := await grab(world_vp)
+			img.save_png(dir.path_join("c4_%s_%dx%d_world.png" % [card, sz.x, sz.y]))
+			for e in placed:
+				var p: Array = e[0]
+				var px: Vector2i = p[1]
+				var dist: float = p[2]
+				var f := -1.0
+				var got := Color()
+				for oy in [-1, 0, 1]:
+					for ox in [-1, 0, 1]:
+						var x: int = px.x + ox
+						var y: int = px.y + oy
+						if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+							continue
+						var c := img.get_pixel(x, y)
+						var cl := lin_of(c)
+						var fc := 0.0
+						if card == "probe":
+							fc = maxf(cl.r, maxf(cl.g, cl.b))
+						else:
+							# the channel where fog and Lit Water differ most
+							var best := 0
+							var dv := [fog_lin.r - lit_want.r, fog_lin.g - lit_want.g, fog_lin.b - lit_want.b]
+							for ch in 3:
+								if absf(dv[ch]) > absf(dv[best]):
+									best = ch
+							var gv := [cl.r, cl.g, cl.b]
+							var wv := [lit_want.r, lit_want.g, lit_want.b]
+							fc = (gv[best] - wv[best]) / dv[best]
+						if fc > f:
+							f = fc
+							got = c
+				# one 8-bit step at the expected value, expressed in f
+				var res := 0.0
+				if card == "probe":
+					res = lin_of(Color(1.0 / 255.0, 0, 0)).r
+				else:
+					var we := lit_want.linear_to_srgb()
+					var fe := fog_lin.linear_to_srgb()
+					var dsr := maxf(absf(fe.r - we.r), maxf(absf(fe.g - we.g), absf(fe.b - we.b)))
+					res = (1.0 / 255.0) / maxf(dsr, 1e-6)
+				var u := clampf((dist - FOG_START_M) / (FOG_END_M - FOG_START_M), 0.0, 1.0)
+				var ss := u * u * (3.0 - 2.0 * u)
+				var is_ctl := String(p[0]).begins_with("ctl")
+				var ok := false
+				if is_ctl:
+					ok = f > res
+					all_ctl = all_ctl and ok
+				elif card == "probe":
+					ok = got.r8 == 0 and got.g8 == 0 and got.b8 == 0
+					all_probe = all_probe and ok
+					worst_f = maxf(worst_f, f)
+				else:
+					ok = f <= res
+					all_lit = all_lit and ok
+					worst_res = maxf(worst_res, res)
+				var want_hex := "000000" if card == "probe" else lit_want.linear_to_srgb().to_html(false)
+				log.store_line("c4\t%dx%d\t%d\t%s\t%d\t%d\t%.1f\t%.3f\t%s\t%s\t%s\t%.5f\t%.5f\t%.4f\t%.4f\t%s" % [sz.x, sz.y, W, p[0], px.x, px.y, e[1], dist, card,
+					got.to_html(false), want_hex, f, res, ss, u, ("FOG SEEN" if ok else "NO FOG SEEN") if is_ctl else ("PASS" if ok else "FAIL")])
+			root.queue_free()
+			await frames(2)
+	fog_override = Color(0, 0, 0, 0)
+
+	log.store_line("")
+	var lines := [
+		"result\tc4_probe_f0_at_cast_range\t%s\t(black card under white fog reads 0/255 at every edge, corner and centre point, both sizes; worst f %.5f; resolution about %.5f)" % ["PASS" if all_probe else "FAIL", worst_f, lin_of(Color(1.0 / 255.0, 0, 0)).r],
+		"result\tc4_lit_water_f0_at_cast_range\t%s\t(Lit Water under the Sunset key within one 8-bit step of unfogged; one step is f %.4f)" % ["PASS" if all_lit else "FAIL", worst_res],
+		"result\tc4_controls_show_fog\t%s\t(cards at 40, 60, 100 and 150 m read f > one 8-bit step on both cards, so the method sees fog)" % ["YES" if all_ctl else "NO"],
+	]
+	for l in lines:
+		log.store_line(l)
+		print(l)
+	log.close()
+	print("FOG CHECK DONE -> ", dir.path_join("fog_check.tsv"))
 	get_tree().quit()

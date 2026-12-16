@@ -1,7 +1,7 @@
 # ADR-0003: Event Hub and Interface Contracts
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-14
@@ -31,8 +31,8 @@ Catch n' Burn's ~25 modules need one agreed way to tell each other things: which
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | ADR-0002 (Game Composition, Session and Game Time; Proposed): the build order is the subscriber order, players are `int` slots, payloads must survive the `request` seam |
-| **Enables** | ADR-0005 (input: names Settings & Input's two reserved events), ADR-0007 (scene structure: interactable objects register with their owners), ADR-0015 (net transport: plain-value payloads can be replicated) |
+| **Depends On** | ADR-0002 (Game Composition, Session and Game Time; Accepted 2026-12-15): the build order is the subscriber order, players are `int` slots, payloads must survive the `request` seam |
+| **Enables** | ADR-0004 (content data: `CatchResult` carries content ids), ADR-0005 (input: Settings & Input's three machine-local events), ADR-0007 (scene structure: interactable objects register with their owners), ADR-0015 (net transport: plain-value payloads can be replicated) |
 | **Blocks** | Every Core and Feature story that emits or listens to an event. No epics or stories exist yet |
 | **Ordering Note** | Must not be Accepted before ADR-0002. This ADR swaps Hunger ahead of Chill in ADR-0002's build order (see Decision 2); that edit to ADR-0002 and architecture.md §6 lands in the same changeset |
 
@@ -59,7 +59,8 @@ The 12 loop GDDs name about 70 announcements and calls between systems, but they
 **1. One Event Hub of typed signals.** `EventHub` is a `Node` built second by `Main` (ADR-0002) and injected into every module that emits or listens. It declares one typed `signal` per announcement (the table in Key Interfaces) and nothing else: no game state, no logic, no queue (its only state is a debug-only re-entrancy set, see Risks). Emitters call the hub's typed wrapper `announce_<signal>(...)`, which only calls `<signal>.emit(...)`. The wrapper lets the analyzer check an emitter's argument types when the emitter holds a typed `EventHub` reference (verification item 4); it does not catch a `String` passed where a `StringName` is declared (implicit conversion), so closed-list reasons are also asserted in debug builds. Listeners connect directly to the hub's signals.
 
 **2. Calls go only to modules built earlier; everything else is an event or a registration.** A module may call a query or command only on a module passed to its `setup`, and `Main` passes only modules already built. Therefore:
-- A **direct call** is used for a query (side-effect free: `is_water`, `can_fish`, `tier_for`, `catch_in_progress`) or a command (`take_mg`, `add_cash`, `wake_in_bed`, `catch_resolved`) to a module **earlier** in the build order. It has exactly one receiver.
+- A **direct call** is used for a query (side-effect free: `is_water`, `can_fish`, `tier_for`, `catch_in_progress`) or a command (`take_mg`, `wake_in_bed`, `catch_resolved`) to a module **earlier** in the build order. It has exactly one receiver.
+- A command that changes **shared** state (ADR-0002 Decision 4: catch and wait rolls, Economy transactions, the Drop Box, shared interactables, shade) is never called directly by the module that wants the change. That module sends a `GameCommand` through `Session.request`; the owner's host-side handler makes the change, and any direct call it needs (Economy's `add_cash`, `order_strain`) is made only inside a host-side handler. Of the commands above, `take_mg`, `wake_in_bed` and `catch_resolved` change per-player state and stay direct calls. (If Inventory & Storage Open Question 12 is adopted at Alpha, the host applies `take_mg` to every player's containers and it becomes a `GameCommand` like `add_cash`; ADR-0015.)
 - An **event** is used for an announcement with zero or more listeners, and for anything a module must tell a module built **after** it. The emitter never knows who listens.
 - A **registration** (a `Callable` handed to an earlier module at build time) is used when an earlier, lower module must *ask* a later one something or have it act at a set point: overnight steps (Day, Night & Sleep), save sections (Save/Load), `catch_in_progress` reporters (Bite Timing and Casting register with Day, Night & Sleep), the wake placement (Player Controller registers its `place` with Day, Night & Sleep), transition owners (Scene Flow), interactable objects (ADR-0007).
 - Two modules never hold references to each other.
@@ -93,15 +94,15 @@ An event emitted during the build reaches only modules built earlier. A module t
 
 Direct calls keep their verb names (`bite_started`, `catch_ended`, `catch_resolved`, `yak_bonus_spent`): the rule is for signals.
 
-**6. Every per-player event carries the slot first.** The Fishing Log's events gain `player` as their first parameter (its GDD lists `entry_logged(entry, weight_lb, is_trophy)` and similar). World events (`phase_changed`, `day_started`, `overnight_started`) carry no player.
+**6. Every per-player event carries the slot first.** The Fishing Log's events gain `player` as their first parameter (its GDD lists `entry_logged(entry, weight_lb, is_trophy)` and similar). World events (`phase_changed`, `day_started`, `overnight_started`) carry no player. Settings & Input's three events (`input_context_changed`, `active_device_changed`, `setting_changed`) carry none either: they are machine-local, about the local player only, and never replicated.
 
 **7. The night's signals (closes C5-01, C2-03).** Day, Night & Sleep emits `warning_raised(player, which)` with `which` ∈ {`&"getting_late"`, `&"last_call"`}, once per player per warning, never to a player in bed (its rule 4); `overnight_started(reason)` with `reason` ∈ {`&"bed"`, `&"midnight"`}, on the frame the handover begins, before the transition's Cover and before input is read (its rule 8); and `woke_in_bed(player, reason)` with `reason` ∈ {`&"overnight"`, `&"blackout"`}, after the wake's `place`, the last act of the Hold (its rule 9). Chill's blackout reset (its rule 13) listens to `woke_in_bed(player, &"blackout")`; its night reset stays on `day_started`. Audio's sleep cue is `overnight_started`, its wake cue `woke_in_bed`.
 
-**8. The drift-off ends the line when the overnight starts (closes S-10).** Casting & Tangle listens to `overnight_started`. For every player whose line is not Idle it cancels the line exactly as its rule 12 does for leaving the kayak: a charge raises `charge_cancelled`; a thrown line raises `line_lost(player, &"left_kayak")`, so Bite Timing ends the wait or catch as a failed catch (`catch_finished(player, &"line_lost")`) and emits `catch_cancelled` for the Needle. Bite Timing and Casting then report `catch_in_progress` false for every player. No line, wait or catch survives into overnight steps 1–4, the wake-up save or a co-op Hold. At midnight this follows the grace: `overnight_started(&"midnight")` is emitted only when no catch is in progress or the grace has run out (Day, Night & Sleep rule 6), so it cuts only a catch the grace could not wait for. A bed overnight finds every line already Idle (the player left the kayak to reach the bed). The blackout `place` keeps ending a line through Casting rule 12 as now.
+**8. The drift-off ends the line when the overnight starts (closes S-10).** Casting & Tangle listens to `overnight_started`. For every player whose line is not Idle it cancels the line exactly as its rule 12 does for leaving the kayak: a charge raises `charge_cancelled`; a thrown line raises `line_lost(player, &"left_kayak")`. Bite Timing (its rules 10 and 12) ends a wait silently (a wait is not a catch: no `catch_finished`) and ends a Biting or Hooked catch as `catch_finished(player, &"line_lost")`, emitting `catch_cancelled` for the Needle only when the catch was Hooked. Bite Timing and Casting then report `catch_in_progress` false for every player. No line, wait or catch survives into overnight steps 1–4, the wake-up save or a co-op Hold. At midnight this follows the grace: `overnight_started(&"midnight")` is emitted only when no catch is in progress or the grace has run out (Day, Night & Sleep rule 6), so it cuts only a catch the grace could not wait for. A bed overnight finds every line already Idle (the player left the kayak to reach the bed). The blackout `place` keeps ending a line through Casting rule 12 as now.
 
 **9. The HUD's catch rows (closes C5-02, C5-03).** The HUD closes the needle gauge on `catch_finished(player, outcome)` for every outcome, not on `catch_cancelled`, which only the Needle listens to. The HUD reads `catch_in_progress(player)` from Bite Timing and from Casting as a query (it is Presentation, built last, and queries are side-effect free); both GDDs' HUD rows add it.
 
-**10. The payout goes through Deliveries (closes C3-08).** Overnight step 2 is a handler Deliveries registers with Day, Night & Sleep. It calls Economy's `price_box` (Economy is earlier in the build order), keeps the payout in the box and announces nothing until the player collects (`cash_changed` from Economy's `add_cash`). Economy and Day, Night & Sleep exchange nothing directly about the payout; their GDD rows are corrected.
+**10. The payout goes through Deliveries (closes C3-08).** Overnight step 2 is a handler Deliveries registers with Day, Night & Sleep. It calls Economy's `price_box` (a query; Economy is earlier in the build order), keeps the payout in the box and announces nothing until the player collects. Overnight steps run on the host. The collect is a `GameCommand` that Deliveries handles; only that host-side handler calls Economy's `add_cash`, which announces `cash_changed`. Economy and Day, Night & Sleep exchange nothing directly about the payout; their GDD rows are corrected.
 
 ### Architecture Diagram
 
@@ -143,6 +144,7 @@ signal woke_in_bed(player: int, reason: StringName)             # &"overnight", 
 signal load_started(kind: StringName)
 signal load_finished(kind: StringName, ok: bool)
 signal transition_finished(player: int, kind: StringName, ok: bool)
+signal area_ready(area_id: StringName)                          # after bind, add_child and the area check; before placement (added by ADR-0007)
 # Player Controller
 signal player_state_changed(player: int, state: StringName)     # &"on_foot", &"kayak", &"boarding", &"disembarking", &"capsized", &"in_bed"
 signal capsized(player: int)
@@ -202,7 +204,10 @@ signal catch_finished(player: int, outcome: StringName)        # &"landed", &"lo
 signal needle_stopped(player: int, result: StringName, pulls: int, pulls_needed: int)
 signal fish_escaped(player: int)
 signal fish_landed(player: int, result: CatchResult)
-# Reserved for ADR-0005 (Settings & Input): input_context_changed, active_device_changed
+# Settings & Input (ADR-0005). Machine-local: no player parameter (ADR-0005 point 10), never replicated (ADR-0015 skips them)
+signal input_context_changed(context: StringName)               # ADR-0005 point 4's seven contexts
+signal active_device_changed(family: StringName)                # &"keyboard_mouse", &"gamepad"
+signal setting_changed(setting: StringName)                     # a Settings value was applied; listeners re-read SettingsInput.value(setting)
 
 ## Catch result (Fish DB). Plain values, read-only once rolled. ADR-0004 may add fields, never remove.
 class_name CatchResult extends RefCounted
@@ -220,10 +225,16 @@ static func from_dict(d: Dictionary) -> CatchResult
 ## Registrations named by this ADR (on Day, Night & Sleep; built before the modules that register)
 func register_catch_reporter(reporter: Callable) -> void   # (player: int) -> bool; Bite Timing, Casting
 func register_wake_placer(placer: Callable) -> void        # (player: int, point: Transform3D) -> void; Player Controller
+func register_bed_handlers(lie_down: Callable, get_up: Callable) -> void   # (player: int, bed: StringName) / (player: int); Player Controller (added by ADR-0006)
+func register_transitions(request: Callable, current_area: Callable) -> void # Scene Flow; also on Save/Load (added by ADR-0007)
+
+## Registration on Interaction (added by ADR-0007)
+func register_owner(owner_kind: StringName, query: Callable, use: Callable) -> void   # interactable owners built after Interaction
 ```
 
 ### Implementation Guidelines
 - A module must call queries and commands only on modules passed to its `setup`; `Main` must pass only modules built before it. Two modules must never hold references to each other.
+- A change to shared state (ADR-0002 Decision 4) must go through `Session.request`; a direct call that changes shared state (for example `add_cash`) must only be made inside a host-side command or overnight-step handler.
 - Anything a module tells a module built after it, or announces to more than one listener, must be an Event Hub signal.
 - Emitters must use the hub's `announce_*` wrapper, never `emit` on the hub's signal directly.
 - Listeners must connect in `setup()` only, with default flags; never `CONNECT_DEFERRED` or `CONNECT_ONE_SHOT`, never connect or disconnect during dispatch. `setup()` runs once (asserted), so a listener is never connected twice; no `is_connected` checks.
@@ -232,7 +243,7 @@ func register_wake_placer(placer: Callable) -> void        # (player: int, point
 - `CatchResult` must cross the network only through `to_dict()` / `from_dict()`, never as an Object.
 - A listener must never depend on another listener of the same signal having run. An emitter's ordering obligation must be written beside its signal in this ADR.
 - Signal parameters must be plain values or `CatchResult`; never a node, live module object or `Callable`. Listeners must never modify a `CatchResult`.
-- Every per-player signal must take `player: int` as its first parameter.
+- Every per-player signal must take `player: int` as its first parameter. Settings & Input's machine-local signals are the only exception and must never be replicated.
 - Every signal name must be past tense. Reasons and outcomes must be `StringName` from the closed list beside the signal.
 - Adding a signal, a parameter or a reason value is an edit to this ADR's table first.
 - The HUD and Audio must buffer a frame's events and act on them in their own `_process`.
@@ -324,7 +335,8 @@ No game code exists. The GDD renames and the four warning fixes are made in the 
 - Scan: no module's `setup` takes a module built after it; no `emit(` on the hub outside `event_hub.gd`; no `CONNECT_DEFERRED` or `CONNECT_ONE_SHOT` on a hub signal.
 
 ## Related
-- ADR-0002 Game Composition, Session and Game Time (Proposed): build order, `int` slots, the `request` seam
+- ADR-0002 Game Composition, Session and Game Time (Accepted 2026-12-15): build order, `int` slots, the `request` seam
 - architecture.md: Data Flow §2 and §4, API Boundaries, rule 3, QQ-01
 - Carried warnings closed: C5-01, C2-03, C5-02, C5-03, S-10, C3-08 (`design/gdd/gdd-cross-review-2026-11-30.md`)
-- To write: ADR-0004 (content data: `CatchResult` source fields), ADR-0005 (input events), ADR-0007 (interactables), ADR-0015 (replication)
+- ADR-0004 (content data: `CatchResult` source fields), ADR-0005 (Settings & Input's machine-local events): Accepted 2026-12-15
+- To write: ADR-0007 (interactables), ADR-0015 (replication, and `take_mg` if Inventory Open Question 12 is adopted)

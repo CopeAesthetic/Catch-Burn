@@ -1,7 +1,7 @@
 # ADR-0002: Game Composition, Session and Game Time
 
 ## Status
-Proposed
+Accepted
 
 ## Date
 2026-12-14
@@ -31,8 +31,8 @@ Catch n' Burn needs one agreed way to assemble its ~25 modules at boot, identify
 
 | Field | Value |
 |-------|-------|
-| **Depends On** | None. ADR-0001 (Rendering Pipeline, Proposed) is the only other ADR; this decision does not build on it. `RetroFrame` is simply one module the root builds (step 7) |
-| **Enables** | ADR-0003 (Event Hub: its subscriber order is this ADR's build order), ADR-0007 (scene structure: how scene objects receive their dependencies), ADR-0008 (save sections: the `rng` section and per-player keys), ADR-0015 (net transport plugs into the `request` seam) |
+| **Depends On** | None. This decision builds on no other ADR; the rendering module `RetroFrame` is simply one module the root builds (step 7) |
+| **Enables** | ADR-0003 (Event Hub: its subscriber order is this ADR's build order), ADR-0004 (content databases held by `Main` at step 3, `rng` injected), ADR-0005 (the `&"settings"` stop, build order), ADR-0007 (scene structure: how scene objects receive their dependencies), ADR-0008 (save sections: the `rng` section and per-player keys), ADR-0015 (net transport plugs into the `request` seam) |
 | **Blocks** | Every Foundation and Core story. No epics or stories exist yet (`production/epics/` is absent) |
 | **Ordering Note** | ADR-0003 may be written while this one is Proposed, but not Accepted before it |
 
@@ -58,7 +58,7 @@ The architecture (`docs/architecture/architecture.md`) places Session & Composit
 
 ## Decision
 
-**1. Composition root, zero autoloads.** `res://src/main/main.tscn` is the project's main scene. Its script, `Main`, builds every module in the architecture's initialisation order (§6, reproduced in the diagram below). For each module it calls `setup(...)` with exactly the references the module needs, **then**, for a `Node` module, adds it as a child (pure `RefCounted` modules such as the content databases are held by `Main` and injected, never added to the tree; ADR-0004), because `Main` is already in the tree and `add_child` runs the child's `_ready` at once. No module is placed statically in `main.tscn`. `project.godot` has no `[autoload]` section. A module never finds another module itself: no `get_node` to a sibling or to `/root`, no groups used as service lookup, no static or global state.
+**1. Composition root, zero autoloads.** `res://src/main/main.tscn` is the project's main scene. Its script, `Main`, builds every module in the architecture's initialisation order (§6, reproduced in the diagram below). For each module it calls `setup(...)` with exactly the references the module needs, **then**, for a `Node` module, adds it as a child (pure `RefCounted` modules such as the content databases are held by `Main` and injected, never added to the tree; ADR-0004), because `Main` is already in the tree and `add_child` runs the child's `_ready` at once. No module is placed statically in `main.tscn`. `project.godot` has no `[autoload]` section. A module never finds another module itself: no `get_node` to a sibling or to `/root`, no groups used as service lookup, no static or global state. **Teardown:** a module with something to write or release on quit implements `teardown()`. On the close request `Main.shutdown()` calls `teardown()` on every module that has one, in reverse build order, then frees the modules and quits (verification item 2). Settings & Input's `teardown()` is its rule 20 quit request: with Settings open it saves the settings file (ADR-0005 point 9).
 
 **2. Scene objects get dependencies from their scene root.** A scene Scene Flow instantiates (a pond, the shack) has a root script with `bind(services: Services)`. `Services` is a `RefCounted` bundle of typed references the root holds; the scene root hands each child only the references that child uses. Scene Flow calls `bind` before the scene enters the tree. ADR-0007 owns the scene layout; this ADR owns only that `bind` is the one entry point.
 
@@ -66,11 +66,11 @@ The architecture (`docs/architecture/architecture.md`) places Session & Composit
 
 **4. The authority seam.** A change to shared state is a `GameCommand`: a plain-value object (`kind`, `player`, `args`) passed to `Session.request(command)`. The owning module registers a handler for each kind at build time. In solo, `request` runs the handler synchronously on the host. Callers never read a command's result from the call; they react to the event or state change the handler produces, so the same code works when Alpha's transport makes `request` asynchronous. A debug setting (`session_defer_commands`, off by default) queues commands in solo and `Main._process` drains the queue at the start of the next frame (not `call_deferred`, which runs at the end of the current frame), so tests and playtests catch code that assumed a synchronous result. Which state is shared: the TRs routed here (catch and wait rolls, Economy transactions, the Drop Box, shared interactables, shade). Per-player private state (meters, the line, the needle) changes inside its own module; how it replicates is ADR-0015's.
 
-**5. Dice streams.** `Session.rng(stream)` returns a dedicated `RandomNumberGenerator` per named stream: `&"catch"`, `&"wait"` and `&"audio"` at MVP; a module may register another at build time. At New Sesh one master seed is drawn from the clock, the only nondeterministic input: `Time.get_unix_time_from_system()` mixed with `Time.get_ticks_usec()`, because ticks alone vary little between launches. Each stream's seed is derived from it in our own code, not from `hash()`, so seeds do not change with the engine: 64-bit FNV-1a over `String(stream).to_utf8_buffer()`, XOR the master seed. The offset basis `0xcbf29ce484222325` exceeds `INT64_MAX`, so it is written as `-3750763034362895579`; the hash is unit-tested against a published FNV-1a vector. `catch` and `wait` are host streams and their states are saved (owner choice: a reload repeats the same rolls, so save-scumming a catch does not work); the save section is `rng`, registered with ADR-0008's registry (written to disk from the Vertical Slice). It holds each saved stream's `seed` and `state`. Both are full 64-bit values, often negative or above 2^53, so they **must round-trip exactly**: stored as strings, or through `store_var` / `var_to_str`, never as JSON numbers, which come back as floats. ADR-0008 must honour this. On restore, `seed` is set first and `state` second, because setting `seed` resets the state, and only a value read from `state` is ever written back to it. `audio` is local to each machine and never saved. Tests construct `Session` with fixed seeds per stream.
+**5. Dice streams.** `Session.rng(stream)` returns a dedicated `RandomNumberGenerator` per named stream: `&"catch"`, `&"wait"` and `&"audio"` at MVP; a module may register another at build time. At New Sesh one master seed is drawn from the clock, the only nondeterministic input: `Time.get_unix_time_from_system()` mixed with `Time.get_ticks_usec()`, because ticks alone vary little between launches. Each stream's seed is derived from it in our own code, not from `hash()`, so seeds do not change with the engine: 64-bit FNV-1a over `String(stream).to_utf8_buffer()`, XOR the master seed. The offset basis `0xcbf29ce484222325` exceeds `INT64_MAX`, so it is written as `-3750763034362895579`; the hash is unit-tested against a published FNV-1a vector. `catch` and `wait` are host streams and their states are saved (owner choice: a reload repeats the same rolls, so save-scumming a catch does not work); the save section is `rng`, held by ADR-0008's registry (written to disk from the Vertical Slice). Session is built before SaveRegistry and calls only modules built earlier (ADR-0003 Decision 2), so it never registers the section itself: `Main` registers it right after building SaveRegistry (step 5), handing over Session's `rng_section()` and `restore_rng(section)`. It holds each saved stream's `seed` and `state`. Both are full 64-bit values, often negative or above 2^53, so they **must round-trip exactly**: stored as strings, or through `store_var` / `var_to_str`, never as JSON numbers, which come back as floats. ADR-0008 must honour this. On restore, `seed` is set first and `state` second, because setting `seed` resets the state, and only a value read from `state` is ever written back to it. `audio` is local to each machine and never saved. Tests construct `Session` with fixed seeds per stream.
 
 **6. Game time.** Every timer that runs on game time reads `Session.game_dt(delta, player)`, never raw `delta`. It returns `0.0` while any time stop applies, else `delta`. Owners place and lift named stops: Settings & Input places `&"settings"` while `game_time_paused` is true (solo only), Scene Flow places `&"transition"` for a solo transition, Day, Night & Sleep places `&"overnight"`. A stop applies to all players unless it names one; in co-op which stops are per-player is Day, Night & Sleep's and Multiplayer's call, and the `player` parameter is already in the signature for it. The engine is never paused for game time: `SceneTree.paused` and `Engine.time_scale` are not used for it, so the phone, HUD, menus and fades run as normal.
 
-**7. Explicit tick order.** `Main._process(delta)` calls each game-time module's `tick(delta)` in build order, and each module asks `Session.game_dt` for its own scaled delta. Game logic does not rely on the engine's sibling process order, and a game-time module never implements `_process`, so nothing is ticked twice. Presentation nodes (HUD, Audio, RetroFrame) and physics bodies (Player Controller, ADR-0006) use the engine's own `_process` / `_physics_process`.
+**7. Explicit tick order.** `Main._process(delta)` calls each game-time module's `tick(delta)` in build order, and each module asks `Session.game_dt` for its own scaled delta. Game logic does not rely on the engine's sibling process order, and a game-time module never implements `_process`, so nothing is ticked twice. Presentation nodes (HUD, Audio, RetroFrame) use the engine's own `_process`. Physics modules never implement `_physics_process`: `Main._physics_process(delta)` calls each one's `physics_tick(delta)` in build order (ADR-0006, which amends this sentence).
 
 ### Architecture Diagram
 
@@ -81,11 +81,11 @@ main.tscn  (Main: composition root, the only place that constructs modules)
  ├─ 2  EventHub ........... (ADR-0003)
  ├─ 3  FishDB, GearDB ..... pure, held by Main; strains, every tuning file and the input action table also load here (ADR-0004, ADR-0005); roll(request, Session.rng(&"catch"))
  ├─ 4  SettingsInput ...... places/lifts &"settings" stop (after the data pass: it needs its knobs; ADR-0005)
- ├─ 5  SaveRegistry ....... (ADR-0008) holds the `rng` section
+ ├─ 5  SaveRegistry ....... (ADR-0008) holds the `rng` section; Main registers it for Session here
  ├─ 6  DayNightSleep ...... places/lifts &"overnight" stop
  ├─ 7  RetroFrame ......... (ADR-0001)
  ├─ 8  SceneFlow .......... places/lifts &"transition" stop; bind(services) on each scene root
- ├─ 9  pond scene ......... receives Services via bind
+ ├─ 9  (the area: loaded and bound by SceneFlow after step 12, before saves and new_game; ADR-0007)
  ├─ 10 Core modules ....... Player Controller, Interaction, Shade, Inventory, Fishing Log
  ├─ 11 Feature modules .... Strains, Economy, Deliveries, Hunger, Chill, Casting, Bite Timing, Needle
  └─ 12 Presentation ....... HUD (VS: Audio, Main Menu)
@@ -101,7 +101,7 @@ main.tscn  (Main: composition root, the only place that constructs modules)
 class_name Main extends Node
 func _ready() -> void          # build(); then SaveRegistry.new_game() (MVP) or restore() (VS)
 func _process(delta: float) -> void   # drains deferred commands, then ticks game-time modules in build order
-func shutdown() -> void        # on NOTIFICATION_WM_CLOSE_REQUEST: tear down in reverse build order, then quit
+func shutdown() -> void        # on NOTIFICATION_WM_CLOSE_REQUEST: teardown() on each module that has one, reverse build order; free; quit
 
 ## Session & Composition. Built first; a child of Main, injected everywhere it is used.
 class_name Session extends Node
@@ -114,6 +114,8 @@ func is_host() -> bool                       # true in solo
 func is_solo() -> bool
 func rng(stream: StringName) -> RandomNumberGenerator
 func register_stream(stream: StringName, saved: bool) -> void   # build time only
+func rng_section() -> Dictionary              # saved streams' seed and state, as strings; Main registers it with SaveRegistry at step 5
+func restore_rng(section: Dictionary) -> void # seed first, then state
 func game_dt(delta: float, player: int = WORLD) -> float
 func stop_time(reason: StringName, player: int = WORLD) -> void # WORLD = every player
 func resume_time(reason: StringName, player: int = WORLD) -> void
@@ -132,7 +134,7 @@ var defer_commands: bool = false              # session_defer_commands debug set
 class_name Services extends RefCounted        # what a scene root receives in bind()
 var session: Session
 var events: EventHub
-# … typed fields for each module a scene object may call; ADR-0007 fixes the list
+# … typed fields for each module a scene object may call; ADR-0007 fixes the list (MVP: session, events, day, interaction)
 ```
 
 ### Implementation Guidelines
@@ -144,6 +146,7 @@ var events: EventHub
 - A module that rolls dice must take the `RandomNumberGenerator` from `Session.rng` (or as a parameter, for pure content functions) and must never create its own or call the global `randf`/`randi`.
 - Test fakes overriding a typed method must include an explicit `return` of the declared type (Godot 4.7); `return null` fits only Object or Variant returns. Seam methods a fake must override may be marked `@abstract` (4.5+).
 - A game-time module must never implement `_process`; `Main` ticks it.
+- Quit-time work (saving, releasing) must live in the module's `teardown()`, which only `Main.shutdown()` calls; never in a module's `_exit_tree` or its own close-request notification.
 - A 64-bit value in a save (seeds, RNG states) must never be stored as a JSON number.
 - StringName keys read back from a save arrive as `String` and must be converted back to `StringName`.
 - Build order changes only by editing this ADR's diagram and `architecture.md` §6 together, because it is also the event subscriber order.
@@ -216,12 +219,13 @@ No game code exists (`src/` holds only its CLAUDE.md), so there is nothing to mi
 
 ## Validation Criteria
 - Unit tests (`tests/unit/session/`): `game_dt` returns 0 while any stop applies and `delta` otherwise, per reason and per player; fixed stream seeds give the same draws every run; drawing from `wait` never changes the `catch` sequence; a registered command's handler runs exactly once per `request` in solo; with `defer_commands` it runs on the next frame; `rng` state saved and restored resumes the same sequence (verification item 1), including through a string round trip with values above 2^53 and below 0; the FNV-1a hash matches a published vector. Tests that construct `Session` (a `Node`) free it, or gdUnit4 exits 101 for orphan nodes (`current-best-practices.md`).
-- Integration test: `Main` builds every MVP module in the §6 order and the Event Hub's subscriber order matches it.
+- Integration test: `Main` builds every MVP module in the §6 order and the Event Hub's subscriber order matches it; `Main.shutdown()` calls each `teardown()` once, in reverse build order.
 - Scans: `project.godot` has no `[autoload]` section; no module script contains `get_node("/root`, `get_first_node_in_group` or a global `randf`/`randi` call.
 
 ## Related
 - `docs/architecture/architecture.md`: Module Ownership (Session & Composition), Data Flow §1 and §6, API Boundaries
-- ADR-0001 Rendering Pipeline (Proposed): `RetroFrame` is built at step 7
-- To write: ADR-0003 (Event Hub), ADR-0007 (scene structure), ADR-0008 (save sections), ADR-0015 (net transport)
+- ADR-0001 Rendering Pipeline (Accepted 2026-12-15): `RetroFrame` is built at step 7
+- ADR-0003 (Event Hub), ADR-0004 (content data), ADR-0005 (input and settings file): Accepted 2026-12-15
+- To write: ADR-0007 (scene structure), ADR-0008 (save sections), ADR-0015 (net transport)
 - Owner decisions: `production/decisions/2026-11-30-technical-setup-owner-decisions.md` (D1, D2); the 2026-12-02 architecture decisions in `architecture.md` Document Status
 - GDDs: settings-input.md, day-night-sleep.md, scene-flow-loading.md, fish-database-spawn-tables.md, bite-timing.md, shade-sweet-spots.md, economy.md, interaction.md, deliveries-drop-box.md

@@ -124,7 +124,7 @@ A press moves no state: Interaction sends `use` and the owner decides what chang
 
 ## Formulas
 
-All `data file` values live in the interaction config resource, not in code. Δt is the physics step (1/60 s at the project default) unless a formula says otherwise.
+All `data file` values live in `data/tuning/interaction.json` (ADR-0004), not in code. Δt is the physics step (1/60 s at the project default) unless a formula says otherwise.
 
 **Specialist lens:** the `systems-designer` lens was applied (every variable worked at its minimum, maximum and zero). Findings that shaped the formulas: a sphere as thick as the reach gives a zero-length cast, so `target_radius_m` is tied to `reach_m` (Formula 1); with no extra held reach the prompt blinks at the edge of range (Formula 1, `reach_exit_factor` 1.0); with no lockout a double press toggles the bed twice (Formula 2); a tint of 0 is invisible and a tint of 1 erases the object's own colour (Formula 3). There is no feedback loop anywhere in this system, because no output feeds back into a gain.
 
@@ -198,7 +198,7 @@ Applied per rendered frame (`Δt_frame` is the frame's time), per channel, to th
 
 ### Reference values
 
-Not formulas, but quantities Core Rules state. They live in the same config resource.
+Not formulas, but quantities Core Rules state. They live in the same tuning file.
 
 | Value | Default | Range | Used by |
 |---|---|---|---|

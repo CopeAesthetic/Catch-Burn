@@ -1,7 +1,7 @@
 # ADR-0001: Rendering Pipeline: Retro Frame in Godot 4.7 Forward+
 
 ## Status
-Proposed
+Accepted
 
 **Acceptance condition.** This ADR moves to Accepted only when all four of these are recorded in `production/qa/evidence/`:
 
@@ -87,7 +87,7 @@ The GDD hands the engine choices to an ADR by name (rule 3, rule 13 and Open Que
 | 2b. Post | `PostViewport` (SubViewport, one full-rect ColorRect) | W_int × 270 | Blur V (when σ > 0), then Brightness, vibrance, sRGB encode and 5-bit 4×4 Bayer dither on the integer internal pixel (Formulas 6, 8) |
 | 3. Upscale | Root viewport, bottom CanvasLayer: TextureRect, nearest filter | Formula 1's used rectangle | The post texture stretched nearest-neighbour to the used rectangle. Black bars outside it |
 | 4. UI | Root viewport, CanvasLayers above the upscale | Native | HUD, banner, phone, menus, prompts, fades. Laid out inside the used rectangle |
-| 5. CRT | Root viewport, topmost CanvasLayer: full-rect ColorRect | Native | When on: reads `hint_screen_texture`, decodes from sRGB, darkens the line rows in linear light, and re-encodes (Formula 8). When off: the node is hidden |
+| 5. CRT | Root viewport, topmost CanvasLayer (`layer` 110, `UILayers.CRT`, above Scene Flow's cover at 100; ADR-0007): full-rect ColorRect | Native | When on: reads `hint_screen_texture`, decodes from sRGB, darkens the line rows in linear light, and re-encodes (Formula 8). When off: the node is hidden |
 
 The SubViewports are created in the order world, then blur, then post, and the prototype ran them correctly in that order. Whether Godot guarantees same-frame ordering between chained SubViewports is **NOT SOURCEABLE** (see verification item 3).
 
@@ -173,7 +173,8 @@ The pond's water plane, built by level design from the water outline, uses `retr
  Root viewport (window, stretch disabled)
    CanvasLayer 0   : TextureRect nearest → used_rect   (black bars outside)
    CanvasLayer 1…n : UI (HUD, banner, phone, menus, fades) — native, no world effects
-   CanvasLayer top : CRT ColorRect on hint_screen_texture (linear-light line darkening)
+   CanvasLayer 100 : Scene Flow's cover (ADR-0007)
+   CanvasLayer 110 : CRT ColorRect on hint_screen_texture (linear-light line darkening)
 ```
 
 ### Key Interfaces
@@ -226,7 +227,7 @@ Shader uniform names that other systems must not rename: `tint_colour`, `tint_w`
 - The post order **must** be blur → Brightness → vibrance → encode → dither, and colour math **must** be done in linear light. Only the dither works on encoded values.
 - `BlurViewport` **must** be switched back to updating one frame before σ rises above 0, so the post pass never reads a stale blur texture.
 - An interactable object **must not** be drawn through a MultiMeshInstance3D, because instance uniforms do not tint a single MultiMesh instance (godot-specialist, from memory). Background scenery may be multimeshed.
-- The CRT **must** darken in linear light (decode, scale, encode). It **must** compute its line rows from `RetroGrid.used_rect` and `scale`, not from the window height. It **must** be the topmost CanvasLayer.
+- The CRT **must** darken in linear light (decode, scale, encode). It **must** compute its line rows from `RetroGrid.used_rect` and `scale`, not from the window height. It **must** be the topmost CanvasLayer (`UILayers.CRT`, 110; ADR-0007).
 - UI **must never** be drawn inside any SubViewport of the chain. It lives only in root-viewport CanvasLayers above the upscale.
 - Every world mesh except the water plane **must** use `retro_land.gdshader`. `StandardMaterial3D`, `ORMMaterial3D` and per-pixel spatial shaders **must never** appear on world geometry. The asset import pipeline **must** replace imported materials.
 - The water plane **must** use `retro_water.gdshader`, **must** be in group `retro_no_tint`, and **must never** be snapped, textured or tinted.

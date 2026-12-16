@@ -43,7 +43,27 @@ The perf run also covers what ADR-0001's Deck acceptance asks for (`docs/archite
 - the debug HUD is hidden during the 60 s sample;
 - `Sky.radiance_size` is 32, plus a moving-clock segment.
 
-`--capture --water-shade` re-runs the captures with the water-shader shade into a `water-shade/` subfolder.
+`--capture --water-shade` re-runs the captures with the water-shader shade. Since 2026-12-15 it writes to the `--out` folder exactly as given; a capture without `--water-shade` still writes under `<out>/retro-shade-2026-11-30/`.
+
+### ADR-0001 acceptance checks on the Mac (added 2026-12-15)
+
+The ADR's Status names the conditions; 1a, 3 and 4 can run on the Mac. Pass every argument as its own word: zsh does not split a `$var` holding several flags, and `--taps=4 --lights=2` as one word reads as 42 taps.
+
+```bash
+EV="$PWD/production/qa/evidence/adr-0001-acceptance-<date>"
+# Condition 4: off-axis fog at casting range (about 10 s)
+/Applications/Godot.app/Contents/MacOS/Godot --path prototypes/retro-shade-concept --windowed -- --fog-check --out="$EV/c4-offaxis-fog"
+# Condition 3: AC-12's 30 captures with the water-shader shade (about 1 min)
+/Applications/Godot.app/Contents/MacOS/Godot --path prototypes/retro-shade-concept --windowed -- --capture --water-shade --out="$EV/c3-water-shade"
+# Condition 1a: AC-31 at 1920x1080, vsync off (about 3 min), ON MAINS POWER (battery power fails it); on a fail, rule 17: --taps=4, then --taps=4 --lights=2
+/Applications/Godot.app/Contents/MacOS/Godot --path prototypes/retro-shade-concept --windowed -- --perf --size=1920x1080 --out="$EV/c1a-frame-time"
+# Optional: the same under Vulkan (MoltenVK), whose GPU timers do report on the M3 Pro
+/Applications/Godot.app/Contents/MacOS/Godot --path prototypes/retro-shade-concept --windowed --rendering-driver vulkan -- --perf --size=1920x1080 --out="$EV/c1a-frame-time/vulkan-moltenvk"
+```
+
+- `--size=WxH` sets the scripted frame size (default 1280×800). The window stays 1280×800, because the built-in display is 1728 points wide with `allow_hidpi` off. Every pass up to the output viewport renders at the `--size`, and only the final blit to the window is smaller.
+- `--fog-check` places small camera-facing cards at the camera distance of water at `cast_max_m` (hypot(29.9, 1.15) = 29.92 m) on the rays through the left and right edge pixels, the four corner pixels and the centre, at 1280×800 and 1920×1080. It reads `f` on the world viewport, before the post pass. Each point gets two cards: Lit Water under the Sunset key (the literal check, resolving `f` only to about 0.0125 in 8 bits) and a black card under white fog (resolving `f` to about 0.0003). Control cards at 40, 60, 100 and 150 m must show fog, so a pass cannot be vacuous. It writes `fog_check.tsv` and the world images.
+- `--perf` adds `c1a_*` result lines: output 1920×1080, vsync off, and all 128 wedges with a corner in view.
 
 It writes `perf_<date>-<time>_taps<N>_lights<N>.tsv` (with `_frames.tsv` and `_frame.png`) to `--out`. Without `--out`, the files go next to the exported binary, or to `user://` when run from the editor. The export preset is `export_presets.cfg` (Linux x86_64, output to the gitignored `build/linux/`).
 
@@ -84,3 +104,15 @@ Evidence is in `production/qa/evidence/retro-shade-2026-11-30/`: the PNGs and `r
 - The HUD text in the captures lags the settings by up to 0.25 s, so some captures show stale values. The measurements read the pixels, not the HUD.
 - The blur passes store sRGB-encoded 8-bit values between passes. Production may want a linear or 16-bit target.
 - No Interior zones, kayak, fishing or real art.
+
+## ADR-0001 acceptance runs (2026-12-15, Apple M3 Pro)
+
+Evidence is in `production/qa/evidence/adr-0001-acceptance-2026-12-15/`. These are observations. Whether they meet the ADR's conditions is the owner's call through `/architecture-decision accept ADR-0001`.
+
+| Condition | Result |
+|---|---|
+| **4: off-axis fog at 29.9 m** | **f = 0 at every edge, corner and centre point, at 1280×800 and 1920×1080.** The black probe card reads 0/255 everywhere (resolution about 0.0003), and Lit Water reads its unfogged value (#849D91 at Sunset). The off-axis angle reaches 55.9° at the 1920×1080 corners. All the control cards show fog, and each one matches a smoothstep of the radial distance to within 0.003 (for example, 0.0931 measured against 0.0938 at 60 m, 51° off-axis). So Godot's depth fog behaves as smoothstep(32, 180, radial distance), which is 0 everywhere inside 32 m. This also accounts for the 2026-11-30 fog-wall numbers (0.443 and 0.901). |
+| **3: AC-12 with the water-shader shade** | **The strict 8×8 patch (6–14 m wedge) passes in all 30 captures, with the worst C 3.065** (Sunset, 1920×1080, Brightness 0.8, CRT on). Every `ac12` row is identical to the overlay-mesh run of 2026-11-30, which is expected, since both draw the same flat colours. The 1-row patch on the 20–30 m wedge again reads 2.988, 2.992 and 2.996 in 3 cases: the same AC geometry problem noted above, not a change. |
+| **1a: AC-31 p99 ≤ 16.67 ms, Metal, 1920×1080, vsync off** | **FAIL in all three runs:** p99 17.89 ms with 8 taps and 4 lights, 17.08 ms with 4 taps (rule 17 step 1) and 17.46 ms with 4 taps and 2 lights (step 2). The medians are 7.6, 3.0 and 3.0 ms. The frame times bunch at 1–3 ms, 8–9 ms and 16–18 ms, which are multiples of the 120 Hz refresh. Making the frame cheaper lowers the median but not the tail, and the capture run's cheapest setting (no blur, CRT off, 1280×800) also had a p99 of 17.4–18.1 ms. **These runs were on battery power** (63% → 57%, discharging), with Steam at about 93% CPU. In the first run the frame rate fell from about 180 to 85 fps 42 s in, and stayed there. |
+| **1a rerun on mains power** (`c1a-frame-time/diagnosis/`) | **PASS twice, as specified (8 taps, 4 lights):** p99 **7.635 ms** and **7.639 ms**; median 6.89 ms; max 32.4 and 14.2 ms; 1 and 0 frames over 16.67 ms in 60 s. The frame rate holds at 144–145 fps throughout. Steam (about 98% CPU), Ableton Live and an Android emulator were still running (`machine_state.txt` in each folder). So the earlier fails came from battery power, not from render cost or frame pacing. The earlier note blaming macOS frame pacing was wrong. **Run AC-31 on mains power:** battery power changes the timing. |
+| **Vulkan (MoltenVK) on the same Mac** | **GPU timers report** (ADR-0001 Risks had this NOT SOURCEABLE). At 1920×1080 with 8 taps and 4 lights: the world pass takes 1.10 ms GPU, blur + post + upscale + CRT take **1.19 ms** mean (p99 2.22 ms), and frame p99 is **16.32 ms (under the line)**. The moving clock adds 0.19 ms to the world GPU time, and the tint on 500 cubes adds 0.14 ms. Condition 1b's 1.0 ms budget is defined on a GTX 1060-class Windows PC, so this is not 1b. It is the first GPU figure for the chain. |
