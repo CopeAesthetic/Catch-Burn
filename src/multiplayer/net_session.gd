@@ -18,6 +18,7 @@ signal roster_changed
 
 const VERSION_SETTING := "application/config/version"
 
+var _cosmetics: Cosmetics
 var _session: Session
 var _events: EventHub
 var _k: Dictionary
@@ -56,6 +57,7 @@ var _pair_t: Dictionary = {}       # "a:b" -> real seconds of the last push (For
 var _offer: Dictionary = {}        # receiver's open pass offer {from, name, strain, gain, until}
 var _join_started_s: float = -1.0
 var _join_target: String = ""
+var _on_connected: Callable
 var _rng := RandomNumberGenerator.new()
 ## The last refusal or end line shown on this machine (rules 6-8), for the title and tests.
 var last_line: String = ""
@@ -111,6 +113,11 @@ func bind_world(pc: PlayerController, day: DayNightSleep, travel: PondAreaTravel
 	_events.fish_hooked.connect(func(p: int, _r: CatchResult) -> void:
 		if p == _session.local_player():
 			_send_state(true))
+
+
+## Where a guest goes when its session ends (Main's rebuild; captures record the line instead).
+func set_to_title(to_title: Callable) -> void:
+	_to_title = to_title
 
 
 ## Rule 2: co-op needs a transport. Debug builds have ENet; release builds have none (no Steam).
@@ -216,9 +223,10 @@ func join_session(address: String, typed_code: String, port: int = 0) -> Error:
 		_peer = null
 		return err
 	multiplayer.multiplayer_peer = _peer
-	multiplayer.connected_to_server.connect(func() -> void:
+	_on_connected = func() -> void:
 		_to_host.rpc_id(1, {"k": "hello", "code": String(read["code"]), "via_invite": false,
-			"version": _version(), "id": _local_id}), CONNECT_ONE_SHOT)
+			"version": _version(), "id": _local_id})
+	multiplayer.connected_to_server.connect(_on_connected, CONNECT_ONE_SHOT)
 	multiplayer.server_disconnected.connect(_on_host_lost, CONNECT_ONE_SHOT)
 	_role = Role.GUEST
 	_local_id = "dev:%d" % OS.get_process_id()
@@ -266,6 +274,10 @@ func _end_transport() -> void:
 		_remove_remote(s)
 	if multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
 		multiplayer.peer_disconnected.disconnect(_on_peer_disconnected)
+	if _on_connected.is_valid() and multiplayer.connected_to_server.is_connected(_on_connected):
+		multiplayer.connected_to_server.disconnect(_on_connected)
+	if multiplayer.server_disconnected.is_connected(_on_host_lost):
+		multiplayer.server_disconnected.disconnect(_on_host_lost)
 	if _peer != null:
 		_peer.close()
 	multiplayer.multiplayer_peer = null
@@ -280,7 +292,19 @@ func _end_transport() -> void:
 	roster_changed.emit()
 
 
+## Cosmetics rules 12-13: friends' looks travel with the state; the host's decor is sent on join
+## and on change, and a guest's Decor section is read-only.
+func set_cosmetics(c: Cosmetics) -> void:
+	_cosmetics = c
+	c.set_coop(is_guest, func() -> String: return host_name())
+	c.decor_changed.connect(func() -> void:
+		if _role == Role.HOST:
+			_broadcast({"k": "decor", "decor": c.decor_plain()}))
+
+
 func _end_guest(line: String) -> void:
+	if _cosmetics != null:
+		_cosmetics.set_host_decor({})
 	_end_transport()
 	if _day != null:
 		_day.follower = false
@@ -367,9 +391,21 @@ func _to_peer(msg: Dictionary) -> void:
 			_clock = {"t": float(msg["t"]), "running": bool(msg["running"]), "at_s": _now()}
 			_day.day_number = int(msg["day"])
 		"travel":
-			_travel.follow(_session.local_player(), StringName(String(msg["kind"])), StringName(String(msg["area"])), StringName(String(msg["pond"])))
+			var kind := StringName(String(msg["kind"]))
+			var slot := _my_slot
+			# Rule 13: each guest arrives at the destination's entry point for their own slot (Formula 9's spacing).
+			_travel.follow(_session.local_player(), kind, StringName(String(msg["area"])), StringName(String(msg["pond"])),
+				func(pl: int, lvl: AreaRoot, put_in: bool) -> void:
+					var kayak := kind == &"push_off" or put_in
+					var base := lvl.launch_point.global_transform if kayak else \
+						(lvl.disembark_point.global_transform if kind == &"climb_out" else lvl.wake_point(pl))
+					_pc.set_travel_state(pl, &"kayak" if kayak else &"on_foot")
+					_pc.place(pl, NetRules.join_position(base, slot + 1, float(_k["join_spacing_m"]))))
 		"overnight":
 			_day.start_overnight(&"host")
+		"decor":
+			if _cosmetics != null:
+				_cosmetics.set_host_decor(msg["decor"])
 		"push":
 			var v: Array = msg["impulse"]
 			_pc.apply_push(_session.local_player(), Vector2(float(v[0]), float(v[1])), int(msg.get("from", 0)))
@@ -414,6 +450,8 @@ func _on_hello(sender: int, hello: Dictionary) -> void:
 	_to_peer.rpc_id(sender, {"k": "welcome", "slot": slot, "roster": _roster_plain(), "first": rec.is_empty(),
 		"record": rec.get("data", {}), "t": _day.time_of_day, "day": _day.day_number,
 		"area": String(_travel.current_area()), "pond": String(_travel.current_pond())})
+	if _cosmetics != null:
+		_to_peer.rpc_id(sender, {"k": "decor", "decor": _cosmetics.decor_plain()})
 	_say("%s joined." % name_of(slot))
 	_broadcast_roster()
 
@@ -430,6 +468,8 @@ func _on_welcome(msg: Dictionary) -> void:
 	var rec: Dictionary = msg.get("record", {})
 	if not rec.is_empty():
 		_registry.restore_player(_session.local_player(), rec)
+		if _cosmetics != null:
+			_cosmetics.backfill(_session.local_player())   # Cosmetics rule 10: silent, seen
 	var slot := _my_slot
 	_travel.follow(_session.local_player(), &"join", StringName(String(msg["area"])), StringName(String(msg["pond"])),
 		func(pl: int, lvl: AreaRoot, put_in: bool) -> void:
@@ -527,6 +567,8 @@ func _send_state(_now_too: bool) -> void:
 	var mine := {"p": [pos.x, pos.y, pos.z], "y": _pc.yaw_deg(p), "st": String(_pc.state(p)), "v": [v.x, v.y],
 		"c": _chill.chill_state(p), "yl": _chill.is_yak_locked(p), "fo": _bite.catch_in_progress(p) if _bite != null else false,
 		"cap": _pc.is_capsized(p), "pond": String(_travel.current_pond())}
+	if _cosmetics != null:
+		mine["lk"] = _cosmetics.look_ids()
 	if _role == Role.GUEST:
 		if _peer != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and _join_started_s < 0.0:
 			_state.rpc_id(1, mine)
@@ -621,6 +663,23 @@ func _draw_remotes(delta: float) -> void:
 		r["fo_was"] = bool(st.get("fo", false))
 		r["pop_t"] = maxf(0.0, float(r["pop_t"]) - delta)
 		(r["pop"] as Label3D).visible = float(r["pop_t"]) > 0.0
+		(r["rod"] as Node3D).visible = kayak
+		var lk: Dictionary = st.get("lk", {})
+		if _cosmetics != null and lk != r.get("lk", {}):
+			r["lk"] = lk
+			_dress_remote(s, r, _cosmetics.friend_colours(lk))
+
+
+## Cosmetics rule 13: a friend's hat, jacket, kayak, rod and smoke skins as colour swaps; Stock
+## where a slot is empty or unknown.
+func _dress_remote(s: int, r: Dictionary, cols: Dictionary) -> void:
+	var stock := {"jacket": [Color("#d86a3a"), Color("#3a8ad8"), Color("#8ad83a"), Color("#d8c83a")][s % 4],
+		"kayak": Color("#c8402a"), "hat": Color("#3a3a3a"), "rod": Color("#8a7a5a"), "smoke": Color("#e8e0d0")}
+	for slot: String in stock:
+		var node: MeshInstance3D = r["body" if slot == "jacket" else ("hull" if slot == "kayak" else slot)]
+		var m := StandardMaterial3D.new()
+		m.albedo_color = cols.get(slot, stock[slot])
+		node.material_override = m
 
 
 func _make_remote(s: int) -> void:
@@ -643,6 +702,27 @@ func _make_remote(s: int) -> void:
 	hm.albedo_color = Color("#c8402a")
 	hull.material_override = hm
 	root.add_child(hull)
+	var hat := MeshInstance3D.new()
+	var hm2 := CylinderMesh.new()
+	hm2.top_radius = 0.2
+	hm2.bottom_radius = 0.33
+	hm2.height = 0.22
+	hat.mesh = hm2
+	hat.position.y = 0.85
+	body.add_child(hat)
+	var rod := MeshInstance3D.new()
+	var rm := BoxMesh.new()
+	rm.size = Vector3(0.04, 0.04, 2.0)
+	rod.mesh = rm
+	rod.position = Vector3(0.35, 0.9, -0.8)
+	rod.rotation_degrees.x = 25.0
+	root.add_child(rod)
+	var smoke := MeshInstance3D.new()
+	var smm := BoxMesh.new()
+	smm.size = Vector3(0.08, 0.08, 0.25)
+	smoke.mesh = smm
+	smoke.position = Vector3(-0.3, 0.2, -0.25)
+	body.add_child(smoke)
 	var tag := _label(2.2, 48, Color.WHITE)
 	root.add_child(tag)
 	var sign := _label(2.9, 96, Color("#ff4a8a"))
@@ -667,7 +747,9 @@ func _make_remote(s: int) -> void:
 	_interaction.add_interactable(target)
 	var st: Dictionary = _slots[s]["state"]
 	root.global_position = Vector3(float(st["p"][0]), float(st["p"][1]), float(st["p"][2]))
-	_remote[s] = {"root": root, "body": body, "hull": hull, "tag": tag, "sign": sign, "pop": pop, "target": target, "pop_t": 0.0, "fo_was": false}
+	_remote[s] = {"root": root, "body": body, "hull": hull, "tag": tag, "sign": sign, "pop": pop, "target": target, "pop_t": 0.0, "fo_was": false,
+		"hat": hat, "rod": rod, "smoke": smoke}
+	_dress_remote(s, _remote[s], {})
 
 
 func _label(y: float, size: int, col: Color) -> Label3D:

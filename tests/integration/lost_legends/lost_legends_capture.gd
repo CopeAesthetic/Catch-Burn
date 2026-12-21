@@ -113,6 +113,7 @@ func _run() -> void:
 	# A key hit at the pond raises the flag; the next bite is the Legend.
 	await _smoke_once()
 	_check(raised.size() == 1 and lg.due(p), "a key-strain hit at the pond raises the flag (rule 4)")
+	_check(main.hud._line.showing.get("text", "") == "Something old just woke up down there..." or main.hud._line.queue.any(func(q: Dictionary) -> bool: return q["text"] == "Something old just woke up down there..."), "the HUD shows the raise line (AC-16)")
 	await _smoke_once()
 	_check(raised.size() == 1, "more key hits keep it up and raise nothing new")
 	main.session.request(GameCommand.make(&"roll_catch", p))
@@ -129,8 +130,12 @@ func _run() -> void:
 	_check(main.inventory.stringer(p).size() == stringer_before, "the Legend is photographed and released, never kept")
 	_check(main.strains.highest_unlocked_tier(p, home) == 4 and main.strains.can_buy(p, main.strain_catalogue.of_pond(home, 4)), "Silver Trout unlocks Silver Smoke (Straight Fire)")
 	_check(lg.legend_route(p, home) == &"", "Ask Unc stops naming the route once it is photographed")
+	# Its catch banner may wait behind the area's milestone banners (HUD rule 12).
+	var legend_banner := func() -> bool:
+		return main.hud._showing.get("kind", &"") == &"catch" and String(main.hud._showing.get("sub", "")).contains("LOST LEGEND")
+	await _wait_until(legend_banner, 3000)
 	await _frames(90)   # past the banner's one-second rainbow flash
-	_check(main.hud._banner_title.text.contains("LOST LEGEND"), "the banner reads LOST LEGEND")
+	_check(main.hud._banner_sub.text.contains("LOST LEGEND") and main.hud._banner_sub.text.contains("Photographed and released"), "the banner reads LOST LEGEND, photographed and released")
 	await _shot("01_silver_trout_photo")
 
 	# Lapse on a pond change.

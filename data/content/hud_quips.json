@@ -1,0 +1,11 @@
+{
+ "format": 1,
+ "_note": "HUD & Catch Banner rule 11: the announcer's quips by rarity. Placeholder lines for the writer (Audio uses the same ids for voice later).",
+ "common": [{"id": "c1", "text": "A fine fish for a fine morning!"}, {"id": "c2", "text": "Bread and butter, folks!"}, {"id": "c3", "text": "Ain't nothin' common about that smile."}],
+ "uncommon": [{"id": "u1", "text": "Now we're cookin'!"}, {"id": "u2", "text": "That one's got some flavor!"}, {"id": "u3", "text": "The crowd goes mild!"}],
+ "rare": [{"id": "r1", "text": "Folks, you don't see that every day!"}, {"id": "r2", "text": "Rare air out on the water!"}, {"id": "r3", "text": "Somebody call the station!"}],
+ "epic": [{"id": "e1", "text": "UNBELIEVABLE! Roll the replay!"}, {"id": "e2", "text": "That's one for the highlight reel!"}, {"id": "e3", "text": "The lake's talkin' about this one!"}],
+ "legendary": [{"id": "l1", "text": "LEGENDARY! Stop the broadcast!"}, {"id": "l2", "text": "They'll write songs about this one!"}, {"id": "l3", "text": "History! On live TV!"}],
+ "lost_legend": [{"id": "ll1", "text": "...folks, I've got chills. Get the camera."}, {"id": "ll2", "text": "The one they said was a myth!"}],
+ "junk": [{"id": "j1", "text": "Well... it's something."}, {"id": "j2", "text": "One man's trash, folks."}, {"id": "j3", "text": "Not quite the fish we hoped for!"}]
+}

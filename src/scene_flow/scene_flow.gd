@@ -19,11 +19,25 @@ var _t: float = 0.0
 var _released: bool = false
 var _hold_start_ms: int = 0
 var _context_before: StringName = &"gameplay"
+var _skip_fresh: bool = false
+var _skip_t: float = 0.0
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("cover_fade_s", 0.05, 2.0).knob("pushoff_s", 0.0, 10.0).knob("climbout_s", 0.0, 10.0) \
-		.knob("hold_cap_s", 5, 600).knob("overnight_hold_s", 0.0, 5.0)
+	return KnobSchema.new().knob("cover_fade_s", 0.1, 1.0).knob("pushoff_s", 2.0, 6.0).knob("climbout_s", 2.0, 6.0) \
+		.knob("hold_cap_s", 20, 120).knob("overnight_hold_s", 0.0, 5.0).knob("skip_hold_s", 0.3, 1.0)
+
+
+## Rule 8: whether a transition kind is a skippable cutscene (the kayak ritual).
+static func skippable(kind: StringName) -> bool:
+	return kind == &"push_off" or kind == &"climb_out"
+
+
+## Rule 8: one step of the skip hold. [param fresh] is a press seen during this transition (a hold
+## carried in from before it never counts). Returns the new held time; skipped once it reaches
+## [param skip_hold_s].
+static func skip_step(held_s: float, fresh: bool, holding: bool, dt: float) -> float:
+	return held_s + dt if fresh and holding else 0.0
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame,
@@ -116,6 +130,8 @@ func transition(req: TransitionRequest) -> bool:
 	_state = &"cover"
 	_t = 0.0
 	_released = false
+	_skip_fresh = false
+	_skip_t = 0.0
 	# A transition is a forced exit for menu screens (Settings & Input rule 20), so they come back as Gameplay.
 	_context_before = _input.context if not _input.context in [&"cutscene_loading", &"dock_menu", &"phone"] else &"gameplay"
 	_input.set_context(&"cutscene_loading")
@@ -149,6 +165,14 @@ func tick(delta: float) -> void:
 		&"hold":
 			_cover.color.a = 1.0
 			_t += delta
+			if skippable(_req.kind):
+				if _input.pressed(&"interact"):
+					_skip_fresh = true
+				_skip_t = skip_step(_skip_t, _skip_fresh, _input.held(&"interact"), delta)
+				if not _input.held(&"interact"):
+					_skip_fresh = false
+				if _skip_t >= float(_k["skip_hold_s"]):
+					_t = maxf(_t, _min_hold(_req.kind))   # jump to the cutscene's last frame
 			if _released and _t >= _min_hold(_req.kind):
 				_state = &"reveal"
 				_t = 0.0

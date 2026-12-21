@@ -1,0 +1,28 @@
+{
+ "format": 1,
+ "_note": "Writer's content (Fishing Log & Unc rules 9-11). Title names are placeholders except the last (brief). Stories are draft v0.1 from design/catch-n-burn/content-areas-fish-strains.md: verify every fact before shipping.",
+ "titles": ["Kid", "Pond Rat", "Local Legend", "Lake Regular", "River Rat", "Old Salt", "Big Name on the Water", "Top Fisherman in the USA"],
+ "stories": [
+  {"id": "jack_herring", "title": "Jack Herring", "trigger": "strain", "of": "jack_herring",
+   "text": "Fella spent his whole life tellin' folks a plant could be rope, paper and a good afternoon. They named one after him. Seems fair."},
+  {"id": "jenny_kush_jig", "title": "Jenny Kush Jig", "trigger": "strain", "of": "jenny_kush_jig",
+   "text": "Never met her. Folks who did say she fought for people and was kind doin' it. That's worth a name on a jar."},
+  {"id": "les_andersons_king", "title": "Les Anderson's King", "trigger": "entry", "of": "the_kenai_smell_that_river__les_andersons_king",
+   "text": "Ninety-seven pounds, four ounces. He fought it from the boat and finished it on the bank. Nobody's beat it since. You get to take its picture. That's plenty."}
+ ],
+ "tips": [
+  {"id": "tip_missing_1", "condition": "missing_in_tier", "text": "There's still somethin' in this pond you can catch right now. Try the shade, try a different lure."},
+  {"id": "tip_missing_2", "condition": "missing_in_tier", "text": "You ain't logged everything your stash can reach here. Each lure's got a fish it likes."},
+  {"id": "tip_strain_1", "condition": "needs_next_strain", "text": "You've caught all you can on what you're smokin'. The Guy'll have somethin' better once you earn it."},
+  {"id": "tip_picture_1", "condition": "next_pond_picture", "text": "This pond's done. Jane's got the next one's picture. Go see her."},
+  {"id": "tip_night_1", "condition": "night", "text": "Night's when the big ones move. Don't forget the box before bed, though."}
+ ],
+ "quotes": [
+  {"id": "q_shade", "text": "Shade's where the fish hide. Watch the trees as the sun moves."},
+  {"id": "q_box", "text": "Drop your catch in The Drop Box before bed or it spoils."},
+  {"id": "q_needle", "text": "Blue on the needle's worth three greens. Greedy's fine, missin' isn't."},
+  {"id": "q_snacks", "text": "Keep snacks in the Cooler. The Munchies come for everybody."},
+  {"id": "q_yak", "text": "Top Shelf to the max and one more hit... that's how you go YAK LOCKED."},
+  {"id": "q_slow", "text": "Nobody ever caught a fish by hurryin'."}
+ ]
+}

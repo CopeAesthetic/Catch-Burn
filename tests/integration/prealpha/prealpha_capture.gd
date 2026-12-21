@@ -69,7 +69,7 @@ func _run() -> void:
 	pc.place(p, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0, 0.55, 9)))
 	await _frames(5)
 	_key(KEY_W, true)
-	await _wait(3.0)
+	await _wait(4.5)   # 2.5 m/s walk (Player Controller Formula 1 default)
 	_key(KEY_W, false)
 	await _frames(10)
 	_check(pc.aim_origin(p).z < 0.0, "walked out of the shack toward the dock")
@@ -80,7 +80,7 @@ func _run() -> void:
 	await _frames(6)
 	await _shot("03_dock_prompt_kayak")
 	await _tap(KEY_E)
-	await _wait(3.0)
+	await _wait(5.5)   # fade 0.4 + push-off 4.0 + fade 0.4 (Scene Flow defaults)
 	_check(pc.in_kayak(p), "boarded the kayak (push-off transition)")
 	# Paddle north, set time to mid-afternoon for long shade.
 	main.day.time_of_day = 15.5
@@ -123,7 +123,7 @@ func _run() -> void:
 		var f := main.needle.fight(p)
 		var pos := float(f["pos"])
 		var g: Vector2 = f["green"]
-		if float(f["pause"]) <= 0.0 and float(f["grace"]) <= 0.0 and pos > g.x + 0.01 and pos < g.y - 0.01:
+		if float(f["pause"]) <= 0.0 and bool(f["armed"]) and pos > g.x + 0.01 and pos < g.y - 0.01:
 			_key(KEY_SPACE, true)
 			await _frames(1)
 			_key(KEY_SPACE, false)
@@ -145,7 +145,13 @@ func _run() -> void:
 	_aim(p, 180.0, -10.0)
 	await _frames(5)
 	await _tap(KEY_E)
-	await _wait(2.6)
+	# Scene Flow rule 8: a fresh hold of E during the climb-out skips it (2.5 s cutscene).
+	await _wait(0.6)
+	_key(KEY_E, true)
+	await _wait(0.8)
+	_key(KEY_E, false)
+	await _wait(0.6)
+	_check(not main.scene_flow.busy(), "holding E skips the climb-out cutscene")
 	_check(not pc.in_kayak(p), "climbed out onto the dock")
 	pc.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0)), Vector3(-0.3, 0.55, -6.2)))
 	_aim(p, -90.0, -20.0)
@@ -197,6 +203,14 @@ func _run() -> void:
 ## One full catch through the real chain: cast, wait, hook, win the needle.
 func _catch_one(p: int) -> void:
 	var pc := main.player_controller
+	# Casting rule 9: a press while the line is Recovering is ignored, so wait for Idle.
+	var r := 0
+	while main.casting.state(p) != &"idle" and r < 120:
+		await _frames(1)
+		r += 1
+	# Make room first, so the stringer is never left empty after the last catch.
+	if main.inventory.stringer(p).size() >= main.inventory.stringer_slots(p):
+		main.inventory.take_all_catches(p)
 	pc.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(90.0)), Vector3(-15, 0, -40)))
 	await _frames(3)
 	_key(KEY_SPACE, true)
@@ -212,12 +226,10 @@ func _catch_one(p: int) -> void:
 		var f := main.needle.fight(p)
 		var g: Vector2 = f["green"]
 		var pos := float(f["pos"])
-		if float(f["pause"]) <= 0.0 and float(f["grace"]) <= 0.0 and pos > g.x + 0.01 and pos < g.y - 0.01:
+		if float(f["pause"]) <= 0.0 and bool(f["armed"]) and pos > g.x + 0.01 and pos < g.y - 0.01:
 			_key(KEY_SPACE, true)
 			await _frames(1)
 			_key(KEY_SPACE, false)
 		await _frames(1)
 		guard += 1
 	await _frames(10)
-	if main.inventory.stringer(p).size() >= main.inventory.stringer_slots(p):
-		main.inventory.take_all_catches(p)

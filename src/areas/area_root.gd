@@ -18,6 +18,9 @@ extends Node3D
 @export var casters: Array[ShadeCaster] = []
 
 var _interactables: Array[Interactable] = []
+## Cosmetics' shack display spots: kind ("mount", "photo", "set_piece") -> Array of Transform3D,
+## +Z facing into the room. Empty on a level with no shack.
+var decor_spots: Dictionary = {}
 var _services: Services
 
 

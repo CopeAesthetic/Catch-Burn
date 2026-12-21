@@ -1,1 +1,1 @@
-{ "format": 1, "cast_min_m": 5, "cast_base_max_m": 23, "cast_charge_s": 1.2, "flight_s": 0.6, "tangle_presses_base": 15, "tangle_escape_base": 1.0, "reel_in_s": 0.5 }
+{ "format": 1, "cast_min_m": 5, "cast_base_max_m": 23, "cast_charge_s": 1.3, "cast_flight_s": 0.7, "tangle_presses_base": 15, "tangle_escape_base": 1.0, "line_recover_s": 0.4 }

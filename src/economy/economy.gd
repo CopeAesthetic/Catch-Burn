@@ -14,11 +14,11 @@ var _gear: GearDB
 
 static func knob_schema() -> KnobSchema:
 	return KnobSchema.new().knob("base_price", 10, 100000).knob("area_mult", 1, 5).knob("weight_bonus", 0, 2) \
-		.knob("trophy_mult", 1, 5).knob("quick_sell_pct", 0.1, 1).knob("leg_repeat_decay", 0.1, 1) \
+		.knob("trophy_mult", 1, 5).knob("quick_sell_pct", 0.1, 0.9).knob("leg_repeat_decay", 0.3, 1) \
 		.knob("leg_repeat_floor", 0.1, 1).knob("gram_price", 100, 100000).knob("order_step_mg", 100, 7000).knob("cash_max", 1000, 99999999) \
-		.knob("rarity_price", 100, 1000000).knob("kind_mult", 0.1, 5.0).knob("food_cents_per_point", 1, 1000).knob("beer_price", 10, 100000) \
+		.knob("rarity_price", 100, 1000000).knob("kind_mult", 0.1, 5.0).knob("food_cents_per_point", 1, 100).knob("beer_price", 50, 2000) \
 		.knob("picture_base", 1000, 1000000).knob("ticket_base", 1000, 10000000) \
-		.knob("appraise_fee_table", 0, 10000).knob("conc_mult", 1, 10)
+		.knob("appraise_fee_table", 0, 10000).knob("conc_mult", 1, 6)
 
 
 func setup(events: EventHub, fish: FishDB, catalogue: StrainCatalogue, log: FishingLogUnc, save: SaveRegistry, knobs: Dictionary) -> void:
@@ -175,6 +175,9 @@ func price_box(lines: Array) -> Dictionary:
 	for l: Dictionary in lines:
 		var p := int(l["dropper"])
 		var c: Dictionary = l["catch"]
+		if not sellable(c):
+			push_warning("Economy: refused to price %s (rarity %s)" % [c.get("entry", "?"), c.get("rarity_index", "?")])
+			continue   # Edge Cases: refused, the catch stays where it is
 		var price := full_price(p, c) if bool(l["fresh"]) else quick_price(p, c)
 		if not out.has(p):
 			out[p] = {"lines": [], "total": 0}
@@ -190,12 +193,23 @@ func quick_sell(p: int, entries: Array) -> int:
 	var total := 0
 	for e: Dictionary in entries:
 		var c: Dictionary = e["catch"]
+		if not sellable(c):
+			continue   # AC-4: refused; the caller keeps it
 		total += quick_price(p, c)
 		if not bool(c["is_junk"]):
 			_events.announce_fish_sold(p, StringName(c["entry"]))
 	if total > 0:
 		add_cash(p, total, &"quick_sell")
 	return total
+
+
+## Rule 4 and Edge Cases: junk, or a fish of rarity 0 to 4. A Lost Legend (5) or a bad rarity is
+## refused: the sale does not happen and the catch stays where it is.
+static func sellable(c: Dictionary) -> bool:
+	if bool(c.get("is_junk", false)):
+		return true
+	var r := int(c.get("rarity_index", -1))
+	return r >= 0 and r <= 4
 
 
 ## Economy's cash format, "$1,234.56" (UI table), with a leading "-" when negative.

@@ -71,6 +71,8 @@ signal pond_completed(player: int, pond: StringName)
 signal area_completed(player: int, area: StringName)
 ## Pond & Area Travel rule 14: the party's current pond changed (a trip or the overnight).
 signal pond_changed(old_pond: StringName, new_pond: StringName)
+## Cosmetics rule 14: a reward key earned for the first time by this machine's player.
+signal cosmetic_earned(player: int, key: StringName)
 ## Lost Legends rules 4 and 7: the "Lost Legend due" flag went up, or lapsed with a reason.
 signal lost_legend_raised(player: int, pond: StringName)
 signal lost_legend_lapsed(player: int, reason: StringName)
@@ -251,6 +253,10 @@ func announce_area_completed(player: int, area: StringName) -> void:
 
 func announce_pond_changed(old_pond: StringName, new_pond: StringName) -> void:
 	pond_changed.emit(old_pond, new_pond)
+
+func announce_cosmetic_earned(player: int, key: StringName) -> void:
+	cosmetic_earned.emit(player, key)
+
 
 func announce_lost_legend_raised(player: int, pond: StringName) -> void:
 	lost_legend_raised.emit(player, pond)

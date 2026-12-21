@@ -22,8 +22,9 @@ var _in_kayak: Callable   # (player) -> bool; Player Controller's Kayak state (r
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("chill_base_pct", 2, 60).knob("chill_drain_base", 0.1, 3).knob("grams_base_mg_flower", 10, 2000).knob("grams_base_mg_concentrate", 20, 100) \
-		.knob("hit_hold_s", 0.1, 5).knob("hit_gap_s", 0, 5).knob("yak_s", 5, 600).knob("yak_rearm_pct", 0, 100).knob("vibrance_by_state", 0, 2)
+	return KnobSchema.new().knob("chill_base_pct", 2, 60).knob("chill_drain_base", 0.1, 3).knob("grams_base_mg_flower", 50, 700).knob("grams_base_mg_concentrate", 20, 100) \
+		.knob("hit_hold_s", 0.3, 3).knob("hit_gap_s", 0.2, 2).knob("yak_s", 15, 90).knob("yak_rearm_pct", 5, 95).knob("vibrance_by_state", 0, 2) \
+		.knob("full_hold_s", 1, 20)
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame, inv: InventoryStorage,
@@ -39,7 +40,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	_shade = shade
 	_k = knobs
 	for p in session.players():
-		_p[p] = {"meter": 0.0, "strain": &"", "chosen": 0, "hold": 0.0, "gap": 0.0, "yak": 0.0, "armed": true, "bonus": false, "state": 0, "paddle_hold": 0.0}
+		_p[p] = {"meter": 0.0, "strain": &"", "chosen": 0, "hold": 0.0, "gap": 0.0, "yak": 0.0, "armed": true, "bonus": false, "state": 0, "paddle_hold": 0.0, "window": 0.0}
 	events.day_started.connect(_on_day_started)
 	events.blacked_out.connect(_reset_player)
 
@@ -127,17 +128,15 @@ func tick(delta: float) -> void:
 		var dt := _session.game_dt(delta, p)
 		s["gap"] = maxf(0.0, float(s["gap"]) - dt)
 		s["paddle_hold"] = maxf(0.0, float(s["paddle_hold"]) - dt)
-		if float(s["yak"]) > 0.0:
-			s["yak"] = maxf(0.0, float(s["yak"]) - dt)
-			if float(s["yak"]) <= 0.0:
-				_frame.set_yak_blur(false)
-				_events.announce_yak_ended(p)
-		elif float(s["meter"]) > 0.0:
-			var drain := _gear.resolve(&"chill_drain", float(_k["chill_drain_base"]), _inv.loadout(p))
-			s["meter"] = maxf(0.0, float(s["meter"]) - drain * dt)
+		var had_chill := float(s["meter"]) > 0.0
+		var drain := _gear.resolve(&"chill_drain", float(_k["chill_drain_base"]), _inv.loadout(p)) if had_chill or float(s["yak"]) > 0.0 else 0.0
+		if step_meter(s, dt, drain):
+			_frame.set_yak_blur(false)
+			_events.announce_yak_ended(p)
+		if had_chill:
 			if float(s["meter"]) < float(_k["yak_rearm_pct"]):
 				s["armed"] = true
-			if float(s["meter"]) <= 0.0:
+			if float(s["meter"]) <= 0.0 and float(s["yak"]) <= 0.0:
 				s["strain"] = &""
 				_events.announce_sobered(p)
 				if bool(s["bonus"]):
@@ -253,17 +252,64 @@ func _take_hit(p: int, s: Dictionary) -> void:
 		return
 	var tier := _cat.tier(strain)
 	var gain := _gear.resolve(&"chill_per_hit", float(_k["chill_base_pct"][tier - 1]), loadout)
-	var at_max := float(s["meter"]) >= 100.0
-	s["meter"] = minf(100.0, float(s["meter"]) + gain)
+	var extra := apply_hit(s, gain, float(_k["full_hold_s"]))
 	s["strain"] = StrainCatalogue.strain_of(strain)
 	_events.announce_smoked(p, StrainCatalogue.strain_of(strain), gain, taken)
-	if at_max and tier == 3 and _cat.pond(strain) == _shade.pond_id() and bool(s["armed"]):
-		s["yak"] = float(_k["yak_s"])
-		s["armed"] = false
+	if extra:
+		_start_yak(p, s, tier if _cat.pond(strain) == _shade.pond_id() else 0)
+
+
+## Formula 3 on a player's state [param s] (keys meter, yak, window): YAK LOCKED, then the full
+## window, then the drain, each consuming what is left of [param dt]. True when YAK LOCKED ended.
+static func step_meter(s: Dictionary, dt: float, drain: float) -> bool:
+	var t := dt
+	var ended := false
+	if float(s["yak"]) > 0.0:
+		s["yak"] = float(s["yak"]) - t
+		if float(s["yak"]) > 0.0:
+			return false
+		t = -float(s["yak"])
+		s["yak"] = 0.0
+		s["window"] = 0.0
+		ended = true
+	elif float(s["window"]) > 0.0:
+		s["window"] = float(s["window"]) - t
+		if float(s["window"]) > 0.0:
+			return false
+		t = -float(s["window"])
+		s["window"] = 0.0
+	if t > 0.0 and float(s["meter"]) > 0.0:
+		s["meter"] = maxf(0.0, float(s["meter"]) - drain * t)
+	return ended
+
+
+## Rules 3 and 9: a hit of [param gain] on state [param s]. True when it is the extra hit (the
+## full window was running), which does not raise the meter. A hit that fills the meter opens the
+## window of [param full_hold_s].
+static func apply_hit(s: Dictionary, gain: float, full_hold_s: float) -> bool:
+	if float(s["window"]) > 0.0:
+		return true
+	s["meter"] = minf(100.0, float(s["meter"]) + gain)
+	if float(s["meter"]) >= 100.0:
+		s["window"] = full_hold_s
+	return false
+
+
+## Rules 10-11: the extra hit in the full window starts YAK LOCKED, whatever the strain. The bonus is
+## raised only at tier 3 or 4 in this pond and only when armed; every YAK LOCKED disarms it.
+func _start_yak(p: int, s: Dictionary, effective_tier: int) -> void:
+	s["window"] = 0.0
+	s["meter"] = 100.0
+	s["yak"] = float(_k["yak_s"])
+	var armed := bool(s["armed"])
+	s["armed"] = false
+	_frame.set_yak_blur(true)
+	_events.announce_yak_locked(p)
+	if effective_tier >= 3 and armed:
 		s["bonus"] = true
-		_frame.set_yak_blur(true)
-		_events.announce_yak_locked(p)
 		_events.announce_bonus_raised(p)
+	elif not armed:
+		_events.announce_bonus_withheld(p)
 
 
 func _on_day_started(_day: int) -> void:
@@ -278,6 +324,8 @@ func _reset_player(p: int) -> void:
 	var s: Dictionary = _p[p]
 	s["meter"] = 0.0
 	s["yak"] = 0.0
+	s["window"] = 0.0
+	s["armed"] = true
 	s["strain"] = &""
 	s["bonus"] = false
 	_frame.set_yak_blur(false)

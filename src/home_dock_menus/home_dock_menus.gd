@@ -11,6 +11,7 @@ const SLOT_NAMES := {&"rod": "Rod", &"line": "Line", &"lure": "Lure", &"smoking_
 const LADDER_NAMES := {&"cooler": "Cooler", &"stringer": "Stringer", &"kayak": "Kayak"}
 const TABS: Array[StringName] = [&"collect", &"drop", &"in_box"]
 
+var _wardrobe_provider: Callable
 var _give_targets: Callable
 var _give: Callable
 var _s: Session
@@ -413,11 +414,11 @@ func _draw_drop_box() -> void:
 			var pend := _dd.pending_for(p)
 			var payout: Dictionary = pend["payout"]
 			for l: Dictionary in payout["lines"]:
-				body += "\n  %s  %s%s" % [_fish.display_name(StringName(String(l["entry"]))), Economy.format_cents(int(l["price"])), "" if bool(l.get("fresh", true)) else " (spoiled)"]
+				body += "\n  %s  %s%s" % [String(l["label"]) if l.has("label") else _fish.display_name(StringName(String(l["entry"]))), Economy.format_cents(int(l["price"])), "" if bool(l.get("fresh", true)) else " (spoiled)"]
 			for a: Dictionary in pend["arrivals"]:
 				var what := _cat.display_name(StringName(String(a.get("strain", "")))) if a.has("strain") else _gear.display_name(StringName(String(a.get("item", ""))))
 				body += "\n  Arrived: %s%s" % [what, " %s g" % PackPlan.grams_text(int(a["mg"])) if a.has("mg") else ""]
-			opts.append({"label": "Collect all (%s)" % Economy.format_cents(int(payout["total"])), "action": _collect})
+			opts.append({"label": "Collect all (%s)" % Economy.format_cents(int(payout["total"]) + int(payout.get("refund", 0))), "action": _collect})
 		&"drop":
 			var st := _inv.stringer(p)
 			for i in st.size():
@@ -548,8 +549,28 @@ func _drink() -> void:
 
 # --- Dresser (rule 20) and the Map (rules 21-22) ---------------------------------------
 
+## Cosmetics rule 11: the dresser screen's Wardrobe tab, (p) -> {title, body, options}.
+func set_wardrobe(provider: Callable) -> void:
+	_wardrobe_provider = provider
+
+
+## Redraws the open screen (a provider's state changed).
+func refresh() -> void:
+	_redraw()
+
+
 func _draw_dresser() -> void:
 	var p := _player
+	if _page == &"wardrobe" and _wardrobe_provider.is_valid():
+		var page: Dictionary = _wardrobe_provider.call(p)
+		var wopts: Array = page.get("options", [])
+		wopts.append({"label": "◂ Weed", "action": func() -> void:
+			_page = &""
+			_menu.reset_index()
+			_redraw()})
+		wopts.append({"label": "Close", "action": close})
+		_show("Dresser · Wardrobe", String(page.get("body", "")), wopts)
+		return
 	var dresser := _inv.dresser(p)
 	var ids: Array = dresser.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool:
@@ -561,7 +582,14 @@ func _draw_dresser() -> void:
 		lines.append("  %s  ·  %s  ·  flower  ·  %s g" % [_cat.display_name(StringName(id)), StrainCatalogue.TIER_NAMES[_cat.tier(StringName(id))], PackPlan.grams_text(int(dresser[id]))])
 	var body := "\n".join(lines) if not lines.is_empty() else "  No weed at home."
 	body += "\nPack it at the Cooler on the dock."
-	_show("Dresser", body, [{"label": "Close", "action": close}])
+	var dopts: Array = []
+	if _wardrobe_provider.is_valid():
+		dopts.append({"label": "Wardrobe ▸", "action": func() -> void:
+			_page = &"wardrobe"
+			_menu.reset_index()
+			_redraw()})
+	dopts.append({"label": "Close", "action": close})
+	_show("Dresser", body, dopts)
 
 
 func _draw_map() -> void:

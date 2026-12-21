@@ -1307,7 +1307,7 @@
   "warning_raised": "warning_chime",
   "overnight_started": "sleep",
   "woke_in_bed": "wake",
-  "capsized": "capsize",
+  "capsized": "capsize", "lost_legend_raised": "legend_sting",
   "charge_cancelled": "nope"
  },
  "ambience": {

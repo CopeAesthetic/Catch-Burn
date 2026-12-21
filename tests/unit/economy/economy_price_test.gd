@@ -68,3 +68,18 @@ func test_format_cents_pads_two_digits() -> void:
 	assert_str(Economy.format_cents(120000)).is_equal("$1,200.00")
 	assert_str(Economy.format_cents(123456789)).is_equal("$1,234,567.89")
 	assert_str(Economy.format_cents(-150)).is_equal("-$1.50")
+
+
+func test_box_pricing_refuses_bad_rarity_and_keeps_the_rest() -> void:
+	# Arrange (Economy AC-4, Deliveries AC-6): a valid Common and a catch of rarity 7
+	var box := [
+		{"dropper": 0, "fresh": true, "seq": 1, "catch": UnitFixtures.catch_dict("c1", 0, 0.5)},
+		{"dropper": 0, "fresh": true, "seq": 2, "catch": UnitFixtures.catch_dict("c1", 7, 0.5)},
+	]
+	# Act
+	var out := eco.price_box(box)
+	# Assert: only the valid one is paid
+	assert_int((out[0]["lines"] as Array).size()).is_equal(1)
+	assert_int(int(out[0]["total"])).is_equal(250)
+	assert_bool(Economy.sellable(box[1]["catch"])).is_false()
+	assert_bool(Economy.sellable(UnitFixtures.catch_dict("tire", 0, 0.0, false, true))).is_true()

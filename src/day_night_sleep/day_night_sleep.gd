@@ -3,6 +3,9 @@ extends Node
 ## Day, Night & Sleep (Foundation, step 6). The clock, phases, midnight warnings and grace,
 ## the bed, and the overnight's fixed step order (design/gdd/day-night-sleep.md, ADR-0003).
 
+## Formula 1's cap on one frame's time, so a hitch cannot eat a stretch of the day.
+const MAX_STEP_S := 0.1
+
 var time_of_day: float = 7.0     # in-game hours, 6.0 .. 24.0
 var day_number: int = 1
 var phase: StringName = &"dawn"
@@ -26,9 +29,31 @@ var follower: bool = false
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("day_length_s", 120, 7200).knob("sunrise_hour", 4, 8).knob("dawn_end_hour", 5, 10) \
-		.knob("dusk_start_hour", 16, 21).knob("warn1_lead_s", 10, 600).knob("warn2_lead_s", 5, 300) \
-		.knob("midnight_grace_s", 0, 120).knob("new_game_hour", 4, 20)
+	return KnobSchema.new().knob("day_length_s", 720, 1440).knob("sunrise_hour", 6, 6).knob("dawn_end_hour", 7, 10) \
+		.knob("dusk_start_hour", 17, 20).knob("warn1_lead_s", 120, 300).knob("warn2_lead_s", 30, 120) \
+		.knob("midnight_grace_s", 5, 45).knob("new_game_hour", 6, 20)
+
+
+## Formula 2's load check: dawn_end_hour < dusk_start_hour < night_start_hour and
+## warn2_lead_s < warn1_lead_s. Names the first rule broken; true when the config passes.
+static func check_order(k: Dictionary, report: DataReport) -> bool:
+	const F := "day_night_sleep.json"
+	var rate := (24.0 - float(k["sunrise_hour"])) / float(k["day_length_s"])
+	var night := 24.0 - float(k["warn1_lead_s"]) * rate
+	if float(k["dawn_end_hour"]) >= float(k["dusk_start_hour"]):
+		report.add(F, "dawn_end_hour", "must be before dusk_start_hour")
+	elif float(k["dusk_start_hour"]) >= night:
+		report.add(F, "dusk_start_hour", "must be before night_start_hour %.3f (24 - warn1_lead_s x clock_rate)" % night)
+	elif float(k["warn2_lead_s"]) >= float(k["warn1_lead_s"]):
+		report.add(F, "warn2_lead_s", "must be less than warn1_lead_s")
+	else:
+		return true
+	return false
+
+
+## Formula 1: the clock after a running step of [param dt] real seconds, capped at 0.1 s a frame.
+static func advance(hour: float, dt: float, rate: float) -> float:
+	return minf(24.0, hour + minf(dt, MAX_STEP_S) * rate)
 
 
 func setup(session: Session, events: EventHub, save: SaveRegistry, knobs: Dictionary) -> void:
@@ -93,6 +118,14 @@ func register_transitions(request: Callable, current_area: Callable, release: Ca
 	_release = release
 
 
+## Formula 3: true while any connected player has a catch under way (the drift-off waits).
+func any_catch_in_progress() -> bool:
+	for pl in _session.players():
+		if catch_in_progress(pl):
+			return true
+	return false
+
+
 func catch_in_progress(player: int) -> bool:
 	for r in _catch_reporters:
 		if r.call(player):
@@ -105,7 +138,7 @@ func tick(delta: float) -> void:
 	if follower or dt <= 0.0 or _overnight_running:
 		return
 	if time_of_day < 24.0:
-		time_of_day = minf(24.0, time_of_day + dt * clock_rate())
+		time_of_day = advance(time_of_day, dt, clock_rate())
 		_update_phase()
 		_check_warnings()
 		if time_of_day >= 24.0:
@@ -113,7 +146,7 @@ func tick(delta: float) -> void:
 	else:
 		# Midnight grace: a catch in progress may finish, up to midnight_grace_s.
 		_grace_left -= dt
-		if _grace_left <= 0.0 or not catch_in_progress(_session.local_player()):
+		if _grace_left <= 0.0 or not any_catch_in_progress():
 			start_overnight(&"midnight")
 
 

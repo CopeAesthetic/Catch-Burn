@@ -19,10 +19,21 @@ const BLACKOUT_AT := 100.0
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("hunger_drain", 0.01, 2).knob("munchies_fill", 0.01, 2).knob("hit_hunger_per_chill", 0, 5) \
-		.knob("hit_munchies_per_chill", 0, 5).knob("hit_cost_cap", 1, 100).knob("eat_gap_s", 0, 5) \
-		.knob("overnight_hunger_cost", 0, 100).knob("overnight_hunger_floor", 0, 100).knob("overnight_munchies_cost", 0, 100) \
-		.knob("fridge_topup_each", 0, 10)
+	return KnobSchema.new().knob("hunger_drain", 0.02, 1).knob("munchies_fill", 0.02, 1).knob("hit_hunger_per_chill", 0.1, 2) \
+		.knob("hit_munchies_per_chill", 0.1, 3).knob("hit_cost_cap", 10, 100).knob("eat_gap_s", 0.1, 2) \
+		.knob("overnight_hunger_cost", 0, 60).knob("overnight_hunger_floor", 1, 50).knob("overnight_munchies_cost", 0, 40) \
+		.knob("fridge_topup_each", 1, 10)
+
+
+## Formula 1's load check: the Munchies phase is never the cheaper one. Names the knob.
+static func check(k: Dictionary, report: DataReport) -> void:
+	if float(k.get("hit_munchies_per_chill", 1.0)) < float(k.get("hit_hunger_per_chill", 0.0)):
+		report.add("hunger_munchies_drunk.json", "hit_munchies_per_chill", "must be at least hit_hunger_per_chill (Formula 1)")
+
+
+## Formula 1: what one hit of [param gain] chill costs at rate [param k] per point, capped.
+static func hit_cost(gain: float, k: float, cap: float) -> float:
+	return minf(cap, k * gain)
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, inv: InventoryStorage, gear: GearDB,
@@ -195,7 +206,7 @@ func _add_munchies(p: int, amount: float) -> void:
 func _on_smoked(p: int, _strain: StringName, gain: float, _mg: int) -> void:
 	var s: Dictionary = _p[p]
 	if s["phase"] == &"hunger":
-		var cost := minf(float(_k["hit_cost_cap"]), float(_k["hit_hunger_per_chill"]) * gain)
+		var cost := hit_cost(gain, float(_k["hit_hunger_per_chill"]), float(_k["hit_cost_cap"]))
 		s["hunger"] = float(s["hunger"]) - cost
 		if float(s["hunger"]) <= 0.0:
 			var over := -float(s["hunger"])
@@ -204,7 +215,7 @@ func _on_smoked(p: int, _strain: StringName, gain: float, _mg: int) -> void:
 			_events.announce_munchies_started(p)
 			_add_munchies(p, over)
 	else:
-		_add_munchies(p, minf(float(_k["hit_cost_cap"]), float(_k["hit_munchies_per_chill"]) * gain))
+		_add_munchies(p, hit_cost(gain, float(_k["hit_munchies_per_chill"]), float(_k["hit_cost_cap"])))
 
 
 ## Eats the first food in the Cooler.

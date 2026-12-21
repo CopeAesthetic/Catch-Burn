@@ -349,6 +349,16 @@ func players_root() -> Node3D:
 	return _players_root
 
 
+## The player's camera (Cosmetics draws the held rod and smoking item under it).
+func camera(player: int) -> Camera3D:
+	return _slots.get(player, {}).get("cam")
+
+
+## The kayak's hull mesh (Cosmetics' kayak skin recolours it).
+func hull(player: int) -> MeshInstance3D:
+	return _slots.get(player, {}).get("hull")
+
+
 ## True while the player is dunked (rule 20).
 func is_capsized(player: int) -> bool:
 	return float(_slots.get(player, {}).get("capsized_t", 0.0)) > 0.0

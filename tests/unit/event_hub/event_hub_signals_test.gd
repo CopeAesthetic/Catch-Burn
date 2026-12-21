@@ -29,6 +29,7 @@ const EXPECTED := {
 	"pond_completed": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME]],
 	"area_completed": [["player", TYPE_INT], ["area", TYPE_STRING_NAME]],
 	"pond_changed": [["old_pond", TYPE_STRING_NAME], ["new_pond", TYPE_STRING_NAME]],
+	"cosmetic_earned": [["player", TYPE_INT], ["key", TYPE_STRING_NAME]],
 	"lost_legend_raised": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME]],
 	"lost_legend_lapsed": [["player", TYPE_INT], ["reason", TYPE_STRING_NAME]],
 	"pond_bought": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME]],

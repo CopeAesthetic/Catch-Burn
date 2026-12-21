@@ -48,11 +48,11 @@ var _last_slider_ms: int = 0
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("cover_duck_db", -40, 0).knob("duck_voice_db", -24, 0).knob("duck_critical_db", -24, 0) \
+	return KnobSchema.new().knob("cover_duck_db", -40, 0).knob("duck_voice_db", -12, 0).knob("duck_critical_db", -12, 0) \
 		.knob("duck_floor_db", -48, -6).knob("duck_attack_s", 0.0, 1.0).knob("duck_release_s", 0.0, 3.0) \
-		.knob("phase_xfade_s", 0.0, 60.0).knob("spot_gap_min_s", 1, 120).knob("spot_gap_max_s", 2, 240) \
-		.knob("muffle_hz", 200, 4000).knob("muffle_ramp_s", 0.1, 5.0).knob("voice_pool_size", 8, 64) \
-		.knob("quip_delay_s", 0.0, 2.0).knob("volume_curve", 1.0, 3.0).knob("slider_sample_gap_s", 0.05, 1.0) \
+		.knob("phase_xfade_s", 5.0, 60.0).knob("spot_gap_min_s", 3, 60).knob("spot_gap_max_s", 2, 240) \
+		.knob("muffle_hz", 200, 4000).knob("muffle_ramp_s", 0.2, 3.0).knob("voice_pool_size", 16, 64) \
+		.knob("quip_delay_s", 0.0, 1.5).knob("volume_curve", 1.0, 3.0).knob("slider_sample_gap_s", 0.05, 0.5) \
 		.knob("cover_fade_s", 0.05, 2.0)
 
 

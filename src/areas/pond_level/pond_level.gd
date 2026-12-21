@@ -207,6 +207,19 @@ func _build_shack() -> void:
 	bedside_points = [bedside]
 	lie_points = [bed_point]
 	join_point = _marker("JoinPoint", Vector3(cx, floor_y + 0.05, cz - 7), 0.0)
+	# Cosmetics' display spots: six plaques on the east wall, four photos on the back wall by the
+	# bed, one set piece by the door (Cosmetics, Shack display spots; spot counts are its data).
+	var east := Basis.looking_at(Vector3(1, 0, 0), Vector3.UP)    # +Z faces west, into the room
+	var back := Basis.looking_at(Vector3(0, 0, 1), Vector3.UP)    # +Z faces north, into the room
+	var mounts: Array = []
+	for row in 2:
+		for col in 3:
+			mounts.append(Transform3D(east, Vector3(cx + 4.84, floor_y + 1.45 + row * 0.8, cz - 1.3 + col * 1.25)))
+	var photos: Array = []
+	for i in 4:
+		photos.append(Transform3D(back, Vector3(cx - 3.9 + i * 0.85, floor_y + 2.05, cz + 3.84)))
+	decor_spots = {"mount": mounts, "photo": photos,
+		"set_piece": [Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(cx - 2.4, floor_y, cz - 3.3))]}
 
 
 func _build_dock() -> void:

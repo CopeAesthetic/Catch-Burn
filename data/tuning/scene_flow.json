@@ -1,1 +1,9 @@
-{ "format": 1, "cover_fade_s": 0.4, "pushoff_s": 1.6, "climbout_s": 1.0, "hold_cap_s": 60, "overnight_hold_s": 1.2 }
+{
+ "format": 1,
+ "cover_fade_s": 0.4,
+ "pushoff_s": 4.0,
+ "climbout_s": 2.5,
+ "hold_cap_s": 60,
+ "overnight_hold_s": 1.2,
+ "skip_hold_s": 0.6
+}

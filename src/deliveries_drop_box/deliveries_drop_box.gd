@@ -114,7 +114,7 @@ func pending_for(p: int) -> Dictionary:
 
 func has_pending(p: int) -> bool:
 	var d := pending_for(p)
-	return int(d["payout"]["total"]) > 0 or not (d["arrivals"] as Array).is_empty()
+	return int(d["payout"]["total"]) + int(d["payout"].get("refund", 0)) > 0 or not (d["arrivals"] as Array).is_empty()
 
 
 ## Strains The Guy will sell [param p] at [param pond].
@@ -180,15 +180,18 @@ func _on_command(c: GameCommand) -> void:
 				_events.announce_message_posted(p, "Not enough cash for that.")
 		&"collect":
 			var payout: Dictionary = _payouts.get(str(p), {"lines": [], "total": 0})
-			var total := int(payout["total"])
-			if total > 0:
-				_eco.add_cash(p, total, &"drop_box")
+			var refund := int(payout.get("refund", 0))
+			if int(payout["total"]) > 0:
+				_eco.add_cash(p, int(payout["total"]), &"drop_box")
 			_payouts.erase(str(p))
 			var got := 0
 			var keep: Array = []
 			for a: Dictionary in _arrivals:
 				if int(a["player"]) != p:
 					keep.append(a)
+					continue
+				if a.has("strain") and not _cat.is_strain(StringName(String(a["strain"]))):
+					refund += int(a.get("paid", 0))   # AC-10: an arrival the data no longer has
 					continue
 				if a.has("strain"):
 					_inv.add_weed_home(p, StringName(a["strain"]), int(a["mg"]))
@@ -205,6 +208,9 @@ func _on_command(c: GameCommand) -> void:
 					_events.announce_item_received(p, id)
 				got += 1
 			_arrivals = keep
+			if refund > 0:
+				_eco.add_cash(p, refund, &"refund")
+			var total := int(payout["total"]) + refund
 			_events.announce_message_posted(p, "Collected %s%s." % [Economy.format_cents(total), " and %d delivery(s)" % got if got > 0 else ""])
 		&"cancel_order":
 			var oi := int(c.args.get("index", -1))
@@ -246,6 +252,9 @@ func _on_command(c: GameCommand) -> void:
 			else:
 				sell = _inv.take_all_catches(p)
 			var paid := _eco.quick_sell(p, sell)
+			for e2: Dictionary in sell:
+				if not Economy.sellable(e2["catch"]):
+					_inv.put_catch(p, e2)   # Economy AC-4: a refused catch stays on the stringer
 			_events.announce_message_posted(p, "Jimmy: Quick Sell paid %s." % Economy.format_cents(paid) if paid > 0 else "Nothing to sell.")
 
 
@@ -259,12 +268,27 @@ func _overnight_payout() -> void:
 		cur["lines"].append_array(result[p]["lines"])
 		cur["total"] = int(cur["total"]) + int(result[p]["total"])
 		_payouts[str(p)] = cur
-	_box.clear()
+	# Conservation rule 3: a catch Economy refused to price stays in the box.
+	_box = _box.filter(func(b: Dictionary) -> bool: return not Economy.sellable(b["catch"]))
 
 
 func _overnight_deliver() -> void:
-	_arrivals.append_array(_orders)
+	for o: Dictionary in _orders:
+		if o.has("strain") and not _cat.is_strain(StringName(String(o["strain"]))):
+			_add_refund_line(int(o["player"]), o)   # Edge Cases / AC-19: cannot arrive
+		else:
+			_arrivals.append(o)
 	_orders.clear()
+
+
+## A refund line on the player's waiting payout (rule 8): paid at Collect with reason "refund".
+func _add_refund_line(p: int, o: Dictionary) -> void:
+	push_warning("Deliveries: %s is no longer in the data; refunded" % o.get("strain", o.get("item", "?")))
+	var cur: Dictionary = _payouts.get(str(p), {"lines": [], "total": 0})
+	var paid := int(o.get("paid", 0))
+	cur["lines"].append({"entry": String(o.get("strain", o.get("item", ""))), "label": "Refund", "price": paid, "fresh": true, "refund": true})
+	cur["refund"] = int(cur.get("refund", 0)) + paid
+	_payouts[str(p)] = cur
 
 
 # --- Interactables ---------------------------------------------------------------------

@@ -1,0 +1,357 @@
+{
+ "format": 1,
+ "sets": {
+  "north_east": [
+   {
+    "key": "pond:lil_puffin_pond",
+    "slot": "rod",
+    "name": "Nor'easter Rod Wrap",
+    "colour": "#3a5a8a",
+    "accent": "#e8e0c8"
+   },
+   {
+    "key": "pond:lake_winnipe_smoke_ee",
+    "slot": "hat",
+    "name": "Puffin Beanie",
+    "colour": "#2a2a3a",
+    "accent": "#e8e0c8"
+   },
+   {
+    "key": "pond:the_connecti_kush_river",
+    "slot": "smoke",
+    "name": "Maple Haze Wrap",
+    "colour": "#8a3a2a",
+    "accent": "#d8a060"
+   },
+   {
+    "key": "pond:lake_champ_blaze",
+    "slot": "jacket",
+    "name": "Lobster Shack Flannel",
+    "colour": "#7a2a2a",
+    "accent": "#2a2a2a"
+   },
+   {
+    "key": "area:north_east",
+    "slot": "kayak",
+    "name": "Fall Foliage Hull",
+    "colour": "#b8602a",
+    "accent": "#e8c070"
+   },
+   {
+    "key": "legends:north_east",
+    "slot": "set_piece",
+    "name": "Lighthouse Lamp",
+    "colour": "#e8e0c8",
+    "accent": "#a83a3a"
+   }
+  ],
+  "mid_atlantic": [
+   {
+    "key": "pond:lake_hop_a_bong",
+    "slot": "rod",
+    "name": "Crab Shack Rod Tape",
+    "colour": "#c8a050",
+    "accent": "#3a4a6a"
+   },
+   {
+    "key": "pond:the_dela_wheres_my_lighter_river",
+    "slot": "hat",
+    "name": "Boardwalk Visor",
+    "colour": "#f0e8d0",
+    "accent": "#3a6a8a"
+   },
+   {
+    "key": "pond:susque_haze_anna_flats",
+    "slot": "smoke",
+    "name": "Old Bay Haze Wrap",
+    "colour": "#a8603a",
+    "accent": "#e8d090"
+   },
+   {
+    "key": "pond:smith_mountain_high_lake",
+    "slot": "jacket",
+    "name": "Chesapeake Windbreaker",
+    "colour": "#3a4a7a",
+    "accent": "#e8e0c8"
+   },
+   {
+    "key": "area:mid_atlantic",
+    "slot": "kayak",
+    "name": "Blue Crab Hull",
+    "colour": "#3a6aa8",
+    "accent": "#c86a4a"
+   },
+   {
+    "key": "legends:mid_atlantic",
+    "slot": "set_piece",
+    "name": "Rowhouse Stoop Sign",
+    "colour": "#8a4a3a",
+    "accent": "#f0e8d0"
+   }
+  ],
+  "south_east": [
+   {
+    "key": "pond:lake_okee_choke_obee",
+    "slot": "rod",
+    "name": "Gator Grip Wrap",
+    "colour": "#4a5a2a",
+    "accent": "#c8b070"
+   },
+   {
+    "key": "pond:the_suwannee_get_high_river",
+    "slot": "hat",
+    "name": "Swamp Boonie",
+    "colour": "#6a6a3a",
+    "accent": "#4a3a2a"
+   },
+   {
+    "key": "pond:lake_lani_her_b",
+    "slot": "smoke",
+    "name": "Sweet Tea Swirl",
+    "colour": "#8a5a2a",
+    "accent": "#e8c890"
+   },
+   {
+    "key": "pond:the_mobile_tensaw_delta_9",
+    "slot": "jacket",
+    "name": "Spanish Moss Poncho",
+    "colour": "#7a8a6a",
+    "accent": "#4a4a3a"
+   },
+   {
+    "key": "area:south_east",
+    "slot": "kayak",
+    "name": "Airboat Fan Hull",
+    "colour": "#d8d0b0",
+    "accent": "#4a5a6a"
+   },
+   {
+    "key": "legends:south_east",
+    "slot": "set_piece",
+    "name": "Porch Swing",
+    "colour": "#c8b890",
+    "accent": "#5a4a3a"
+   }
+  ],
+  "mid_west": [
+   {
+    "key": "pond:lake_of_the_smoke_arks",
+    "slot": "rod",
+    "name": "Cornfield Wrap",
+    "colour": "#d8b850",
+    "accent": "#5a6a3a"
+   },
+   {
+    "key": "pond:mille_lax_lake",
+    "slot": "hat",
+    "name": "Ice Fishing Trapper",
+    "colour": "#5a3a2a",
+    "accent": "#e8e0d0"
+   },
+   {
+    "key": "pond:lake_winne_baked_o",
+    "slot": "smoke",
+    "name": "Hotdish Haze",
+    "colour": "#a87a4a",
+    "accent": "#e8d8b0"
+   },
+   {
+    "key": "pond:lake_eerie_ly_baked",
+    "slot": "jacket",
+    "name": "Lake Effect Parka",
+    "colour": "#4a6a8a",
+    "accent": "#e8e8e8"
+   },
+   {
+    "key": "area:mid_west",
+    "slot": "kayak",
+    "name": "Walleye Gold Hull",
+    "colour": "#c8a03a",
+    "accent": "#5a5a3a"
+   },
+   {
+    "key": "legends:mid_west",
+    "slot": "set_piece",
+    "name": "Supper Club Neon",
+    "colour": "#c84a8a",
+    "accent": "#3a3a5a"
+   }
+  ],
+  "pacific_northwest": [
+   {
+    "key": "pond:lake_wake_n_bake_ington",
+    "slot": "rod",
+    "name": "Doug Fir Rod Wrap",
+    "colour": "#2a4a3a",
+    "accent": "#a8885a"
+   },
+   {
+    "key": "pond:the_colum_bud_ia_river",
+    "slot": "hat",
+    "name": "Rain Bucket Hat",
+    "colour": "#d8c83a",
+    "accent": "#2a3a3a"
+   },
+   {
+    "key": "pond:upper_kla_munchies_lake",
+    "slot": "smoke",
+    "name": "Drip Coffee Swirl",
+    "colour": "#4a3a2a",
+    "accent": "#c8a880"
+   },
+   {
+    "key": "pond:the_kenai_smell_that_river",
+    "slot": "jacket",
+    "name": "Flannel Fog Shirt",
+    "colour": "#6a3a3a",
+    "accent": "#3a3a3a"
+   },
+   {
+    "key": "area:pacific_northwest",
+    "slot": "kayak",
+    "name": "Orca Hull",
+    "colour": "#1a1a22",
+    "accent": "#f0f0f0"
+   },
+   {
+    "key": "legends:pacific_northwest",
+    "slot": "set_piece",
+    "name": "Rain Barrel",
+    "colour": "#5a6a7a",
+    "accent": "#3a4a3a"
+   }
+  ],
+  "west_coast": [
+   {
+    "key": "pond:unclear_lake",
+    "slot": "rod",
+    "name": "Surf Wax Wrap",
+    "colour": "#e8d8b0",
+    "accent": "#3a8aa8"
+   },
+   {
+    "key": "pond:the_sacra_mellow_delta",
+    "slot": "hat",
+    "name": "Sun Bleached Cap",
+    "colour": "#d8d0c0",
+    "accent": "#a8c8d8"
+   },
+   {
+    "key": "pond:lake_tahoe_g",
+    "slot": "smoke",
+    "name": "Golden Hour Glaze",
+    "colour": "#e8a85a",
+    "accent": "#8a4a6a"
+   },
+   {
+    "key": "pond:cast_aic_lake",
+    "slot": "jacket",
+    "name": "Fog City Hoodie",
+    "colour": "#8a8a90",
+    "accent": "#c8c8d0"
+   },
+   {
+    "key": "area:west_coast",
+    "slot": "kayak",
+    "name": "Sunset Stripe Hull",
+    "colour": "#e87a5a",
+    "accent": "#5a3a7a"
+   },
+   {
+    "key": "legends:west_coast",
+    "slot": "set_piece",
+    "name": "Surfboard Rack",
+    "colour": "#3a8aa8",
+    "accent": "#e8d8b0"
+   }
+  ],
+  "south_west": [
+   {
+    "key": "pond:rolled_up_roosevelt_lake",
+    "slot": "rod",
+    "name": "Turquoise Inlay Wrap",
+    "colour": "#3aa8a0",
+    "accent": "#8a5a3a"
+   },
+   {
+    "key": "pond:elephant_blunt_lake",
+    "slot": "hat",
+    "name": "Sunburn Straw Hat",
+    "colour": "#d8b878",
+    "accent": "#8a3a2a"
+   },
+   {
+    "key": "pond:lake_bowl_ell",
+    "slot": "smoke",
+    "name": "Desert Bloom Swirl",
+    "colour": "#c86a8a",
+    "accent": "#e8d8a0"
+   },
+   {
+    "key": "pond:lake_weed",
+    "slot": "jacket",
+    "name": "Canyon Duster",
+    "colour": "#9a6a4a",
+    "accent": "#d8c8a0"
+   },
+   {
+    "key": "area:south_west",
+    "slot": "kayak",
+    "name": "Red Rock Hull",
+    "colour": "#a8442a",
+    "accent": "#e8c890"
+   },
+   {
+    "key": "legends:south_west",
+    "slot": "set_piece",
+    "name": "Saguaro Lamp",
+    "colour": "#4a7a4a",
+    "accent": "#e8d8a0"
+   }
+  ],
+  "us_islands": [
+   {
+    "key": "pond:lake_wil_stoned",
+    "slot": "rod",
+    "name": "Reef Wrap",
+    "colour": "#3a9ab8",
+    "accent": "#e8d870"
+   },
+   {
+    "key": "pond:waita_reser_vape_oir",
+    "slot": "hat",
+    "name": "Palm Frond Hat",
+    "colour": "#c8b870",
+    "accent": "#3a6a3a"
+   },
+   {
+    "key": "pond:lago_dos_bong_as",
+    "slot": "smoke",
+    "name": "Coconut Cloud",
+    "colour": "#e8e0d0",
+    "accent": "#7a5a3a"
+   },
+   {
+    "key": "pond:laguna_san_joint_se",
+    "slot": "jacket",
+    "name": "Tide Pool Shirt",
+    "colour": "#3a7aa8",
+    "accent": "#e8a8c8"
+   },
+   {
+    "key": "area:us_islands",
+    "slot": "kayak",
+    "name": "Outrigger Hull",
+    "colour": "#8a5a3a",
+    "accent": "#3ab8a8"
+   },
+   {
+    "key": "legends:us_islands",
+    "slot": "set_piece",
+    "name": "Tiki Torch",
+    "colour": "#7a5a3a",
+    "accent": "#e8a83a"
+   }
+  ]
+ }
+}

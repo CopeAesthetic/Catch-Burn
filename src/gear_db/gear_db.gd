@@ -15,6 +15,7 @@ const STAT_KEYS: Array[StringName] = [&"cast_distance", &"tangle_escape", &"bite
 	&"paddle_speed", &"tip_resistance", &"stash_slots", &"stringer_slots"]
 const RARITY_ORDER: Array[StringName] = [&"common", &"uncommon", &"rare", &"epic", &"legendary"]
 
+var _retired: Dictionary = {}
 var _items: Dictionary = {}
 var _item_order: Array[StringName] = []
 var _foods: Dictionary = {}
@@ -54,6 +55,10 @@ static func check(parsed: Dictionary, report: DataReport) -> void:
 		for k: String in ["munchies", "hunger"]:
 			if int(f.get(k, 0)) < 1 or int(f.get(k, 0)) > 100:
 				report.add(file, "foods.%s.%s" % [fid, k], "outside 1..100")
+	# Edge Cases: a removed item's id is marked retired and never reused.
+	for rid: Variant in parsed.get("retired", []):
+		if seen.has(String(rid)):
+			report.add(file, "retired", "retired id '%s' is reused by a live item" % rid)
 	var kit: Dictionary = parsed.get("starting_kit", {})
 	for slot: String in (kit.get("equipped", {}) as Dictionary):
 		var iid := String(kit["equipped"][slot])
@@ -82,6 +87,8 @@ func setup(parsed: Dictionary) -> void:
 	starting_kit.make_read_only()
 	stacking = parsed.get("stacking", {})
 	lure_bias_cap = float(parsed.get("lure_bias_cap", 3.0))
+	for rid: Variant in parsed.get("retired", []):
+		_retired[StringName(String(rid))] = true
 
 
 func item(id: StringName) -> Dictionary:
@@ -113,7 +120,15 @@ func is_food(id: StringName) -> bool:
 	return _foods.has(id)
 
 
+## Edge Cases / AC-32: an item removed after release. A save holding it keeps it as an inert item:
+## it has no stats, no flags and no lure bias, because it is in no catalogue list.
+func is_retired(id: StringName) -> bool:
+	return _retired.has(id)
+
+
 func display_name(id: StringName) -> String:
+	if _retired.has(id):
+		return "Retired item"
 	if _items.has(id):
 		return String(_items[id]["name"])
 	if String(id) == String(beer.get("id", "beer")):

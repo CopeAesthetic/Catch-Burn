@@ -21,6 +21,7 @@ const LCD_BG := Color("#DCE8EE")
 const LCD_INK := Color("#1B2A33")
 const PHONE_SILVER := Color("#A9B0B5")
 
+var _picture_bought: Callable = func(_pond: StringName) -> bool: return true
 var _legends: LostLegends
 var _s: Session
 var _ev: EventHub
@@ -123,6 +124,12 @@ func set_menu_actions(turn_and_burn: Callable, open_settings: Callable, hud_show
 
 
 ## Lost Legends (rule 11): riddles on the area text, and the key strain for Ask Unc.
+## Ask Unc's request (Fishing Log rule 11): true when [param pond]'s next pond's picture is
+## bought, or the pond has no next pond.
+func set_picture_bought(query: Callable) -> void:
+	_picture_bought = query
+
+
 func set_legends(legends: LostLegends) -> void:
 	_legends = legends
 
@@ -562,9 +569,12 @@ func _draw_unc(newest: String) -> void:
 	var pond := _shade.pond_id()
 	var lines: PackedStringArray = [_fish.pond_name(pond)]
 	var logged_total := 0
+	var area_done := _log.has_reached(p, "area:" + _fish.area_of_pond(pond))
 	for ri in 6:
 		for id: StringName in _fish.entries_of(pond, ri):
 			var row := _log.row(p, id)
+			if ri == 5 and row.is_empty() and not area_done:
+				continue   # Fishing Log rule 12: the Lost Legend row appears once its area is complete
 			var rname := String(FishDB.RARITIES[ri]).replace("_", " ").capitalize()
 			if row.is_empty():
 				lines.append("  %-11s ???" % rname)
@@ -572,31 +582,29 @@ func _draw_unc(newest: String) -> void:
 				logged_total += 1
 				lines.append("  %-11s %s x%d · best %.2f lb" % [rname, _fish.display_name(id), int(row["count"]), float(row["best_lb"])])
 	lines.insert(1, "  Logged %d/%d here" % [logged_total, _fish.pond_entries(pond).size()])
-	var opts := [{"label": "Ask Unc", "action": _ask_unc}, _back_opt()]
+	lines.insert(0, "Unc calls you: %s   ·   %d/%d logged" % [_log.title_name(p), _log.logged_count(p), _log.total_entries()])
+	var opts := [{"label": "Ask Unc", "action": _ask_unc}]
+	for st: Dictionary in _log.stories(p):
+		opts.append({"label": "Story: " + String(st["title"]), "action": func() -> void:
+			_msg = "Unc: \"%s\"" % String(st["text"])
+			_redraw()})
+	opts.append(_back_opt())
 	_show("Unc", _with_newest(newest, "\n".join(lines)), opts, 0)
 
 
 func _ask_unc() -> void:
-	var tips: Array[String] = ["Shade's where the fish hide. Watch the trees as the sun moves.",
-		"Drop your catch in The Drop Box before bed or it spoils.",
-		"Sober, you'll only hook Commons. Log all three and The Guy will hook you up.",
-		"Blue on the needle's worth three greens. Greedy's fine, missing isn't.",
-		"Keep snacks in the Cooler. The Munchies come for everybody.",
-		"Top Shelf to the max and one more hit... that's how you go YAK LOCKED.",
-		"Each lure's got a fish it likes. Check the card in the Tackle Box."]
 	var p := _player
-	var tier := _strains.highest_unlocked_tier(p, _shade.pond_id())
+	var pond := _shade.pond_id()
+	var route := _legends.legend_route(p, pond) if _legends != null else &""
 	var line: String
-	var route := _legends.legend_route(p, _shade.pond_id()) if _legends != null else &""
 	if route != &"" and _s.rng(&"audio").randf() < 0.7:
-		# Fishing Log's legend_route tip (about 70% when it fits; Lost Legends rule 11).
-		line = "%s's awake out there. Smoke %s right here and it'll bite." % [_fish.display_name(_fish.entries_of(_shade.pond_id(), 5)[0]), _cat.display_name(route)]
-	elif tier == 0:
-		line = tips[2]
-	elif _day.is_night():
-		line = "Night's when the big ones move. Don't miss the box, though."
+		# Lost Legends rule 11's legend_route tip (about 70% when it fits).
+		line = "%s's awake out there. Smoke %s right here and it'll bite." % [_fish.display_name(_fish.entries_of(pond, 5)[0]), _cat.display_name(route)]
 	else:
-		line = tips[_s.rng(&"audio").randi_range(0, tips.size() - 1)]
+		# Fishing Log Formula 3: a fitting tip most of the time, else a quote; never the same twice.
+		var req := {"pond": pond, "tier": _strains.highest_unlocked_tier(p, pond),
+			"picture_bought": bool(_picture_bought.call(pond)), "night": _day.is_night()}
+		line = String(_log.ask_unc(p, req, _s.rng(&"audio"))["text"])
 	_msg = "Unc: \"%s\"" % line
 	_redraw()
 

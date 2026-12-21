@@ -5,6 +5,7 @@ extends RefCounted
 
 const RARITIES: Array[StringName] = [&"common", &"uncommon", &"rare", &"epic", &"legendary", &"lost_legend"]
 
+var _area_names: Dictionary = {}
 var _entries: Dictionary = {}       # StringName -> Dictionary
 var _by_pond: Dictionary = {}       # pond -> Array of 6 arrays of entry ids
 var _ponds: Dictionary = {}         # pond -> {name, area}
@@ -14,8 +15,15 @@ var _k: Dictionary
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("base_weight", 0, 100).knob("state_bonus", 0.05, 1.0).knob("junk_chance", 0, 1) \
-		.knob("new_entry_bias", 1, 10).knob("trophy_band", 0.01, 0.5).knob("weight_skew", 0.2, 5)
+	return KnobSchema.new().knob("base_weight", 0, 100).knob("state_bonus", 0.05, 1.0).knob("junk_chance", 0, 0.8) \
+		.knob("new_entry_bias", 1, 5).knob("trophy_band", 0.01, 0.2).knob("weight_skew", 1, 3) \
+		.knob("yak_legendary_share", 0.2, 0.8)
+
+
+## Formula 5: the paid YAK LOCK bonus brings the Legendary when [param u] >= 1 - share, else the
+## Epic (Epic takes the low end of the draw). Returns the rarity index (3 Epic, 4 Legendary).
+static func yak_bonus_rarity(u: float, share: float) -> int:
+	return 4 if u >= 1.0 - share else 3
 
 
 ## Checks the content file; errors go to the report (ADR-0004 D3).
@@ -43,6 +51,7 @@ func setup(parsed: Dictionary, knobs: Dictionary) -> void:
 	var ai := 0
 	for a: Dictionary in parsed["areas"]:
 		_area_index[StringName(a["id"])] = ai
+		_area_names[StringName(a["id"])] = String(a.get("name", a["id"]))
 		ai += 1
 	for p: Dictionary in parsed["ponds"]:
 		_ponds[StringName(p["id"])] = {"name": String(p["name"]), "area": StringName(p["area"])}
@@ -74,6 +83,11 @@ func display_name(id: StringName) -> String:
 
 func pond_name(pond: StringName) -> String:
 	return String(_ponds.get(pond, {}).get("name", String(pond)))
+
+
+## An area's display name ("North East").
+func area_name(area: StringName) -> String:
+	return String(_area_names.get(area, String(area)))
 
 
 ## Area index of a pond (Economy's area_mult).
@@ -129,6 +143,17 @@ func is_junk(id: StringName) -> bool:
 	return _entries.get(id, {}).has("value_lo_cents")
 
 
+## The rarity indexes a strain tier can hook (Formula 1's non-zero weights; tier 0, sober, reads
+## as tier 1). Used by Ask Unc's missing_in_tier (Fishing Log rule 11).
+func rarities_open(tier: int) -> Array[int]:
+	var out: Array[int] = []
+	var weights: Array = _k["base_weight"][clampi(tier, 1, 4) - 1]
+	for r in 5:
+		if float(weights[r]) > 0.0:
+			out.append(r)
+	return out
+
+
 ## Formula 1: the chance of each rarity under [param tier] (1-4). Index 0-4.
 func rarity_chances(req: CatchRequest) -> PackedFloat64Array:
 	var out := PackedFloat64Array([0, 0, 0, 0, 0])
@@ -165,7 +190,7 @@ func roll(req: CatchRequest, rng: RandomNumberGenerator) -> CatchResult:
 		return _make(entries_of(req.pond, 5)[0], rng)
 	var r := 0
 	if req.yak_bonus:
-		r = 3 if rng.randf() < 0.5 else 4
+		r = yak_bonus_rarity(rng.randf(), float(_k.get("yak_legendary_share", 0.5)))
 	elif req.tier <= 0:
 		if not _is_missing(req, 0) and rng.randf() < float(_k["junk_chance"]):
 			var jr := _make_junk(rng)

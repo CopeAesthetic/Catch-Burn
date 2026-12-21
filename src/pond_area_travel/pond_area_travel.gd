@@ -33,7 +33,7 @@ var _trip: StringName = &"idle"           # idle, travelling
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("trip_home_budget_s", 20, 110).knob("last_call_margin_s", 0, 30)
+	return KnobSchema.new().knob("trip_home_budget_s", 20, 110).knob("last_call_margin_s", 3, 20)
 
 
 # --- Formulas (static, unit-tested) -------------------------------------------------------

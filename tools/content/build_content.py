@@ -165,6 +165,9 @@ def stat(key, kind, amount):
     return {"key": key, kind: amount}
 
 
+RETIRED_GEAR = []  # ids of gear removed after release (none yet)
+
+
 def build_gear():
     items = []
 
@@ -253,7 +256,8 @@ def build_gear():
                        ("Luncheon Meat Musubi", "us_islands")]:
         food(name, "legendary", "full", "full", area)
     beer = {"id": "beer", "name": "Beer", "drunk": 10}
-    return {"format": 1, "items": items, "foods": foods, "beer": beer,
+    # Gear Edge Cases: an item removed after release goes in RETIRED, never reused.
+    return {"format": 1, "retired": RETIRED_GEAR, "items": items, "foods": foods, "beer": beer,
             "starting_kit": {"equipped": {"rod": "grandpas_cane_pole", "smoking_item": "one_hitter"},
                              "owned": ["grandpas_cane_pole", "one_hitter", "lunchbox_cooler", "rope_stringer", "rental_kayak"],
                              "cooler_food": [{"food": "gas_station_cheese_puffs", "count": 2}], "fridge_beer": 0, "cash_cents": 0},

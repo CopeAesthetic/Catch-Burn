@@ -35,8 +35,8 @@ var _keys: Array = []
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("fog_start_m", 5, 200).knob("fog_end_m", 20, 1000).knob("snap_step_px", 0.5, 4) \
-		.knob("dither_amp", 0, 2).knob("vibrance_ramp", 0.1, 10).knob("crt_mean_dark", 0, 0.5)
+	return KnobSchema.new().knob("fog_start_m", 5, 200).knob("fog_margin_m", 0, 10).knob("fog_end_m", 20, 1000).knob("snap_step_px", 1, 3) \
+		.knob("dither_amp", 0.5, 1.5).knob("vibrance_ramp", 0.05, 2).knob("crt_mean_dark", 0.04, 0.08)
 
 
 func setup(day: DayNightSleep, knobs: Dictionary) -> void:
@@ -232,7 +232,7 @@ func _on_window_resized() -> void:
 ## Real-time tick: eases vibrance and blur, and keys sky, fog, sun and water to the clock.
 func tick(delta: float) -> void:
 	_time_s += delta
-	_vibrance = move_toward(_vibrance, _vibrance_target, delta * float(_k["vibrance_ramp"]) * 0.5)
+	_vibrance = move_toward(_vibrance, _vibrance_target, delta * float(_k["vibrance_ramp"]))   # Formula 6: vibrance_ramp per second
 	_blur = move_toward(_blur, 2.0 if _blur_on else 0.0, delta * 2.0)
 	_post_mat.set_shader_parameter(&"vibrance", _vibrance)
 	_post_mat.set_shader_parameter(&"blur_px", _blur)

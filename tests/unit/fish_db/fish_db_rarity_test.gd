@@ -91,3 +91,11 @@ func test_weight_stays_inside_entry_range() -> void:
 		if r.weight_lb < float(e["weight_min_lb"]) - 0.005 or r.weight_lb > float(e["weight_max_lb"]) + 0.005:
 			bad.append("%s %.2f lb" % [r.entry, r.weight_lb])
 	assert_array(bad).is_empty()
+
+
+func test_yak_bonus_split_follows_the_share() -> void:
+	# Arrange / Act / Assert (Formula 5 examples)
+	assert_int(FishDB.yak_bonus_rarity(0.31, 0.5)).is_equal(3)
+	assert_int(FishDB.yak_bonus_rarity(0.62, 0.5)).is_equal(4)
+	assert_int(FishDB.yak_bonus_rarity(0.31, 0.8)).is_equal(4)
+	assert_int(FishDB.yak_bonus_rarity(0.5, 0.5)).is_equal(4)

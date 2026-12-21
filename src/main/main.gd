@@ -34,6 +34,12 @@ var phone: FlipPhone
 var shop: ShopJane
 var travel: PondAreaTravel
 var legends: LostLegends
+var net: NetSession
+var cosmetics: Cosmetics
+## Where the wardrobe file sits (Cosmetics rule 8: beside the settings file, outside the slots).
+var wardrobe_dir: String = "user://"
+## The Steam account id the wardrobe is kept under (no Steam yet: one local account).
+var wardrobe_account: String = "local"
 var save_load: SaveLoad
 var settings_screen: SettingsScreen
 var main_menu: MainMenu
@@ -56,6 +62,8 @@ var _data: Dictionary = {}                      # step 3's parsed files, read by
 var _knobs: Dictionary = {}                     # step 3's validated tuning, per module
 var _shut_down: bool = false
 var _quit_requested: bool = false
+## A line the title shows after a co-op session ended (Multiplayer rules 6-8); survives the rebuild.
+static var title_line: String = ""
 
 
 ## One step of the build list: the step's name (also the module's node name) and
@@ -94,7 +102,7 @@ func build(config: SessionConfig) -> DataReport:
 		return report
 	# Tick order = build order.
 	_ticking = [day, frame, scene_flow, player_controller, interaction, shade, hunger, chill, casting, bite, needle, hud, dock_screen, home_menus, phone,
-		audio, settings_screen, main_menu]
+		net, cosmetics, audio, settings_screen, main_menu]
 	_physics = [player_controller, interaction]
 	# The initial area, then close registration. At the Vertical Slice Start (new_game) or Repack
 	# (restore) runs from the main menu (ADR-0012 Ordering Note); the diorama shows new-game values.
@@ -109,9 +117,15 @@ func build(config: SessionConfig) -> DataReport:
 		save_load.new_game(1)
 		_begin_play(&"start")
 		audio.set_music_slot(_area_music())
+		_coop_dev_flags()
 		return report
 	hud.set_shown(false)
-	main_menu.open(input.take_reset_notice())
+	var notice := input.take_reset_notice()
+	if not title_line.is_empty():
+		notice = title_line
+		title_line = ""
+	main_menu.open(notice)
+	_coop_dev_flags()
 	return report
 
 
@@ -140,6 +154,8 @@ func _begin_play(kind: StringName) -> bool:
 		return false
 	player_controller.place(session.local_player(), area.wake_point(session.local_player()))
 	hud.set_shown(true)
+	if cosmetics != null:
+		cosmetics.backfill(session.local_player())   # Cosmetics rule 10: the loaded record's keys, seen
 	if kind == &"start":
 		events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Walk out to the dock. (Tab: phone · Esc: pause)")
 	else:
@@ -147,11 +163,49 @@ func _begin_play(kind: StringName) -> bool:
 	return true
 
 
+## Multiplayer rules 6-8: a co-op session ended for this guest; back to the title with [param line].
+func _net_to_title(line: String) -> void:
+	title_line = line
+	return_to_menu()
+
+
+## Multiplayer rule 5, from the title: play starts with no save of ours (Save/Load rule 15), then
+## the join. Dev builds only (ENet by address; no Steam).
+func join_friend(address: String, typed_code: String, port: int = 0) -> Error:
+	save_load.guest = true
+	if main_menu != null and main_menu.is_open():
+		main_menu.close_for_join()
+	if not _begin_play(&"join"):
+		return ERR_UNAVAILABLE
+	audio.set_music_slot(_area_music())
+	return net.join_session(address, typed_code, port)
+
+
+## Debug-build launch flags (Multiplayer rule 2's dev path): `-- --coop-host` opens the pond once
+## play starts; `-- --coop-join=ADDRESS:CODE` joins from the title.
+func _coop_dev_flags() -> void:
+	if not OS.is_debug_build() or net == null:
+		return
+	for a: String in OS.get_cmdline_user_args():
+		if a == "--coop-host" and skip_menu:
+			if net.host_session() == OK:
+				events.announce_message_posted(session.local_player(), "Pond's open. Code %s" % NetRules.show_code(net.code()))
+		elif a.begins_with("--coop-join="):
+			var parts := a.trim_prefix("--coop-join=").split(":")
+			if parts.size() == 2:
+				join_friend.call_deferred(parts[0], parts[1])
+
+
 ## Turn & Burn (ADR-0012 point 7): save, then back to the menu by rebuilding the game.
 func _turn_and_burn() -> void:
+	if net != null and net.is_guest():
+		net.leave_session()   # a guest's Turn & Burn is Bounce: nothing is written (Multiplayer rule 7)
+		return
 	input.set_context(&"cutscene_loading")
 	save_load.turn_and_burn(func(ok: bool) -> void:
 		if ok:
+			if net != null:
+				net.end_session()   # rule 8: after the save, "[host] called it a night."
 			return_to_menu()
 		else:
 			input.set_context(&"gameplay"))
@@ -287,6 +341,8 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 		BuildStep.new("FishingLogUnc", func() -> Object:
 			fishing_log = FishingLogUnc.new()
 			fishing_log.setup(events, fish_db, save)
+			if not fishing_log.set_content(_data["unc"], _knobs["fishing_log_unc"], strain_catalogue.is_strain, report):
+				return null
 			return fishing_log),
 		# 11 Feature (Hunger before Chill)
 		BuildStep.new("StrainsUnlockChain", func() -> Object:
@@ -330,6 +386,7 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 			hud = HudCatchBanner.new()
 			hud.setup(session, events, input, frame, day, player_controller, inventory, fishing_log, strains, economy, hunger, chill,
 				casting, bite, needle, fish_db, gear_db, strain_catalogue, shade, _knobs["hud"])
+			hud.set_quips(_data["hud_quips"])
 			return hud),
 		BuildStep.new("DockScreen", func() -> Object:
 			dock_screen = DockScreen.new()
@@ -356,6 +413,10 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 			if not travel.check(float(_knobs["player_controller"]["paddle_max_base"]), float(_knobs["day_night_sleep"]["warn2_lead_s"]), report):
 				return null
 			travel.connect_screens(phone, home_menus)
+			phone.set_picture_bought(func(pond: StringName) -> bool:
+				var order := travel.pond_order(StringName(fish_db.area_of_pond(pond)))
+				var i := order.find(pond)
+				return i < 0 or i + 1 >= order.size() or travel.owns_pond(order[i + 1]))
 			travel.set_menus_close(home_menus.close)
 			shop.set_area_owned(travel.owns_area)
 			events.pond_changed.connect(func(_o: StringName, _n: StringName) -> void: audio.set_music_slot(_area_music()))
@@ -366,6 +427,26 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 			bite.set_legend_due(legends.due)
 			phone.set_legends(legends)
 			return legends),
+		BuildStep.new("Cosmetics", func() -> Object:
+			cosmetics = Cosmetics.new()
+			cosmetics.setup(session, events, fish_db, fishing_log, _data["cosmetics"], _knobs["cosmetics"], report)
+			if cosmetics.wardrobe() == null:
+				return null
+			cosmetics.bind(scene_flow, player_controller, chill, inventory, home_menus, hud)
+			# A run with its own save root (a test) keeps its wardrobe beside it, never the player's.
+			var dir := wardrobe_dir
+			if dir == "user://" and SaveLoad.default_root != "user://saves":
+				dir = SaveLoad.default_root + "_wardrobe"
+			cosmetics.load_wardrobe(dir, wardrobe_account)
+			return cosmetics),
+		BuildStep.new("NetSession", func() -> Object:
+			net = NetSession.new()
+			net.setup(session, events, _knobs["multiplayer"], save)
+			net.bind_world(player_controller, day, travel, scene_flow, inventory, chill, strains, strain_catalogue,
+				save_load, input, interaction, casting, bite, phone, home_menus, _net_to_title)
+			if cosmetics != null:
+				net.set_cosmetics(cosmetics)
+			return net),
 		BuildStep.new("Audio", func() -> Object:
 			audio = Audio.new()
 			audio.setup(session, events, input, day, _data["audio"], _knobs["audio"])
@@ -405,6 +486,9 @@ func _data_pass(report: DataReport) -> void:
 	_data["intro"] = DataReader.read("res://data/content/intro.json", report)
 	_data["travel"] = DataReader.read("res://data/content/travel.json", report)
 	_data["legend_riddles"] = DataReader.read("res://data/content/legend_riddles.json", report)
+	_data["cosmetics"] = DataReader.read("res://data/content/cosmetics.json", report)
+	_data["unc"] = DataReader.read("res://data/content/unc.json", report)
+	_data["hud_quips"] = DataReader.read("res://data/content/hud_quips.json", report)
 	_data["audio"] = DataReader.read("res://data/audio/cues.json", report)
 	if not report.ok():
 		return
@@ -437,7 +521,20 @@ func _data_pass(report: DataReport) -> void:
 		"flip_phone": DataReader.knobs("flip_phone", FlipPhone.knob_schema(), report),
 		"shop_jane": DataReader.knobs("shop_jane", ShopJane.knob_schema(), report),
 		"pond_area_travel": DataReader.knobs("pond_area_travel", PondAreaTravel.knob_schema(), report),
+		"multiplayer": DataReader.knobs("multiplayer", NetRules.knob_schema(), report),
+		"cosmetics": DataReader.knobs("cosmetics", Cosmetics.knob_schema(), report),
+		"fishing_log_unc": DataReader.knobs("fishing_log_unc", FishingLogUnc.knob_schema(), report),
 	}
+	var ssb: Dictionary = _data["gear"].get("stacking", {}).get("per_key", {}).get("sweet_spot_bonus", {})
+	BiteTiming.check_knobs(_knobs["bite_timing"], float(ssb.get("pct_cap", 0.5)), report)
+	var rr: Dictionary = _knobs.get("retro_rendering", {})
+	if not _knobs["day_night_sleep"].is_empty():
+		DayNightSleep.check_order(_knobs["day_night_sleep"], report)
+	InventoryStorage.check_hits(_knobs["inventory_storage"], _knobs["chill_meter_smoking"], _data["gear"], report)
+	HungerMunchiesDrunk.check(_knobs["hunger_munchies_drunk"], report)
+	Interaction.check(_knobs["interaction"], report)
+	ReelInNeedle.check(_knobs["reel_in_needle"], _data["gear"], report)
+	CastingTangle.check(_knobs["casting"], _data["gear"], float(rr.get("fog_start_m", 32.0)), float(rr.get("fog_margin_m", 2.0)), report)
 
 
 func _rng_to_plain(_p: int) -> Dictionary:

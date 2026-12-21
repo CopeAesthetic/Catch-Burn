@@ -16,7 +16,67 @@ var _p: Dictionary = {}   # player -> record
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("flower_cap_mg", 500, 50000).knob("conc_cap_mg", 250, 14000).knob("food_cap", 1, 20)
+	return KnobSchema.new().knob("flower_cap_mg", 1000, 28000).knob("conc_cap_mg", 250, 14000).knob("food_cap", 1, 20) \
+		.knob("min_hits_per_stack", 5, 100)
+
+
+## Formula 2: a catch's keep rank (fresh 2 / spoiled 1 / junk 0, rarity, trophy, weight fraction),
+## compared left to right. [param entry] is a stringer entry {catch, fresh}.
+static func keep_rank(entry: Dictionary) -> Array:
+	var c: Dictionary = entry.get("catch", {})
+	if bool(c.get("is_junk", false)):
+		return [0, 0, 0, 0.0]
+	return [2 if bool(entry.get("fresh", true)) else 1, int(c.get("rarity_index", 0)),
+		1 if bool(c.get("is_trophy", false)) else 0, float(c.get("weight_fraction", 0.0))]
+
+
+## True when rank [param a] is strictly above rank [param b] (the first unequal term decides).
+static func rank_above(a: Array, b: Array) -> bool:
+	for i in a.size():
+		if a[i] != b[i]:
+			return a[i] > b[i]
+	return false
+
+
+## Formula 2's full-stringer decision: the index of the catch [param new_entry] bumps, or -1 when
+## the new catch is let go. The lowest rank goes, the earliest landed among equals; a tie keeps
+## what the player has.
+static func bump_index(stringer_entries: Array, new_entry: Dictionary) -> int:
+	var lo := -1
+	for i in stringer_entries.size():
+		if lo < 0 or rank_above(keep_rank(stringer_entries[lo]), keep_rank(stringer_entries[i])):
+			lo = i
+	if lo >= 0 and rank_above(keep_rank(new_entry), keep_rank(stringer_entries[lo])):
+		return lo
+	return -1
+
+
+## Formula 3's hit check: a full stack must give at least min_hits_per_stack hits with the
+## reference loadout, flower with the starting kit's smoking item and concentrate with the
+## lightest needs_concentrate item. Errors name the form.
+static func check_hits(k: Dictionary, chill: Dictionary, gear: Dictionary, report: DataReport) -> void:
+	const F := "inventory_storage.json"
+	var items: Dictionary = {}
+	for it: Dictionary in gear.get("items", []):
+		items[String(it["id"])] = it
+	var factor := func(it: Dictionary) -> float:
+		var f := 1.0
+		for st: Dictionary in it.get("stats", []):
+			if String(st.get("key", "")) == "grams_per_hit":
+				f *= float(st.get("factor", 1.0))
+		return f
+	var flower_item: Dictionary = items.get(String(gear.get("starting_kit", {}).get("equipped", {}).get("smoking_item", "")), {})
+	var conc_f := INF
+	for it: Dictionary in items.values():
+		if (it.get("flags", []) as Array).has("needs_concentrate"):
+			conc_f = minf(conc_f, factor.call(it))
+	var need := float(k.get("min_hits_per_stack", 20))
+	var forms := [["flower", float(k["flower_cap_mg"]), float(chill.get("grams_base_mg_flower", 200)), factor.call(flower_item) if not flower_item.is_empty() else 1.0],
+		["concentrate", float(k["conc_cap_mg"]), float(chill.get("grams_base_mg_concentrate", 80)), conc_f if conc_f < INF else 1.0]]
+	for f: Array in forms:
+		var mg := maxf(1.0, roundf(float(f[2]) * float(f[3])))
+		if float(f[1]) / mg < need:
+			report.add(F, "%s_cap" % f[0], "a full %s stack gives %.1f hits with the reference loadout, under min_hits_per_stack %d (Formula 3)" % [f[0], float(f[1]) / mg, int(need)])
 
 
 func setup(session: Session, events: EventHub, gear: GearDB, fish: FishDB, strains: StrainCatalogue,
@@ -329,10 +389,19 @@ func _on_fish_landed(p: int, result: CatchResult) -> void:
 	if result.is_lost_legend:
 		return   # photographed and released
 	var st: Array = _p[p]["stringer"]
+	var entry := {"catch": result.to_dict(), "fresh": true}
 	if st.size() >= stringer_slots(p):
-		_events.announce_catch_let_go(p, result, &"stringer_full")
+		var lo := bump_index(st, entry)
+		if lo < 0:
+			_events.announce_catch_let_go(p, result, &"stringer_full")
+			return
+		var gone: Dictionary = st[lo]
+		st[lo] = entry   # the new catch takes the bumped catch's slot (rule 3)
+		_events.announce_catch_let_go(p, CatchResult.from_dict(gone["catch"]), &"bumped")
+		_events.announce_catch_kept(p, result)
+		_events.announce_stash_changed(p)
 		return
-	st.append({"catch": result.to_dict(), "fresh": true})
+	st.append(entry)
 	_events.announce_catch_kept(p, result)
 
 

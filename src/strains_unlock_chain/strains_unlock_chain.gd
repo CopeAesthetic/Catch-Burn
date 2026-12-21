@@ -20,24 +20,32 @@ func setup(events: EventHub, fish: FishDB, log: FishingLogUnc, catalogue: Strain
 	events.entry_logged.connect(_on_entry_logged)
 
 
-## Highest tier [param p] may buy at [param pond] (0 = none yet).
+## Rule 6 / Formula 1: tier 1-3 unlock when that rarity of the pond is complete (all Commons ->
+## Reggie, Uncommons -> Home Grown, Rares -> Top Shelf), each on its own; tier 4 when the pond's
+## Lost Legend is logged. Read from the log's milestone set, so an unlock is never taken back by a
+## data update (rule 7, AC-10) and nothing is raised on a load.
+func is_unlocked(p: int, pond: StringName, tier: int) -> bool:
+	if tier >= 1 and tier <= 3:
+		return _log.has_reached(p, "rarity:%s:%s" % [pond, FishDB.RARITIES[tier - 1]])
+	if tier == 4:
+		var legend := _fish.entries_of(pond, 5)
+		return not legend.is_empty() and not _log.row(p, legend[0]).is_empty()
+	return false
+
+
+## Highest tier [param p] has unlocked at [param pond] (0 = none yet).
 func highest_unlocked_tier(p: int, pond: StringName) -> int:
-	var logged := _log.logged_set(p, pond)
-	var t := 0
-	for r in 3:
-		for id in _fish.entries_of(pond, r):
-			if not logged.has(id):
-				return t
-		t = r + 1
-	var legend := _fish.entries_of(pond, 5)
-	if not legend.is_empty() and logged.has(legend[0]):
-		t = 4
-	return t
+	for t in range(4, 0, -1):
+		if is_unlocked(p, pond, t):
+			return t
+	return 0
 
 
+## Rule 8: a strain can be bought only once its tier is unlocked at its pond, in either form.
 func can_buy(p: int, strain: StringName) -> bool:
-	var t := _cat.tier(strain)
-	return t >= 1 and t <= 4 and t <= highest_unlocked_tier(p, _cat.pond(strain))
+	var s := StrainCatalogue.strain_of(strain)
+	var t := _cat.tier(s)
+	return t >= 1 and t <= 4 and is_unlocked(p, _cat.pond(s), t)
 
 
 ## Effective tier (registry: effective_tier): 0 if no strain or another pond's strain.

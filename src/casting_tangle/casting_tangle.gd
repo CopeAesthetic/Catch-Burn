@@ -18,8 +18,48 @@ var _p: Dictionary = {}
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("cast_min_m", 1, 20).knob("cast_base_max_m", 5, 60).knob("cast_charge_s", 0.2, 5) \
-		.knob("flight_s", 0.1, 3).knob("tangle_presses_base", 1, 50).knob("tangle_escape_base", 0.1, 5).knob("reel_in_s", 0, 3)
+	return KnobSchema.new().knob("cast_min_m", 4.5, 8).knob("cast_base_max_m", 12, 30).knob("cast_charge_s", 0.3, 4) \
+		.knob("cast_flight_s", 0.2, 2).knob("tangle_presses_base", 6, 40).knob("tangle_escape_base", 1, 1).knob("line_recover_s", 0, 2)
+
+
+## Formula 2: the cast distance for charge [param c] (0..1) and geared reach [param r].
+static func cast_distance(min_m: float, r: float, c: float) -> float:
+	return min_m + (r - min_m) * clampf(c, 0.0, 1.0)
+
+
+## Formula 5: presses to free a tangle for escape stat [param w], fixed when the tangle starts.
+static func presses_needed(base: float, w: float) -> int:
+	return int(ceil(base / maxf(w, 0.01) - 0.000001))
+
+
+## The load checks of Formulas 2, 4 and 5 against Gear's data and Retro Rendering's fog.
+## Each error names the knob or item and the rule.
+static func check(knobs: Dictionary, gear: Dictionary, fog_start_m: float, fog_margin_m: float, report: DataReport) -> void:
+	const F := "casting.json"
+	var stacking: Dictionary = gear.get("stacking", {})
+	var per_key: Dictionary = stacking.get("per_key", {})
+	var gfloor := float(stacking.get("pct_floor", GearDB.PCT_FLOOR))
+	var gcap := float(stacking.get("pct_cap", GearDB.PCT_CAP))
+	var cd: Dictionary = per_key.get("cast_distance", {})
+	var cap := float(cd.get("pct_cap", gcap))
+	var cd_floor := float(cd.get("pct_floor", gfloor))
+	var base := float(knobs.get("cast_base_max_m", 23.0))
+	var min_m := float(knobs.get("cast_min_m", 5.0))
+	if cap < 0.0 or cap > 0.5:
+		report.add(F, "cast_distance_cap", "Gear's cast_distance pct_cap %.2f is outside 0-0.5" % cap)
+	var cast_max := base * (1.0 + cap)
+	if cast_max + fog_margin_m > fog_start_m + 0.000001:
+		report.add(F, "cast_base_max_m", "cast_max_m %.2f + fog_margin_m %.1f passes fog_start_m %.1f (Retro Rendering Formula 4): move fog_start_m up or the base down" % [cast_max, fog_margin_m, fog_start_m])
+	if base * (1.0 + cd_floor) < min_m + 1.0:
+		report.add(F, "cast_base_max_m", "the shortest geared reach %.2f is under cast_min_m + 1 (Formula 2)" % (base * (1.0 + cd_floor)))
+	for it: Dictionary in gear.get("items", []):
+		for st: Dictionary in it.get("stats", []):
+			if String(st.get("key", "")) == "cast_distance" and float(st.get("percent", 0.0)) > cap + 0.000001:
+				report.add(F, "items/%s" % it.get("id", "?"), "cast_distance %+.2f is above cast_distance_cap %.2f (Formula 4)" % [float(st["percent"]), cap])
+	var te: Dictionary = per_key.get("tangle_escape", {})
+	var te_floor := float(te.get("pct_floor", gfloor))
+	if float(knobs.get("tangle_presses_base", 15)) / maxf(1.0 + te_floor, 0.01) > 40.0:
+		report.add(F, "tangle_presses_base", "the worst tangle would need over 40 presses with the tangle_escape floor %.2f (Formula 5)" % te_floor)
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame, day: DayNightSleep,
@@ -75,7 +115,16 @@ func bite_started(p: int) -> void:
 
 ## Bite Timing: the catch is over; the line comes in.
 func catch_ended(p: int) -> void:
+	if _p[p]["state"] == &"idle":
+		return
+	_recover(p)
+
+
+## Rule 9: the line is Recovering for line_recover_s, then Idle.
+func _recover(p: int) -> void:
 	_set_idle(p)
+	_p[p]["state"] = &"recovering"
+	_p[p]["t"] = float(_k["line_recover_s"])
 
 
 func _set_idle(p: int) -> void:
@@ -96,6 +145,8 @@ func tick(delta: float) -> void:
 					if why == &"":
 						s["state"] = &"charging"
 						s["t"] = 0.0
+						# AC-3: the reach is resolved when the charge starts; a loadout change mid-charge waits for the next.
+						s["r"] = _gear.resolve(&"cast_distance", float(_k["cast_base_max_m"]), _inv.loadout(p), INF, -0.5, 0.3)
 					else:
 						_events.announce_cast_refused(p, why)
 						if why == &"not_in_kayak":
@@ -111,7 +162,7 @@ func tick(delta: float) -> void:
 					_release_cast(p, s)
 			&"flight":
 				s["t"] = float(s["t"]) + dt
-				var f := clampf(float(s["t"]) / float(_k["flight_s"]), 0.0, 1.0)
+				var f := clampf(float(s["t"]) / float(_k["cast_flight_s"]), 0.0, 1.0)
 				var pos := (s["from"] as Vector3).lerp(s["point"], f)
 				pos.y += sin(f * PI) * 3.0
 				(s["bob"] as MeshInstance3D).global_position = pos
@@ -121,15 +172,20 @@ func tick(delta: float) -> void:
 				var b: MeshInstance3D = s["bob"]
 				b.global_position = (s["point"] as Vector3) + Vector3.UP * (0.03 * sin(Time.get_ticks_msec() * 0.004))
 				if local and _input.pressed(&"fish"):
-					_set_idle(p)
+					_recover(p)
 					_events.announce_line_reeled_in(p)
+			&"recovering":
+				# Rule 9: the line is gathered up; `fish` is ignored, not buffered.
+				s["t"] = float(s["t"]) - dt
+				if float(s["t"]) <= 0.0:
+					_set_idle(p)
 			&"tangled":
 				if local and _input.pressed(&"fish"):
 					s["presses"] = int(s["presses"]) + 1
 					if int(s["presses"]) >= int(s["needed"]):
 						_events.announce_tangle_freed(p)
 						_events.announce_message_posted(p, "Line freed.")
-						_set_idle(p)
+						_recover(p)
 						_events.announce_line_reeled_in(p)
 			&"bite":
 				var b2: MeshInstance3D = s["bob"]
@@ -146,8 +202,7 @@ func _refusal(p: int) -> StringName:
 
 func _release_cast(p: int, s: Dictionary) -> void:
 	var c := minf(1.0, float(s["t"]) / float(_k["cast_charge_s"]))
-	var r := _gear.resolve(&"cast_distance", float(_k["cast_base_max_m"]), _inv.loadout(p), INF, -0.5, 0.3)
-	var d := float(_k["cast_min_m"]) + (r - float(_k["cast_min_m"])) * c
+	var d := cast_distance(float(_k["cast_min_m"]), float(s.get("r", _k["cast_base_max_m"])), c)
 	var origin := _pc.aim_origin(p)
 	var dir := _pc.aim_direction(p)
 	var flat := Vector3(dir.x, 0.0, dir.z)
@@ -172,7 +227,7 @@ func _land(p: int, s: Dictionary) -> void:
 		s["state"] = &"tangled"
 		s["presses"] = 0
 		var w := _gear.resolve(&"tangle_escape", float(_k["tangle_escape_base"]), _inv.loadout(p))
-		s["needed"] = int(ceil(float(_k["tangle_presses_base"]) / maxf(w, 0.01) - 0.000001))
+		s["needed"] = presses_needed(float(_k["tangle_presses_base"]), w)
 		_events.announce_line_tangled(p)
 		_events.announce_message_posted(p, "Tangled in the brush! Mash the fish button.")
 
@@ -189,7 +244,9 @@ func _on_overnight(_reason: StringName) -> void:
 
 
 func _cancel_line(p: int) -> void:
-	if _p[p]["state"] == &"charging":
+	if _p[p]["state"] == &"recovering":
+		_set_idle(p)
+	elif _p[p]["state"] == &"charging":
 		_set_idle(p)
 		_events.announce_charge_cancelled(p)
 	else:

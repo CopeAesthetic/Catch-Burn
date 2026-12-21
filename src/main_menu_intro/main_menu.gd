@@ -375,6 +375,11 @@ func _fail_back(msg: String) -> void:
 	_show_title()
 
 
+## Multiplayer rule 5: a join leaves the title for play with no save of this player's own.
+func close_for_join() -> void:
+	_enter_gameplay(&"join")
+
+
 func _enter_gameplay(kind: StringName) -> void:
 	_active = false
 	_layer.visible = false

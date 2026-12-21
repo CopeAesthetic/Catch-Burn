@@ -2,5 +2,6 @@
  "format": 1,
  "flower_cap_mg": 7000,
  "food_cap": 5,
- "conc_cap_mg": 2000
+ "conc_cap_mg": 2000,
+ "min_hits_per_stack": 20
 }

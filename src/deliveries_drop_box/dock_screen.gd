@@ -85,7 +85,7 @@ func _refresh() -> void:
 		var payout: Dictionary = pend["payout"]
 		var lines: PackedStringArray = []
 		for l: Dictionary in payout["lines"]:
-			lines.append("  %s %s%s" % [_fish.display_name(StringName(l["entry"])), Economy.format_cents(int(l["price"])), "" if bool(l["fresh"]) else " (spoiled)"])
+			lines.append("  %s %s%s" % [String(l["label"]) if l.has("label") else _fish.display_name(StringName(l["entry"])), Economy.format_cents(int(l["price"])), "" if bool(l["fresh"]) else " (spoiled)"])
 		if not lines.is_empty():
 			body += "\nJimmy paid:\n" + "\n".join(lines)
 		for a: Dictionary in pend["arrivals"]:
