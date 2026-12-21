@@ -1,11 +1,6 @@
 {
  "format": 1,
- "walk_speed_mps": 2.5,
- "walk_accel": 18.0,
  "paddle_max_base": 4.5,
- "paddle_accel": 2.2,
- "paddle_drag": 0.9,
- "turn_rate_deg": 90.0,
  "look_sens": 0.12,
  "eye_height_m": 1.6,
  "kayak_eye_height_m": 0.85,
@@ -18,5 +13,18 @@
  "tip_resistance_base": 5.0,
  "bump_velocity_cap_mps": 4.0,
  "capsize_duration_s": 3.0,
- "capsize_grace_s": 4.0
+ "capsize_grace_s": 4.0,
+ "walk_speed": 2.5,
+ "walk_response": 10.0,
+ "walk_stop_epsilon": 0.01,
+ "paddle_response": 1.1,
+ "line_out_response_mult": 4.0,
+ "reverse_ratio": 0.6,
+ "kayak_stop_epsilon": 0.01,
+ "kayak_turn_rate_deg": 90.0,
+ "head_turn_max_deg": 90.0,
+ "foot_pitch_min_deg": -80.0,
+ "foot_pitch_max_deg": 80.0,
+ "kayak_pitch_min_deg": -40.0,
+ "kayak_pitch_max_deg": 30.0
 }

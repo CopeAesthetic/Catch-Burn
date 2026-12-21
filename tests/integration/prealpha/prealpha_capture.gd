@@ -141,7 +141,8 @@ func _run() -> void:
 	await _shot("09_unc_log")
 	await _tap(KEY_TAB)
 	# Back to the dock, call The Guy, Quick Sell, then drop into the box at the shack.
-	pc.place(p, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0, 0, -20.0)))
+	# Turned to face the dock (A/D turns the heading; the head turns only 90 deg from it).
+	pc.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(180.0)), Vector3(0, 0, -20.0)))
 	_aim(p, 180.0, -10.0)
 	await _frames(5)
 	await _tap(KEY_E)
