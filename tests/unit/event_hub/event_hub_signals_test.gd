@@ -19,6 +19,8 @@ const EXPECTED := {
 	"player_state_changed": [["player", TYPE_INT], ["state", TYPE_STRING_NAME]],
 	"capsized": [["player", TYPE_INT]],
 	"focus_changed": [["player", TYPE_INT], ["verb", TYPE_STRING], ["label", TYPE_STRING]],
+	"prompt_refused": [["player", TYPE_INT], ["refused", TYPE_BOOL], ["text", TYPE_STRING]],
+	"use_refused": [["player", TYPE_INT]],
 	"catch_kept": [["player", TYPE_INT], ["caught", "CatchResult"]],
 	"catch_let_go": [["player", TYPE_INT], ["caught", "CatchResult"], ["reason", TYPE_STRING_NAME]],
 	"stash_changed": [["player", TYPE_INT]],

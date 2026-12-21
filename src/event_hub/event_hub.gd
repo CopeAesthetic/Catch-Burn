@@ -47,6 +47,10 @@ signal capsized(player: int)
 # --- Interaction ---
 ## Owner: Interaction. the prompt's verb and target label, &"" verb when nothing is in focus; listener: HUD (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
 signal focus_changed(player: int, verb: String, label: String)
+## Owner: Interaction. Raised after focus_changed when the prompt turns Refused (dimmed, with the owner's text, or "" for the verb) or back; listener: HUD (added 2026-12-21, Interaction rule 5 / AC-25)
+signal prompt_refused(player: int, refused: bool, text: String)
+## Owner: Interaction. A press on a dimmed prompt (rule 11); listener: Audio (added 2026-12-21)
+signal use_refused(player: int)
 
 # --- Inventory & Storage ---
 ## Owner: Inventory & Storage.
@@ -223,6 +227,12 @@ func announce_capsized(player: int) -> void:
 
 func announce_focus_changed(player: int, verb: String, label: String) -> void:
 	focus_changed.emit(player, verb, label)
+
+func announce_prompt_refused(player: int, refused: bool, text: String) -> void:
+	prompt_refused.emit(player, refused, text)
+
+func announce_use_refused(player: int) -> void:
+	use_refused.emit(player)
 
 func announce_catch_kept(player: int, caught: CatchResult) -> void:
 	catch_kept.emit(player, caught)
