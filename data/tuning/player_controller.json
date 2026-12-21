@@ -26,5 +26,14 @@
  "foot_pitch_min_deg": -80.0,
  "foot_pitch_max_deg": 80.0,
  "kayak_pitch_min_deg": -40.0,
- "kayak_pitch_max_deg": 30.0
+ "kayak_pitch_max_deg": 30.0,
+ "sway_scale": 1.0,
+ "sway_bob_m": 0.03,
+ "sway_bob_rad_s": 1.7,
+ "sway_roll_deg_per_mps": 0.69,
+ "sway_roll_max_deg": 3.5,
+ "sway_roll_rad_s": 3.1,
+ "berth_radius_m": 3.0,
+ "berth_max_speed_mps": 1.5,
+ "berth_exit_factor": 1.25
 }

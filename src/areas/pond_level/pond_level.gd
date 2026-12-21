@@ -229,13 +229,13 @@ func _build_dock() -> void:
 	if is_home:
 		_interactable(&"cooler", &"cooler", Vector3(0.7, 0.45, 0.45), Vector3(-0.75, top + 0.225, -8.0), Color("#3a7ac8"))
 		_interactable(&"tackle_box", &"tackle_box", Vector3(0.6, 0.35, 0.35), Vector3(-0.75, top + 0.175, -9.0), Color("#8a2f2f"))
-		# Ladder faces, reachable from the kayak (not solid).
-		_interactable(&"ladder_end", &"ladder", Vector3(2.4, 1.0, 0.3), Vector3(0, 0.1, -18.15), Color("#5a4028"), false)
-		_interactable(&"ladder_east", &"ladder", Vector3(0.3, 1.0, 4.0), Vector3(1.35, 0.1, -14.0), Color("#5a4028"), false)
-	else:
-		# The put-in (rule 2): Head home from the berth side and the dock's end; a sign post on the deck.
-		_interactable(&"head_home_end", &"head_home", Vector3(2.4, 1.0, 0.3), Vector3(0, 0.1, -18.15), Color("#5a4028"), false)
-		_interactable(&"head_home_east", &"head_home", Vector3(0.3, 1.0, 4.0), Vector3(1.35, 0.1, -14.0), Color("#5a4028"), false)
+	# Ladder faces, drawn only (no collision): getting out is offered by at_berth, not by aiming
+	# (Interaction rule 5; Player Controller Formula 8). A put-in offers Head home there instead (rule 2).
+	berth_use = &"ladder" if is_home else &"head_home"
+	_box(Vector3(2.4, 1.0, 0.3), Vector3(0, 0.1, -18.15), Color("#5a4028"), 0)
+	_box(Vector3(0.3, 1.0, 4.0), Vector3(1.35, 0.1, -14.0), Color("#5a4028"), 0)
+	if not is_home:
+		# The put-in's sign post on the deck.
 		_box(Vector3(0.15, 1.6, 0.15), Vector3(-0.9, top + 0.8, -6.0), DARK_WOOD)
 		_box(Vector3(1.1, 0.5, 0.08), Vector3(-0.9, top + 1.4, -6.0), Color("#c8b88a"))
 	# The rental kayak at its berth.

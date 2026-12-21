@@ -11,6 +11,9 @@ extends Node3D
 @export var launch_point: Marker3D
 @export var disembark_point: Marker3D
 @export var berths: Array[Marker3D] = []
+## What a kayak at its berth is offered (Player Controller Formula 8): the owner kind Interaction
+## routes "Get out" to. &"ladder" at a home dock; a put-in uses &"head_home" (Pond & Area Travel rule 10).
+@export var berth_use: StringName = &"ladder"
 @export var join_point: Marker3D
 @export var bed_point: Marker3D
 @export var lie_points: Array[Marker3D] = []
