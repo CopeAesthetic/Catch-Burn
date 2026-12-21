@@ -15,10 +15,13 @@ var _focused: Dictionary = {}       # player -> Interactable or null
 var _last_prompt: Dictionary = {}   # player -> String
 var _shape := SphereShape3D.new()
 var _last_use: Dictionary = {}      # "player:instance id" -> real seconds of the last use
+## Rule 5: "Get out" is not an object. While Player Controller reports at_berth this stands in as
+## the kayak's target, whatever the view; its owner kind is the area's berth_use.
+var _berth_target: Interactable
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("reach_m", 1, 3).knob("kayak_reach_m", 0.5, 8).knob("target_radius_m", 0, 0.25) \
+	return KnobSchema.new().knob("reach_m", 1, 3).knob("target_radius_m", 0, 0.25) \
 		.knob("reach_exit_factor", 1, 1.5).knob("use_lockout_s", 0, 1).knob("highlight_strength", 0.1, 0.5)
 
 
@@ -54,6 +57,13 @@ func setup(session: Session, events: EventHub, input: SettingsInput, pc: PlayerC
 	register_owner(&"bed", day.bed_query, day.bed_use)
 	register_owner(&"kayak", pc.kayak_query, pc.kayak_use)
 	register_owner(&"ladder", pc.ladder_query, pc.ladder_use)
+	_berth_target = Interactable.new()
+	_berth_target.id = &"kayak_get_out"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_berth_target):
+		_berth_target.free()
 
 
 func add_interactable(obj: Interactable) -> void:
@@ -83,9 +93,18 @@ func physics_tick(_delta: float) -> void:
 	if _input.context != &"gameplay":
 		_set_focus(p, null)
 		return
+	if _pc.in_kayak(p):
+		# Rule 5: no aiming in the kayak; the berth's use is the target while at_berth is true.
+		var kind := _pc.berth_use_kind(p)
+		if kind == &"":
+			_set_focus(p, null)
+		else:
+			_berth_target.owner_kind = kind
+			_set_focus(p, _berth_target)
+		return
 	var origin := _pc.aim_origin(p)
 	var dir := _pc.aim_direction(p)
-	var reach := float(_k["kayak_reach_m"]) if _pc.in_kayak(p) else float(_k["reach_m"])
+	var reach := float(_k["reach_m"])
 	var held: Variant = _focused.get(p)
 	var exit_factor := float(_k["reach_exit_factor"])
 	var radius := _shape.radius
@@ -141,9 +160,9 @@ func _set_focus(p: int, obj: Interactable) -> void:
 		prev = null
 		_focused.erase(p)
 	if prev != obj:
-		if is_instance_valid(prev):
+		if is_instance_valid(prev) and prev != _berth_target:
 			RetroTint.set_tint(prev, Color.WHITE, 0.0)
-		if obj != null:
+		if obj != null and obj != _berth_target:   # "Get out" has no object to tint
 			RetroTint.set_tint(obj, Color("#ffe27a"), float(_k["highlight_strength"]))
 		_focused[p] = obj
 	var prompt := ""

@@ -27,7 +27,10 @@ static func knob_schema() -> KnobSchema:
 		.knob("eye_height_m", 0.5, 2.5).knob("kayak_eye_height_m", 0.3, 2).knob("kayak_radius_m", 0.2, 2) \
 		.knob("floor_max_angle_deg", 10, 60).knob("field_of_view_deg", 50, 110).knob("bank_slide", 0, 1) \
 		.knob("gravity", 1, 40).knob("placeholder_fade_s", 0.05, 3).knob("tip_resistance_base", 2, 12) \
-		.knob("bump_velocity_cap_mps", 1, 8).knob("capsize_duration_s", 1.5, 6).knob("capsize_grace_s", 2, 10)
+		.knob("bump_velocity_cap_mps", 1, 8).knob("capsize_duration_s", 1.5, 6).knob("capsize_grace_s", 2, 10) \
+		.knob("sway_scale", 0, 1).knob("sway_bob_m", 0, 0.06).knob("sway_bob_rad_s", 0.5, 3) \
+		.knob("sway_roll_deg_per_mps", 0, 1.5).knob("sway_roll_max_deg", 0, 6).knob("sway_roll_rad_s", 0.5, 5) \
+		.knob("berth_radius_m", 1.5, 6).knob("berth_max_speed_mps", 0.5, 3).knob("berth_exit_factor", 1, 2)
 
 
 # --- Formulas (static, unit-tested) ---------------------------------------------------
@@ -62,6 +65,27 @@ static func heading_step(heading: float, move_x: float, rate_deg: float, dt: flo
 ## discarded, so a reverse responds at once. Returns heading + head_yaw (not wrapped).
 static func clamp_head(heading: float, camera_yaw: float, max_deg: float) -> float:
 	return heading + clampf(wrapf(camera_yaw - heading, -180.0, 180.0), -max_deg, max_deg)
+
+
+## Formula 7: the kayak's view sway at [param t] seconds since boarding and [param speed] m/s.
+## Returns (bob_y in metres, roll in degrees). Drawn on the camera only, never on aim_ray (rule 6).
+static func sway(t: float, speed: float, k: Dictionary) -> Vector2:
+	var scale := float(k["sway_scale"])
+	var bob := scale * float(k["sway_bob_m"]) * sin(float(k["sway_bob_rad_s"]) * t)
+	var amp := minf(float(k["sway_roll_deg_per_mps"]) * speed, float(k["sway_roll_max_deg"]))
+	return Vector2(bob, scale * amp * sin(float(k["sway_roll_rad_s"]) * t))
+
+
+## Formula 8: the next at_berth from the last one [param was]. It turns true inside [param radius]
+## and at or under [param max_speed]; once true it holds until either is exceeded by
+## [param exit_factor], so the prompt does not flicker at the edge. False out of the Kayak state.
+static func berth_step(was: bool, dist: float, speed: float, radius: float, max_speed: float,
+		exit_factor: float, in_kayak_state: bool) -> bool:
+	if not in_kayak_state:
+		return false
+	if was:
+		return dist <= radius * exit_factor and speed <= max_speed * exit_factor
+	return dist <= radius and speed <= max_speed
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame,
@@ -127,7 +151,7 @@ func _build_slot(p: int) -> void:
 	_players_root.add_child(cam)
 	cam.current = p == _session.local_player()
 	_slots[p] = {"foot": foot, "kayak": kayak, "hull": hull, "cam": cam, "state": &"on_foot", "yaw": 0.0, "pitch": 0.0, "heading": 0.0,
-		"vel": Vector3.ZERO, "prev": Vector3.ZERO, "cur": Vector3.ZERO, "water_y": 0.0}
+		"vel": Vector3.ZERO, "prev": Vector3.ZERO, "cur": Vector3.ZERO, "water_y": 0.0, "sway_t": 0.0, "at_berth": false}
 
 
 ## Inventory registers how to read a player's kayak loadout (for paddle speed).
@@ -145,6 +169,21 @@ func register_kayak_loadout(reader: Callable) -> void:
 ## still turns the view.
 func register_paddle_hold(held: Callable) -> void:
 	_paddle_hold = held
+
+
+## Formula 8: true while the player's kayak is at its berth (Interaction offers "Get out", or
+## "Head home" at a put-in; rule 16). False out of the Kayak state and while capsized.
+func at_berth(player: int) -> bool:
+	return bool(_slots.get(player, {}).get("at_berth", false))
+
+
+## What the berth offers while [method at_berth] is true: the area's berth use (&"ladder" for
+## "Get out" at home, &"head_home" at a put-in), or &"" when it is false.
+func berth_use_kind(player: int) -> StringName:
+	var area := _flow.current_area() if _flow != null else null
+	if not at_berth(player) or area == null:
+		return &""
+	return area.berth_use
 
 
 func state(player: int) -> StringName:
@@ -194,6 +233,7 @@ func place(player: int, xform: Transform3D) -> void:
 	s["heading"] = s["yaw"]   # rule 11: head_yaw is 0 on boarding (camera yaw = heading)
 	s["pitch"] = 0.0
 	s["vel"] = Vector3.ZERO
+	s["at_berth"] = false   # recomputed on the next step; launch_point is authored clear of the berth
 	s["cur"] = body.global_position
 	s["prev"] = s["cur"]
 	_update_camera(player, 1.0)
@@ -215,6 +255,9 @@ func _set_state(player: int, st: StringName) -> void:
 	if s["state"] == st:
 		return
 	s["state"] = st
+	s["at_berth"] = false
+	if st == &"kayak":
+		s["sway_t"] = 0.0   # Formula 7: t counts from boarding
 	var k: CharacterBody3D = s["kayak"]
 	var f: CharacterBody3D = s["foot"]
 	var kayak_on := st == &"kayak"
@@ -281,9 +324,11 @@ func physics_tick(delta: float) -> void:
 			_capsize_step(p, s, dt)
 		elif s["state"] == &"kayak":
 			_paddle(p, s, dt)
+			s["sway_t"] = float(s["sway_t"]) + dt   # game time: stops while paused
 		else:
 			_walk(s, dt)
 		s["cur"] = _active_body(s).global_position
+		_update_berth(p, s)
 
 
 func _walk(s: Dictionary, dt: float) -> void:
@@ -351,6 +396,21 @@ func _paddle(p: int, s: Dictionary, dt: float) -> void:
 	hull.rotation.y = deg_to_rad(h1)   # rule 11: the hull is drawn on the kayak, along the heading
 
 
+## Formula 8 against the player's own berth marker (horizontal distance, horizontal speed).
+func _update_berth(p: int, s: Dictionary) -> void:
+	var area := _flow.current_area() if _flow != null else null
+	var kay: bool = s["state"] == &"kayak" and float(s.get("capsized_t", 0.0)) <= 0.0
+	if area == null or area.berths.is_empty() or not kay:
+		s["at_berth"] = false
+		return
+	var here: Vector3 = s["cur"]
+	var mark := area.berth(p).origin
+	var dist := Vector2(here.x - mark.x, here.z - mark.z).length()
+	var v: Vector3 = s["vel"]
+	s["at_berth"] = berth_step(bool(s["at_berth"]), dist, Vector2(v.x, v.z).length(),
+		float(_k["berth_radius_m"]), float(_k["berth_max_speed_mps"]), float(_k["berth_exit_factor"]), true)
+
+
 ## Main._process: look every rendered frame, camera blended by the physics fraction.
 func tick(delta: float) -> void:
 	for p: int in _slots:
@@ -372,7 +432,14 @@ func _update_camera(p: int, fraction: float) -> void:
 	var s: Dictionary = _slots[p]
 	var cam: Camera3D = s["cam"]
 	var pos := (s["prev"] as Vector3).lerp(s["cur"], fraction) + Vector3.UP * _eye(s)
-	cam.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(s["pitch"]), deg_to_rad(s["yaw"]), 0.0)), pos)
+	var roll := 0.0
+	if s["state"] == &"kayak" and float(s.get("capsized_t", 0.0)) <= 0.0:
+		# Formula 7 on the camera only: aim_origin / aim_direction never see it (rule 6).
+		var v: Vector3 = s["vel"]
+		var sw := sway(float(s["sway_t"]), Vector2(v.x, v.z).length(), _k)
+		pos.y += sw.x
+		roll = sw.y
+	cam.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(s["pitch"]), deg_to_rad(s["yaw"]), deg_to_rad(roll))), pos)
 
 
 ## Rule 18 / Formula 6: an outside push in m/s on the horizontal plane. Over the tip threshold in the

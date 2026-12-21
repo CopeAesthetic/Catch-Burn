@@ -141,10 +141,17 @@ func _run() -> void:
 	await _shot("09_unc_log")
 	await _tap(KEY_TAB)
 	# Back to the dock, call The Guy, Quick Sell, then drop into the box at the shack.
-	# Turned to face the dock (A/D turns the heading; the head turns only 90 deg from it).
+	# Player Controller Formula 8: off the dock's end, 9.8 m from the berth, nothing is offered.
 	pc.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(180.0)), Vector3(0, 0, -20.0)))
 	_aim(p, 180.0, -10.0)
 	await _frames(5)
+	_check(not pc.at_berth(p) and main.interaction.focused(p) == null, "away from the berth: no Get out")
+	# At the berth, slow, with the view turned 90 deg away from the dock: Get out still shows (Interaction rule 5).
+	pc.place(p, Transform3D(Basis.IDENTITY, Vector3(2.2, 0, -10.5)))
+	_aim(p, -90.0, -10.0)
+	await _frames(5)
+	var fo: Interactable = main.interaction.focused(p)
+	_check(pc.at_berth(p) and fo != null and fo.owner_kind == &"ladder", "at the berth: Get out is the target, no aiming")
 	await _tap(KEY_E)
 	# Scene Flow rule 8: a fresh hold of E during the climb-out skips it (2.5 s cutscene).
 	await _wait(0.6)

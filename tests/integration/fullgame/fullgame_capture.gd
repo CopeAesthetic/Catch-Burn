@@ -108,9 +108,9 @@ func _board_from_dock(p: int) -> void:
 
 
 func _climb_out(p: int) -> void:
-	# Turned to face the dock (A/D turns the heading; the head turns only 90 deg from it).
-	main.player_controller.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(180.0)), Vector3(0, 0, -20.0)))
-	_aim(p, 180.0, -10.0)
+	# Paddled back to the berth (Player Controller Formula 8): Get out needs no aiming.
+	main.player_controller.place(p, Transform3D(Basis.IDENTITY, Vector3(2.2, 0, -10.5)))
+	_aim(p, 0.0, -10.0)
 	await _frames(5)
 	await _use_and_skip()
 

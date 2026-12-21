@@ -103,7 +103,12 @@ func _run() -> void:
 	await _frames(20)
 	await _shot("03_put_in_pond2")
 
-	# Head home: the put-in berth's interactable.
+	# Head home: offered by at_berth at the put-in (rule 10; Player Controller Formula 8).
+	_check(not main.player_controller.at_berth(p), "at_berth is false at the launch point")
+	main.player_controller.place(p, Transform3D(Basis.IDENTITY, main.scene_flow.current_area().berth(p).origin))
+	await _frames(5)
+	var fo: Interactable = main.interaction.focused(p)
+	_check(fo != null and fo.owner_kind == &"head_home", "at the put-in berth the target is Head home")
 	var q: Dictionary = tr._head_home_query(p, &"head_home_end")
 	_check(bool(q["usable"]) and String(q["verb"]) == "Head home", "Head home is offered at the put-in")
 	tr._head_home_use(p, &"head_home_end")
