@@ -122,3 +122,14 @@ func test_area_check_names_a_launch_point_inside_the_berth_edge() -> void:
 	assert_int(report.errors.size()).is_equal(1)
 	assert_str(report.errors[0]).contains("launch_point")
 	assert_bool(ok_moved).is_true()
+
+
+func test_camera_bob_setting_scales_the_sway() -> void:
+	# Arrange: the roll's crest at 4.5 m/s (3.105 degrees at full)
+	var t_roll := (PI / 2.0) / 3.1
+	# Act
+	var half := PlayerController.sway(t_roll, 4.5, SWAY, 0.5)
+	var off := PlayerController.sway(t_roll, 4.5, SWAY, 0.0)
+	# Assert (the setting multiplies sway_scale: half the roll at 50%, none at 0%)
+	assert_float(half.y).is_equal_approx(1.5525, 0.001)
+	assert_bool(off == Vector2.ZERO).is_true()

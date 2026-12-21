@@ -13,6 +13,7 @@ var _objects: Dictionary = {}       # instance id -> Interactable
 var _owners: Dictionary = {}        # owner_kind -> {query, use}
 var _focused: Dictionary = {}       # player -> Interactable or null
 var _last_prompt: Dictionary = {}   # player -> String
+var _refused: Dictionary = {}       # player -> [refused, text], as last announced
 var _shape := SphereShape3D.new()
 var _last_use: Dictionary = {}      # "player:instance id" -> real seconds of the last use
 ## Rule 5: "Get out" is not an object. While Player Controller reports at_berth this stands in as
@@ -168,15 +169,25 @@ func _set_focus(p: int, obj: Interactable) -> void:
 	var prompt := ""
 	var verb := ""
 	var label := ""
+	var refused := false
+	var text := ""
 	if obj != null and _owners.has(obj.owner_kind):
+		# Asked every step (rule 9), so a hold letting go turns the prompt Ready on the next one.
 		var q: Dictionary = _owners[obj.owner_kind]["query"].call(p, obj.id)
-		if bool(q.get("usable", false)):
+		# Refused (rule 5): an owner that marks its answer refused keeps a dimmed prompt.
+		refused = not bool(q.get("usable", false)) and bool(q.get("refused", false))
+		if bool(q.get("usable", false)) or refused:
 			verb = String(q.get("verb", "Use"))
 			label = String(q.get("label", ""))
+			text = String(q.get("text", "")) if refused else ""
 			prompt = verb + label
 	if prompt != _last_prompt.get(p, ""):
 		_last_prompt[p] = prompt
 		_events.announce_focus_changed(p, verb, label)
+	var dim := [refused, text]
+	if dim != _refused.get(p, [false, ""]):
+		_refused[p] = dim
+		_events.announce_prompt_refused(p, refused, text)
 
 
 ## _process time: an interact press uses the focused object if its owner says it is usable.
@@ -189,10 +200,13 @@ func tick(_delta: float) -> void:
 		return
 	var o: Dictionary = _owners[obj.owner_kind]
 	var q: Dictionary = o["query"].call(p, obj.id)
-	if bool(q.get("usable", false)):
-		var key := "%d:%d" % [p, obj.get_instance_id()]
-		var now := Time.get_ticks_msec() / 1000.0
-		if not use_allowed(now, float(_last_use.get(key, -1.0)), float(_k["use_lockout_s"])):
-			return   # Formula 2: dropped silently, no use_refused
-		_last_use[key] = now
-		o["use"].call(p, obj.id)
+	if not bool(q.get("usable", false)):
+		if bool(q.get("refused", false)):
+			_events.announce_use_refused(p)   # rule 11: a press on a dimmed prompt sends no use
+		return
+	var key := "%d:%d" % [p, obj.get_instance_id()]
+	var now := Time.get_ticks_msec() / 1000.0
+	if not use_allowed(now, float(_last_use.get(key, -1.0)), float(_k["use_lockout_s"])):
+		return   # Formula 2: dropped silently, no use_refused
+	_last_use[key] = now
+	o["use"].call(p, obj.id)

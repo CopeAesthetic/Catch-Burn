@@ -35,7 +35,7 @@ gdUnit4 v6.2.3 is installed in `addons/gdUnit4` (from the project's GitHub relea
 ## Screenshots
 
 `01_wake_in_shack` · `02_dock_from_shore` · `03_dock_prompt_kayak` · `04_paddling_pond` ·
-`05_cast_charge` · `06_fish_on` · `07_needle_gauge` · `08_catch_banner` · `09_unc_log` ·
+`05_cast_charge` · `06_fish_on` · `07_needle_gauge` · `08_catch_banner` · `09_unc_log` · `09b_get_out_line_is_out` ·
 `10_dock_payphone` · `11_drop_box` · `11b_bed_prompt` · `12_smoked_dusk`
 
 ## Where it departs from the docs (known, on purpose)

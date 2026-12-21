@@ -3,7 +3,7 @@
 > **Status**: **Approved 2026-12-01** (seventh `/design-review`, lean, 0 blocking: the C4-01 fix confirmed). Before that: Needs Revision 2026-11-30 (`/review-all-gdds` Run 3, blocker C4-01, fixed the same day; see `design/gdd/gdd-cross-review-2026-11-30.md`). Before that: Approved 2026-11-17 (first `/design-review` 2026-11-16: NEEDS REVISION, 2 blockers, both fixed; second `/design-review` 2026-11-16: NEEDS REVISION, 1 blocker (menu navigation from a stick), fixed the same day; third `/design-review` 2026-11-16: NEEDS REVISION, 3 blockers (back and close, rebinding operations, Toggle-cancel ownership), fixed the same day; fourth `/design-review` 2026-11-17: NEEDS REVISION, 2 blockers (rebinding rows for `move`, `look` and `menu`; forced exits), fixed the same day; fifth `/design-review` 2026-11-17: NEEDS REVISION, 1 blocker (an unconfirmed display mode could be saved), fixed the same day; sixth `/design-review` 2026-11-17, lean: APPROVED, 0 blockers, fifth review's blocker and 6 recommended items verified applied, 5 recommended items open, see `design/gdd/reviews/settings-input-review-log.md`)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-12-01 (design review: Formula 4's rebinding-list row count for 15 actions, 28 Settings rows, R and Q in AC-7). Before that 2026-11-30 (Inventory & Storage named in Interactions and Dependencies; 15 actions in the Summary and AC-2, cross-GDD review C4-01; after approval, not re-reviewed)
+> **Last Updated**: 2026-12-21 (owner decision: a Camera bob slider on the Accessibility tab, rule 8, from Open Question 2; 29 Settings rows; after approval, not re-reviewed). Before that 2026-12-01 (design review: Formula 4's rebinding-list row count for 15 actions, 28 Settings rows, R and Q in AC-7). Before that 2026-11-30 (Inventory & Storage named in Interactions and Dependencies; 15 actions in the Summary and AC-2, cross-GDD review C4-01; after approval, not re-reviewed)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 5 (Better With Friends, Whole Alone)
 
@@ -92,6 +92,7 @@ Settings & Input is the layer between the player's hands and every other system.
    | Accessibility | Subtitles | On / Off | On | HUD & Catch Banner |
    | Accessibility | Subtitle size | Small / Medium / Large | Medium | HUD & Catch Banner |
    | Accessibility | UI scale | 80–150% | 100% (125% on a Steam Deck's first run) | HUD, Flip Phone, menus (Formula 5) |
+   | Accessibility | Camera bob | 0–100% (steps of 10) | 100% | Player Controller (its rule 12: multiplies `sway_scale`, the kayak's bob and roll; added 2026-12-21, owner decision, from Open Question 2) |
 
    The internal render resolution is not a setting: the art bible fixes it, and Retro Rendering owns it. The colourblind backups in the art bible are always on, so they are not settings either.
 
@@ -474,7 +475,7 @@ Optional for a Core system; kept short. `art-director` and `audio-director` were
 
 - **Button glyphs.** Prompts show the active device's glyph (rule 5): a keycap for keyboard & mouse, and a face, trigger or stick glyph for gamepad. Glyphs follow the art bible's chunky UI style (Principle 1), sit on a Plate backing, and stay legible at UI scale 80%. At MVP the gamepad set is Xbox-style (A, B, X, Y, RT); other sets are Open Question 4.
 - **Sounds.** The Settings screen and rebinding use the game's retro UI sounds (Audio owns them): move, accept, back, a tick when a binding is captured, and a short buzz when a conflict shows. Volume changes play a sample on that bus as the slider moves, so the player hears the level they are choosing.
-- **Settings is a full-screen panel**, not drawn on the phone's tiny LCD, because 28 rows do not fit there. Its look is the UX spec's call (Open Question 3).
+- **Settings is a full-screen panel**, not drawn on the phone's tiny LCD, because 29 rows do not fit there. Its look is the UX spec's call (Open Question 3).
 
 ## Game Feel
 
@@ -624,7 +625,7 @@ Test types: **Logic** = automated unit test in `tests/unit/settings_input/`. **U
 | # | Question | Owner | Resolve by |
 |---|---|---|---|
 | 1 | **Steam Input on the Deck.** Steam Input can remap buttons before the game sees them, and then the in-game glyphs show the game's binding, not the button pressed. Check on Deck hardware whether to read Steam Input's controller type and glyphs (through GodotSteam), or to ship a Steam Input default config. This is a knowledge gap: the engine reference does not cover it. Also check on the Deck that a brushed trackpad does not flip the active device to keyboard & mouse (6 px of mouse motion switches it, Formula 4), which would change glyphs and show the cursor mid-play; if it does, add a Deck-specific `mouse_switch_px` (fourth design review). | godot-specialist with the owner | Before the Vertical Slice (target 2027-01-31) |
-| 2 | **Deferred accessibility options**: a screen-effect intensity slider (Chill vibrance, YAK LOCKED blur, vertex wobble, camera bob) and a timing assist (longer hook-set window, slower needle). The owner kept them out of the MVP on 2026-11-16. Revisit after the first Godot playtest; a timing assist would need Bite Timing and Reel-in Needle to honour it. | Owner | After the first Godot playtest |
+| 2 | **Deferred accessibility options**: a screen-effect intensity slider (Chill vibrance, YAK LOCKED blur, vertex wobble; **camera bob was split out and added on 2026-12-21, owner decision: the Camera bob row in rule 8**) and a timing assist (longer hook-set window, slower needle). The owner kept them out of the MVP on 2026-11-16. Revisit after the first Godot playtest; a timing assist would need Bite Timing and Reel-in Needle to honour it. | Owner | After the first Godot playtest |
 | 3 | **Settings screen presentation and naming.** The phone's "Tackle-box — Options" shares a name with the dock's Tackle Box ("Smoke & Tackle"), which may confuse players. Decide the name and the full-screen look in the UX spec. | ux-designer with the owner | At `/ux-design` for Settings |
 | 4 | **Gamepad glyph sets** beyond Xbox-style (PlayStation, Steam Deck). Tied to Open Question 1. | Owner | Vertical Slice |
 | 5 | **Gyro aiming** (available in Godot 4.7) for look on the Deck. | Owner | Post-MVP |
