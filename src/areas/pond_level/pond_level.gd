@@ -38,6 +38,7 @@ func build(def: Dictionary) -> void:
 	if is_home:
 		_build_shack()
 	_build_dock()
+	_build_edge_walls()
 	_build_trees()
 
 
@@ -220,6 +221,43 @@ func _build_shack() -> void:
 		photos.append(Transform3D(back, Vector3(cx - 3.9 + i * 0.85, floor_y + 2.05, cz + 3.84)))
 	decor_spots = {"mount": mounts, "photo": photos,
 		"set_piece": [Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(cx - 2.4, floor_y, cz - 3.3))]}
+
+
+## Player Controller rule 9: every edge that drops to the water, or leads off the walkable area, has
+## an invisible wall that only the foot body meets (layer foot_wall), so a player on foot never enters
+## the water or leaves the area, and the kayak and Interaction's cast pass through. The yard (the
+## clearing the path crosses) runs x -16..16, z -5 (the bank) .. 18; the dock x -1.2..1.2 out to z -18.
+func _build_edge_walls() -> void:
+	var top := 0.5
+	var h := 2.5
+	var y := top + h * 0.5
+	var t := 0.2
+	# The dock's sides and end (the sides reach onto the bank to close the corners).
+	_wall(Vector3(t, h, 13.2), Vector3(-1.2 - t * 0.5, y, -11.4))
+	_wall(Vector3(t, h, 13.2), Vector3(1.2 + t * 0.5, y, -11.4))
+	_wall(Vector3(2.4 + t * 2.0, h, t), Vector3(0, y, -18.0 - t * 0.5))
+	# The bank either side of the dock.
+	_wall(Vector3(14.8, h, t), Vector3(-8.6, y, -5.0 + t * 0.5))
+	_wall(Vector3(14.8, h, t), Vector3(8.6, y, -5.0 + t * 0.5))
+	# The yard's west, east and south sides.
+	_wall(Vector3(t, h, 23.0), Vector3(-16.0 - t * 0.5, y, 6.5))
+	_wall(Vector3(t, h, 23.0), Vector3(16.0 + t * 0.5, y, 6.5))
+	_wall(Vector3(32.0 + t * 2.0, h, t), Vector3(0, y, 18.0 + t * 0.5))
+
+
+## An invisible wall: collision only, on the foot_wall layer.
+func _wall(size: Vector3, center: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = "EdgeWall"
+	body.position = center
+	body.collision_layer = CollisionLayers.FOOT_WALL
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	body.add_child(cs)
+	add_child(body)
 
 
 func _build_dock() -> void:

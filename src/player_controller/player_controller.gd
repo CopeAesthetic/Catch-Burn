@@ -158,7 +158,7 @@ func _build_slot(p: int) -> void:
 	foot.up_direction = Vector3.UP
 	foot.floor_max_angle = deg_to_rad(float(_k["floor_max_angle_deg"]))
 	foot.collision_layer = CollisionLayers.FOOT_BODY
-	foot.collision_mask = CollisionLayers.SOLID
+	foot.collision_mask = CollisionLayers.SOLID | CollisionLayers.FOOT_WALL
 	var cap := CollisionShape3D.new()
 	var cs := CapsuleShape3D.new()
 	cs.radius = 0.3
