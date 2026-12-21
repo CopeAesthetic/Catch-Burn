@@ -12,6 +12,7 @@ var _k: Dictionary
 var _areas: Dictionary = {}       # StringName -> scene path
 var _slot: Node3D
 var _area: AreaRoot
+var _area_checks: Array[Callable] = []   # (area, report) -> bool, run after the area's own check
 var _cover: ColorRect
 var _req: TransitionRequest
 var _state: StringName = &"boot"
@@ -64,6 +65,19 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	day.register_transitions(transition, current_area, release)
 
 
+## Registers a check run on every area load after the area's own (Player Controller's launch-point
+## clearance, AC-31). [param check] is (area: AreaRoot, report: DataReport) -> bool.
+func register_area_check(check: Callable) -> void:
+	_area_checks.append(check)
+
+
+func _area_ok(area: AreaRoot, report: DataReport) -> bool:
+	var ok := area.check(report)
+	for c: Callable in _area_checks:
+		ok = bool(c.call(area, report)) and ok
+	return ok
+
+
 ## Boot only: instantiates, binds, adds and checks the initial area. Returns false on a failed check.
 func load_initial_area(area_id: StringName, services: Services, report: DataReport) -> bool:
 	if not _areas.has(area_id):
@@ -76,7 +90,7 @@ func load_initial_area(area_id: StringName, services: Services, report: DataRepo
 	_area = packed.instantiate() as AreaRoot
 	_area.bind(services)
 	_slot.add_child(_area)
-	if not _area.check(report):
+	if not _area_ok(_area, report):
 		return false
 	_events.announce_area_ready(area_id)
 	return true
@@ -88,7 +102,7 @@ func load_initial_area(area_id: StringName, services: Services, report: DataRepo
 func swap_level(level: AreaRoot, services: Services, report: DataReport) -> bool:
 	level.bind(services)
 	_slot.add_child(level)
-	if not level.check(report):
+	if not _area_ok(level, report):
 		level.unbind()
 		_slot.remove_child(level)
 		level.queue_free()

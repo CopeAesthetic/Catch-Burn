@@ -1291,6 +1291,7 @@
   "fish_escaped": "escape",
   "line_landed": "splash",
   "cast_refused": "nope",
+  "use_refused": "nope",
   "line_tangled": "tangle",
   "tangle_freed": "untangle",
   "smoked": "smoke_hit",

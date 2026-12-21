@@ -15,7 +15,8 @@ var _k: Dictionary
 var _players_root: Node3D
 var _slots: Dictionary = {}     # int -> Dictionary (bodies, camera, state, yaw, pitch, vel, prev, cur)
 var _kayak_loadout: Callable    # (player) -> Array, registered by Inventory
-var _paddle_hold: Callable
+var _camera_bob := 1.0          # Settings & Input's Camera bob, 0-1 (multiplies sway_scale)
+var _paddle_holds: Dictionary = {}   # hold name -> Callable(player) -> bool (rule 13)
 
 
 static func knob_schema() -> KnobSchema:
@@ -69,8 +70,9 @@ static func clamp_head(heading: float, camera_yaw: float, max_deg: float) -> flo
 
 ## Formula 7: the kayak's view sway at [param t] seconds since boarding and [param speed] m/s.
 ## Returns (bob_y in metres, roll in degrees). Drawn on the camera only, never on aim_ray (rule 6).
-static func sway(t: float, speed: float, k: Dictionary) -> Vector2:
-	var scale := float(k["sway_scale"])
+## [param setting] is the player's Camera bob setting (0-1), which multiplies sway_scale.
+static func sway(t: float, speed: float, k: Dictionary, setting: float = 1.0) -> Vector2:
+	var scale := float(k["sway_scale"]) * clampf(setting, 0.0, 1.0)
 	var bob := scale * float(k["sway_bob_m"]) * sin(float(k["sway_bob_rad_s"]) * t)
 	var amp := minf(float(k["sway_roll_deg_per_mps"]) * speed, float(k["sway_roll_max_deg"]))
 	return Vector2(bob, scale * amp * sin(float(k["sway_roll_rad_s"]) * t))
@@ -88,6 +90,49 @@ static func berth_step(was: bool, dist: float, speed: float, radius: float, max_
 	return dist <= radius and speed <= max_speed
 
 
+## Reference values / AC-31: a launch point must lie more than radius x exit_factor from a berth
+## (horizontal distance), so at_berth is false the moment boarding ends (rule 15).
+static func launch_clear(launch: Vector3, berth: Vector3, radius: float, exit_factor: float) -> bool:
+	return Vector2(launch.x - berth.x, launch.z - berth.z).length() > radius * exit_factor
+
+
+## The area check Scene Flow runs on every area load: [param area]'s launch point against each of
+## its berth markers, with [param k]'s berth_radius_m and berth_exit_factor. Names each failure.
+static func check_area(area: AreaRoot, k: Dictionary, report: DataReport) -> bool:
+	if area.launch_point == null:
+		return true   # the area's own check names a missing marker
+	var radius := float(k["berth_radius_m"])
+	var factor := float(k["berth_exit_factor"])
+	var ok := true
+	for b: Marker3D in area.berths:
+		if b != null and not launch_clear(area.launch_point.global_position, b.global_position, radius, factor):
+			report.add("area %s" % area.area_id, "launch_point",
+				"must be more than berth_radius_m x berth_exit_factor (%.2f m) from berth %s" % [radius * factor, b.name])
+			ok = false
+	return ok
+
+
+## Rule 13: the names of the paddle holds that are up for [param player]. [param holds] maps a
+## hold's name to its owner's reader; each is read on its own, so one letting go frees no other.
+static func active_holds(holds: Dictionary, player: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for name: StringName in holds:
+		var held: Callable = holds[name]
+		if held.is_valid() and bool(held.call(player)):
+			out.append(name)
+	return out
+
+
+## Interaction rule 5: the answer for "Get out" given the holds that are up. Refused (dimmed, no
+## tint) while any hold is up, with "Line is out" for the `casting` hold; for the smoking hold
+## alone there is no text, so the dimmed prompt shows the verb.
+static func get_out_answer(holds: Array[StringName]) -> Dictionary:
+	if holds.is_empty():
+		return {"usable": true, "verb": "Get out", "label": "Dock"}
+	return {"usable": false, "refused": true, "verb": "Get out", "label": "Dock",
+		"text": "Line is out" if holds.has(&"casting") else ""}
+
+
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame,
 		day: DayNightSleep, flow: SceneFlow, gear: GearDB, knobs: Dictionary) -> void:
 	_session = session
@@ -103,6 +148,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	for p in session.players():
 		_build_slot(p)
 	day.register_wake_placer(_wake_place)
+	flow.register_area_check(func(area: AreaRoot, report: DataReport) -> bool: return check_area(area, _k, report))
 
 
 func _build_slot(p: int) -> void:
@@ -161,14 +207,24 @@ func set_fov(deg: float) -> void:
 		(_slots[p]["cam"] as Camera3D).fov = clampf(deg, 60.0, 100.0)
 
 
+## Settings & Input's Camera bob (Accessibility tab, 0-1): scales the kayak's sway (Formula 7).
+func set_camera_bob(fraction: float) -> void:
+	_camera_bob = clampf(fraction, 0.0, 1.0)
+
+
 func register_kayak_loadout(reader: Callable) -> void:
 	_kayak_loadout = reader
 
 
-## Chill Meter & Smoking's paddle hold (its rule 6): while it is true, thrust is ignored and look
-## still turns the view.
-func register_paddle_hold(held: Callable) -> void:
-	_paddle_hold = held
+## A named paddle hold (rule 13): Casting & Tangle's `casting` while a line is out, Chill Meter &
+## Smoking's `smoking` after a hit. While any is up, thrust is ignored and look still turns the view.
+func register_paddle_hold(hold_name: StringName, held: Callable) -> void:
+	_paddle_holds[hold_name] = held
+
+
+## The names of [param player]'s paddle holds that are up (rule 21's holds count is its size).
+func paddle_holds(player: int) -> Array[StringName]:
+	return active_holds(_paddle_holds, player)
 
 
 ## Formula 8: true while the player's kayak is at its berth (Interaction offers "Get out", or
@@ -289,10 +345,14 @@ func _push_off_hold(player: int) -> void:
 
 
 func ladder_query(player: int, _id: StringName) -> Dictionary:
-	return {"usable": _slots[player]["state"] == &"kayak", "verb": "Climb out", "label": "Dock"}
+	if _slots[player]["state"] != &"kayak":
+		return {"usable": false, "verb": "Get out", "label": "Dock"}
+	return get_out_answer(paddle_holds(player))
 
 
 func ladder_use(player: int, _id: StringName) -> void:
+	if not bool(ladder_query(player, &"").get("usable", false)):
+		return   # the owner refuses a use that is no longer usable (Interaction rule 15)
 	var req := TransitionRequest.new()
 	req.kind = &"climb_out"
 	req.player = player
@@ -357,7 +417,7 @@ func _walk(s: Dictionary, dt: float) -> void:
 func _paddle(p: int, s: Dictionary, dt: float) -> void:
 	var body: CharacterBody3D = s["kayak"]
 	var mv := _input.move_axis()
-	var held := _paddle_hold.is_valid() and bool(_paddle_hold.call(p))
+	var held := not paddle_holds(p).is_empty()
 	# Formula 3 (rule 13: turning stays live while the paddle is held); the view turns with the body.
 	var h0 := float(s["heading"])
 	var h1 := heading_step(h0, mv.x, float(_k["kayak_turn_rate_deg"]), dt)
@@ -436,7 +496,7 @@ func _update_camera(p: int, fraction: float) -> void:
 	if s["state"] == &"kayak" and float(s.get("capsized_t", 0.0)) <= 0.0:
 		# Formula 7 on the camera only: aim_origin / aim_direction never see it (rule 6).
 		var v: Vector3 = s["vel"]
-		var sw := sway(float(s["sway_t"]), Vector2(v.x, v.z).length(), _k)
+		var sw := sway(float(s["sway_t"]), Vector2(v.x, v.z).length(), _k, _camera_bob)
 		pos.y += sw.x
 		roll = sw.y
 	cam.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(s["pitch"]), deg_to_rad(s["yaw"]), deg_to_rad(roll))), pos)

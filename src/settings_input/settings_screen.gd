@@ -186,7 +186,8 @@ func _tab_rows(tab: StringName) -> Array:
 				{"label": "Tangle: %s" % ("Hold" if bool(_input.value(&"tangle_hold")) else "Mash"), "left": _toggle.bind(&"tangle_hold"), "right": _toggle.bind(&"tangle_hold"), "action": _toggle.bind(&"tangle_hold")},
 				_bool_row("Subtitles", &"subtitles"),
 				_choice_row("Subtitle size", &"subtitle_size", SUB_SIZES, _step_int.bind(&"subtitle_size")),
-				{"label": "UI scale: %d%%" % int(round(float(_input.value(&"ui_scale")) * 100.0)), "left": _nudge.bind(&"ui_scale", -0.05), "right": _nudge.bind(&"ui_scale", 0.05), "action": _nudge.bind(&"ui_scale", 0.05)}]
+				{"label": "UI scale: %d%%" % int(round(float(_input.value(&"ui_scale")) * 100.0)), "left": _nudge.bind(&"ui_scale", -0.05), "right": _nudge.bind(&"ui_scale", 0.05), "action": _nudge.bind(&"ui_scale", 0.05)},
+				{"label": "Camera bob: %d%%" % int(_input.value(&"camera_bob")), "left": _nudge.bind(&"camera_bob", -10), "right": _nudge.bind(&"camera_bob", 10), "action": _nudge.bind(&"camera_bob", 10)}]
 	return []
 
 
@@ -361,6 +362,9 @@ func _apply(key: StringName) -> void:
 		&"fov":
 			if _player != null:
 				_player.set_fov(float(v))
+		&"camera_bob":
+			if _player != null:
+				_player.set_camera_bob(float(v) / 100.0)
 		&"vsync":
 			if DisplayServer.get_name() != "headless":
 				DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(v) else DisplayServer.VSYNC_DISABLED)

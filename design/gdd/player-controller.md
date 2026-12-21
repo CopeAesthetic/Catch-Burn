@@ -3,7 +3,7 @@
 > **Status**: Approved 2026-11-22 (third `/design-review`, lean: APPROVED, 0 blockers; In Bed (rule 22) and the cross-GDD review fixes verified; 7 recommended items applied, the co-op wake point per slot by owner decision; see `design/gdd/reviews/player-controller-review-log.md`). Before that: Needs Revision (`/review-all-gdds` 2026-11-17 FAIL, blocker S4: no In Bed state; fixed the same day with rule 22 and AC-40; see `design/gdd/gdd-cross-review-2026-11-17.md`). Before that: Approved 2026-11-17 (second `/design-review`, lean: APPROVED, 0 blockers, first review's blocker and 8 recommended items verified fixed; 8 recommended items open, see `design/gdd/reviews/player-controller-review-log.md`. First `/design-review` 2026-11-17: NEEDS REVISION, 1 blocker (the stuck rule), fixed the same day)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-22
+> **Last Updated**: 2026-12-21 (Formula 7: `sway_scale` is multiplied by the Camera bob setting, owner decision; after approval, not re-reviewed). Before that 2026-11-22
 > **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 5 (Better With Friends, Whole Alone)
 
@@ -274,7 +274,7 @@ The kayak_sway formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| sway_scale | float | 0–1 | data file, default 1.0 | Master multiplier; the hook for a camera-bob accessibility slider (Settings & Input Open Question 2) |
+| sway_scale | float | 0–1 | data file, default 1.0, times the player's Camera bob setting (0–100%, Settings & Input rule 8; added 2026-12-21, owner decision) | Master multiplier |
 | sway_bob_m | float | 0–0.06 m | data file, default 0.03 | Vertical bob amplitude |
 | sway_bob_rad_s | float | 0.5–3 rad/s | data file, default 1.7 | Bob rate (period 3.7 s) |
 | sway_roll_deg_per_mps | float | 0–1.5 °/(m/s) | data file, default 0.69 | Roll per metre per second of speed (the sketch's 0.012 rad) |

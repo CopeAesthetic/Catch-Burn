@@ -152,6 +152,23 @@ func _run() -> void:
 	await _frames(5)
 	var fo: Interactable = main.interaction.focused(p)
 	_check(pc.at_berth(p) and fo != null and fo.owner_kind == &"ladder", "at the berth: Get out is the target, no aiming")
+	# Interaction AC-25: a line out (a stub waiting line) dims Get out with "Line is out"; a press
+	# sends no use and raises one use_refused; when the hold lets go it is Ready on the next step.
+	var refusals := [0]
+	main.events.use_refused.connect(func(_pl: int) -> void: refusals[0] += 1)
+	main.casting._p[p]["state"] = &"waiting"
+	await _frames(5)
+	_check(pc.paddle_holds(p).has(&"casting"), "a line in the water holds the paddle by name")
+	_check(main.hud._prompt.text == "[E] Dock: Line is out" and main.hud._prompt.modulate.a < 1.0,
+		"a line out dims Get out: Line is out")
+	await _shot("09b_get_out_line_is_out")
+	await _tap(KEY_E)
+	await _frames(5)
+	_check(pc.in_kayak(p) and not main.scene_flow.busy() and refusals[0] == 1, "E on the dimmed prompt sends no use, one use_refused")
+	main.casting._p[p]["state"] = &"idle"
+	await _frames(3)
+	_check(main.hud._prompt.text == "[E] Get out Dock" and is_equal_approx(main.hud._prompt.modulate.a, 1.0),
+		"the line reeled in: Get out is Ready again")
 	await _tap(KEY_E)
 	# Scene Flow rule 8: a fresh hold of E during the climb-out skips it (2.5 s cutscene).
 	await _wait(0.6)
