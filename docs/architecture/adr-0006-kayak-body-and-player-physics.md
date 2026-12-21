@@ -17,6 +17,8 @@ Amended 2026-12-16 after `architecture-review-2026-12-16.md` (owner approved; C1
 Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written); additions only, no decision reversed. The accepting ADR is the source for each:
 - ADR-0015: `apply_push`'s "host only" reads "called only by `NetSession` on the host's instruction, on the machine that owns the body".
 
+Amended 2026-12-21 (owner, "Add the walls", for Player Controller AC-31): point 5 gains layer 6 `foot_wall` for the invisible walls at the walkable area's edges, which only the foot body masks. On `solid` they would stop Interaction's cast, so a wall along the dock's berth side would block boarding the kayak from the dock. Row 1 no longer lists invisible walls; rails that should also stop the cast and the kayak stay on `solid`. No other decision changed.
+
 ## Summary
 Player Controller's Open Question 5 left open what the player's body and kayak are built from and how the camera stays smooth above 60 Hz (AC-36), and no ADR said how physics-step modules are ticked or how Interaction's sphere cast is made. This ADR builds both the on-foot body and the kayak as kinematic `CharacterBody3D`s running the GDD's formulas in a physics tick that `Main` drives on game time, keeps physics at 60 Hz and places the camera and the local hull each rendered frame by our own interpolation, has step collision authored as ramps, and fixes the collision layers, `aim_ray` and Interaction's per-step sphere cast.
 
@@ -84,11 +86,12 @@ Player Controller (Approved) defines walking and paddling as eased 2D velocities
 
 | # | Layer | On it | Foot body mask | Kayak mask | Interaction cast mask |
 |---|---|---|---|---|---|
-| 1 | `solid` | walls, furniture, rails and invisible walls, dock, posts, rocks, the bank | ✓ | ✓ | ✓ |
+| 1 | `solid` | walls, furniture, rails, dock, posts, rocks, the bank | ✓ | ✓ | ✓ |
 | 2 | `cast_blocking` | hiding surfaces that stop the cast, not bodies (Retro Rendering rule 13) | | | ✓ |
 | 3 | `interactable` | each interactable's use collider | | | ✓ |
 | 4 | `foot_body` | every foot body | (none: bodies on foot pass through each other) | | ✓ |
 | 5 | `kayak` | every kayak body, berthed or paddled | | ✓ | ✓ |
+| 6 | `foot_wall` | the invisible walls at the walkable area's edges (rule 9; added 2026-12-21) | ✓ | | |
 
 Lily pads and reeds have no collision (rule 14). A berthed kayak keeps layer `kayak` (another player's kayak bumps it; a push on a kayak not in the Kayak state is ignored, Edge Cases) and is an interactable for "Get in". It is not an `Interactable` (ADR-0007 point 5: those are `StaticBody3D`s in the area, and nothing in an area may reference `Players`); Interaction recognises it by `kayak_slot(collider_id)` (point 8).
 
