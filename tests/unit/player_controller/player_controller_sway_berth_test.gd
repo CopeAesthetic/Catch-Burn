@@ -86,6 +86,44 @@ func test_berth_coast_released_at_four_metres_reads_true_near_1_3() -> void:
 	assert_float(entered_at).is_equal_approx(1.27, 0.03)
 
 
+func test_launch_point_must_be_clear_of_the_berth_leave_edge() -> void:
+	# Arrange: the home dock's markers, and the 3.75 m leave edge (3.0 x 1.25)
+	var berth := Vector3(2.2, 0.0, -10.5)
+	# Act
+	var dock := PlayerController.launch_clear(Vector3(3.2, 0.0, -14.5), berth, RADIUS, EXIT)
+	var close := PlayerController.launch_clear(Vector3(2.2, 0.0, -14.0), berth, RADIUS, EXIT)
+	var edge := PlayerController.launch_clear(Vector3(2.2, 5.0, -14.25), berth, RADIUS, EXIT)
+	# Assert (4.12 m is clear; 3.5 m is not; exactly 3.75 m is not, as "more than"; height ignored)
+	assert_bool(dock).is_true()
+	assert_bool(close).is_false()
+	assert_bool(edge).is_false()
+
+
+func test_area_check_names_a_launch_point_inside_the_berth_edge() -> void:
+	# Arrange: an area whose launch point sits 2 m from its only berth
+	var area: AreaRoot = auto_free(AreaRoot.new())
+	area.area_id = &"test_area"
+	var launch := Marker3D.new()
+	launch.position = Vector3(0, 0, -2)
+	area.add_child(launch)
+	area.launch_point = launch
+	var berth := Marker3D.new()
+	area.add_child(berth)
+	area.berths = [berth]
+	add_child(area)
+	var k := {"berth_radius_m": RADIUS, "berth_exit_factor": EXIT}
+	var report := DataReport.new()
+	# Act
+	var ok := PlayerController.check_area(area, k, report)
+	launch.position = Vector3(0, 0, -4)
+	var ok_moved := PlayerController.check_area(area, k, DataReport.new())
+	# Assert
+	assert_bool(ok).is_false()
+	assert_int(report.errors.size()).is_equal(1)
+	assert_str(report.errors[0]).contains("launch_point")
+	assert_bool(ok_moved).is_true()
+
+
 func test_camera_bob_setting_scales_the_sway() -> void:
 	# Arrange: the roll's crest at 4.5 m/s (3.105 degrees at full)
 	var t_roll := (PI / 2.0) / 3.1

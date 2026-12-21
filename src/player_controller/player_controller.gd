@@ -90,6 +90,28 @@ static func berth_step(was: bool, dist: float, speed: float, radius: float, max_
 	return dist <= radius and speed <= max_speed
 
 
+## Reference values / AC-31: a launch point must lie more than radius x exit_factor from a berth
+## (horizontal distance), so at_berth is false the moment boarding ends (rule 15).
+static func launch_clear(launch: Vector3, berth: Vector3, radius: float, exit_factor: float) -> bool:
+	return Vector2(launch.x - berth.x, launch.z - berth.z).length() > radius * exit_factor
+
+
+## The area check Scene Flow runs on every area load: [param area]'s launch point against each of
+## its berth markers, with [param k]'s berth_radius_m and berth_exit_factor. Names each failure.
+static func check_area(area: AreaRoot, k: Dictionary, report: DataReport) -> bool:
+	if area.launch_point == null:
+		return true   # the area's own check names a missing marker
+	var radius := float(k["berth_radius_m"])
+	var factor := float(k["berth_exit_factor"])
+	var ok := true
+	for b: Marker3D in area.berths:
+		if b != null and not launch_clear(area.launch_point.global_position, b.global_position, radius, factor):
+			report.add("area %s" % area.area_id, "launch_point",
+				"must be more than berth_radius_m x berth_exit_factor (%.2f m) from berth %s" % [radius * factor, b.name])
+			ok = false
+	return ok
+
+
 ## Rule 13: the names of the paddle holds that are up for [param player]. [param holds] maps a
 ## hold's name to its owner's reader; each is read on its own, so one letting go frees no other.
 static func active_holds(holds: Dictionary, player: int) -> Array[StringName]:
@@ -126,6 +148,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	for p in session.players():
 		_build_slot(p)
 	day.register_wake_placer(_wake_place)
+	flow.register_area_check(func(area: AreaRoot, report: DataReport) -> bool: return check_area(area, _k, report))
 
 
 func _build_slot(p: int) -> void:
