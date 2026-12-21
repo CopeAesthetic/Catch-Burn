@@ -42,7 +42,7 @@ Rules for this run (read by every auto-continue turn):
 - [x] C3 Full play-through capture with screenshots in production/qa/evidence/ — DONE 2026-12-21. `tests/integration/fullgame/fullgame_capture.gd` (36 checks, 0 failures): title, New Sesh, intro skip, three days of real play (walk, board, cast, needle, drop box, bed, collect, The Guy and Jane orders, smoke, eat, Map picture, Go, Head home), Turn & Burn and Repack. 14 screenshots + README in production/qa/evidence/fullgame-2026-12-21/. Grind skip: the rest of the pond is logged through fish_landed
 
 ## Owner Questions (logged, defaults taken)
-- 2026-12-21 (C2, Interaction): the GDD's `reach_m` default is 2.0 m, but boarding the kayak from the dock looks about 2.3 m down to the kayak's deck, so 2.0 m fails it. The build keeps 3.0 m (inside the GDD's 1.0-3.0 range). Choose: keep 3.0 m, lower the dock or raise the kayak's interact volume so 2.0 m works, or board through `at_berth` instead of the cast.
+- **RESOLVED 2026-12-21 — owner: keep 3.0 m** (Interaction GDD default updated to 3.0). Was: 2026-12-21 (C2, Interaction): the GDD's `reach_m` default is 2.0 m, but boarding the kayak from the dock looks about 2.3 m down to the kayak's deck, so 2.0 m fails it. The build keeps 3.0 m (inside the GDD's 1.0-3.0 range). Choose: keep 3.0 m, lower the dock or raise the kayak's interact volume so 2.0 m works, or board through `at_berth` instead of the cast.
 
 - Unc's title names, Ask Unc's tips and quotes, and the announcer's quips are placeholder lines (data/content/unc.json, hud_quips.json) for the writer. The three tribute stories use the draft v0.1 text; their facts still need checking before shipping (Fishing Log Open Question 3).
 
