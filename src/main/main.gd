@@ -29,11 +29,22 @@ var bite: BiteTiming
 var needle: ReelInNeedle
 var hud: HudCatchBanner
 var dock_screen: DockScreen
+var home_menus: HomeDockMenus
+var phone: FlipPhone
+var shop: ShopJane
+var travel: PondAreaTravel
+var legends: LostLegends
+var save_load: SaveLoad
+var settings_screen: SettingsScreen
+var main_menu: MainMenu
+var audio: Audio
 
 ## Each build step's name, in the order it ran (ADR-0002 Decision 1).
 var build_order: Array[String] = []
 ## When false, [method _ready] builds nothing: tests run [method run_build_list] with stubs.
 var build_on_ready: bool = true
+## When true the boot skips the main menu and starts a new game in slot 1 (capture scripts).
+var skip_menu: bool = false
 ## What [method shutdown] calls last; quits the tree. Tests replace it so the runner keeps going.
 var quit_game: Callable
 
@@ -82,18 +93,74 @@ func build(config: SessionConfig) -> DataReport:
 	if not run_build_list(mvp_build_list(config, report), report):
 		return report
 	# Tick order = build order.
-	_ticking = [day, frame, scene_flow, player_controller, interaction, shade, hunger, chill, casting, bite, needle, hud, dock_screen]
+	_ticking = [day, frame, scene_flow, player_controller, interaction, shade, hunger, chill, casting, bite, needle, hud, dock_screen, home_menus, phone,
+		audio, settings_screen, main_menu]
 	_physics = [player_controller, interaction]
-	# The initial area, then close registration, new game, boot placement, reveal.
+	# The initial area, then close registration. At the Vertical Slice Start (new_game) or Repack
+	# (restore) runs from the main menu (ADR-0012 Ordering Note); the diorama shows new-game values.
 	if not scene_flow.load_initial_area(StringName(_data["areas"]["initial_area"]), make_services(), report):
 		return report
 	session.close_registration()
 	save.close_registration()
 	save.new_game()
-	player_controller.place(session.local_player(), scene_flow.current_area().wake_point(session.local_player()))
+	_show_menu_diorama()
 	scene_flow.reveal_boot()
-	events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Walk out to the dock. (Tab: Unc's log and controls)")
+	if skip_menu:
+		save_load.new_game(1)
+		_begin_play(&"start")
+		audio.set_music_slot(_area_music())
+		return report
+	hud.set_shown(false)
+	main_menu.open(input.take_reset_notice())
 	return report
+
+
+## The menu backdrop (Main Menu & Intro rule 5): the home pond from the dock's end at the pinned
+## dusk hour (Formula 3: menu_pinned_hour = night_start_hour).
+func _show_menu_diorama() -> void:
+	day.time_of_day = day.night_start_hour() - 0.25
+	var area := scene_flow.current_area()
+	var t := area.disembark_point.global_transform
+	player_controller.place(session.local_player(), t)
+
+
+## The current area's soundtrack slot (Audio rule 12): the region the home pond is in.
+func _area_music() -> String:
+	var pond := String(shade.pond_id()) if shade != null else ""
+	var a := fish_db.area_of_pond(StringName(pond)) if fish_db != null else ""
+	return a if not a.is_empty() else "north_east"
+
+
+## Start's (b) and Repack's placement: the player at their wake point, the HUD back.
+func _begin_play(kind: StringName) -> bool:
+	if travel != null:
+		travel.ensure_home_level()   # Repack starts in the saved area's shack (Travel rule 15)
+	var area := scene_flow.current_area()
+	if area == null or area.bedside_points.is_empty():
+		return false
+	player_controller.place(session.local_player(), area.wake_point(session.local_player()))
+	hud.set_shown(true)
+	if kind == &"start":
+		events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Walk out to the dock. (Tab: phone · Esc: pause)")
+	else:
+		events.announce_message_posted(session.local_player(), "Day %d. Welcome back." % day.day_number)
+	return true
+
+
+## Turn & Burn (ADR-0012 point 7): save, then back to the menu by rebuilding the game.
+func _turn_and_burn() -> void:
+	input.set_context(&"cutscene_loading")
+	save_load.turn_and_burn(func(ok: bool) -> void:
+		if ok:
+			return_to_menu()
+		else:
+			input.set_context(&"gameplay"))
+
+
+## Back to the menu: tears the game down and reloads the main scene (a clean Start or Repack).
+func return_to_menu() -> void:
+	quit_game = func() -> void: get_tree().reload_current_scene()
+	_quit_requested = true
 
 
 ## Runs [param steps] in order (ADR-0002 Decision 1). For each step the module is made and
@@ -185,6 +252,10 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 			day = DayNightSleep.new()
 			day.setup(session, events, save, _knobs["day_night_sleep"])
 			return day),
+		BuildStep.new("SaveLoad", func() -> Object:
+			save_load = SaveLoad.new()
+			save_load.setup(session, events, save, day, _knobs["save_load"], _request_exit)
+			return save_load),
 		# 7 Retro Rendering
 		BuildStep.new("RetroFrame", func() -> Object:
 			frame = RetroFrame.new()
@@ -225,6 +296,7 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 		BuildStep.new("Economy", func() -> Object:
 			economy = Economy.new()
 			economy.setup(events, fish_db, strain_catalogue, fishing_log, save, _knobs["economy"])
+			economy.set_gear(gear_db)
 			return economy),
 		BuildStep.new("DeliveriesDropBox", func() -> Object:
 			deliveries = DeliveriesDropBox.new()
@@ -233,10 +305,13 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 		BuildStep.new("HungerMunchiesDrunk", func() -> Object:
 			hunger = HungerMunchiesDrunk.new()
 			hunger.setup(session, events, input, inventory, gear_db, save, _knobs["hunger_munchies_drunk"])
+			hunger.set_day(day)
 			return hunger),
 		BuildStep.new("ChillMeterSmoking", func() -> Object:
 			chill = ChillMeterSmoking.new()
 			chill.setup(session, events, input, frame, inventory, hunger, gear_db, strain_catalogue, shade, _knobs["chill_meter_smoking"])
+			chill.set_kayak_query(player_controller.in_kayak)
+			player_controller.register_paddle_hold(chill.paddle_held)
 			return chill),
 		BuildStep.new("CastingTangle", func() -> Object:
 			casting = CastingTangle.new()
@@ -260,6 +335,62 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 			dock_screen = DockScreen.new()
 			dock_screen.setup(session, events, input, frame, deliveries, economy, inventory, strain_catalogue, shade, fish_db)
 			return dock_screen),
+		BuildStep.new("HomeDockMenus", func() -> Object:
+			home_menus = HomeDockMenus.new()
+			home_menus.setup(session, events, input, frame, inventory, gear_db, fish_db, strain_catalogue, economy, deliveries,
+				hunger, shade, interaction, _knobs["home_dock_menus"])
+			return home_menus),
+		BuildStep.new("FlipPhone", func() -> Object:
+			phone = FlipPhone.new()
+			phone.setup(session, events, input, frame, day, economy, inventory, deliveries, strains, strain_catalogue, fish_db,
+				fishing_log, shade, interaction, _data["intro"].get("help_tips", []), _knobs["flip_phone"])
+			return phone),
+		BuildStep.new("ShopJane", func() -> Object:
+			shop = ShopJane.new()
+			shop.setup(session, events, gear_db, economy, inventory, deliveries, fishing_log, fish_db, phone, _knobs["shop_jane"])
+			return shop),
+		BuildStep.new("PondAreaTravel", func() -> Object:
+			travel = PondAreaTravel.new()
+			travel.setup(session, events, scene_flow, player_controller, economy, fishing_log, fish_db, casting, interaction, day, save,
+				make_services, _data["travel"], {&"north_east": "res://src/areas/lil_puffin_pond/lil_puffin_pond.tscn"}, _knobs["pond_area_travel"])
+			if not travel.check(float(_knobs["player_controller"]["paddle_max_base"]), float(_knobs["day_night_sleep"]["warn2_lead_s"]), report):
+				return null
+			travel.connect_screens(phone, home_menus)
+			travel.set_menus_close(home_menus.close)
+			shop.set_area_owned(travel.owns_area)
+			events.pond_changed.connect(func(_o: StringName, _n: StringName) -> void: audio.set_music_slot(_area_music()))
+			return travel),
+		BuildStep.new("LostLegends", func() -> Object:
+			legends = LostLegends.new()
+			legends.setup(session, events, fish_db, fishing_log, strain_catalogue, chill, travel, _data["legend_riddles"], report)
+			bite.set_legend_due(legends.due)
+			phone.set_legends(legends)
+			return legends),
+		BuildStep.new("Audio", func() -> Object:
+			audio = Audio.new()
+			audio.setup(session, events, input, day, _data["audio"], _knobs["audio"])
+			return audio),
+		BuildStep.new("SettingsScreen", func() -> Object:
+			input.load_settings()
+			settings_screen = SettingsScreen.new()
+			settings_screen.setup(session, events, input, frame, player_controller)
+			return settings_screen),
+		BuildStep.new("MainMenu", func() -> Object:
+			main_menu = MainMenu.new()
+			main_menu.setup(session, events, input, save_load, day, _knobs["main_menu_intro"], _data["intro"],
+				_begin_play, settings_screen.open, _request_exit)
+			settings_screen.closed.connect(main_menu.settings_closed)
+			main_menu.intro_started.connect(func() -> void: audio.set_music_slot("intro"))
+			main_menu.gameplay_started.connect(func(_k: StringName) -> void: audio.set_music_slot(_area_music()))
+			hud.set_pause_actions(_turn_and_burn, settings_screen.open)
+			phone.set_menu_actions(_turn_and_burn, settings_screen.open, hud.is_shown)
+			events.day_started.connect(func(_d: int) -> void:
+				if save_load.state == SaveLoad.State.IN_PLAY:
+					save_load.save_wake_up())
+			save_load.set_area_source(func() -> String:
+				var a := scene_flow.current_area()
+				return String(a.area_id) if a != null else "")
+			return main_menu),
 	]
 
 
@@ -271,12 +402,18 @@ func _data_pass(report: DataReport) -> void:
 	_data["strains"] = DataReader.read("res://data/content/strains.json", report)
 	_data["actions"] = DataReader.read("res://data/input/actions.json", report)
 	_data["areas"] = DataReader.read("res://data/areas.json", report)
+	_data["intro"] = DataReader.read("res://data/content/intro.json", report)
+	_data["travel"] = DataReader.read("res://data/content/travel.json", report)
+	_data["legend_riddles"] = DataReader.read("res://data/content/legend_riddles.json", report)
+	_data["audio"] = DataReader.read("res://data/audio/cues.json", report)
 	if not report.ok():
 		return
 	FishDB.check(_data["fish"], report)
 	GearDB.check(_data["gear"], report)
 	StrainCatalogue.check(_data["strains"], _data["fish"], report)
 	SettingsInput.check_actions(_data["actions"], report)
+	MainMenu.check(_data["intro"], report)
+	Audio.check(_data["audio"], report)
 	_knobs = {
 		"fish_db": DataReader.knobs("fish_db", FishDB.knob_schema(), report),
 		"day_night_sleep": DataReader.knobs("day_night_sleep", DayNightSleep.knob_schema(), report),
@@ -293,6 +430,13 @@ func _data_pass(report: DataReport) -> void:
 		"bite_timing": DataReader.knobs("bite_timing", BiteTiming.knob_schema(), report),
 		"reel_in_needle": DataReader.knobs("reel_in_needle", ReelInNeedle.knob_schema(), report),
 		"hud": DataReader.knobs("hud", HudCatchBanner.knob_schema(), report),
+		"save_load": DataReader.knobs("save_load", SaveLoad.knob_schema(), report),
+		"main_menu_intro": DataReader.knobs("main_menu_intro", MainMenu.knob_schema(), report),
+		"audio": DataReader.knobs("audio", Audio.knob_schema(), report),
+		"home_dock_menus": DataReader.knobs("home_dock_menus", HomeDockMenus.knob_schema(), report),
+		"flip_phone": DataReader.knobs("flip_phone", FlipPhone.knob_schema(), report),
+		"shop_jane": DataReader.knobs("shop_jane", ShopJane.knob_schema(), report),
+		"pond_area_travel": DataReader.knobs("pond_area_travel", PondAreaTravel.knob_schema(), report),
 	}
 
 
@@ -315,6 +459,7 @@ func _process(delta: float) -> void:
 	if not _built:
 		return
 	session.drain_commands()
+	save_load.tick(delta)
 	for m: Node in _ticking:
 		m.call(&"tick", delta)
 	input.end_frame()
@@ -332,7 +477,17 @@ func _physics_process(delta: float) -> void:
 ## module is freed while one of its own methods is running (story SC-007).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_quit_requested = true
+		if _built and save_load != null:
+			if settings_screen != null:
+				settings_screen.force_close()
+			save_load.on_quit_requested()
+		else:
+			_quit_requested = true
+
+
+## SaveLoad's exit: the quit may proceed (ADR-0012 point 8).
+func _request_exit() -> void:
+	_quit_requested = true
 
 
 ## Quits the game (ADR-0002 Decision 1). Calls [code]teardown()[/code] once on every built

@@ -1,0 +1,405 @@
+{
+ "format": 1,
+ "areas": [
+  {
+   "id": "north_east",
+   "palette": {
+    "ground": "#4f6b3a",
+    "tree": "#2f5a3a",
+    "trunk": "#5a4632",
+    "sand": "#b8a676",
+    "rock": "#6e6e66",
+    "style": "pine"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "lil_puffin_pond",
+     "order": 1,
+     "water_w": 80,
+     "water_d": 70,
+     "seed": 5174,
+     "reach_m": 83,
+     "picture": "res://assets/art/map/lil_puffin_pond.png"
+    },
+    {
+     "id": "lake_winnipe_smoke_ee",
+     "order": 2,
+     "water_w": 80,
+     "water_d": 60,
+     "seed": 9818,
+     "reach_m": 75,
+     "picture": "res://assets/art/map/lake_winnipe_smoke_ee.png"
+    },
+    {
+     "id": "the_connecti_kush_river",
+     "order": 3,
+     "water_w": 70,
+     "water_d": 90,
+     "seed": 6111,
+     "reach_m": 99,
+     "picture": "res://assets/art/map/the_connecti_kush_river.png"
+    },
+    {
+     "id": "lake_champ_blaze",
+     "order": 4,
+     "water_w": 80,
+     "water_d": 60,
+     "seed": 6677,
+     "reach_m": 75,
+     "picture": "res://assets/art/map/lake_champ_blaze.png"
+    }
+   ]
+  },
+  {
+   "id": "mid_atlantic",
+   "palette": {
+    "ground": "#56703c",
+    "tree": "#3d6a32",
+    "trunk": "#5e4630",
+    "sand": "#b9a47a",
+    "rock": "#77746a",
+    "style": "broadleaf"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "lake_hop_a_bong",
+     "order": 1,
+     "water_w": 70,
+     "water_d": 60,
+     "seed": 1198,
+     "reach_m": 72,
+     "picture": "res://assets/art/map/lake_hop_a_bong.png"
+    },
+    {
+     "id": "the_dela_wheres_my_lighter_river",
+     "order": 2,
+     "water_w": 60,
+     "water_d": 70,
+     "seed": 6038,
+     "reach_m": 79,
+     "picture": "res://assets/art/map/the_dela_wheres_my_lighter_river.png"
+    },
+    {
+     "id": "susque_haze_anna_flats",
+     "order": 3,
+     "water_w": 60,
+     "water_d": 60,
+     "seed": 9029,
+     "reach_m": 70,
+     "picture": "res://assets/art/map/susque_haze_anna_flats.png"
+    },
+    {
+     "id": "smith_mountain_high_lake",
+     "order": 4,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 871,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/smith_mountain_high_lake.png"
+    }
+   ]
+  },
+  {
+   "id": "south_east",
+   "palette": {
+    "ground": "#4a5f30",
+    "tree": "#355a2a",
+    "trunk": "#6a5a44",
+    "sand": "#a89a6a",
+    "rock": "#6a6a5a",
+    "style": "cypress"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "lake_okee_choke_obee",
+     "order": 1,
+     "water_w": 60,
+     "water_d": 70,
+     "seed": 8925,
+     "reach_m": 79,
+     "picture": "res://assets/art/map/lake_okee_choke_obee.png"
+    },
+    {
+     "id": "the_suwannee_get_high_river",
+     "order": 2,
+     "water_w": 70,
+     "water_d": 60,
+     "seed": 1439,
+     "reach_m": 72,
+     "picture": "res://assets/art/map/the_suwannee_get_high_river.png"
+    },
+    {
+     "id": "lake_lani_her_b",
+     "order": 3,
+     "water_w": 80,
+     "water_d": 90,
+     "seed": 7526,
+     "reach_m": 101,
+     "picture": "res://assets/art/map/lake_lani_her_b.png"
+    },
+    {
+     "id": "the_mobile_tensaw_delta_9",
+     "order": 4,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 6465,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/the_mobile_tensaw_delta_9.png"
+    }
+   ]
+  },
+  {
+   "id": "mid_west",
+   "palette": {
+    "ground": "#6a7a3e",
+    "tree": "#4a6a34",
+    "trunk": "#5a4a34",
+    "sand": "#c0ac7a",
+    "rock": "#7a7466",
+    "style": "broadleaf"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "lake_of_the_smoke_arks",
+     "order": 1,
+     "water_w": 60,
+     "water_d": 90,
+     "seed": 3691,
+     "reach_m": 98,
+     "picture": "res://assets/art/map/lake_of_the_smoke_arks.png"
+    },
+    {
+     "id": "mille_lax_lake",
+     "order": 2,
+     "water_w": 80,
+     "water_d": 60,
+     "seed": 9556,
+     "reach_m": 75,
+     "picture": "res://assets/art/map/mille_lax_lake.png"
+    },
+    {
+     "id": "lake_winne_baked_o",
+     "order": 3,
+     "water_w": 70,
+     "water_d": 90,
+     "seed": 7926,
+     "reach_m": 99,
+     "picture": "res://assets/art/map/lake_winne_baked_o.png"
+    },
+    {
+     "id": "lake_eerie_ly_baked",
+     "order": 4,
+     "water_w": 80,
+     "water_d": 90,
+     "seed": 9821,
+     "reach_m": 101,
+     "picture": "res://assets/art/map/lake_eerie_ly_baked.png"
+    }
+   ]
+  },
+  {
+   "id": "pacific_northwest",
+   "palette": {
+    "ground": "#3c5a34",
+    "tree": "#24452c",
+    "trunk": "#4a3a2a",
+    "sand": "#8a8270",
+    "rock": "#5e625e",
+    "style": "pine"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "lake_wake_n_bake_ington",
+     "order": 1,
+     "water_w": 80,
+     "water_d": 90,
+     "seed": 2326,
+     "reach_m": 101,
+     "picture": "res://assets/art/map/lake_wake_n_bake_ington.png"
+    },
+    {
+     "id": "the_colum_bud_ia_river",
+     "order": 2,
+     "water_w": 70,
+     "water_d": 60,
+     "seed": 6081,
+     "reach_m": 72,
+     "picture": "res://assets/art/map/the_colum_bud_ia_river.png"
+    },
+    {
+     "id": "upper_kla_munchies_lake",
+     "order": 3,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 6176,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/upper_kla_munchies_lake.png"
+    },
+    {
+     "id": "the_kenai_smell_that_river",
+     "order": 4,
+     "water_w": 60,
+     "water_d": 90,
+     "seed": 5516,
+     "reach_m": 98,
+     "picture": "res://assets/art/map/the_kenai_smell_that_river.png"
+    }
+   ]
+  },
+  {
+   "id": "west_coast",
+   "palette": {
+    "ground": "#7a7a48",
+    "tree": "#4a6438",
+    "trunk": "#5a4a3a",
+    "sand": "#c8b48a",
+    "rock": "#847a6a",
+    "style": "broadleaf"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "unclear_lake",
+     "order": 1,
+     "water_w": 80,
+     "water_d": 70,
+     "seed": 3418,
+     "reach_m": 83,
+     "picture": "res://assets/art/map/unclear_lake.png"
+    },
+    {
+     "id": "the_sacra_mellow_delta",
+     "order": 2,
+     "water_w": 70,
+     "water_d": 90,
+     "seed": 6235,
+     "reach_m": 99,
+     "picture": "res://assets/art/map/the_sacra_mellow_delta.png"
+    },
+    {
+     "id": "lake_tahoe_g",
+     "order": 3,
+     "water_w": 60,
+     "water_d": 60,
+     "seed": 3969,
+     "reach_m": 70,
+     "picture": "res://assets/art/map/lake_tahoe_g.png"
+    },
+    {
+     "id": "cast_aic_lake",
+     "order": 4,
+     "water_w": 60,
+     "water_d": 60,
+     "seed": 3600,
+     "reach_m": 70,
+     "picture": "res://assets/art/map/cast_aic_lake.png"
+    }
+   ]
+  },
+  {
+   "id": "south_west",
+   "palette": {
+    "ground": "#a08a5a",
+    "tree": "#6a7a44",
+    "trunk": "#6a5038",
+    "sand": "#d0b884",
+    "rock": "#9a7a5a",
+    "style": "scrub"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "rolled_up_roosevelt_lake",
+     "order": 1,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 449,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/rolled_up_roosevelt_lake.png"
+    },
+    {
+     "id": "elephant_blunt_lake",
+     "order": 2,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 4880,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/elephant_blunt_lake.png"
+    },
+    {
+     "id": "lake_bowl_ell",
+     "order": 3,
+     "water_w": 70,
+     "water_d": 60,
+     "seed": 8076,
+     "reach_m": 72,
+     "picture": "res://assets/art/map/lake_bowl_ell.png"
+    },
+    {
+     "id": "lake_weed",
+     "order": 4,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 4218,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/lake_weed.png"
+    }
+   ]
+  },
+  {
+   "id": "us_islands",
+   "palette": {
+    "ground": "#5a8040",
+    "tree": "#3a7a3a",
+    "trunk": "#7a6040",
+    "sand": "#e0d0a0",
+    "rock": "#6e6a5e",
+    "style": "palm"
+   },
+   "dock_to_box_s": 6.0,
+   "ponds": [
+    {
+     "id": "lake_wil_stoned",
+     "order": 1,
+     "water_w": 60,
+     "water_d": 90,
+     "seed": 5541,
+     "reach_m": 98,
+     "picture": "res://assets/art/map/lake_wil_stoned.png"
+    },
+    {
+     "id": "waita_reser_vape_oir",
+     "order": 2,
+     "water_w": 80,
+     "water_d": 60,
+     "seed": 1552,
+     "reach_m": 75,
+     "picture": "res://assets/art/map/waita_reser_vape_oir.png"
+    },
+    {
+     "id": "lago_dos_bong_as",
+     "order": 3,
+     "water_w": 80,
+     "water_d": 70,
+     "seed": 1115,
+     "reach_m": 83,
+     "picture": "res://assets/art/map/lago_dos_bong_as.png"
+    },
+    {
+     "id": "laguna_san_joint_se",
+     "order": 4,
+     "water_w": 70,
+     "water_d": 70,
+     "seed": 8655,
+     "reach_m": 81,
+     "picture": "res://assets/art/map/laguna_san_joint_se.png"
+    }
+   ]
+  }
+ ]
+}

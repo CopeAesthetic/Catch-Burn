@@ -2,7 +2,8 @@ class_name PlayerController
 extends Node
 ## Player Controller (Core). Per slot a foot body and a kayak body, both CharacterBody3D (ADR-0006 D1),
 ## the camera with our own interpolation (D3), aim_ray (D6), place (D7) and the push-off /
-## climb-out transitions through Scene Flow. Pre-alpha: solo slot 0; no capsize or pushes.
+## climb-out transitions through Scene Flow; outside pushes and the soft capsize (rules 18-20, Formula 6),
+## called only by NetSession on the host's instruction (ADR-0015 point 4).
 
 var _session: Session
 var _events: EventHub
@@ -14,6 +15,7 @@ var _k: Dictionary
 var _players_root: Node3D
 var _slots: Dictionary = {}     # int -> Dictionary (bodies, camera, state, yaw, pitch, vel, prev, cur)
 var _kayak_loadout: Callable    # (player) -> Array, registered by Inventory
+var _paddle_hold: Callable
 
 
 static func knob_schema() -> KnobSchema:
@@ -21,7 +23,8 @@ static func knob_schema() -> KnobSchema:
 		.knob("paddle_accel", 0.1, 20).knob("paddle_drag", 0.0, 5).knob("turn_rate_deg", 10, 360).knob("look_sens", 0.01, 2) \
 		.knob("eye_height_m", 0.5, 2.5).knob("kayak_eye_height_m", 0.3, 2).knob("kayak_radius_m", 0.2, 2) \
 		.knob("floor_max_angle_deg", 10, 60).knob("field_of_view_deg", 50, 110).knob("bank_slide", 0, 1) \
-		.knob("gravity", 1, 40).knob("placeholder_fade_s", 0.05, 3)
+		.knob("gravity", 1, 40).knob("placeholder_fade_s", 0.05, 3).knob("tip_resistance_base", 2, 12) \
+		.knob("bump_velocity_cap_mps", 1, 8).knob("capsize_duration_s", 1.5, 6).knob("capsize_grace_s", 2, 10)
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame,
@@ -91,8 +94,20 @@ func _build_slot(p: int) -> void:
 
 
 ## Inventory registers how to read a player's kayak loadout (for paddle speed).
+## Field of view setting (Settings & Input rule 8), applied to every player camera.
+func set_fov(deg: float) -> void:
+	for p: int in _slots:
+		(_slots[p]["cam"] as Camera3D).fov = clampf(deg, 60.0, 100.0)
+
+
 func register_kayak_loadout(reader: Callable) -> void:
 	_kayak_loadout = reader
+
+
+## Chill Meter & Smoking's paddle hold (its rule 6): while it is true, thrust is ignored and look
+## still turns the view.
+func register_paddle_hold(held: Callable) -> void:
+	_paddle_hold = held
 
 
 func state(player: int) -> StringName:
@@ -108,6 +123,8 @@ func _active_body(s: Dictionary) -> CharacterBody3D:
 
 
 func _eye(s: Dictionary) -> float:
+	if float(s.get("capsized_t", 0.0)) > 0.0:
+		return 0.05
 	return float(_k["kayak_eye_height_m"]) if s["state"] == &"kayak" else float(_k["eye_height_m"])
 
 
@@ -147,6 +164,12 @@ func place(player: int, xform: Transform3D) -> void:
 func _wake_place(player: int, xform: Transform3D) -> void:
 	_set_state(player, &"on_foot")
 	place(player, xform)
+
+
+## Pond & Area Travel's placement (its rules 8, 10, 13): puts [param player] in the Kayak state
+## (&"kayak") or On foot (&"on_foot") as a trip arrives.
+func set_travel_state(player: int, st: StringName) -> void:
+	_set_state(player, st)
 
 
 func _set_state(player: int, st: StringName) -> void:
@@ -214,7 +237,11 @@ func physics_tick(delta: float) -> void:
 			s["prev"] = s["cur"]
 			continue
 		s["prev"] = s["cur"]
-		if s["state"] == &"kayak":
+		if float(s.get("grace_t", 0.0)) > 0.0:
+			s["grace_t"] = maxf(0.0, float(s["grace_t"]) - dt)
+		if s.get("capsized_t", 0.0) > 0.0:
+			_capsize_step(p, s, dt)
+		elif s["state"] == &"kayak":
 			_paddle(p, s, dt)
 		else:
 			_walk(s, dt)
@@ -245,6 +272,8 @@ func _walk(s: Dictionary, dt: float) -> void:
 func _paddle(p: int, s: Dictionary, dt: float) -> void:
 	var body: CharacterBody3D = s["kayak"]
 	var mv := _input.move_axis()
+	if _paddle_hold.is_valid() and bool(_paddle_hold.call(p)):
+		mv = Vector2.ZERO
 	var loadout: Array = _kayak_loadout.call(p) if _kayak_loadout.is_valid() else []
 	var vmax := _gear.resolve(&"paddle_speed", float(_k["paddle_max_base"]), loadout)
 	var basis := Basis(Vector3.UP, deg_to_rad(s["yaw"]))
@@ -293,3 +322,59 @@ func _update_camera(p: int, fraction: float) -> void:
 	var cam: Camera3D = s["cam"]
 	var pos := (s["prev"] as Vector3).lerp(s["cur"], fraction) + Vector3.UP * _eye(s)
 	cam.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(s["pitch"]), deg_to_rad(s["yaw"]), 0.0)), pos)
+
+
+## Rule 18 / Formula 6: an outside push in m/s on the horizontal plane. Over the tip threshold in the
+## kayak, outside the grace, it capsizes (rule 20); otherwise it nudges, capped. Returns true on a tip.
+## Only NetSession calls this, on the host's instruction (ADR-0015 point 4).
+func apply_push(player: int, impulse: Vector2, _source: int) -> bool:
+	var s: Dictionary = _slots.get(player, {})
+	if s.is_empty() or s["state"] != &"kayak":
+		return false
+	var loadout: Array = _kayak_loadout.call(player) if _kayak_loadout.is_valid() else []
+	var threshold := _gear.resolve(&"tip_resistance", float(_k["tip_resistance_base"]), loadout)
+	var in_grace := float(s.get("capsized_t", 0.0)) > 0.0 or float(s.get("grace_t", 0.0)) > 0.0
+	if NetRules.tips(impulse, threshold, true, in_grace):
+		s["capsized_t"] = float(_k["capsize_duration_s"])
+		s["vel"] = Vector3.ZERO
+		_events.announce_capsized(player)
+		return true
+	var nudge := impulse.limit_length(float(_k["bump_velocity_cap_mps"]))
+	s["vel"] = (s["vel"] as Vector3) + Vector3(nudge.x, 0.0, nudge.y)
+	return false
+
+
+## The node remote bodies are drawn under (Multiplayer rule 21), in the player's world.
+func players_root() -> Node3D:
+	return _players_root
+
+
+## True while the player is dunked (rule 20).
+func is_capsized(player: int) -> bool:
+	return float(_slots.get(player, {}).get("capsized_t", 0.0)) > 0.0
+
+
+## The kayak's velocity on the horizontal plane (rule 21 state; Multiplayer Formula 7).
+func velocity_2d(player: int) -> Vector2:
+	var v: Vector3 = _slots.get(player, {}).get("vel", Vector3.ZERO)
+	return Vector2(v.x, v.z)
+
+
+## The body's position (rule 21 state).
+func position(player: int) -> Vector3:
+	var s: Dictionary = _slots.get(player, {})
+	return _active_body(s).global_position if not s.is_empty() else Vector3.ZERO
+
+
+func yaw_deg(player: int) -> float:
+	return float(_slots.get(player, {}).get("yaw", 0.0))
+
+
+func _capsize_step(_p: int, s: Dictionary, dt: float) -> void:
+	# The dunk: input ignored, the view dips to the waterline, then righted in place with v = 0.
+	s["capsized_t"] = float(s["capsized_t"]) - dt
+	s["vel"] = Vector3.ZERO
+	if float(s["capsized_t"]) <= 0.0:
+		s["capsized_t"] = 0.0
+		s["grace_t"] = float(_k["capsize_grace_s"])
+	s["cur"] = _active_body(s).global_position

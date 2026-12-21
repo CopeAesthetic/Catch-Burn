@@ -68,6 +68,27 @@ func load_initial_area(area_id: StringName, services: Services, report: DataRepo
 	return true
 
 
+## Swaps the loaded level for [param level] (Pond & Area Travel; ADR-0007 D2 area swap). Call in
+## a transition's Hold, or before play starts. The old level is unbound and freed; the new one is
+## bound, added and checked, then area_ready fires. Returns false (old level kept) on a failed check.
+func swap_level(level: AreaRoot, services: Services, report: DataReport) -> bool:
+	level.bind(services)
+	_slot.add_child(level)
+	if not level.check(report):
+		level.unbind()
+		_slot.remove_child(level)
+		level.queue_free()
+		return false
+	var old := _area
+	_area = level
+	if old != null:
+		old.unbind()
+		_slot.remove_child(old)
+		old.queue_free()
+	_events.announce_area_ready(level.area_id)
+	return true
+
+
 ## Fades the boot cover up.
 func reveal_boot() -> void:
 	_state = &"reveal"
@@ -95,7 +116,8 @@ func transition(req: TransitionRequest) -> bool:
 	_state = &"cover"
 	_t = 0.0
 	_released = false
-	_context_before = _input.context if _input.context != &"cutscene_loading" else &"gameplay"
+	# A transition is a forced exit for menu screens (Settings & Input rule 20), so they come back as Gameplay.
+	_context_before = _input.context if not _input.context in [&"cutscene_loading", &"dock_menu", &"phone"] else &"gameplay"
 	_input.set_context(&"cutscene_loading")
 	_session.stop_time(&"transition")
 	_events.announce_load_started(req.kind)
@@ -150,7 +172,7 @@ func _min_hold(kind: StringName) -> float:
 			return float(_k["pushoff_s"])
 		&"climb_out":
 			return float(_k["climbout_s"])
-		&"overnight":
+		&"overnight", &"blackout", &"flight":
 			return float(_k["overnight_hold_s"])
 	return 0.0
 

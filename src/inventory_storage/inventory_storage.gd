@@ -3,7 +3,8 @@ extends Node
 ## Inventory & Storage (Core). Per player: the stringer, the Cooler, the equipped loadout, and the
 ## shack's dresser (weed) and fridge (food). Keeps landed catches (catch_kept / catch_let_go),
 ## spoils the stringer at overnight step 1, and saves a player section (ADR-0008, 8 KB).
-## Pre-alpha: the Stash is one "pack the cooler" action; no Smoke & Tackle equip screen yet.
+## Owned gear and the Tackle Box slots; ladders (Cooler, stringer, kayak) use the best step owned.
+## The fridge also holds beer (Gear & Item Database: beer is fridge only).
 
 var _session: Session
 var _events: EventHub
@@ -15,7 +16,7 @@ var _p: Dictionary = {}   # player -> record
 
 
 static func knob_schema() -> KnobSchema:
-	return KnobSchema.new().knob("flower_cap_mg", 500, 50000).knob("food_cap", 1, 20)
+	return KnobSchema.new().knob("flower_cap_mg", 500, 50000).knob("conc_cap_mg", 250, 14000).knob("food_cap", 1, 20)
 
 
 func setup(session: Session, events: EventHub, gear: GearDB, fish: FishDB, strains: StrainCatalogue,
@@ -45,29 +46,247 @@ func _new_game(p: int) -> void:
 	var cooler: Array = []
 	for f: Dictionary in kit.get("cooler_food", []):
 		cooler.append({"kind": "food", "id": String(f["food"]), "amount": int(f["count"])})
-	_p[p] = {"equipped": (kit["equipped"] as Dictionary).duplicate(), "stringer": [], "cooler": cooler, "dresser": {}, "fridge": {}}
+	var owned: Array = []
+	for id: Variant in kit.get("owned", []):
+		owned.append(String(id))
+	_p[p] = {"equipped": (kit["equipped"] as Dictionary).duplicate(), "owned": owned, "stringer": [], "cooler": cooler,
+		"dresser": {}, "fridge": {}, "beer": int(kit.get("fridge_beer", 0))}
 
 
 # --- Queries ---------------------------------------------------------------------------
 
-## Equipped item ids, for GearDB.resolve.
+## The loadout for GearDB.resolve: the equipped Tackle Box items plus the best owned step of each
+## ladder (Gear & Item Database: "the best one owned is used automatically").
 func loadout(p: int) -> Array:
 	var out: Array = []
 	for slot: String in _p[p]["equipped"]:
 		out.append(StringName(_p[p]["equipped"][slot]))
+	for kind: StringName in GearDB.LADDERS:
+		var best := best_of(p, kind)
+		if best != &"":
+			out.append(best)
 	return out
 
 
+## The highest ladder step of [param kind] the player owns, or &"".
+func best_of(p: int, kind: StringName) -> StringName:
+	var best := &""
+	var step := -1
+	for id: Variant in _p[p]["owned"]:
+		var it := _gear.item(StringName(String(id)))
+		if StringName(String(it.get("kind", ""))) == kind and int(it.get("step", 0)) > step:
+			step = int(it.get("step", 0))
+			best = StringName(String(id))
+	return best
+
+
 func stringer_slots(p: int) -> int:
-	return int(_gear.item(StringName(_p[p]["equipped"]["stringer"])).get("stringer_slots", 5))
+	return int(_gear.item(best_of(p, &"stringer")).get("stringer_slots", 5))
 
 
 func stash_slots(p: int) -> int:
-	return int(_gear.item(StringName(_p[p]["equipped"]["cooler"])).get("stash_slots", 4))
+	return int(_gear.item(best_of(p, &"cooler")).get("stash_slots", 4))
 
 
 func has_smoking_item(p: int) -> bool:
 	return _p[p]["equipped"].has("smoking_item")
+
+
+func has_player(p: int) -> bool:
+	return _p.has(p)
+
+
+## Owned item ids, in purchase order.
+func owned(p: int) -> Array:
+	return _p[p]["owned"]
+
+
+func owns(p: int, id: StringName) -> bool:
+	return (_p[p]["owned"] as Array).has(String(id))
+
+
+## The item in a Tackle Box slot, or &"".
+func equipped(p: int, slot: StringName) -> StringName:
+	return StringName(String(_p[p]["equipped"].get(String(slot), "")))
+
+
+## Adds an item to the owned list (the shop's delivery). Gear never wears out or is lost.
+func give_item(p: int, id: StringName) -> void:
+	if owns(p, id):
+		return
+	(_p[p]["owned"] as Array).append(String(id))
+	var kind := StringName(String(_gear.item(id).get("kind", "")))
+	if GearDB.SLOTS.has(kind) and equipped(p, kind) == &"":
+		_p[p]["equipped"][String(kind)] = String(id)
+	_events.announce_stash_changed(p)
+
+
+## Equips an owned item in its slot (Inventory & Storage rule 8). False when not owned.
+func equip(p: int, id: StringName) -> bool:
+	if not owns(p, id):
+		return false
+	var kind := String(_gear.item(id).get("kind", ""))
+	if not GearDB.SLOTS.has(StringName(kind)):
+		return false
+	_p[p]["equipped"][kind] = String(id)
+	_events.announce_stash_changed(p)
+	return true
+
+
+## Empties a slot; the rod slot is never empty.
+func unequip(p: int, slot: StringName) -> bool:
+	if slot == &"rod":
+		return false
+	_p[p]["equipped"].erase(String(slot))
+	_events.announce_stash_changed(p)
+	return true
+
+
+func beer(p: int) -> int:
+	return int(_p[p].get("beer", 0))
+
+
+func add_beer(p: int, n: int) -> void:
+	_p[p]["beer"] = beer(p) + n
+	_events.announce_stash_changed(p)
+
+
+## Takes one beer from the fridge; false when none.
+func take_beer(p: int) -> bool:
+	if beer(p) <= 0:
+		return false
+	_p[p]["beer"] = beer(p) - 1
+	_events.announce_stash_changed(p)
+	return true
+
+
+## Adds food to the fridge (deliveries).
+func add_food_home(p: int, food: StringName, n: int) -> void:
+	var f: Dictionary = _p[p]["fridge"]
+	f[String(food)] = int(f.get(String(food), 0)) + n
+	_events.announce_stash_changed(p)
+
+
+## Moves up to [param amount] of a kind from home into the Cooler (Stash; Formula 4): tops up this
+## kind's stacks first, then opens new slots. Returns {moved, reason} ("" when something moved).
+func move_to_cooler(p: int, kind: String, id: String, amount: int) -> Dictionary:
+	var home: Dictionary = _p[p]["dresser"] if kind == "strain" else _p[p]["fridge"]
+	var have := int(home.get(id, 0))
+	if have <= 0:
+		return {"moved": 0, "reason": "Nothing at home"}
+	var cap := stack_cap(kind, id)
+	var left := mini(amount, have)
+	var moved := 0
+	var cooler: Array = _p[p]["cooler"]
+	for s: Dictionary in cooler:
+		if left <= 0:
+			break
+		if s["kind"] == kind and s["id"] == id:
+			var t := mini(left, cap - int(s["amount"]))
+			if t > 0:
+				s["amount"] = int(s["amount"]) + t
+				left -= t
+				moved += t
+	while left > 0 and cooler.size() < stash_slots(p):
+		var t2 := mini(left, cap)
+		cooler.append({"kind": kind, "id": id, "amount": t2})
+		left -= t2
+		moved += t2
+	if moved <= 0:
+		return {"moved": 0, "reason": "No room in the Cooler"}
+	home[id] = have - moved
+	if int(home[id]) <= 0:
+		home.erase(id)
+	_events.announce_stash_changed(p)
+	return {"moved": moved, "reason": ""}
+
+
+## One full stack (Formula 3): flower_cap_mg for flower, conc_cap_mg for a concentrate kind
+## ([param id] ending "@c"), food_cap for food.
+func stack_cap(kind: String, id: String = "") -> int:
+	if kind != "strain":
+		return int(_k["food_cap"])
+	return int(_k["conc_cap_mg"]) if StrainCatalogue.is_concentrate(StringName(id)) else int(_k["flower_cap_mg"])
+
+
+## What the Cooler holds of a kind over all its stacks.
+func cooler_amount(p: int, kind: String, id: String) -> int:
+	var n := 0
+	for s: Dictionary in _p[p]["cooler"]:
+		if s["kind"] == kind and s["id"] == id:
+			n += int(s["amount"])
+	return n
+
+
+## What home holds of a kind (the dresser for strains, the fridge for food).
+func home_amount(p: int, kind: String, id: String) -> int:
+	var home: Dictionary = _p[p]["dresser"] if kind == "strain" else _p[p]["fridge"]
+	return int(home.get(id, 0))
+
+
+## Takes one [param food] from [param source] ("fridge" or "cooler"); beer is fridge only.
+## Returns the amount taken (0 or 1).
+func take_food_from(p: int, food: StringName, source: String) -> int:
+	if String(food) == "beer":
+		return 1 if source == "fridge" and take_beer(p) else 0
+	if source == "fridge":
+		var f: Dictionary = _p[p]["fridge"]
+		if int(f.get(String(food), 0)) <= 0:
+			return 0
+		f[String(food)] = int(f[String(food)]) - 1
+		if int(f[String(food)]) <= 0:
+			f.erase(String(food))
+		_events.announce_stash_changed(p)
+		return 1
+	for s: Dictionary in _p[p]["cooler"]:
+		if s["kind"] == "food" and s["id"] == String(food) and int(s["amount"]) > 0:
+			s["amount"] = int(s["amount"]) - 1
+			_compact(p)
+			_events.announce_stash_changed(p)
+			return 1
+	return 0
+
+
+## The blackout's loss (rule 12): the stringer and the Cooler are emptied, nothing else.
+func blackout_clear(p: int) -> void:
+	_p[p]["stringer"] = []
+	_p[p]["cooler"] = []
+	_events.announce_stash_changed(p)
+
+
+## Moves up to [param amount] of a Cooler stack back home.
+func move_home(p: int, kind: String, id: String, amount: int) -> Dictionary:
+	for s: Dictionary in _p[p]["cooler"]:
+		if s["kind"] == kind and s["id"] == id:
+			var t := mini(amount, int(s["amount"]))
+			s["amount"] = int(s["amount"]) - t
+			var home: Dictionary = _p[p]["dresser"] if kind == "strain" else _p[p]["fridge"]
+			home[id] = int(home.get(id, 0)) + t
+			_compact(p)
+			_events.announce_stash_changed(p)
+			return {"moved": t, "reason": ""}
+	return {"moved": 0, "reason": "Not in the Cooler"}
+
+
+## Removes one catch from the stringer by index and returns it (a per-catch drop).
+func take_catch_at(p: int, index: int) -> Dictionary:
+	var st: Array = _p[p]["stringer"]
+	if index < 0 or index >= st.size():
+		return {}
+	var e: Dictionary = st[index]
+	st.remove_at(index)
+	_events.announce_stash_changed(p)
+	return e
+
+
+## Puts a catch back on the stringer (a take-back). False when the stringer is full.
+func put_catch(p: int, entry: Dictionary) -> bool:
+	var st: Array = _p[p]["stringer"]
+	if st.size() >= stringer_slots(p):
+		return false
+	st.append(entry)
+	_events.announce_stash_changed(p)
+	return true
 
 
 ## Stringer entries: {catch: Dictionary, fresh: bool}.
@@ -129,6 +348,46 @@ func take_mg(p: int, strain: StringName, mg: int) -> int:
 	return 0
 
 
+## Multiplayer rule 19: a friend's gift straight into the Cooler. All or nothing: returns false
+## (nothing moves) when the Cooler has no room for all of it.
+func gift_to_cooler(p: int, kind: String, id: String, amount: int) -> bool:
+	var cap := stack_cap(kind, id)
+	var cooler: Array = _p[p]["cooler"]
+	var room := 0
+	for s: Dictionary in cooler:
+		if s["kind"] == kind and s["id"] == id:
+			room += cap - int(s["amount"])
+	room += (stash_slots(p) - cooler.size()) * cap
+	if amount <= 0 or room < amount:
+		return false
+	var left := amount
+	for s: Dictionary in cooler:
+		if left > 0 and s["kind"] == kind and s["id"] == id:
+			var t := mini(left, cap - int(s["amount"]))
+			s["amount"] = int(s["amount"]) + t
+			left -= t
+	while left > 0:
+		var t2 := mini(left, cap)
+		cooler.append({"kind": kind, "id": id, "amount": t2})
+		left -= t2
+	_events.announce_stash_changed(p)
+	return true
+
+
+## Multiplayer rule 19: takes up to [param amount] of a Cooler kind for a Give; returns what was taken.
+func take_from_cooler(p: int, kind: String, id: String, amount: int) -> int:
+	var taken := 0
+	for s: Dictionary in _p[p]["cooler"]:
+		if taken < amount and s["kind"] == kind and s["id"] == id:
+			var t := mini(amount - taken, int(s["amount"]))
+			s["amount"] = int(s["amount"]) - t
+			taken += t
+	if taken > 0:
+		_compact(p)
+		_events.announce_stash_changed(p)
+	return taken
+
+
 ## Takes the first food in the Cooler's slot order; returns its id or &"".
 func take_food(p: int) -> StringName:
 	for s: Dictionary in _p[p]["cooler"]:
@@ -178,7 +437,7 @@ func pack_cooler(p: int) -> String:
 		var slot := _slot_for(cooler, "strain", key, p)
 		if slot.is_empty():
 			continue
-		var room := int(_k["flower_cap_mg"]) - int(slot["amount"])
+		var room := stack_cap("strain", key) - int(slot["amount"])
 		var t := mini(room, int(d[key]))
 		slot["amount"] = int(slot["amount"]) + t
 		d[key] = int(d[key]) - t
@@ -270,7 +529,19 @@ func _to_plain(p: int) -> Dictionary:
 
 func _from_plain(p: int, d: Dictionary) -> Error:
 	_new_game(p)
-	for key: String in ["equipped", "stringer", "cooler", "dresser", "fridge"]:
+	for key: String in ["equipped", "owned", "stringer", "cooler", "dresser", "fridge"]:
 		if d.has(key):
 			_p[p][key] = d[key].duplicate(true)
+	_p[p]["beer"] = int(d.get("beer", 0))
+	# Older saves kept the ladders in "equipped" and had no "owned" list.
+	for ladder: String in ["cooler", "stringer", "kayak"]:
+		if _p[p]["equipped"].has(ladder):
+			var id := String(_p[p]["equipped"][ladder])
+			_p[p]["equipped"].erase(ladder)
+			if not (_p[p]["owned"] as Array).has(id):
+				(_p[p]["owned"] as Array).append(id)
+	for slot: String in _p[p]["equipped"]:
+		var iid := String(_p[p]["equipped"][slot])
+		if not (_p[p]["owned"] as Array).has(iid):
+			(_p[p]["owned"] as Array).append(iid)
 	return OK

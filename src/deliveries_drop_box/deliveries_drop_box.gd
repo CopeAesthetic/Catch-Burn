@@ -16,6 +16,7 @@ var _payouts: Dictionary = {}  # player String -> {lines, total}
 var _arrivals: Array = []   # {player, strain, mg}
 var _seq: int = 0
 var _open_screen: Callable  # (player: int, mode: StringName) -> void, registered by the screen
+var _open_box_screen: Callable  # (player: int) -> void, Home & Dock Menus' Drop Box screen
 
 
 func setup(session: Session, events: EventHub, inv: InventoryStorage, eco: Economy, catalogue: StrainCatalogue,
@@ -30,7 +31,7 @@ func setup(session: Session, events: EventHub, inv: InventoryStorage, eco: Econo
 	day.register_overnight_step(3, _overnight_deliver)
 	interaction.register_owner(&"drop_box", _box_query, _box_use)
 	interaction.register_owner(&"dock_stand", _stand_query, _stand_use)
-	for kind: StringName in [&"drop_catches", &"order_strain", &"cancel_order", &"collect", &"quick_sell"]:
+	for kind: StringName in [&"drop_catches", &"order_strain", &"cancel_order", &"collect", &"quick_sell", &"take_back", &"appraise"]:
 		session.register_command(kind, _on_command)
 	var def := SectionDef.new()
 	def.name = &"drop_box"
@@ -45,6 +46,47 @@ func setup(session: Session, events: EventHub, inv: InventoryStorage, eco: Econo
 ## The stand-in screen registers how it opens (Presentation is built later).
 func register_screen(opener: Callable) -> void:
 	_open_screen = opener
+
+
+## Home & Dock Menus registers its Drop Box screen (it replaces the stand-in's box page).
+func register_box_screen(opener: Callable) -> void:
+	_open_box_screen = opener
+
+
+## Adds a shop line (Shop (Jane) rule 7): gear one each; food and beer grow an existing line.
+## Line: {item, kind ("gear"/"food"/"beer"), amount, paid}.
+func add_item_line(p: int, line: Dictionary) -> void:
+	if line["kind"] != "gear":
+		for o: Dictionary in _orders:
+			if int(o["player"]) == p and o.get("item", "") == line["item"]:
+				o["amount"] = int(o["amount"]) + int(line["amount"])
+				o["paid"] = int(o["paid"]) + int(line["paid"])
+				return
+	var rec := line.duplicate()
+	rec["player"] = p
+	_orders.append(rec)
+
+
+## Cancels [param p]'s line for [param item] with a full refund; returns the refund (0 if none).
+func cancel_item_line(p: int, item: String) -> int:
+	for o: Dictionary in _orders:
+		if int(o["player"]) == p and o.get("item", "") == item:
+			_orders.erase(o)
+			var refund := int(o.get("paid", 0))
+			if refund > 0:
+				_eco.add_cash(p, refund, &"refund")
+			return refund
+	return 0
+
+
+## Arrived, uncollected shop items for [param p].
+func arrived_items(p: int) -> Array:
+	return _arrivals.filter(func(a: Dictionary) -> bool: return int(a["player"]) == p and a.has("item"))
+
+
+## This player's boxed catches, in drop order: {dropper, catch, fresh, seq}.
+func boxed_for(p: int) -> Array:
+	return _box.filter(func(b: Dictionary) -> bool: return int(b["dropper"]) == p)
 
 
 func _new_game(_p: int) -> void:
@@ -92,11 +134,38 @@ func _on_command(c: GameCommand) -> void:
 	match c.kind:
 		&"drop_catches":
 			var n := 0
-			for e: Dictionary in _inv.take_all_catches(p):
+			var picked: Array = []
+			if c.args.has("indices"):
+				var idx: Array = (c.args["indices"] as Array).duplicate()
+				idx.sort()
+				idx.reverse()
+				for i: Variant in idx:
+					var e0 := _inv.take_catch_at(p, int(i))
+					if not e0.is_empty():
+						picked.push_front(e0)
+			else:
+				picked = _inv.take_all_catches(p)
+			for e: Dictionary in picked:
 				_seq += 1
 				_box.append({"dropper": p, "catch": e["catch"], "fresh": bool(e["fresh"]), "seq": _seq})
 				n += 1
 			_events.announce_message_posted(p, "Dropped %d in the box. Jimmy pays overnight." % n if n > 0 else "Nothing on the stringer.")
+		&"take_back":
+			var seqs: Array = c.args.get("seqs", [])
+			var back := 0
+			var full := false
+			for b: Dictionary in _box.duplicate():
+				if int(b["dropper"]) != p or not seqs.has(int(b["seq"])):
+					continue
+				if not _inv.put_catch(p, {"catch": b["catch"], "fresh": bool(b["fresh"])}):
+					full = true
+					break
+				_box.erase(b)
+				back += 1
+			if full:
+				_events.announce_message_posted(p, "Stringer full" + (" (took back %d)." % back if back > 0 else "."))
+			elif back > 0:
+				_events.announce_message_posted(p, "Took back %d." % back)
 		&"order_strain":
 			var strain := StringName(String(c.args["strain"]))
 			var mg := int(c.args["mg"])
@@ -105,7 +174,7 @@ func _on_command(c: GameCommand) -> void:
 				return
 			var price := _eco.strain_price(strain, mg)
 			if _eco.spend(p, price, &"order"):
-				_orders.append({"player": p, "strain": String(strain), "mg": mg})
+				_orders.append({"player": p, "strain": String(strain), "mg": mg, "paid": price})
 				_events.announce_message_posted(p, "Ordered %.1f g %s. Arrives after you sleep." % [mg / 1000.0, _cat.display_name(strain)])
 			else:
 				_events.announce_message_posted(p, "Not enough cash for that.")
@@ -118,16 +187,65 @@ func _on_command(c: GameCommand) -> void:
 			var got := 0
 			var keep: Array = []
 			for a: Dictionary in _arrivals:
-				if int(a["player"]) == p:
+				if int(a["player"]) != p:
+					keep.append(a)
+					continue
+				if a.has("strain"):
 					_inv.add_weed_home(p, StringName(a["strain"]), int(a["mg"]))
 					_events.announce_item_received(p, StringName(a["strain"]))
-					got += 1
 				else:
-					keep.append(a)
+					var id := StringName(String(a["item"]))
+					match String(a.get("kind", "gear")):
+						"gear":
+							_inv.give_item(p, id)
+						"beer":
+							_inv.add_beer(p, int(a["amount"]))
+						_:
+							_inv.add_food_home(p, id, int(a["amount"]))
+					_events.announce_item_received(p, id)
+				got += 1
 			_arrivals = keep
-			_events.announce_message_posted(p, "Collected %s%s." % [Economy.format_cents(total), " and %d delivery(s) (in the dresser)" % got if got > 0 else ""])
+			_events.announce_message_posted(p, "Collected %s%s." % [Economy.format_cents(total), " and %d delivery(s)" % got if got > 0 else ""])
+		&"cancel_order":
+			var oi := int(c.args.get("index", -1))
+			var mine := orders_for(p)
+			if oi < 0 or oi >= mine.size():
+				_events.announce_message_posted(p, "Too late, it's on its way.")
+				return
+			var o: Dictionary = mine[oi]
+			_orders.erase(o)
+			var refund := int(o.get("paid", 0))
+			if refund == 0 and o.has("strain"):
+				refund = _eco.strain_price(StringName(String(o["strain"])), int(o["mg"]))
+			if refund > 0:
+				_eco.add_cash(p, refund, &"refund")
+			_events.announce_message_posted(p, "Cancelled. Refunded %s." % Economy.format_cents(refund))
+		&"appraise":
+			var ai := int(c.args.get("index", -1))
+			var st: Array = _inv.stringer(p)
+			if ai < 0 or ai >= st.size() or not Economy.can_appraise(st[ai]):
+				_events.announce_message_posted(p, "Can't appraise that one.")
+				return
+			var fee := _eco.appraise_fee(int(st[ai]["catch"].get("rarity_index", 0)))
+			if not _eco.spend(p, fee, &"appraise"):
+				_events.announce_message_posted(p, "Not enough cash.")
+				return
+			st[ai]["catch"]["appraised"] = true
+			_events.announce_stash_changed(p)
+			_events.announce_message_posted(p, "Jimmy: \"That one'll fetch %s in the box.\"" % Economy.format_cents(_eco.full_price(p, st[ai]["catch"])))
 		&"quick_sell":
-			var paid := _eco.quick_sell(p, _inv.take_all_catches(p))
+			var sell: Array = []
+			if c.args.has("indices"):
+				var idx: Array = (c.args["indices"] as Array).duplicate()
+				idx.sort()
+				idx.reverse()
+				for i: Variant in idx:
+					var e1 := _inv.take_catch_at(p, int(i))
+					if not e1.is_empty():
+						sell.push_front(e1)
+			else:
+				sell = _inv.take_all_catches(p)
+			var paid := _eco.quick_sell(p, sell)
 			_events.announce_message_posted(p, "Jimmy: Quick Sell paid %s." % Economy.format_cents(paid) if paid > 0 else "Nothing to sell.")
 
 
@@ -156,7 +274,9 @@ func _box_query(p: int, _id: StringName) -> Dictionary:
 
 
 func _box_use(p: int, _id: StringName) -> void:
-	if _open_screen.is_valid():
+	if _open_box_screen.is_valid():
+		_open_box_screen.call(p)
+	elif _open_screen.is_valid():
 		_open_screen.call(p, &"drop_box")
 
 

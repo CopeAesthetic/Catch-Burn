@@ -15,10 +15,14 @@ var _catch_reporters: Array[Callable] = []
 var _wake_placer: Callable
 var _request_transition: Callable
 var _current_area: Callable
+var _ensure_home: Callable
 var _release: Callable
 var _warned: Dictionary = {}
 var _grace_left: float = -1.0
 var _overnight_running: bool = false
+var _wake_running: bool = false
+## Multiplayer rule 10: on a guest the clock is the host's; NetSession moves it (Formula 3).
+var follower: bool = false
 
 
 static func knob_schema() -> KnobSchema:
@@ -77,6 +81,12 @@ func register_wake_placer(placer: Callable) -> void:
 
 
 ## Scene Flow's callbacks (ADR-0007 D9). [param release] is the owner's call back after Hold.
+## Pond & Area Travel rule 12: called first in the overnight's and a blackout's Hold, so the
+## party wakes in the current area's shack even when the night falls on a pond level.
+func register_wake_level(ensure_home: Callable) -> void:
+	_ensure_home = ensure_home
+
+
 func register_transitions(request: Callable, current_area: Callable, release: Callable) -> void:
 	_request_transition = request
 	_current_area = current_area
@@ -92,7 +102,7 @@ func catch_in_progress(player: int) -> bool:
 
 func tick(delta: float) -> void:
 	var dt := _session.game_dt(delta)
-	if dt <= 0.0 or _overnight_running:
+	if follower or dt <= 0.0 or _overnight_running:
 		return
 	if time_of_day < 24.0:
 		time_of_day = minf(24.0, time_of_day + dt * clock_rate())
@@ -105,6 +115,15 @@ func tick(delta: float) -> void:
 		_grace_left -= dt
 		if _grace_left <= 0.0 or not catch_in_progress(_session.local_player()):
 			start_overnight(&"midnight")
+
+
+## A guest's clock step (Multiplayer Formula 3): never backwards, phases and warnings as usual.
+func follow_to(hour: float) -> void:
+	if hour < time_of_day:
+		return
+	time_of_day = minf(24.0, hour)
+	_update_phase()
+	_check_warnings()
 
 
 func _update_phase() -> void:
@@ -157,8 +176,35 @@ func start_overnight(reason: StringName) -> void:
 	_request_transition.call(req)
 
 
+## True from the overnight's start until its wake ends (a drink is dropped meanwhile; Hunger rule 12).
+func is_handover_running() -> bool:
+	return _overnight_running or _wake_running
+
+
+## Wakes [param player] in bed without a new day (the blackout; rule 9). The clock is unchanged.
+func wake_in_bed(player: int, reason: StringName) -> void:
+	if _overnight_running or _wake_running:
+		return
+	_wake_running = true
+	var req := TransitionRequest.new()
+	req.kind = reason
+	req.player = player
+	req.on_hold = func(pl: int) -> void:
+		if _ensure_home.is_valid():
+			_ensure_home.call()
+		var area: AreaRoot = _current_area.call()
+		_wake_placer.call(pl, area.wake_point(pl))
+		_release.call(pl, true)
+	req.on_ended = func(pl: int, _o: StringName) -> void:
+		_wake_running = false
+		_events.announce_woke_in_bed(pl, reason)
+	_request_transition.call(req)
+
+
 func _overnight_hold(player: int) -> void:
 	_session.stop_time(&"overnight")
+	if _ensure_home.is_valid():
+		_ensure_home.call()
 	for slot in [1, 2, 3]:
 		for h: Callable in _steps[slot]:
 			h.call()

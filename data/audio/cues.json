@@ -1,0 +1,1780 @@
+{
+ "format": 1,
+ "cues": {
+  "fish_on": {
+   "bus": "sfx",
+   "tier": "critical",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "tone",
+      "freq": 880,
+      "freq_end": 1320,
+      "dur": 0.12,
+      "wave": "square",
+      "vol": 0.35
+     },
+     {
+      "kind": "tone",
+      "freq": 1320,
+      "freq_end": 1760,
+      "dur": 0.14,
+      "wave": "square",
+      "vol": 0.35,
+      "at": 0.12
+     }
+    ]
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "needle_blue": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      1046.5,
+      0.06
+     ],
+     [
+      1568,
+      0.12
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.3
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "needle_green": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      784,
+      0.1
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.3
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "needle_miss": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "tone",
+    "freq": 220,
+    "freq_end": 180,
+    "dur": 0.18,
+    "wave": "tri",
+    "vol": 0.25
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "miss",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "catch_jingle": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      523.25,
+      0.09
+     ],
+     [
+      659.25,
+      0.09
+     ],
+     [
+      783.99,
+      0.09
+     ],
+     [
+      1046.5,
+      0.3
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.28
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "banner_sting": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      392,
+      0.07
+     ],
+     [
+      523.25,
+      0.07
+     ],
+     [
+      659.25,
+      0.2
+     ]
+    ],
+    "wave": "saw",
+    "vol": 0.18
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "unlock_sting": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      659.25,
+      0.08
+     ],
+     [
+      783.99,
+      0.08
+     ],
+     [
+      987.77,
+      0.08
+     ],
+     [
+      1318.5,
+      0.35
+     ]
+    ],
+    "wave": "tri",
+    "vol": 0.32
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "yak_lock": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "tone",
+      "freq": 110,
+      "freq_end": 55,
+      "dur": 1.2,
+      "wave": "saw",
+      "vol": 0.25,
+      "attack": 0.1,
+      "decay": 0.6
+     },
+     {
+      "kind": "noise",
+      "dur": 1.0,
+      "smooth": 0.9,
+      "vol": 0.15,
+      "decay": 0.6
+     }
+    ]
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "warning_chime": {
+   "bus": "ui",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      987.77,
+      0.18
+     ],
+     [
+      0,
+      0.06
+     ],
+     [
+      783.99,
+      0.3
+     ]
+    ],
+    "wave": "sine",
+    "vol": 0.18
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "head_home_chime": {
+   "bus": "ui",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      659.25,
+      0.2
+     ],
+     [
+      523.25,
+      0.35
+     ]
+    ],
+    "wave": "sine",
+    "vol": 0.16
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "announcer": {
+   "bus": "voice",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      300,
+      0.05
+     ],
+     [
+      360,
+      0.05
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      280,
+      0.06
+     ],
+     [
+      330,
+      0.08
+     ]
+    ],
+    "wave": "saw",
+    "vol": 0.12
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "hook_set": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "noise",
+      "dur": 0.08,
+      "smooth": 0.3,
+      "vol": 0.3
+     },
+     {
+      "kind": "tone",
+      "freq": 300,
+      "freq_end": 120,
+      "dur": 0.1,
+      "wave": "tri",
+      "vol": 0.3
+     }
+    ]
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "cast_whoosh": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.35,
+    "smooth": 0.85,
+    "vol": 0.25,
+    "attack": 0.1,
+    "decay": 0.2
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "splash": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.4,
+    "smooth": 0.6,
+    "vol": 0.3,
+    "attack": 0.002,
+    "decay": 0.35
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0,
+   "variants": [
+    {
+     "kind": "noise",
+     "dur": 0.35,
+     "smooth": 0.55,
+     "vol": 0.3,
+     "decay": 0.3
+    },
+    {
+     "kind": "noise",
+     "dur": 0.45,
+     "smooth": 0.65,
+     "vol": 0.28,
+     "decay": 0.4
+    }
+   ]
+  },
+  "splash_big": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.9,
+    "smooth": 0.7,
+    "vol": 0.4,
+    "attack": 0.002,
+    "decay": 0.8
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "escape": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      392,
+      0.08
+     ],
+     [
+      330,
+      0.08
+     ],
+     [
+      262,
+      0.16
+     ]
+    ],
+    "wave": "tri",
+    "vol": 0.18
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "escape",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "nope": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      220,
+      0.07
+     ],
+     [
+      196,
+      0.12
+     ]
+    ],
+    "wave": "tri",
+    "vol": 0.16
+   },
+   "cap": 2,
+   "gap_s": 0.3,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "refusal",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "tangle": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.25,
+    "smooth": 0.2,
+    "vol": 0.2,
+    "tremolo_hz": 30
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "miss",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "untangle": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      523.25,
+      0.06
+     ],
+     [
+      659.25,
+      0.1
+     ]
+    ],
+    "wave": "tri",
+    "vol": 0.2
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "reel_tick": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.03,
+    "smooth": 0.0,
+    "vol": 0.15,
+    "decay": 0.02
+   },
+   "cap": 4,
+   "gap_s": 0.06,
+   "loop": false,
+   "game_time": true,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "smoke_hit": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "noise",
+      "dur": 0.12,
+      "smooth": 0.1,
+      "vol": 0.3,
+      "decay": 0.08
+     },
+     {
+      "kind": "noise",
+      "dur": 1.2,
+      "smooth": 0.92,
+      "vol": 0.3,
+      "attack": 0.3,
+      "decay": 0.5,
+      "at": 0.2
+     }
+    ]
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "crunch": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.25,
+    "smooth": 0.0,
+    "vol": 0.3,
+    "tremolo_hz": 22,
+    "decay": 0.1
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0,
+   "variants": [
+    {
+     "kind": "noise",
+     "dur": 0.2,
+     "smooth": 0.05,
+     "vol": 0.3,
+     "tremolo_hz": 28,
+     "decay": 0.1
+    },
+    {
+     "kind": "noise",
+     "dur": 0.3,
+     "smooth": 0.0,
+     "vol": 0.28,
+     "tremolo_hz": 18,
+     "decay": 0.12
+    }
+   ]
+  },
+  "can_open": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "noise",
+      "dur": 0.05,
+      "smooth": 0.0,
+      "vol": 0.4,
+      "decay": 0.03
+     },
+     {
+      "kind": "noise",
+      "dur": 0.5,
+      "smooth": 0.3,
+      "vol": 0.18,
+      "decay": 0.4,
+      "at": 0.05
+     }
+    ]
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "stomach_growl": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "tone",
+    "freq": 70,
+    "freq_end": 55,
+    "dur": 0.8,
+    "wave": "saw",
+    "vol": 0.2,
+    "vibrato": 0.08,
+    "attack": 0.1,
+    "decay": 0.4
+   },
+   "cap": 2,
+   "gap_s": 2.0,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "refusal",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "cash_register": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      1318.5,
+      0.05
+     ],
+     [
+      1760,
+      0.12
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.15
+   },
+   "cap": 2,
+   "gap_s": 0.15,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "box_thunk": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "tone",
+      "freq": 90,
+      "freq_end": 60,
+      "dur": 0.18,
+      "wave": "sine",
+      "vol": 0.45
+     },
+     {
+      "kind": "noise",
+      "dur": 0.1,
+      "smooth": 0.5,
+      "vol": 0.2
+     }
+    ]
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "log_jingle": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      659.25,
+      0.08
+     ],
+     [
+      880,
+      0.18
+     ]
+    ],
+    "wave": "tri",
+    "vol": 0.25
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "target_gained": {
+   "bus": "ui",
+   "tier": "low",
+   "recipe": {
+    "kind": "tone",
+    "freq": 1400,
+    "dur": 0.025,
+    "wave": "sine",
+    "vol": 0.06
+   },
+   "cap": 1,
+   "gap_s": 0.1,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "footstep": {
+   "bus": "sfx",
+   "tier": "low",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.07,
+    "smooth": 0.5,
+    "vol": 0.12,
+    "decay": 0.05
+   },
+   "cap": 1,
+   "gap_s": 0.25,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "paddle": {
+   "bus": "sfx",
+   "tier": "low",
+   "recipe": {
+    "kind": "noise",
+    "dur": 0.3,
+    "smooth": 0.75,
+    "vol": 0.14,
+    "attack": 0.05,
+    "decay": 0.2
+   },
+   "cap": 1,
+   "gap_s": 0.5,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "capsize": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 1.0,
+    "smooth": 0.7,
+    "vol": 0.45,
+    "decay": 0.8
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "sleep": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      523.25,
+      0.3
+     ],
+     [
+      392,
+      0.3
+     ],
+     [
+      329.63,
+      0.6
+     ]
+    ],
+    "wave": "sine",
+    "vol": 0.15
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": true,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "wake": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      329.63,
+      0.2
+     ],
+     [
+      392,
+      0.2
+     ],
+     [
+      523.25,
+      0.4
+     ]
+    ],
+    "wave": "sine",
+    "vol": 0.15
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": true,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "blackout_thud": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "mix",
+    "layers": [
+     {
+      "kind": "tone",
+      "freq": 60,
+      "freq_end": 40,
+      "dur": 0.4,
+      "wave": "sine",
+      "vol": 0.5
+     },
+     {
+      "kind": "noise",
+      "dur": 0.3,
+      "smooth": 0.6,
+      "vol": 0.25
+     }
+    ]
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": true,
+   "soft": "refusal",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "phone_ring": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      1318.5,
+      0.08
+     ],
+     [
+      1567.98,
+      0.08
+     ],
+     [
+      1318.5,
+      0.08
+     ],
+     [
+      1567.98,
+      0.08
+     ],
+     [
+      0,
+      0.3
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.12
+   },
+   "cap": 1,
+   "gap_s": 1.0,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "phone_open": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      880,
+      0.04
+     ],
+     [
+      1174.66,
+      0.06
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.1
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "phone_close": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      1174.66,
+      0.04
+     ],
+     [
+      880,
+      0.06
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.1
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "ui_move": {
+   "bus": "ui",
+   "tier": "low",
+   "recipe": {
+    "kind": "tone",
+    "freq": 900,
+    "dur": 0.03,
+    "wave": "square",
+    "vol": 0.06
+   },
+   "cap": 1,
+   "gap_s": 0.03,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "ui_accept": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      880,
+      0.035
+     ],
+     [
+      1318.5,
+      0.06
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.09
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "ui_back": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      660,
+      0.035
+     ],
+     [
+      440,
+      0.06
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.08
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "slider_sample": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "tone",
+    "freq": 660,
+    "dur": 0.12,
+    "wave": "sine",
+    "vol": 0.2
+   },
+   "cap": 1,
+   "gap_s": 0.15,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "purchase": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      783.99,
+      0.06
+     ],
+     [
+      1046.5,
+      0.06
+     ],
+     [
+      1318.5,
+      0.14
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.12
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "plane": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "noise",
+    "dur": 3.0,
+    "smooth": 0.96,
+    "vol": 0.4,
+    "attack": 1.0,
+    "decay": 1.5
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": true,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "legend_sting": {
+   "bus": "sfx",
+   "tier": "high",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      220,
+      0.2
+     ],
+     [
+      261.63,
+      0.2
+     ],
+     [
+      329.63,
+      0.2
+     ],
+     [
+      440,
+      0.6
+     ]
+    ],
+    "wave": "saw",
+    "vol": 0.2
+   },
+   "cap": 1,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "burp": {
+   "bus": "sfx",
+   "tier": "normal",
+   "recipe": {
+    "kind": "tone",
+    "freq": 120,
+    "freq_end": 80,
+    "dur": 0.35,
+    "wave": "saw",
+    "vol": 0.2,
+    "vibrato": 0.15
+   },
+   "cap": 2,
+   "gap_s": 0.05,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "refusal",
+   "pitch_spread": 0.05,
+   "vol_db": 0.0
+  },
+  "text_buzz": {
+   "bus": "ui",
+   "tier": "normal",
+   "recipe": {
+    "kind": "seq",
+    "notes": [
+     [
+      180,
+      0.07
+     ],
+     [
+      0,
+      0.05
+     ],
+     [
+      180,
+      0.07
+     ],
+     [
+      0,
+      0.06
+     ],
+     [
+      1760,
+      0.06
+     ],
+     [
+      2093,
+      0.08
+     ]
+    ],
+    "wave": "square",
+    "vol": 0.07
+   },
+   "cap": 1,
+   "gap_s": 0.4,
+   "loop": false,
+   "game_time": false,
+   "cover": false,
+   "soft": "",
+   "pitch_spread": 0.0,
+   "vol_db": -4.0
+  }
+ },
+ "events": {
+  "fish_bit": "fish_on",
+  "fish_hooked": "hook_set",
+  "fish_landed": "catch_jingle",
+  "fish_escaped": "escape",
+  "line_landed": "splash",
+  "cast_refused": "nope",
+  "line_tangled": "tangle",
+  "tangle_freed": "untangle",
+  "smoked": "smoke_hit",
+  "smoke_refused": "nope",
+  "ate": "crunch",
+  "eat_refused": "nope",
+  "drank": "can_open",
+  "blacked_out": "blackout_thud",
+  "munchies_started": "stomach_growl",
+  "yak_locked": "yak_lock",
+  "item_received": "box_thunk",
+  "entry_logged": "log_jingle",
+  "strain_unlocked": "unlock_sting",
+  "warning_raised": "warning_chime",
+  "overnight_started": "sleep",
+  "woke_in_bed": "wake",
+  "capsized": "capsize",
+  "charge_cancelled": "nope"
+ },
+ "ambience": {
+  "outdoor": {
+   "dawn": {
+    "kind": "bed",
+    "dur": 8.0,
+    "smooth": 0.97,
+    "vol": 0.08,
+    "swell_hz": 0.15,
+    "chirps": {
+     "freq": 3800,
+     "glide": 1.25,
+     "rate_hz": 3.0,
+     "vol": 0.045,
+     "dur": 0.08
+    }
+   },
+   "day": {
+    "kind": "bed",
+    "dur": 8.0,
+    "smooth": 0.975,
+    "vol": 0.09,
+    "swell_hz": 0.15,
+    "chirps": {
+     "freq": 2600,
+     "glide": 0.9,
+     "rate_hz": 0.8,
+     "vol": 0.03,
+     "dur": 0.1
+    }
+   },
+   "dusk": {
+    "kind": "bed",
+    "dur": 8.0,
+    "smooth": 0.975,
+    "vol": 0.08,
+    "swell_hz": 0.15,
+    "chirps": {
+     "freq": 2900,
+     "glide": 1.0,
+     "rate_hz": 6.0,
+     "vol": 0.03,
+     "dur": 0.03
+    }
+   },
+   "night": {
+    "kind": "bed",
+    "dur": 8.0,
+    "smooth": 0.98,
+    "vol": 0.07,
+    "swell_hz": 0.15,
+    "chirps": {
+     "freq": 4600,
+     "glide": 1.0,
+     "rate_hz": 14.0,
+     "vol": 0.03,
+     "dur": 0.025
+    }
+   },
+   "spots": [
+    {
+     "id": "loon",
+     "phases": [
+      "dusk",
+      "night",
+      "dawn"
+     ],
+     "recipe": {
+      "kind": "seq",
+      "notes": [
+       [
+        523.25,
+        0.5
+       ],
+       [
+        783.99,
+        0.9
+       ],
+       [
+        698.46,
+        0.7
+       ]
+      ],
+      "wave": "sine",
+      "vol": 0.12,
+      "decay": 0.3
+     }
+    },
+    {
+     "id": "fish_jump",
+     "phases": [
+      "dawn",
+      "day",
+      "dusk"
+     ],
+     "recipe": {
+      "kind": "noise",
+      "dur": 0.4,
+      "smooth": 0.6,
+      "vol": 0.2,
+      "decay": 0.35
+     }
+    },
+    {
+     "id": "woodpecker",
+     "phases": [
+      "day",
+      "dawn"
+     ],
+     "recipe": {
+      "kind": "seq",
+      "notes": [
+       [
+        0,
+        0.02
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ],
+       [
+        1800,
+        0.02
+       ],
+       [
+        0,
+        0.05
+       ]
+      ],
+      "wave": "square",
+      "vol": 0.08
+     }
+    },
+    {
+     "id": "owl",
+     "phases": [
+      "night"
+     ],
+     "recipe": {
+      "kind": "seq",
+      "notes": [
+       [
+        392,
+        0.3
+       ],
+       [
+        0,
+        0.15
+       ],
+       [
+        349.23,
+        0.5
+       ]
+      ],
+      "wave": "sine",
+      "vol": 0.1,
+      "decay": 0.2
+     }
+    }
+   ]
+  }
+ },
+ "music": {
+  "intro": {
+   "kind": "music",
+   "bpm": 64,
+   "chords": [
+    [
+     261.63,
+     329.63,
+     392
+    ],
+    [
+     220,
+     261.63,
+     329.63
+    ],
+    [
+     174.61,
+     220,
+     261.63
+    ],
+    [
+     196,
+     246.94,
+     293.66
+    ]
+   ],
+   "vol": 0.16,
+   "lead": "sine"
+  },
+  "north_east": {
+   "kind": "music",
+   "bpm": 72,
+   "chords": [
+    [
+     220.0,
+     275.0,
+     330.0
+    ],
+    [
+     195.99800000000002,
+     235.19760000000002,
+     293.997
+    ],
+    [
+     174.614,
+     218.2675,
+     261.921
+    ],
+    [
+     195.99800000000002,
+     244.99750000000003,
+     293.997
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "sine"
+  },
+  "mid_atlantic": {
+   "kind": "music",
+   "bpm": 76,
+   "chords": [
+    [
+     246.94,
+     308.675,
+     370.40999999999997
+    ],
+    [
+     219.99884600000001,
+     263.9986152,
+     329.99826900000005
+    ],
+    [
+     195.996278,
+     244.99534749999998,
+     293.994417
+    ],
+    [
+     219.99884600000001,
+     274.9985575,
+     329.99826900000005
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "tri"
+  },
+  "south_east": {
+   "kind": "music",
+   "bpm": 80,
+   "chords": [
+    [
+     196.0,
+     245.0,
+     294.0
+    ],
+    [
+     174.6164,
+     209.53968,
+     261.9246
+    ],
+    [
+     155.5652,
+     194.4565,
+     233.3478
+    ],
+    [
+     174.6164,
+     218.2705,
+     261.9246
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "sine"
+  },
+  "mid_west": {
+   "kind": "music",
+   "bpm": 84,
+   "chords": [
+    [
+     174.61,
+     218.26250000000002,
+     261.915
+    ],
+    [
+     155.56004900000002,
+     186.67205880000003,
+     233.34007350000002
+    ],
+    [
+     138.58795700000002,
+     173.23494625,
+     207.88193550000003
+    ],
+    [
+     155.56004900000002,
+     194.45006125000003,
+     233.34007350000002
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "saw"
+  },
+  "pacific_northwest": {
+   "kind": "music",
+   "bpm": 88,
+   "chords": [
+    [
+     207.65,
+     259.5625,
+     311.475
+    ],
+    [
+     184.995385,
+     221.994462,
+     277.4930775
+    ],
+    [
+     164.811805,
+     206.01475625,
+     247.2177075
+    ],
+    [
+     184.995385,
+     231.24423124999998,
+     277.4930775
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "tri"
+  },
+  "west_coast": {
+   "kind": "music",
+   "bpm": 92,
+   "chords": [
+    [
+     233.08,
+     291.35,
+     349.62
+    ],
+    [
+     207.65097200000002,
+     249.18116640000002,
+     311.47645800000004
+    ],
+    [
+     184.995596,
+     231.244495,
+     277.493394
+    ],
+    [
+     207.65097200000002,
+     259.563715,
+     311.47645800000004
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "sine"
+  },
+  "south_west": {
+   "kind": "music",
+   "bpm": 96,
+   "chords": [
+    [
+     185.0,
+     231.25,
+     277.5
+    ],
+    [
+     164.8165,
+     197.7798,
+     247.22474999999997
+    ],
+    [
+     146.8345,
+     183.54312499999997,
+     220.25175
+    ],
+    [
+     164.8165,
+     206.020625,
+     247.22474999999997
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "tri"
+  },
+  "us_islands": {
+   "kind": "music",
+   "bpm": 100,
+   "chords": [
+    [
+     261.63,
+     327.0375,
+     392.445
+    ],
+    [
+     233.086167,
+     279.70340039999996,
+     349.6292505
+    ],
+    [
+     207.65573099999997,
+     259.56966374999996,
+     311.4835965
+    ],
+    [
+     233.086167,
+     291.35770875,
+     349.6292505
+    ]
+   ],
+   "vol": 0.15,
+   "lead": "square"
+  }
+ }
+}

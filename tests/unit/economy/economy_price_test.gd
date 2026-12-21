@@ -65,4 +65,6 @@ func test_spend_refuses_more_than_cash() -> void:
 func test_format_cents_pads_two_digits() -> void:
 	assert_str(Economy.format_cents(532)).is_equal("$5.32")
 	assert_str(Economy.format_cents(5)).is_equal("$0.05")
-	assert_str(Economy.format_cents(120000)).is_equal("$1200.00")
+	assert_str(Economy.format_cents(120000)).is_equal("$1,200.00")
+	assert_str(Economy.format_cents(123456789)).is_equal("$1,234,567.89")
+	assert_str(Economy.format_cents(-150)).is_equal("-$1.50")

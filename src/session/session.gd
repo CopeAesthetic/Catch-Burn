@@ -16,6 +16,7 @@ var _config: SessionConfig
 var _master_seed: int = 0
 var _registration_closed: bool = false
 var _deferred: Array[GameCommand] = []
+var _coop: bool = false
 
 
 ## Draws the master seed once and registers the MVP streams [code]catch[/code] and
@@ -98,6 +99,16 @@ func local_player() -> int:
 ## True on the machine that runs shared-state commands. Always true in solo.
 func is_host() -> bool:
 	return true
+
+
+## Multiplayer: NetSession marks the game as part of a co-op session (Host or Guest).
+func set_coop(on: bool) -> void:
+	_coop = on
+
+
+## True while this game is a Host or Guest of a co-op session (Multiplayer rule 1).
+func is_coop() -> bool:
+	return _coop
 
 
 ## True when the session has one player.

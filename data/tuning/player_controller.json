@@ -1,3 +1,1 @@
-{ "format": 1, "walk_speed_mps": 3.2, "walk_accel": 18.0, "paddle_max_base": 4.5, "paddle_accel": 2.2, "paddle_drag": 0.9,
-  "turn_rate_deg": 80.0, "look_sens": 0.12, "eye_height_m": 1.6, "kayak_eye_height_m": 0.85, "kayak_radius_m": 0.6,
-  "floor_max_angle_deg": 40.0, "field_of_view_deg": 75.0, "bank_slide": 0.6, "gravity": 18.0, "placeholder_fade_s": 0.5 }
+{ "format": 1, "walk_speed_mps": 3.2, "walk_accel": 18.0, "paddle_max_base": 4.5, "paddle_accel": 2.2, "paddle_drag": 0.9, "turn_rate_deg": 80.0, "look_sens": 0.12, "eye_height_m": 1.6, "kayak_eye_height_m": 0.85, "kayak_radius_m": 0.6, "floor_max_angle_deg": 40.0, "field_of_view_deg": 75.0, "bank_slide": 0.6, "gravity": 18.0, "placeholder_fade_s": 0.5, "tip_resistance_base": 5.0, "bump_velocity_cap_mps": 4.0, "capsize_duration_s": 3.0, "capsize_grace_s": 4.0 }

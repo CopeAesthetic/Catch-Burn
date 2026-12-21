@@ -9,10 +9,13 @@ signal grid_changed(grid: RetroGrid)
 const LAND_SHADER := preload("res://src/retro_rendering/shaders/retro_land.gdshader")
 const WATER_SHADER := preload("res://src/retro_rendering/shaders/retro_water.gdshader")
 const POST_SHADER := preload("res://src/retro_rendering/shaders/retro_post.gdshader")
+const CRT_SHADER := preload("res://src/retro_rendering/shaders/retro_crt.gdshader")
 
 var _k: Dictionary
 var _day: DayNightSleep
 var _grid: RetroGrid
+var _crt_layer: CanvasLayer
+var _crt_rect: ColorRect
 var _world_vp: SubViewport
 var _post_vp: SubViewport
 var _post_rect: TextureRect
@@ -150,6 +153,28 @@ func make_water_material() -> ShaderMaterial:
 
 func set_brightness(b: float) -> void:
 	_post_mat.set_shader_parameter(&"brightness", clampf(b, 0.8, 1.2))
+
+
+## The CRT filter (rule 12): a full-window scanline pass on the CRT layer, over the UI.
+func set_crt(on: bool) -> void:
+	if _crt_layer == null:
+		if not on:
+			return
+		_crt_layer = CanvasLayer.new()
+		_crt_layer.layer = UILayers.CRT
+		add_child(_crt_layer)
+		var r := ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var m := ShaderMaterial.new()
+		m.shader = CRT_SHADER
+		m.set_shader_parameter(&"crt_mean_dark", float(_k.get("crt_mean_dark", 0.08)))
+		r.material = m
+		_crt_layer.add_child(r)
+		_crt_rect = r
+	_crt_layer.visible = on
+	if on and _grid != null:
+		(_crt_rect.material as ShaderMaterial).set_shader_parameter(&"internal_h", float(_grid.h_int))
 
 
 func set_vertex_wobble(on: bool) -> void:

@@ -51,7 +51,8 @@ func setup(parsed: Dictionary, knobs: Dictionary) -> void:
 		var id := StringName(e["id"])
 		var ri := RARITIES.find(StringName(e["rarity"]))
 		var rec := {"id": id, "name": String(e["name"]), "pond": StringName(e["pond"]), "rarity": StringName(e["rarity"]),
-			"rarity_index": ri, "weight_min_lb": float(e["weight_min_lb"]), "weight_max_lb": float(e["weight_max_lb"])}
+			"rarity_index": ri, "weight_min_lb": float(e["weight_min_lb"]), "weight_max_lb": float(e["weight_max_lb"]),
+			"tags": PackedStringArray(e.get("tags", [])), "note": String(e.get("note", ""))}
 		rec.make_read_only()
 		_entries[id] = rec
 		(_by_pond[rec["pond"]][ri] as Array).append(id)
@@ -78,6 +79,45 @@ func pond_name(pond: StringName) -> String:
 ## Area index of a pond (Economy's area_mult).
 func area_index(pond: StringName) -> int:
 	return int(_area_index.get(_ponds.get(pond, {}).get("area", &""), 0))
+
+
+## The area id a pond belongs to ("" when unknown).
+func area_of_pond(pond: StringName) -> String:
+	return String(_ponds.get(pond, {}).get("area", &""))
+
+
+## Area ids in data order.
+func area_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for a: StringName in _area_index:
+		out.append(a)
+	return out
+
+
+## Every entry id of [param pond] (all rarities, Common first).
+func pond_entries(pond: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for r in 6:
+		for id: StringName in entries_of(pond, r):
+			out.append(id)
+	return out
+
+
+## Every pond id, in data order.
+func pond_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for p: StringName in _ponds:
+		out.append(p)
+	return out
+
+
+## Pond ids of [param area], in data order.
+func ponds_of_area(area: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for p: StringName in _ponds:
+		if _ponds[p]["area"] == area:
+			out.append(p)
+	return out
 
 
 ## Entry ids of [param pond] at rarity index [param r] (0 Common .. 5 Lost Legend).
@@ -145,13 +185,16 @@ func roll(req: CatchRequest, rng: RandomNumberGenerator) -> CatchResult:
 	return _make(_pick_entry(req, r, rng), rng)
 
 
-## Formula 2: which entry within the rarity; unlogged entries weigh new_entry_bias.
+## Formula 2: which entry within the rarity; unlogged entries weigh new_entry_bias, and entries
+## carrying the equipped lure's tag weigh lure_bias more (Gear & Item Database: lures).
 func _pick_entry(req: CatchRequest, r: int, rng: RandomNumberGenerator) -> StringName:
 	var ids := entries_of(req.pond, r)
 	var total := 0.0
 	var ws: Array[float] = []
 	for id in ids:
 		var w := float(_k["new_entry_bias"]) if not req.logged.has(id) else 1.0
+		if req.lure_tag != &"" and (_entries[id]["tags"] as PackedStringArray).has(String(req.lure_tag)):
+			w *= req.lure_bias
 		ws.append(w)
 		total += w
 	var u := rng.randf() * total

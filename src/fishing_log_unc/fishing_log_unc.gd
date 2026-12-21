@@ -36,6 +36,35 @@ func logged_set(p: int, pond: StringName) -> Dictionary:
 	return out
 
 
+## Fishing Log rule 6's milestone keys: "pond:<id>" (every non-Lost-Legend entry of the pond
+## logged) and "area:<id>" (every non-Lost-Legend entry of every pond in the area logged).
+func has_reached(p: int, key: String) -> bool:
+	if not _rows.has(p):
+		return false
+	if key.begins_with("pond:"):
+		return _pond_done(p, StringName(key.substr(5)))
+	if key.begins_with("area:"):
+		var ponds := _fish.ponds_of_area(StringName(key.substr(5)))
+		if ponds.is_empty():
+			return false
+		for pond: StringName in ponds:
+			if not _pond_done(p, pond):
+				return false
+		return true
+	return false
+
+
+func _pond_done(p: int, pond: StringName) -> bool:
+	var logged := logged_set(p, pond)
+	var any := false
+	for ri in 5:
+		for id: StringName in _fish.entries_of(pond, ri):
+			any = true
+			if not logged.has(id):
+				return false
+	return any
+
+
 func row(p: int, entry: StringName) -> Dictionary:
 	return _rows[p].get(String(entry), {})
 
@@ -79,6 +108,9 @@ func _check_completion(p: int, r: CatchResult) -> void:
 			if not logged.has(id):
 				return
 	_events.announce_pond_completed(p, r.pond)
+	var area := StringName(_fish.area_of_pond(r.pond))
+	if has_reached(p, "area:" + String(area)):
+		_events.announce_area_completed(p, area)
 
 
 func _on_fish_sold(p: int, entry: StringName) -> void:

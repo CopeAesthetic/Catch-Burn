@@ -58,6 +58,9 @@ var _flash_t: float = 0.0
 var _frame_events: Array = []   # this frame's catch follow-ons
 var _pending_landed: CatchResult
 var _pending_player: int = 0
+var _hud_layer: CanvasLayer
+var _turn_and_burn: Callable
+var _open_settings: Callable
 
 
 static func knob_schema() -> KnobSchema:
@@ -91,9 +94,25 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	events.pond_completed.connect(_on_pond_completed)
 
 
+func is_shown() -> bool:
+	return _hud_layer.visible
+
+
+## Hides or shows the whole HUD (the main menu and intro hide it).
+func set_shown(on: bool) -> void:
+	_hud_layer.visible = on
+
+
+## The pause menu's extra entries: Turn & Burn (save, back to the menu) and Settings.
+func set_pause_actions(turn_and_burn: Callable, open_settings: Callable) -> void:
+	_turn_and_burn = turn_and_burn
+	_open_settings = open_settings
+
+
 func _build() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = UILayers.HUD
+	_hud_layer = layer
 	add_child(layer)
 	_root = Control.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -271,7 +290,7 @@ func _on_rarity_completed(p: int, _pond: StringName, rarity: StringName) -> void
 
 
 func _on_pond_completed(p: int, pond: StringName) -> void:
-	_on_message(p, "%s complete! Every species logged. (Next pond: coming in the Alpha.)" % _fish.pond_name(pond))
+	_on_message(p, "%s complete! Every species logged. The next pond's picture is on the Map." % _fish.pond_name(pond))
 
 
 func _on_warning(p: int, which: StringName) -> void:
@@ -315,6 +334,11 @@ func _update_status(p: int) -> void:
 	var chill_txt := ChillMeterSmoking.STATE_NAMES[st] + ("  (%s)" % _cat.display_name(strain) if strain != &"" else "")
 	var hp := _hunger.phase(p)
 	var hunger_txt := "Hunger" if hp == &"hunger" else ("MUNCHIES MAXED" if _hunger.is_maxed(p) else "Munchies")
+	var dr := _hunger.drunk(p)
+	if dr > 0.0:
+		# The Drunk pips (Hunger UI Requirements): ten cans, shown only while Drunk is above 0.
+		var full := int(ceil(dr / 10.0))
+		hunger_txt += "     Drunk " + "■".repeat(full) + "□".repeat(maxi(0, 10 - full))
 	_meters.text = "Chill: %s\n\n%s" % [chill_txt, hunger_txt]
 	_chill_bar.value = _chill.meter(p)
 	_hunger_bar.value = _hunger.hunger(p) if hp == &"hunger" else _hunger.munchies(p)
@@ -384,6 +408,8 @@ func _update_banner(delta: float) -> void:
 			tags += "  PERSONAL BEST!"
 		if r.is_trophy:
 			tags += "  TROPHY!"
+		if r.is_lost_legend:
+			tags = "  LOST LEGEND" + tags
 		if r.is_junk:
 			_banner_title.text = _fish.display_name(r.entry)
 			_banner_sub.text = "Junk. Well... it's something."
@@ -420,9 +446,7 @@ func _handle_screens(p: int) -> void:
 		return
 	if _in.context != &"gameplay":
 		return
-	if _in.pressed(&"phone"):
-		_open_phone(p)
-	elif _in.pressed(&"pause"):
+	if _in.pressed(&"pause"):
 		_open_pause()
 
 
@@ -470,8 +494,20 @@ func _open_pause() -> void:
 	_in.set_context(&"settings")
 	_s.stop_time(&"settings")
 	_pause.reset_index()
-	_pause.show_menu("Paused", "Catch n' Burn — pre-alpha. Progress is not saved to disk yet.\n\nWASD move/paddle · Mouse look · E use\nHold Space cast · Space hook & stop the needle\nHold F smoke · R next strain · Q eat · Tab log · Esc pause",
-		[{"label": "Resume", "action": _close_pause}, {"label": "Quit", "action": _quit}])
+	var opts: Array = [{"label": "Resume", "action": _close_pause}]
+	if _open_settings.is_valid():
+		opts.append({"label": "Settings", "action": func() -> void:
+			_pause.visible = false
+			_s.resume_time(&"settings")
+			_in.set_context(&"gameplay")
+			_open_settings.call()})
+	if _turn_and_burn.is_valid():
+		opts.append({"label": "Turn & Burn (save, back to the menu)", "action": func() -> void:
+			_pause.visible = false
+			_s.resume_time(&"settings")
+			_turn_and_burn.call()})
+	opts.append({"label": "Quit game (saves first)", "action": _quit})
+	_pause.show_menu("Paused", "Saves happen when you wake up, at Turn & Burn and when you quit.\n\nWASD move/paddle · Mouse look · E use\nHold Space cast · Space hook & stop the needle\nHold F smoke · R next strain · Q eat · Tab phone · Esc pause", opts)
 
 
 func _close_pause() -> void:

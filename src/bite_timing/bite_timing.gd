@@ -4,6 +4,7 @@ extends Node
 ## then FISH ON and a hook-set window. A hook-set rolls the catch (Fish DB) through a GameCommand
 ## and announces fish_hooked for Reel-in Needle (registry: bite_mean_wait, bite_wait_draw).
 
+var _legend_due: Callable
 var _session: Session
 var _events: EventHub
 var _input: SettingsInput
@@ -48,6 +49,11 @@ func setup(session: Session, events: EventHub, input: SettingsInput, day: DayNig
 	events.line_lost.connect(_on_line_lost)
 	day.register_catch_reporter(catch_in_progress)
 	session.register_command(&"roll_catch", _on_roll_catch)
+
+
+## Lost Legends' lost_legend_due(player) (rule 5), read into every catch request.
+func set_legend_due(query: Callable) -> void:
+	_legend_due = query
 
 
 func catch_in_progress(p: int) -> bool:
@@ -136,12 +142,19 @@ func _on_roll_catch(c: GameCommand) -> void:
 	req.tier = _strains.effective_tier(strain, req.pond)
 	req.chill_state = mini(_chill.chill_state(p), 4)
 	req.logged = _log.logged_set(p, req.pond)
-	if _chill.bonus_ready(p) and req.tier == 3:
+	var lure := _gear.lure_of(_inv.loadout(p))
+	if not lure.is_empty():
+		req.lure_tag = lure["tag"]
+		req.lure_bias = lure["bias"]
+	req.lost_legend = _legend_due.is_valid() and bool(_legend_due.call(p))
+	if not req.lost_legend and _chill.bonus_ready(p) and req.tier == 3:
 		req.yak_bonus = true
 		_chill.yak_bonus_spent(p)
 	var result := _fish.roll(req, _session.rng(&"catch"))
 	if req.yak_bonus:
 		result.flag_spent = &"yak_bonus"
+	elif req.lost_legend:
+		result.flag_spent = &"lost_legend"
 	_events.announce_fish_hooked(p, result)
 
 

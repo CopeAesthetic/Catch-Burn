@@ -1,7 +1,8 @@
 class_name HungerMunchiesDrunk
 extends Node
 ## Hunger, Munchies & Drunk (Feature). Hunger drains; at 0 the Munchies climb; maxed Munchies stop
-## fishing and smoking until you eat. Hits cost Hunger (or add Munchies). Pre-alpha: no beer/Drunk yet.
+## fishing and smoking until you eat. Hits cost Hunger (or add Munchies). Beer from the fridge fills
+## Drunk; the tenth is a blackout (rule 13, Formula 5).
 
 var _session: Session
 var _events: EventHub
@@ -9,7 +10,12 @@ var _input: SettingsInput
 var _inv: InventoryStorage
 var _gear: GearDB
 var _k: Dictionary
-var _p: Dictionary = {}   # player -> {phase, hunger, munchies, gap}
+var _p: Dictionary = {}   # player -> {phase, hunger, munchies, drunk, gap}
+var _day: DayNightSleep
+var _drink_contexts: Array[StringName] = [&"gameplay", &"dock_menu"]
+
+## Drunk at which a blackout runs (constant: the brief's 10 beers).
+const BLACKOUT_AT := 100.0
 
 
 static func knob_schema() -> KnobSchema:
@@ -32,7 +38,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, inv: Invent
 	inv.register_fridge_eat(eat_from_fridge)
 	var def := SectionDef.new()
 	def.name = &"hunger"
-	def.to_plain = func(p: int) -> Dictionary: return {"phase": String(_p[p]["phase"]), "hunger": _p[p]["hunger"], "munchies": _p[p]["munchies"]}
+	def.to_plain = func(p: int) -> Dictionary: return {"phase": String(_p[p]["phase"]), "hunger": _p[p]["hunger"], "munchies": _p[p]["munchies"], "drunk": _p[p]["drunk"]}
 	def.from_plain = _from_plain
 	def.new_game = _new_game
 	def.budget_bytes = 256
@@ -40,7 +46,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, inv: Invent
 
 
 func _new_game(p: int) -> void:
-	_p[p] = {"phase": &"hunger", "hunger": 100.0, "munchies": 0.0, "gap": 0.0}
+	_p[p] = {"phase": &"hunger", "hunger": 100.0, "munchies": 0.0, "drunk": 0.0, "gap": 0.0}
 	_top_up(p)
 
 
@@ -49,7 +55,89 @@ func _from_plain(p: int, d: Dictionary) -> Error:
 	_p[p]["phase"] = StringName(String(d.get("phase", "hunger")))
 	_p[p]["hunger"] = clampf(float(d.get("hunger", 100.0)), 0.0, 100.0)
 	_p[p]["munchies"] = clampf(float(d.get("munchies", 0.0)), 0.0, 100.0)
+	_p[p]["drunk"] = clampf(float(d.get("drunk", 0.0)), 0.0, BLACKOUT_AT - 1.0)
 	return OK
+
+
+## Gives Hunger the wake-in-bed routine for the blackout (Day, Night & Sleep is built first).
+func set_day(day: DayNightSleep) -> void:
+	_day = day
+
+
+func drunk(p: int) -> float:
+	return _p[p]["drunk"]
+
+
+## True when one more beer would black the player out (the fridge's warning quip).
+func next_beer_blacks_out(p: int) -> bool:
+	return float(_p[p]["drunk"]) + float(_gear.beer.get("drunk", 10)) >= BLACKOUT_AT
+
+
+## Formula 5 as a pure step: the drunk value after one beer, and whether it blacks out.
+static func drunk_after(drunk_now: float, beer_drunk: float) -> Dictionary:
+	var d := drunk_now + beer_drunk
+	if d >= BLACKOUT_AT:
+		return {"drunk": 0.0, "blackout": true}
+	return {"drunk": d, "blackout": false}
+
+
+## Rule 12: drinks one beer from the fridge. Dropped outside Gameplay / Dock Menu or once a
+## handover or wake has begun. Returns true when a beer was drunk.
+func drink(p: int) -> bool:
+	if not _drink_contexts.has(_input.context):
+		return false
+	if _day != null and _day.is_handover_running():
+		return false
+	if _inv.take_food_from(p, &"beer", "fridge") == 0:
+		_events.announce_message_posted(p, "No beer in the fridge.")
+		return false
+	var step := drunk_after(float(_p[p]["drunk"]), float(_gear.beer.get("drunk", 10)))
+	var first := float(_p[p]["drunk"]) <= 0.0
+	_p[p]["drunk"] = float(step["drunk"]) if not bool(step["blackout"]) else BLACKOUT_AT
+	_events.announce_drank(p, float(_p[p]["drunk"]))
+	if bool(step["blackout"]):
+		_blackout(p)
+	elif first:
+		_events.announce_message_posted(p, "Easy, there.")
+	return true
+
+
+## Rule 13: the blackout. Loses the stringer and the Cooler only; no new day.
+func _blackout(p: int) -> void:
+	_events.announce_blacked_out(p)
+	_inv.blackout_clear(p)
+	_p[p]["drunk"] = 0.0
+	_events.announce_message_posted(p, "10 beers. Lights out. The Cooler and the catch are gone.")
+	if _day != null:
+		_day.wake_in_bed(p, &"blackout")
+
+
+## Rule 11: eats one [param food] from [param source] ("fridge" or "cooler"). No eat gap at home.
+func eat_food(p: int, food: StringName, source: String) -> bool:
+	if _p[p]["phase"] == &"hunger" and float(_p[p]["hunger"]) >= 100.0:
+		_events.announce_eat_refused(p, &"stuffed")
+		_events.announce_message_posted(p, "Stuffed.")
+		return false
+	if _inv.take_food_from(p, food, source) == 0:
+		_events.announce_eat_refused(p, &"no_food")
+		return false
+	_apply_food(p, food)
+	return true
+
+
+## The bar after eating [param food] now: {phase, hunger, munchies} (the fridge's preview).
+func preview_eat(p: int, food: StringName) -> Dictionary:
+	return eat_effect(_p[p]["phase"], float(_p[p]["hunger"]), float(_p[p]["munchies"]), _gear.food(food))
+
+
+## Formula 3 as a pure step.
+static func eat_effect(ph: StringName, h: float, m: float, f: Dictionary) -> Dictionary:
+	if ph == &"hunger":
+		return {"phase": &"hunger", "hunger": minf(100.0, h + float(f.get("hunger", 0))), "munchies": m}
+	var left := m - float(f.get("munchies", 0))
+	if left <= 0.0:
+		return {"phase": &"hunger", "hunger": minf(100.0, float(f.get("hunger", 0))), "munchies": 0.0}
+	return {"phase": &"munchies", "hunger": 0.0, "munchies": left}
 
 
 func phase(p: int) -> StringName:
@@ -149,20 +237,15 @@ func eat_from_fridge(p: int) -> void:
 
 ## Formula 3 (registry: eat_effect).
 func _apply_food(p: int, food: StringName) -> void:
-	var f := _gear.food(food)
 	var s: Dictionary = _p[p]
 	var before := float(s["munchies"])
-	if s["phase"] == &"hunger":
-		s["hunger"] = minf(100.0, float(s["hunger"]) + float(f.get("hunger", 0)))
-	else:
-		var m := float(s["munchies"]) - float(f.get("munchies", 0))
-		if m <= 0.0:
-			s["phase"] = &"hunger"
-			s["munchies"] = 0.0
-			s["hunger"] = minf(100.0, float(f.get("hunger", 0)))
-			_events.announce_munchies_cleared(p)
-		else:
-			s["munchies"] = m
+	var r := eat_effect(s["phase"], float(s["hunger"]), float(s["munchies"]), _gear.food(food))
+	var cleared: bool = s["phase"] == &"munchies" and r["phase"] == &"hunger"
+	s["phase"] = r["phase"]
+	s["hunger"] = r["hunger"]
+	s["munchies"] = r["munchies"]
+	if cleared:
+		_events.announce_munchies_cleared(p)
 	s["gap"] = float(_k["eat_gap_s"])
 	_events.announce_ate(p, food, before, float(s["munchies"]))
 	_events.announce_message_posted(p, "Ate %s." % _gear.display_name(food))
@@ -175,6 +258,7 @@ func _on_day_started(_day: int) -> void:
 			s["hunger"] = minf(float(s["hunger"]), maxf(float(_k["overnight_hunger_floor"]), float(s["hunger"]) - float(_k["overnight_hunger_cost"])))
 		else:
 			s["munchies"] = minf(100.0, float(s["munchies"]) + float(_k["overnight_munchies_cost"]))
+		s["drunk"] = 0.0
 		_top_up(p)
 
 

@@ -1,10 +1,779 @@
 {
-  "format": 1,
-  "tiers": ["reggie", "home_grown", "top_shelf", "straight_fire"],
-  "strains": [
-    { "id": "bluegill_dream", "name": "Bluegill Dream", "pond": "lil_puffin_pond", "tier": 1 },
-    { "id": "devil_driftwood", "name": "Devil Driftwood", "pond": "lil_puffin_pond", "tier": 2 },
-    { "id": "trout_runtz", "name": "Trout Runtz", "pond": "lil_puffin_pond", "tier": 3 },
-    { "id": "silver_smoke", "name": "Silver Smoke", "pond": "lil_puffin_pond", "tier": 4 }
-  ]
+ "format": 1,
+ "tiers": [
+  "reggie",
+  "home_grown",
+  "top_shelf",
+  "straight_fire"
+ ],
+ "strains": [
+  {
+   "id": "bluegill_dream",
+   "name": "Bluegill Dream",
+   "pond": "lil_puffin_pond",
+   "tier": 1
+  },
+  {
+   "id": "devil_driftwood",
+   "name": "Devil Driftwood",
+   "pond": "lil_puffin_pond",
+   "tier": 2
+  },
+  {
+   "id": "trout_runtz",
+   "name": "Trout Runtz",
+   "pond": "lil_puffin_pond",
+   "tier": 3
+  },
+  {
+   "id": "silver_smoke",
+   "name": "Silver Smoke",
+   "pond": "lil_puffin_pond",
+   "tier": 4
+  },
+  {
+   "id": "sour_diesel_outboard",
+   "name": "Sour Diesel Outboard",
+   "pond": "lake_winnipe_smoke_ee",
+   "tier": 1
+  },
+  {
+   "id": "kush_minnowz",
+   "name": "Kush Minnowz",
+   "pond": "lake_winnipe_smoke_ee",
+   "tier": 2
+  },
+  {
+   "id": "ice_cream_cast",
+   "name": "Ice Cream Cast",
+   "pond": "lake_winnipe_smoke_ee",
+   "tier": 3
+  },
+  {
+   "id": "blueback_blaze",
+   "name": "Blueback Blaze",
+   "pond": "lake_winnipe_smoke_ee",
+   "tier": 4
+  },
+  {
+   "id": "bananas_boat",
+   "name": "Bananas Boat",
+   "pond": "the_connecti_kush_river",
+   "tier": 1
+  },
+  {
+   "id": "pk_crash_n_splash",
+   "name": "PK Crash-n-Splash",
+   "pond": "the_connecti_kush_river",
+   "tier": 2
+  },
+  {
+   "id": "garlic_cane_pole",
+   "name": "Garlic Cane Pole",
+   "pond": "the_connecti_kush_river",
+   "tier": 3
+  },
+  {
+   "id": "river_king_kush",
+   "name": "River King Kush",
+   "pond": "the_connecti_kush_river",
+   "tier": 4
+  },
+  {
+   "id": "gela_trout_o",
+   "name": "Gela-TROUT-o",
+   "pond": "lake_champ_blaze",
+   "tier": 1
+  },
+  {
+   "id": "memory_lost_lure",
+   "name": "Memory Lost Lure",
+   "pond": "lake_champ_blaze",
+   "tier": 2
+  },
+  {
+   "id": "chem_dogfish",
+   "name": "Chem-Dogfish",
+   "pond": "lake_champ_blaze",
+   "tier": 3
+  },
+  {
+   "id": "champs_breath",
+   "name": "Champ's Breath",
+   "pond": "lake_champ_blaze",
+   "tier": 4
+  },
+  {
+   "id": "wedding_bait",
+   "name": "Wedding Bait",
+   "pond": "lake_hop_a_bong",
+   "tier": 1
+  },
+  {
+   "id": "orange_push_popper",
+   "name": "Orange Push Popper",
+   "pond": "lake_hop_a_bong",
+   "tier": 2
+  },
+  {
+   "id": "lemon_cherry_jig_ato",
+   "name": "Lemon Cherry Jig-ato",
+   "pond": "lake_hop_a_bong",
+   "tier": 3
+  },
+  {
+   "id": "hop_a_haze",
+   "name": "Hop-a-Haze",
+   "pond": "lake_hop_a_bong",
+   "tier": 4
+  },
+  {
+   "id": "granddaddy_perch_ple",
+   "name": "Granddaddy Perch-ple",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "tier": 1
+  },
+  {
+   "id": "biscotti_bobber",
+   "name": "Biscotti Bobber",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "tier": 2
+  },
+  {
+   "id": "banana_daddy_bait",
+   "name": "Banana Daddy Bait",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "tier": 3
+  },
+  {
+   "id": "water_gap_gas",
+   "name": "Water Gap Gas",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "tier": 4
+  },
+  {
+   "id": "original_glue_gill",
+   "name": "Original Glue Gill",
+   "pond": "susque_haze_anna_flats",
+   "tier": 1
+  },
+  {
+   "id": "ice_cream_crabcake",
+   "name": "Ice Cream Crabcake",
+   "pond": "susque_haze_anna_flats",
+   "tier": 2
+  },
+  {
+   "id": "animal_fishface",
+   "name": "Animal Fishface",
+   "pond": "susque_haze_anna_flats",
+   "tier": 3
+  },
+  {
+   "id": "chesapeake_blaze",
+   "name": "Chesapeake Blaze",
+   "pond": "susque_haze_anna_flats",
+   "tier": 4
+  },
+  {
+   "id": "northern_lights_out",
+   "name": "Northern Lights Out",
+   "pond": "smith_mountain_high_lake",
+   "tier": 1
+  },
+  {
+   "id": "white_widow_eye",
+   "name": "White Widow-eye",
+   "pond": "smith_mountain_high_lake",
+   "tier": 2
+  },
+  {
+   "id": "super_silver_shad_haze",
+   "name": "Super Silver Shad Haze",
+   "pond": "smith_mountain_high_lake",
+   "tier": 3
+  },
+  {
+   "id": "blue_ridge_rosin",
+   "name": "Blue Ridge Rosin",
+   "pond": "smith_mountain_high_lake",
+   "tier": 4
+  },
+  {
+   "id": "pineapple_x_bass",
+   "name": "Pineapple X-Bass",
+   "pond": "lake_okee_choke_obee",
+   "tier": 1
+  },
+  {
+   "id": "strawberry_cough_n_cast",
+   "name": "Strawberry Cough-n-Cast",
+   "pond": "lake_okee_choke_obee",
+   "tier": 2
+  },
+  {
+   "id": "mi_bass_osa",
+   "name": "Mi-BASS-osa",
+   "pond": "lake_okee_choke_obee",
+   "tier": 3
+  },
+  {
+   "id": "sawgrass_sunrise",
+   "name": "Sawgrass Sunrise",
+   "pond": "lake_okee_choke_obee",
+   "tier": 4
+  },
+  {
+   "id": "grape_ape_gar",
+   "name": "Grape Ape-Gar",
+   "pond": "the_suwannee_get_high_river",
+   "tier": 1
+  },
+  {
+   "id": "purple_punch_line",
+   "name": "Purple Punch Line",
+   "pond": "the_suwannee_get_high_river",
+   "tier": 2
+  },
+  {
+   "id": "do_si_dos_fishin",
+   "name": "Do-Si-Dos Fishin'",
+   "pond": "the_suwannee_get_high_river",
+   "tier": 3
+  },
+  {
+   "id": "spring_water_sherb",
+   "name": "Spring Water Sherb",
+   "pond": "the_suwannee_get_high_river",
+   "tier": 4
+  },
+  {
+   "id": "lemon_haze_lure",
+   "name": "Lemon Haze Lure",
+   "pond": "lake_lani_her_b",
+   "tier": 1
+  },
+  {
+   "id": "durban_poison_dart",
+   "name": "Durban Poison Dart",
+   "pond": "lake_lani_her_b",
+   "tier": 2
+  },
+  {
+   "id": "banana_kush_bobber",
+   "name": "Banana Kush Bobber",
+   "pond": "lake_lani_her_b",
+   "tier": 3
+  },
+  {
+   "id": "peach_fuzz_pre_roll",
+   "name": "Peach Fuzz Pre-Roll",
+   "pond": "lake_lani_her_b",
+   "tier": 4
+  },
+  {
+   "id": "bubba_kush_bait",
+   "name": "Bubba Kush Bait",
+   "pond": "the_mobile_tensaw_delta_9",
+   "tier": 1
+  },
+  {
+   "id": "cherry_pie_ke",
+   "name": "Cherry Pie-ke",
+   "pond": "the_mobile_tensaw_delta_9",
+   "tier": 2
+  },
+  {
+   "id": "apple_fritter_critter",
+   "name": "Apple Fritter Critter",
+   "pond": "the_mobile_tensaw_delta_9",
+   "tier": 3
+  },
+  {
+   "id": "bayou_blackout",
+   "name": "Bayou Blackout",
+   "pond": "the_mobile_tensaw_delta_9",
+   "tier": 4
+  },
+  {
+   "id": "triple_burger_bait",
+   "name": "Triple Burger Bait",
+   "pond": "lake_of_the_smoke_arks",
+   "tier": 1
+  },
+  {
+   "id": "cap_junky_jug",
+   "name": "CAP Junky Jug",
+   "pond": "lake_of_the_smoke_arks",
+   "tier": 2
+  },
+  {
+   "id": "super_boof_spoonbill",
+   "name": "Super Boof Spoonbill",
+   "pond": "lake_of_the_smoke_arks",
+   "tier": 3
+  },
+  {
+   "id": "show_me_smoke",
+   "name": "Show-Me Smoke",
+   "pond": "lake_of_the_smoke_arks",
+   "tier": 4
+  },
+  {
+   "id": "master_kush_muskie",
+   "name": "Master Kush Muskie",
+   "pond": "mille_lax_lake",
+   "tier": 1
+  },
+  {
+   "id": "mac_and_cheese_head_bait",
+   "name": "Mac & Cheese-head Bait",
+   "pond": "mille_lax_lake",
+   "tier": 2
+  },
+  {
+   "id": "original_z_skiff",
+   "name": "Original Z Skiff",
+   "pond": "mille_lax_lake",
+   "tier": 3
+  },
+  {
+   "id": "ten_thousand_lakes_loud",
+   "name": "Ten Thousand Lakes Loud",
+   "pond": "mille_lax_lake",
+   "tier": 4
+  },
+  {
+   "id": "sheepshead_og",
+   "name": "Sheepshead OG",
+   "pond": "lake_winne_baked_o",
+   "tier": 1
+  },
+  {
+   "id": "cheese_curd_cheese",
+   "name": "Cheese Curd Cheese",
+   "pond": "lake_winne_baked_o",
+   "tier": 2
+  },
+  {
+   "id": "runtz_off_the_line",
+   "name": "Runtz Off the Line",
+   "pond": "lake_winne_baked_o",
+   "tier": 3
+  },
+  {
+   "id": "frozen_tundra_terps",
+   "name": "Frozen Tundra Terps",
+   "pond": "lake_winne_baked_o",
+   "tier": 4
+  },
+  {
+   "id": "skunk_1_skiff",
+   "name": "Skunk 1 Skiff",
+   "pond": "lake_eerie_ly_baked",
+   "tier": 1
+  },
+  {
+   "id": "afternoon_delight_bite",
+   "name": "Afternoon Delight Bite",
+   "pond": "lake_eerie_ly_baked",
+   "tier": 2
+  },
+  {
+   "id": "gmo_cookie_jigs",
+   "name": "GMO Cookie Jigs",
+   "pond": "lake_eerie_ly_baked",
+   "tier": 3
+  },
+  {
+   "id": "blue_pike_purple",
+   "name": "Blue Pike Purple",
+   "pond": "lake_eerie_ly_baked",
+   "tier": 4
+  },
+  {
+   "id": "cinex_sinker",
+   "name": "Cinex Sinker",
+   "pond": "lake_wake_n_bake_ington",
+   "tier": 1
+  },
+  {
+   "id": "dutch_treat_trout",
+   "name": "Dutch Treat Trout",
+   "pond": "lake_wake_n_bake_ington",
+   "tier": 2
+  },
+  {
+   "id": "weighted_cake",
+   "name": "Weighted Cake",
+   "pond": "lake_wake_n_bake_ington",
+   "tier": 3
+  },
+  {
+   "id": "emerald_city_exhale",
+   "name": "Emerald City Exhale",
+   "pond": "lake_wake_n_bake_ington",
+   "tier": 4
+  },
+  {
+   "id": "jack_herring",
+   "name": "Jack Herring",
+   "pond": "the_colum_bud_ia_river",
+   "tier": 1
+  },
+  {
+   "id": "blueberry_muffin_topwater",
+   "name": "Blueberry Muffin Topwater",
+   "pond": "the_colum_bud_ia_river",
+   "tier": 2
+  },
+  {
+   "id": "blue_beary_bobber",
+   "name": "Blue-BEARY Bobber",
+   "pond": "the_colum_bud_ia_river",
+   "tier": 3
+  },
+  {
+   "id": "gorge_ous_gas",
+   "name": "Gorge-ous Gas",
+   "pond": "the_colum_bud_ia_river",
+   "tier": 4
+  },
+  {
+   "id": "tangie_tackle",
+   "name": "Tangie Tackle",
+   "pond": "upper_kla_munchies_lake",
+   "tier": 1
+  },
+  {
+   "id": "golden_goat_gar",
+   "name": "Golden Goat Gar",
+   "pond": "upper_kla_munchies_lake",
+   "tier": 2
+  },
+  {
+   "id": "lemon_tree_line",
+   "name": "Lemon Tree Line",
+   "pond": "upper_kla_munchies_lake",
+   "tier": 3
+  },
+  {
+   "id": "cascade_cloud",
+   "name": "Cascade Cloud",
+   "pond": "upper_kla_munchies_lake",
+   "tier": 4
+  },
+  {
+   "id": "runtz_up_the_river",
+   "name": "Runtz Up the River",
+   "pond": "the_kenai_smell_that_river",
+   "tier": 1
+  },
+  {
+   "id": "alaskan_ice_hole",
+   "name": "Alaskan Ice Hole",
+   "pond": "the_kenai_smell_that_river",
+   "tier": 2
+  },
+  {
+   "id": "matanuska_thunder_struck",
+   "name": "Matanuska Thunder-Struck",
+   "pond": "the_kenai_smell_that_river",
+   "tier": 3
+  },
+  {
+   "id": "midnight_sun_melt",
+   "name": "Midnight Sun Melt",
+   "pond": "the_kenai_smell_that_river",
+   "tier": 4
+  },
+  {
+   "id": "blue_dream_bass_boat",
+   "name": "Blue Dream Bass Boat",
+   "pond": "unclear_lake",
+   "tier": 1
+  },
+  {
+   "id": "trainwreck_snag",
+   "name": "Trainwreck Snag",
+   "pond": "unclear_lake",
+   "tier": 2
+  },
+  {
+   "id": "jealousy_jig",
+   "name": "Jealousy Jig",
+   "pond": "unclear_lake",
+   "tier": 3
+  },
+  {
+   "id": "emerald_triangle_torch",
+   "name": "Emerald Triangle Torch",
+   "pond": "unclear_lake",
+   "tier": 4
+  },
+  {
+   "id": "blackberry_kush_crankbait",
+   "name": "Blackberry Kush Crankbait",
+   "pond": "the_sacra_mellow_delta",
+   "tier": 1
+  },
+  {
+   "id": "sunset_sherbet_shad",
+   "name": "Sunset Sherbet Shad",
+   "pond": "the_sacra_mellow_delta",
+   "tier": 2
+  },
+  {
+   "id": "pink_runtz_reel",
+   "name": "Pink Runtz Reel",
+   "pond": "the_sacra_mellow_delta",
+   "tier": 3
+  },
+  {
+   "id": "tule_fog",
+   "name": "Tule Fog",
+   "pond": "the_sacra_mellow_delta",
+   "tier": 4
+  },
+  {
+   "id": "og_kush_kayak",
+   "name": "OG Kush Kayak",
+   "pond": "lake_tahoe_g",
+   "tier": 1
+  },
+  {
+   "id": "headband_hook",
+   "name": "Headband Hook",
+   "pond": "lake_tahoe_g",
+   "tier": 2
+  },
+  {
+   "id": "tahoe_ol_gill",
+   "name": "Tahoe Ol' Gill",
+   "pond": "lake_tahoe_g",
+   "tier": 3
+  },
+  {
+   "id": "sierra_snowcap",
+   "name": "Sierra Snowcap",
+   "pond": "lake_tahoe_g",
+   "tier": 4
+  },
+  {
+   "id": "lemon_skunk_lure",
+   "name": "Lemon Skunk Lure",
+   "pond": "cast_aic_lake",
+   "tier": 1
+  },
+  {
+   "id": "sfv_o_gee_whiz",
+   "name": "SFV O-Gee Whiz",
+   "pond": "cast_aic_lake",
+   "tier": 2
+  },
+  {
+   "id": "slurricane_lunker",
+   "name": "Slurricane Lunker",
+   "pond": "cast_aic_lake",
+   "tier": 3
+  },
+  {
+   "id": "santa_ana_smoke",
+   "name": "Santa Ana Smoke",
+   "pond": "cast_aic_lake",
+   "tier": 4
+  },
+  {
+   "id": "vice_city_slicker",
+   "name": "Vice City Slicker",
+   "pond": "rolled_up_roosevelt_lake",
+   "tier": 1
+  },
+  {
+   "id": "cactus_breath_bait",
+   "name": "Cactus Breath Bait",
+   "pond": "rolled_up_roosevelt_lake",
+   "tier": 2
+  },
+  {
+   "id": "permanent_marker_buoy",
+   "name": "Permanent Marker Buoy",
+   "pond": "rolled_up_roosevelt_lake",
+   "tier": 3
+  },
+  {
+   "id": "monsoon_mist",
+   "name": "Monsoon Mist",
+   "pond": "rolled_up_roosevelt_lake",
+   "tier": 4
+  },
+  {
+   "id": "green_crappie_crack",
+   "name": "Green Crappie Crack",
+   "pond": "elephant_blunt_lake",
+   "tier": 1
+  },
+  {
+   "id": "strawnana_split_shot",
+   "name": "Strawnana Split Shot",
+   "pond": "elephant_blunt_lake",
+   "tier": 2
+  },
+  {
+   "id": "gelato_41_striper",
+   "name": "Gelato 41 Striper",
+   "pond": "elephant_blunt_lake",
+   "tier": 3
+  },
+  {
+   "id": "red_or_green_chile_haze",
+   "name": "Red or Green Chile Haze",
+   "pond": "elephant_blunt_lake",
+   "tier": 4
+  },
+  {
+   "id": "hindu_kush_hook",
+   "name": "Hindu Kush Hook",
+   "pond": "lake_bowl_ell",
+   "tier": 1
+  },
+  {
+   "id": "mandarin_sunset_canyon",
+   "name": "Mandarin Sunset Canyon",
+   "pond": "lake_bowl_ell",
+   "tier": 2
+  },
+  {
+   "id": "mac_n_release",
+   "name": "MAC-n-Release",
+   "pond": "lake_bowl_ell",
+   "tier": 3
+  },
+  {
+   "id": "slickrock_sizzle",
+   "name": "Slickrock Sizzle",
+   "pond": "lake_bowl_ell",
+   "tier": 4
+  },
+  {
+   "id": "jenny_kush_jig",
+   "name": "Jenny Kush Jig",
+   "pond": "lake_weed",
+   "tier": 1
+  },
+  {
+   "id": "black_label_bass",
+   "name": "Black Label Bass",
+   "pond": "lake_weed",
+   "tier": 2
+  },
+  {
+   "id": "high_noon_delight",
+   "name": "High-Noon Delight",
+   "pond": "lake_weed",
+   "tier": 3
+  },
+  {
+   "id": "jackpot_jet_fuel",
+   "name": "Jackpot Jet Fuel",
+   "pond": "lake_weed",
+   "tier": 4
+  },
+  {
+   "id": "hawaiian_hazy_hook",
+   "name": "Hawaiian Hazy Hook",
+   "pond": "lake_wil_stoned",
+   "tier": 1
+  },
+  {
+   "id": "puna_budder_bait",
+   "name": "Puna Budder Bait",
+   "pond": "lake_wil_stoned",
+   "tier": 2
+  },
+  {
+   "id": "maui_wowie_wahoo",
+   "name": "Maui Wowie Wahoo",
+   "pond": "lake_wil_stoned",
+   "tier": 3
+  },
+  {
+   "id": "trade_wind_torch",
+   "name": "Trade Wind Torch",
+   "pond": "lake_wil_stoned",
+   "tier": 4
+  },
+  {
+   "id": "hawaiian_snowcone_cast",
+   "name": "Hawaiian Snowcone Cast",
+   "pond": "waita_reser_vape_oir",
+   "tier": 1
+  },
+  {
+   "id": "kona_goldfish",
+   "name": "Kona Goldfish",
+   "pond": "waita_reser_vape_oir",
+   "tier": 2
+  },
+  {
+   "id": "pineapple_chunk_chum",
+   "name": "Pineapple Chunk Chum",
+   "pond": "waita_reser_vape_oir",
+   "tier": 3
+  },
+  {
+   "id": "garden_isle_glow",
+   "name": "Garden Isle Glow",
+   "pond": "waita_reser_vape_oir",
+   "tier": 4
+  },
+  {
+   "id": "purple_haze_hook",
+   "name": "Purple Haze Hook",
+   "pond": "lago_dos_bong_as",
+   "tier": 1
+  },
+  {
+   "id": "mango_kush_mullet",
+   "name": "Mango Kush Mullet",
+   "pond": "lago_dos_bong_as",
+   "tier": 2
+  },
+  {
+   "id": "guavina_guava",
+   "name": "Guavina Guava",
+   "pond": "lago_dos_bong_as",
+   "tier": 3
+  },
+  {
+   "id": "coqui_cloud",
+   "name": "Coquí Cloud",
+   "pond": "lago_dos_bong_as",
+   "tier": 4
+  },
+  {
+   "id": "banana_punch_bait",
+   "name": "Banana Punch Bait",
+   "pond": "laguna_san_joint_se",
+   "tier": 1
+  },
+  {
+   "id": "island_sweet_snook",
+   "name": "Island Sweet Snook",
+   "pond": "laguna_san_joint_se",
+   "tier": 2
+  },
+  {
+   "id": "pa_pie_ya_tarpon",
+   "name": "Pa-PIE-ya Tarpon",
+   "pond": "laguna_san_joint_se",
+   "tier": 3
+  },
+  {
+   "id": "el_fuego_final",
+   "name": "El Fuego Final",
+   "pond": "laguna_san_joint_se",
+   "tier": 4
+  }
+ ]
 }

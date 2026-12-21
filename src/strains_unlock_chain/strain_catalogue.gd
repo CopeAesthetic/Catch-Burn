@@ -31,20 +31,42 @@ func setup(parsed: Dictionary) -> void:
 		_by_pond[rec["pond"]][rec["tier"] - 1] = id
 
 
+## The suffix that marks a concentrate kind (a kind is one strain in one form, Inventory & Storage).
+const CONC_SUFFIX := "@c"
+
+
+## The kind id of [param p_strain] in [param form] (&"flower" or &"concentrate").
+static func kind_id(p_strain: StringName, form: StringName) -> StringName:
+	return StringName(String(strain_of(p_strain)) + CONC_SUFFIX) if form == &"concentrate" else strain_of(p_strain)
+
+
+## The strain of a kind id (drops the concentrate suffix).
+static func strain_of(kind: StringName) -> StringName:
+	var s := String(kind)
+	return StringName(s.substr(0, s.length() - CONC_SUFFIX.length())) if s.ends_with(CONC_SUFFIX) else kind
+
+
+static func is_concentrate(kind: StringName) -> bool:
+	return String(kind).ends_with(CONC_SUFFIX)
+
+
+## The strain record of a kind (either form).
 func strain(id: StringName) -> Dictionary:
-	return _strains.get(id, {})
+	return _strains.get(strain_of(id), {})
 
 
+## The strain's pun name; a concentrate kind adds "(concentrate)".
 func display_name(id: StringName) -> String:
-	return String(_strains.get(id, {}).get("name", String(id)))
+	var n := String(strain(id).get("name", String(id)))
+	return n + " (concentrate)" if is_concentrate(id) else n
 
 
 func tier(id: StringName) -> int:
-	return int(_strains.get(id, {}).get("tier", 0))
+	return int(strain(id).get("tier", 0))
 
 
 func pond(id: StringName) -> StringName:
-	return _strains.get(id, {}).get("pond", &"")
+	return strain(id).get("pond", &"")
 
 
 ## The strain of [param p_tier] (1-4) at [param p_pond].
@@ -53,4 +75,4 @@ func of_pond(p_pond: StringName, p_tier: int) -> StringName:
 
 
 func is_strain(id: StringName) -> bool:
-	return _strains.has(id)
+	return _strains.has(strain_of(id))

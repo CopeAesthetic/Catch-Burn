@@ -8,3 +8,5 @@ var chill_state: int = 0          # 0 Sober .. 4 Zonked; YAK LOCKED counts as 4
 var logged: Dictionary = {}       # entry id (StringName) -> true
 var yak_bonus: bool = false       # guaranteed Epic or Legendary
 var lost_legend: bool = false     # hooks the pond's Lost Legend
+var lure_tag: StringName = &""   # the equipped lure's species tag (Gear rule: lure bias)
+var lure_bias: float = 1.0        # weight multiplier for entries carrying lure_tag

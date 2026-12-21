@@ -12,7 +12,9 @@ var failures: PackedStringArray = []
 
 func _initialize() -> void:
 	DisplayServer.window_set_size(Vector2i(1280, 720))
+	SaveLoad.default_root = "user://test_saves_prealpha"
 	main = (load("res://src/main/main.tscn") as PackedScene).instantiate()
+	main.skip_menu = true
 	root.add_child(main)
 	_run.call_deferred()
 
@@ -188,6 +190,7 @@ func _run() -> void:
 	print("RESULT: %d failures" % failures.size())
 	for f in failures:
 		print("  - ", f)
+	main.audio.wait_ready()
 	quit(1 if failures.size() > 0 else 0)
 
 

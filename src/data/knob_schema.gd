@@ -26,6 +26,9 @@ func _check_value(file: String, path: String, v: Variant, lo: float, hi: float, 
 	if v is Array:
 		for i in (v as Array).size():
 			_check_value(file, "%s[%d]" % [path, i], v[i], lo, hi, report)
+	elif v is Dictionary:
+		for k: Variant in (v as Dictionary):
+			_check_value(file, "%s.%s" % [path, k], v[k], lo, hi, report)
 	elif v is float or v is int:
 		if float(v) < lo or float(v) > hi:
 			report.add(file, path, "value %s outside %s..%s" % [v, lo, hi])

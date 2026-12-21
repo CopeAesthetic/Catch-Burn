@@ -48,6 +48,10 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 		_p[p] = {"state": &"idle", "t": 0.0, "charge": 0.0, "from": Vector3.ZERO, "point": Vector3.ZERO, "presses": 0, "needed": 0, "bob": bob}
 	events.player_state_changed.connect(_on_player_state)
 	events.overnight_started.connect(_on_overnight)
+	events.capsized.connect(func(p: int) -> void:
+		# Player Controller rule 20: a capsize loses the catch in progress, nothing else.
+		if _p.has(p) and _p[p]["state"] != &"idle":
+			_cancel_line(p))
 	day.register_catch_reporter(func(p: int) -> bool: return _p.has(p) and (_p[p]["state"] == &"flight" or _p[p]["state"] == &"tangled"))
 
 

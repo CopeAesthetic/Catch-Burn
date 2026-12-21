@@ -69,6 +69,14 @@ signal rarity_completed(player: int, pond: StringName, rarity: StringName)
 signal pond_completed(player: int, pond: StringName)
 ## Owner: Fishing Log & Unc.
 signal area_completed(player: int, area: StringName)
+## Pond & Area Travel rule 14: the party's current pond changed (a trip or the overnight).
+signal pond_changed(old_pond: StringName, new_pond: StringName)
+## Lost Legends rules 4 and 7: the "Lost Legend due" flag went up, or lapsed with a reason.
+signal lost_legend_raised(player: int, pond: StringName)
+signal lost_legend_lapsed(player: int, reason: StringName)
+## Pond & Area Travel rule 6: a picture or a ticket was bought.
+signal pond_bought(player: int, pond: StringName)
+signal area_bought(player: int, area: StringName)
 ## Owner: Fishing Log & Unc.
 signal log_completed(player: int, total: int)
 ## Owner: Fishing Log & Unc.
@@ -240,6 +248,21 @@ func announce_pond_completed(player: int, pond: StringName) -> void:
 
 func announce_area_completed(player: int, area: StringName) -> void:
 	area_completed.emit(player, area)
+
+func announce_pond_changed(old_pond: StringName, new_pond: StringName) -> void:
+	pond_changed.emit(old_pond, new_pond)
+
+func announce_lost_legend_raised(player: int, pond: StringName) -> void:
+	lost_legend_raised.emit(player, pond)
+
+func announce_lost_legend_lapsed(player: int, reason: StringName) -> void:
+	lost_legend_lapsed.emit(player, reason)
+
+func announce_pond_bought(player: int, pond: StringName) -> void:
+	pond_bought.emit(player, pond)
+
+func announce_area_bought(player: int, area: StringName) -> void:
+	area_bought.emit(player, area)
 
 func announce_log_completed(player: int, total: int) -> void:
 	log_completed.emit(player, total)

@@ -28,6 +28,11 @@ const EXPECTED := {
 	"rarity_completed": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME], ["rarity", TYPE_STRING_NAME]],
 	"pond_completed": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME]],
 	"area_completed": [["player", TYPE_INT], ["area", TYPE_STRING_NAME]],
+	"pond_changed": [["old_pond", TYPE_STRING_NAME], ["new_pond", TYPE_STRING_NAME]],
+	"lost_legend_raised": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME]],
+	"lost_legend_lapsed": [["player", TYPE_INT], ["reason", TYPE_STRING_NAME]],
+	"pond_bought": [["player", TYPE_INT], ["pond", TYPE_STRING_NAME]],
+	"area_bought": [["player", TYPE_INT], ["area", TYPE_STRING_NAME]],
 	"log_completed": [["player", TYPE_INT], ["total", TYPE_INT]],
 	"title_raised": [["player", TYPE_INT], ["step", TYPE_INT]],
 	"story_unlocked": [["player", TYPE_INT], ["story", TYPE_STRING_NAME]],
@@ -72,7 +77,7 @@ const EXPECTED := {
 	"setting_changed": [["setting", TYPE_STRING_NAME]],
 }
 ## The signals that carry no player (ADR-0003 Decision 6; Settings & Input's are machine-local).
-const NO_PLAYER: Array[String] = ["phase_changed", "day_started", "overnight_started",
+const NO_PLAYER: Array[String] = ["pond_changed", "phase_changed", "day_started", "overnight_started",
 	"load_started", "load_finished", "area_ready", "input_context_changed",
 	"active_device_changed", "setting_changed"]
 const ALLOWED_TYPES := [TYPE_INT, TYPE_FLOAT, TYPE_BOOL, TYPE_STRING_NAME, TYPE_STRING, TYPE_VECTOR3]

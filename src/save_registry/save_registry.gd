@@ -67,3 +67,26 @@ func restore(data: Dictionary) -> Error:
 				else:
 					s.new_game.call(p)
 	return OK
+
+
+## One player's record: every PLAYER section as {name: {v, data}} (Multiplayer rule 17).
+func player_record(p: int) -> Dictionary:
+	var rec := {}
+	for s in _sections:
+		if s.scope == SectionDef.Scope.PLAYER:
+			rec[String(s.name)] = {"v": s.version, "data": s.to_plain.call(p)}
+	return rec
+
+
+## Restores one player's record; sections it lacks get new-game values.
+func restore_player(p: int, rec: Dictionary) -> Error:
+	for s in _sections:
+		if s.scope != SectionDef.Scope.PLAYER:
+			continue
+		if rec.has(String(s.name)):
+			var err: Error = s.from_plain.call(p, rec[String(s.name)]["data"])
+			if err != OK:
+				return err
+		else:
+			s.new_game.call(p)
+	return OK
