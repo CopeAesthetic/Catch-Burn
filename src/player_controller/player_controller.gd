@@ -16,6 +16,7 @@ var _players_root: Node3D
 var _slots: Dictionary = {}     # int -> Dictionary (bodies, camera, state, yaw, pitch, vel, prev, cur)
 var _kayak_loadout: Callable    # (player) -> Array, registered by Inventory
 var _paddle_hold: Callable
+var _camera_bob := 1.0          # Settings & Input's Camera bob, 0-1 (multiplies sway_scale)
 
 
 static func knob_schema() -> KnobSchema:
@@ -69,8 +70,9 @@ static func clamp_head(heading: float, camera_yaw: float, max_deg: float) -> flo
 
 ## Formula 7: the kayak's view sway at [param t] seconds since boarding and [param speed] m/s.
 ## Returns (bob_y in metres, roll in degrees). Drawn on the camera only, never on aim_ray (rule 6).
-static func sway(t: float, speed: float, k: Dictionary) -> Vector2:
-	var scale := float(k["sway_scale"])
+## [param setting] is the player's Camera bob setting (0-1), which multiplies sway_scale.
+static func sway(t: float, speed: float, k: Dictionary, setting: float = 1.0) -> Vector2:
+	var scale := float(k["sway_scale"]) * clampf(setting, 0.0, 1.0)
 	var bob := scale * float(k["sway_bob_m"]) * sin(float(k["sway_bob_rad_s"]) * t)
 	var amp := minf(float(k["sway_roll_deg_per_mps"]) * speed, float(k["sway_roll_max_deg"]))
 	return Vector2(bob, scale * amp * sin(float(k["sway_roll_rad_s"]) * t))
@@ -159,6 +161,11 @@ func _build_slot(p: int) -> void:
 func set_fov(deg: float) -> void:
 	for p: int in _slots:
 		(_slots[p]["cam"] as Camera3D).fov = clampf(deg, 60.0, 100.0)
+
+
+## Settings & Input's Camera bob (Accessibility tab, 0-1): scales the kayak's sway (Formula 7).
+func set_camera_bob(fraction: float) -> void:
+	_camera_bob = clampf(fraction, 0.0, 1.0)
 
 
 func register_kayak_loadout(reader: Callable) -> void:
@@ -436,7 +443,7 @@ func _update_camera(p: int, fraction: float) -> void:
 	if s["state"] == &"kayak" and float(s.get("capsized_t", 0.0)) <= 0.0:
 		# Formula 7 on the camera only: aim_origin / aim_direction never see it (rule 6).
 		var v: Vector3 = s["vel"]
-		var sw := sway(float(s["sway_t"]), Vector2(v.x, v.z).length(), _k)
+		var sw := sway(float(s["sway_t"]), Vector2(v.x, v.z).length(), _k, _camera_bob)
 		pos.y += sw.x
 		roll = sw.y
 	cam.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(s["pitch"]), deg_to_rad(s["yaw"]), deg_to_rad(roll))), pos)

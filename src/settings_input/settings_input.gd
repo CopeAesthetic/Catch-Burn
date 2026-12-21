@@ -41,12 +41,14 @@ const DEFAULTS: Dictionary = {
 	&"mouse_sensitivity": 1.0, &"invert_y": false, &"stick_sensitivity": 1.0, &"invert_stick_y": false,
 	&"stick_deadzone": 0.15, &"swap_sticks": false, &"vibration": true,
 	&"cast_toggle": false, &"tangle_hold": false, &"subtitles": true, &"subtitle_size": 1, &"ui_scale": 1.0,
+	&"camera_bob": 100,
 }
 const RANGES: Dictionary = {
 	&"vol_master": [0, 100], &"vol_ambient": [0, 100], &"vol_music": [0, 100], &"vol_sfx": [0, 100],
 	&"vol_voice": [0, 100], &"vol_ui": [0, 100], &"display_mode": [0, 2], &"frame_cap": [0, 60],
 	&"fov": [60.0, 100.0], &"brightness": [0.8, 1.2], &"mouse_sensitivity": [0.1, 3.0],
 	&"stick_sensitivity": [0.1, 3.0], &"stick_deadzone": [0.05, 0.4], &"subtitle_size": [0, 2], &"ui_scale": [0.8, 1.5],
+	&"camera_bob": [0, 100],
 }
 const SETTINGS_VERSION := 1
 ## Actions that cannot be rebound (rule 10).

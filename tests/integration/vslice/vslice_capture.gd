@@ -118,6 +118,17 @@ func _run() -> void:
 	_check(int(main.input.value(&"vol_master")) == 95, "Left lowers Master to 95")
 	await _shot("07_settings_audio")
 	await _tap(KEY_RIGHT)
+	# Accessibility: Camera bob (owner decision 2026-12-21; Player Controller rule 12's sway_scale hook).
+	main.settings_screen._show_tab(&"accessibility")
+	await _frames(3)
+	for i in 5:
+		await _tap(KEY_DOWN)   # Cast charge, Tangle, Subtitles, Subtitle size, UI scale, Camera bob
+	await _tap(KEY_LEFT)
+	_check(int(main.input.value(&"camera_bob")) == 90 and is_equal_approx(main.player_controller._camera_bob, 0.9),
+		"Left lowers Camera bob to 90% and the kayak's sway follows")
+	await _shot("07b_settings_camera_bob")
+	await _tap(KEY_RIGHT)
+	_check(int(main.input.value(&"camera_bob")) == 100, "Right raises Camera bob back to 100%")
 	main.settings_screen.close()
 	await _frames(5)
 	_check(main.input.context == &"gameplay", "closing Settings returns to Gameplay")

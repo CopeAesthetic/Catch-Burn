@@ -46,3 +46,18 @@ func test_clearing_every_key_leaves_action_unbound() -> void:
 	assert_bool(s.unbound_actions().has(&"smoke")).is_true()
 	s.restore_default(&"smoke")
 	assert_bool(s.unbound_actions().has(&"smoke")).is_false()
+
+
+func test_camera_bob_defaults_to_100_and_clamps_to_0_100() -> void:
+	# Arrange
+	var s := _make_input()
+	var start := int(s.value(&"camera_bob"))
+	# Act
+	s.set_value(&"camera_bob", 150)
+	var high := int(s.value(&"camera_bob"))
+	s.set_value(&"camera_bob", -10)
+	var low := int(s.value(&"camera_bob"))
+	# Assert
+	assert_int(start).is_equal(100)
+	assert_int(high).is_equal(100)
+	assert_int(low).is_equal(0)

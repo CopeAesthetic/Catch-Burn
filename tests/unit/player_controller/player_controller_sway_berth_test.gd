@@ -84,3 +84,14 @@ func test_berth_coast_released_at_four_metres_reads_true_near_1_3() -> void:
 			break
 	# Assert (still too fast at 3.0 m out; true once slowed to 1.5 m/s about 1.3 m out)
 	assert_float(entered_at).is_equal_approx(1.27, 0.03)
+
+
+func test_camera_bob_setting_scales_the_sway() -> void:
+	# Arrange: the roll's crest at 4.5 m/s (3.105 degrees at full)
+	var t_roll := (PI / 2.0) / 3.1
+	# Act
+	var half := PlayerController.sway(t_roll, 4.5, SWAY, 0.5)
+	var off := PlayerController.sway(t_roll, 4.5, SWAY, 0.0)
+	# Assert (the setting multiplies sway_scale: half the roll at 50%, none at 0%)
+	assert_float(half.y).is_equal_approx(1.5525, 0.001)
+	assert_bool(off == Vector2.ZERO).is_true()
