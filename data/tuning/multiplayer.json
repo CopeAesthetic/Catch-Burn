@@ -1,0 +1,6 @@
+{ "format": 1, "code_retries": 3, "rtt_cap_s": 0.5, "hookset_allowance_s": 0.25, "clock_sync_s": 1.0,
+  "clock_converge_s": 5.0, "clock_snap_s": 10.0, "disconnect_timeout_s": 10.0, "join_timeout_s": 20.0,
+  "open_timeout_s": 20.0, "pass_range_m": 3.0, "pass_cone_deg": 60.0, "pass_offer_s": 6.0,
+  "bump_impulse_scale": 1.0, "bump_min_mps": 0.3, "bump_pair_gap_s": 0.5, "voice_full_m": 5.0, "voice_max_m": 40.0,
+  "join_spacing_m": 1.2, "give_range_m": 4.0, "give_weed_mg": 1000, "fish_on_pop_s": 2.0, "shout_bubble_s": 2.0,
+  "emote_gap_s": 2.0, "state_hz": 20, "remote_interp_delay_s": 0.1, "dev_port": 47460 }

@@ -1,0 +1,19 @@
+{
+ "format": 1,
+ "cover_duck_db": -18,
+ "duck_voice_db": -6,
+ "duck_critical_db": -4,
+ "duck_floor_db": -24,
+ "duck_attack_s": 0.05,
+ "duck_release_s": 0.4,
+ "phase_xfade_s": 20,
+ "spot_gap_min_s": 10,
+ "spot_gap_max_s": 35,
+ "muffle_hz": 700,
+ "muffle_ramp_s": 1.5,
+ "voice_pool_size": 32,
+ "quip_delay_s": 0.6,
+ "volume_curve": 2.0,
+ "slider_sample_gap_s": 0.15,
+ "cover_fade_s": 0.4
+}

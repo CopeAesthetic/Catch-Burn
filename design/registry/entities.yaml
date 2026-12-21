@@ -1225,9 +1225,9 @@ constants:
       - design/gdd/casting-tangle.md
     value: 0.30
     unit: fraction (summed percent)
-    notes: "Gear's per-key pct_cap for cast_distance (Gear Formula 1 allows a per-key band); floor stays -0.5. Baitcaster +25% fits; the Unc Stick must be at or under +0.30. Load check: no item's cast_distance above it. Owed: a note in Gear's per-key overrides. Safe range 0-0.5."
+    notes: "Gear's per-key pct_cap for cast_distance (Gear Formula 1 allows a per-key band); floor stays -0.5. Baitcaster +25% fits; the Unc Stick must be at or under +0.30. Load check: no item's cast_distance above it. Recorded in Gear's per-key overrides and stat table 2026-11-30 (Gear Formula 1, AC-37; cross-GDD review C1-01). Safe range 0-0.5."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-11-30
 
   - name: tangle_presses_base
     status: active
@@ -1286,9 +1286,9 @@ constants:
       - design/gdd/player-controller.md
     value: 1.2
     unit: s of game time
-    notes: "Every smoking item except one flagged usable while paddling (the Puff-Go) holds the paddle this long per hit, through Player Controller's named hold `smoking` (owner decision 2026-11-22, answers cross-GDD review C-02). Safe range 0.3-3.0. Owed: Player Controller rule 13 and Gear AC-31 wording."
+    notes: "Every smoking item except one flagged usable while paddling (the Puff-Go) holds the paddle this long per hit, through Player Controller's named hold `smoking` (owner decision 2026-11-22, answers cross-GDD review C-02). Safe range 0.3-3.0. Player Controller rule 13 and Gear AC-31 now carry it (owed note cleared 2026-11-30, cross-GDD review C4-13)."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-11-30
 
   - name: hit_gap_s
     status: active
@@ -1544,9 +1544,9 @@ constants:
       - design/gdd/bite-timing.md
     value: 0.5
     unit: summed percent
-    notes: "Per-key override of Gear pct_cap for sweet_spot_bonus, so the shade gap stays under bite_open_base (owner decision 2026-11-22). Lives in Gear data; owed edit to the Gear GDD. Bite Timing Formulas."
+    notes: "Per-key override of Gear pct_cap for sweet_spot_bonus, so the shade gap stays under bite_open_base (owner decision 2026-11-22). Lives in Gear data; recorded in Gear Formula 1 and its stat table (owed note cleared 2026-11-30, cross-GDD review C1-09). Bite Timing Formulas."
     added: 2026-11-23
-    revised: ""
+    revised: 2026-11-30
 
   - name: bite_wait_pct_floor
     status: active
@@ -1555,9 +1555,9 @@ constants:
       - design/gdd/bite-timing.md
     value: -0.3
     unit: summed percent
-    notes: "Per-key override of Gear pct_floor for bite_wait: gear shortens a wait by at most 30% (owner decision 2026-11-22). Lives in Gear data; owed edit to the Gear GDD. Bite Timing Formulas."
+    notes: "Per-key override of Gear pct_floor for bite_wait: gear shortens a wait by at most 30% (owner decision 2026-11-22). Lives in Gear data; recorded in Gear Formula 1 and its stat table (owed note cleared 2026-11-30, cross-GDD review C1-09). Bite Timing Formulas."
     added: 2026-11-23
-    revised: ""
+    revised: 2026-11-30
 
   - name: needle_speed_pct_floor
     status: active

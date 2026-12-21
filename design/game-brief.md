@@ -292,7 +292,7 @@ From friendslop (research brief §6): cheap price, low skill floor, low-fi 3D, p
 
 **[DECIDED] MVP frame** (owner decision 2026-11-17, cross-GDD review S1 and C-14): before the slice, the MVP has a greybox shack with only the bed and The Drop Box, and the dock's Tackle Box, Cooler and kayak. The finished shack interior and its other interactables arrive with the slice.
 
-**Release path.** Vertical slice → full North East → Steam page + wishlists ($100 Steam Direct fee) → **Steam Playtest** closed beta → multiplayer → Steam Next Fest demo → 1.0. Answer the **Steam Content Survey** honestly (drug-use content, mature, 18+).
+**Release path.** Vertical slice → **alpha** (full North East, then co-op) → Steam page + wishlists ($100 Steam Direct fee) → **Steam Playtest** closed beta → Steam Next Fest demo → 1.0. **[DECIDED]** 2026-12-16: multiplayer moves into the alpha, ahead of the Steam Playtest, so the beta tests co-op as well (owner decision; `production/milestones/alpha.md`). Answer the **Steam Content Survey** honestly (drug-use content, mature, 18+).
 
 **Studio path.** `/brainstorm` (this file) → `/prototype` → `/art-bible` → `/map-systems` → `/gate-check`, then `/design-system` for each system above.
 

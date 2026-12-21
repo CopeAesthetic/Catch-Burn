@@ -20,7 +20,7 @@ A late-2000s / early-2010s fishing sim (*Rapala Pro Bass Fishing* 2010, *Bass Pr
 | Aspect | Detail |
 | ---- | ---- |
 | **Genre** | First-person fishing sim / collect-a-thon / friendslop co-op comedy |
-| **Platform** | PC (Windows + Linux) first; Steam Deck verified as a stretch |
+| **Platform** | macOS + Windows first; Linux and Steam Deck later (owner decision 2026-12-14) |
 | **Target Audience** | See Target Player Profile |
 | **Player Count** | Single-player, with 2–4 player drop-in co-op added after the single-player game |
 | **Session Length** | **[PROPOSED]** 30–60 minutes: two or three in-game days. A day lasts about 15–20 minutes from sunrise to midnight (owner decision 2026-11-16; a starting value to tune) |
@@ -214,7 +214,7 @@ Everything in this table except the first row's lower bound is **[PROPOSED]**.
 | **Age range** | 18+ (required by the content); likely 18–40 |
 | **Gaming experience** | Casual to mid-core |
 | **Time availability** | An hour with friends in the evening; short solo sessions |
-| **Platform preference** | PC through Steam; Steam Deck |
+| **Platform preference** | macOS and Windows through Steam; Linux / Steam Deck later |
 | **Current games they play** | *Lethal Company*, *R.E.P.O.*, *PEAK* |
 | **What they're looking for** | A low-stakes game to hang out in with friends, with something to collect |
 | **What would turn them away** | Long waits, punishing failure, a high price, needing friends to progress |
@@ -287,8 +287,10 @@ All fish, strains, gear and food live in data files, never hard-coded.
 6. A stand-in order screen at the dock for buying from The Guy and for Quick Sell (owner decision 2026-11-16). It is a placeholder; the Flip Phone replaces it in the Vertical Slice.
 7. The HUD and catch banner, in the retro look.
 
+**Loop milestone** (owner decision 2026-11-30, `production/decisions/2026-11-30-technical-setup-owner-decisions.md` D2): 2027-02-14 is now the date of the kill-test build, not of the full MVP. The build is one greybox pond and 14 systems: Player Controller, Interaction, Day, Night & Sleep, Settings & Input, Retro Rendering, Shade, Casting, Bite Timing, the Needle, the Chill Meter, Hunger, the Fish and Gear Databases, and the HUD. Each is trimmed to its loop-critical acceptance criteria. A fixed starter strain replaces the unlock chain, and cash and the log are stubbed. Strains & Unlock Chain, the Fishing Log, Economy, Deliveries & Drop Box and most of Inventory & Storage follow in the full 19-system MVP. That MVP gets its own date after about four weeks of measured coding velocity. The pass-or-fail test above applies to the loop milestone.
+
 **Explicitly NOT in MVP** (defer to later):
-- The finished shack interior (the MVP has a greybox shack with only the bed and The Drop Box; owner decision 2026-11-17, cross-GDD review S1), the Flip Phone (including Unc's log screen and stories), main menu, intro, save/load and audio (Vertical Slice).
+- The finished shack interior (the MVP has a greybox shack with only the bed and The Drop Box; owner decision 2026-11-17, cross-GDD review S1), the Flip Phone (including Unc's log screen and stories), main menu, intro, save/load and audio (Vertical Slice). At the MVP, save/load is an in-memory stub. Save/Load's section contract (its rule 9) is built as Foundation code, and every stateful MVP system registers its section, but nothing is written to disk and progress lasts one session (owner decision 2026-11-30, D1).
 - Other ponds and areas, Jane's shop, Lost Legends, multiplayer (Alpha).
 - Cosmetics (Full Vision).
 
@@ -298,7 +300,7 @@ Only the MVP has a target date. The later tiers are not set.
 
 | Tier | Content | Features | Timeline |
 | ---- | ---- | ---- | ---- |
-| **MVP** | Lil' Puffin' Pond, greybox | The core loop, 19 systems | Target 2027-02-14 (about 13 weeks at 20 hours a week; set by the owner 2026-11-16) |
+| **MVP** | Lil' Puffin' Pond, greybox | The core loop, 19 systems | Loop milestone 2027-02-14 (about 11 weeks at 20 hours a week; target set 2026-11-16, made the loop milestone 2026-11-30). Full MVP date set after about 4 weeks of measured velocity |
 | **Vertical Slice** | Home + Lil' Puffin' Pond, finished | Adds the shack, phone (The Guy, Jimmy, Unc), menus, save/load, audio | Not set |
 | **Alpha** | Full North East, then all areas with placeholder art | Adds travel, Jane, Lost Legends, co-op | Not set |
 | **Full Vision** | 8 areas, 32 ponds, 320 fish | Everything, polished, plus cosmetics | Not set |

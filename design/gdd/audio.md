@@ -132,8 +132,8 @@ Overlays stack: a FISH ON inside YAK LOCKED during a voice line takes both ducks
 | Main Menu & Intro | Menu shown; intro start and its fade; UI navigation events | Nothing back | Main Menu owns the screens; Audio owns their sounds |
 | HUD & Catch Banner | A quip's line id when its banner starts, and the player; banner kinds for their stings | Nothing back | HUD owns which line and when; Audio owns the recording and its playback |
 | Chill Meter & Smoking | A hit (with item family), band crossings, the full window, YAK LOCKED start and end, sober, refusals, the bonus | Nothing back | Chill owns the events; Audio owns the sounds and the muffle |
-| Bite Timing | `fish_on`, the hook set, `hook_missed`, `catch_over` | Nothing back | Audio |
-| Reel-in Needle | Fight start, sweeping (and needle speed), `needle_stop` by result, `fish_landed`, `fish_escaped` | Nothing back | Audio |
+| Bite Timing | `fish_bit`, the hook set, `hook_missed`, `catch_finished` | Nothing back | Audio |
+| Reel-in Needle | Fight start, sweeping (and needle speed), `needle_stopped` by result, `fish_landed`, `fish_escaped` | Nothing back | Audio |
 | Casting & Tangle | Charge start, level and full; throw; landing on water or land; counted presses; freed; reeled in early; `cast_refused` | Nothing back | Audio |
 | Player Controller | `footstep` (surface), `paddle_stroke`, `hull_contact`, `bumped`, `capsized`, `righted`, `boarded`, `got_out` | Nothing back | Player Controller owns the events (its Visual/Audio table) |
 | Interaction (E) | `target_gained`, `use_sent`, `use_refused` | Nothing back | Interaction owns the events; Audio holds `target_gained` to one per 0.1 s |
@@ -272,7 +272,8 @@ The soft_ok formula is defined as:
 | `voice_pool_size` | 32 | 16–64 | data file | Steam Deck safe; peak fishing uses fewer than 12 (two beds, a spot sound, the reel loop, a stop, the jingle, a quip, UI) |
 | `quip_delay_s` | 0.6 s | 0–1.5 | data file | The catch jingle's opening is heard first; must be less than the HUD's catch banner hold (4 s) |
 | `slider_sample_gap_s` | 0.15 s | 0.05–0.5 | data file | A dragged slider sounds a few samples a second, not a buzz |
-| Music slider default | 60 | 0–100 | Settings & Input (owed edit) | Music sits under the ambience (rule 1) |
+| Music slider default | 60 | 0–100 | Settings & Input rule 8 | Music sits under the ambience (rule 1) |
+| `interior_xfade_s` | 0.5 s | 0.1–2.0 | data file | Interior/outdoor ambience crossfade at the shack door (ADR-0014 point 6) |
 | `target_gained` retrigger gap | 0.1 s | — | Interaction (E) | Its request; not this system's knob |
 
 **Feedback loops:** none. No output of this system feeds any input of its own or of another system.
@@ -347,8 +348,8 @@ The soft_ok formula is defined as:
 | Main Menu & Intro (Approved) | Menu shown, intro start and fade, UI navigation (rule 13) |
 | HUD & Catch Banner (Approved) | Quip line ids and banner kinds (rule 16) |
 | Chill Meter & Smoking (Approved) | Hit, bands, full window, YAK LOCKED start and end, sober, refusals, bonus (rules 4, 17) |
-| Bite Timing (Approved) | `fish_on`, hook set, `hook_missed`, `catch_over` (rule 6) |
-| Reel-in Needle (Approved) | Fight start, sweeping, `needle_stop`, `fish_landed`, `fish_escaped` |
+| Bite Timing (Approved) | `fish_bit`, hook set, `hook_missed`, `catch_finished` (rule 6) |
+| Reel-in Needle (Approved) | Fight start, sweeping, `needle_stopped`, `fish_landed`, `fish_escaped` |
 | Casting & Tangle (Approved) | Charge, throw, landings, presses, freed, reeled in, `cast_refused` |
 | Player Controller (Approved) | `footstep`, `paddle_stroke`, `hull_contact`, `bumped`, `capsized`, `righted`, `boarded`, `got_out` |
 | Interaction (E) (Approved) | `target_gained`, `use_sent`, `use_refused` |
@@ -506,8 +507,8 @@ Audio has no screen of its own. Its one UI need is the new **Music** slider on S
 | 2 | **The announcer's lines.** Who records them (the owner, a friend, a hired voice), how many quips each set needs, and whether a placeholder voice ships in the Vertical Slice. Until a line is recorded, its quip stays text (rule 16) | owner, with writer | Before the Vertical Slice voice pass |
 | 3 | **The soundtrack.** Composed, commissioned or licensed; the style per area; loop points. The placeholders can be silence or temp tracks; which? (Owner decision: real tracks are added later by file swap.) | owner, with audio-director | Before the Vertical Slice is called finished |
 | 4 | **Proximity voice chat.** Which bus carries it, and whether Settings & Input needs a seventh slider. Voice (banner lines) is the announcer only | network-programmer, with ux-designer | Multiplayer design (Alpha) |
-| 5 | **Performance budget.** No CPU or memory budget for audio exists to test against: the cost of 32 voices and the filters on the Steam Deck, and whether beds and music stream from disk or sit in memory | technical-director | The architecture pass, then a Steam Deck profile |
+| 5 | ~~**Performance budget.**~~ **Answered 2026-12-16 by ADR-0014 (Accepted) point 11:** `Audio.tick` ≤ 0.2 ms per frame on the M1, beds and music streamed, decoded cues ≤ 48 MB; scale revisited at Alpha. Original question: No CPU or memory budget for audio exists to test against: the cost of 32 voices and the filters on the Steam Deck, and whether beds and music stream from disk or sit in memory | technical-director | The architecture pass, then a Steam Deck profile |
 | 6 | **Ambience at scale.** 32 ponds × 4 phase beds is 128 beds. Do ponds in one area share beds and differ by spot sounds only (Pillar 4)? | audio-director | Pond & Area Travel design (Alpha) |
 | 7 | **The phone's sounds.** Ringtones, key presses and text alerts are Flip Phone & FishMail's to list; provisional here on Phone & UI | ux-designer | Flip Phone & FishMail design |
-| 8 | **The shack's walls.** The interior set is the outdoor beds filtered; whether that is done by a separate set or by an area-based bus override (Godot 4.7: `area_mask` now defaults to 0 and must be set to layer 1) is an implementation choice → becomes an ADR | technical-director, with godot-specialist | The architecture pass |
+| 8 | ~~**The shack's walls.**~~ **Answered 2026-12-16 by ADR-0014 (Accepted) point 6:** a separate interior ambience set switched at ADR-0010's Interior region with a 0.5 s crossfade (`interior_xfade_s`); no area bus override. Original question: The interior set is the outdoor beds filtered; whether that is done by a separate set or by an area-based bus override (Godot 4.7: `area_mask` now defaults to 0 and must be set to layer 1) is an implementation choice → becomes an ADR | technical-director, with godot-specialist | The architecture pass |
 | 9 | **Menu music.** The menu plays ambience only (Main Menu & Intro). Should it have a slot like the areas? | owner | The Vertical Slice art and audio pass |

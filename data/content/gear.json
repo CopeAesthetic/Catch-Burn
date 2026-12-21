@@ -1,0 +1,920 @@
+{
+ "format": 1,
+ "retired": [],
+ "items": [
+  {
+   "id": "grandpas_cane_pole",
+   "name": "Grandpa's Cane Pole",
+   "kind": "rod",
+   "rarity": "common",
+   "stats": []
+  },
+  {
+   "id": "spincast_combo",
+   "name": "Spincast Combo",
+   "kind": "rod",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "cast_distance",
+     "percent": 0.1
+    }
+   ]
+  },
+  {
+   "id": "ultralight_spinner",
+   "name": "Ultralight Spinner",
+   "kind": "rod",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "hookset_window",
+     "flat": 0.2
+    }
+   ]
+  },
+  {
+   "id": "medium_spinning_rod",
+   "name": "Medium Spinning Rod",
+   "kind": "rod",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "green_zone",
+     "percent": 0.1
+    }
+   ]
+  },
+  {
+   "id": "baitcaster",
+   "name": "Baitcaster",
+   "kind": "rod",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "cast_distance",
+     "percent": 0.25
+    },
+    {
+     "key": "needle_speed",
+     "percent": -0.1
+    }
+   ]
+  },
+  {
+   "id": "graphite_pro_rod",
+   "name": "Graphite Pro Rod",
+   "kind": "rod",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "green_zone",
+     "percent": 0.2
+    },
+    {
+     "key": "blue_zone",
+     "percent": 0.15
+    }
+   ]
+  },
+  {
+   "id": "the_unc_stick",
+   "name": "The Unc Stick",
+   "kind": "rod",
+   "rarity": "legendary",
+   "stats": [
+    {
+     "key": "cast_distance",
+     "percent": 0.25
+    },
+    {
+     "key": "green_zone",
+     "percent": 0.25
+    },
+    {
+     "key": "blue_zone",
+     "percent": 0.25
+    },
+    {
+     "key": "hookset_window",
+     "flat": 0.3
+    },
+    {
+     "key": "needle_speed",
+     "percent": -0.1
+    }
+   ],
+   "price_override": 250000
+  },
+  {
+   "id": "mono_line",
+   "name": "Mono Line",
+   "kind": "line",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "line_forgiveness",
+     "flat": 1
+    },
+    {
+     "key": "tangle_escape",
+     "percent": 0.1
+    }
+   ]
+  },
+  {
+   "id": "fluoro_line",
+   "name": "Fluoro Line",
+   "kind": "line",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "line_forgiveness",
+     "flat": 1
+    },
+    {
+     "key": "tangle_escape",
+     "percent": 0.25
+    }
+   ]
+  },
+  {
+   "id": "braid_line",
+   "name": "Braid Line",
+   "kind": "line",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "line_forgiveness",
+     "flat": 2
+    },
+    {
+     "key": "tangle_escape",
+     "percent": 0.4
+    }
+   ]
+  },
+  {
+   "id": "super_braid",
+   "name": "Super Braid",
+   "kind": "line",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "line_forgiveness",
+     "flat": 2
+    },
+    {
+     "key": "tangle_escape",
+     "percent": 0.6
+    }
+   ]
+  },
+  {
+   "id": "worm_and_bobber",
+   "name": "Worm & Bobber",
+   "kind": "lure",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.05
+    }
+   ],
+   "tag": "panfish",
+   "bias": 1.5
+  },
+  {
+   "id": "inline_spinner",
+   "name": "Inline Spinner",
+   "kind": "lure",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.08
+    }
+   ],
+   "tag": "trout",
+   "bias": 1.5
+  },
+  {
+   "id": "crankbait",
+   "name": "Crankbait",
+   "kind": "lure",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.1
+    }
+   ],
+   "tag": "bass",
+   "bias": 2.0
+  },
+  {
+   "id": "soft_plastic",
+   "name": "Soft Plastic",
+   "kind": "lure",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.12
+    },
+    {
+     "key": "sweet_spot_bonus",
+     "percent": 0.1
+    }
+   ],
+   "tag": "bass",
+   "bias": 2.0
+  },
+  {
+   "id": "spoon",
+   "name": "Spoon",
+   "kind": "lure",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.15
+    },
+    {
+     "key": "sweet_spot_bonus",
+     "percent": 0.1
+    }
+   ],
+   "tag": "pike",
+   "bias": 2.0
+  },
+  {
+   "id": "jig",
+   "name": "Jig",
+   "kind": "lure",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.15
+    },
+    {
+     "key": "sweet_spot_bonus",
+     "percent": 0.2
+    }
+   ],
+   "tag": "panfish",
+   "bias": 2.5
+  },
+  {
+   "id": "topwater_frog",
+   "name": "Topwater Frog",
+   "kind": "lure",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.2
+    },
+    {
+     "key": "sweet_spot_bonus",
+     "percent": 0.3
+    }
+   ],
+   "tag": "bass",
+   "bias": 3.0
+  },
+  {
+   "id": "swimbait",
+   "name": "Swimbait",
+   "kind": "lure",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.2
+    },
+    {
+     "key": "sweet_spot_bonus",
+     "percent": 0.3
+    }
+   ],
+   "tag": "pike",
+   "bias": 3.0
+  },
+  {
+   "id": "fly",
+   "name": "Fly",
+   "kind": "lure",
+   "rarity": "legendary",
+   "stats": [
+    {
+     "key": "bite_wait",
+     "percent": -0.25
+    },
+    {
+     "key": "sweet_spot_bonus",
+     "percent": 0.5
+    }
+   ],
+   "tag": "trout",
+   "bias": 3.0
+  },
+  {
+   "id": "lunchbox_cooler",
+   "name": "Lunchbox",
+   "kind": "cooler",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "stash_slots",
+     "flat": 4
+    }
+   ],
+   "step": 0,
+   "stash_slots": 4
+  },
+  {
+   "id": "hard_side_cooler",
+   "name": "Hard-Side Cooler",
+   "kind": "cooler",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "stash_slots",
+     "flat": 6
+    }
+   ],
+   "step": 1,
+   "stash_slots": 6
+  },
+  {
+   "id": "marine_cooler",
+   "name": "Marine Cooler",
+   "kind": "cooler",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "stash_slots",
+     "flat": 9
+    }
+   ],
+   "step": 2,
+   "stash_slots": 9
+  },
+  {
+   "id": "big_chill_roto_molded_cooler",
+   "name": "\"Big Chill\" Roto-Molded Cooler",
+   "kind": "cooler",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "stash_slots",
+     "flat": 12
+    }
+   ],
+   "step": 3,
+   "stash_slots": 12
+  },
+  {
+   "id": "rope_stringer",
+   "name": "Rope Stringer",
+   "kind": "stringer",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "stringer_slots",
+     "flat": 5
+    }
+   ],
+   "step": 0,
+   "stringer_slots": 5
+  },
+  {
+   "id": "chain_stringer",
+   "name": "Chain Stringer",
+   "kind": "stringer",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "stringer_slots",
+     "flat": 8
+    }
+   ],
+   "step": 1,
+   "stringer_slots": 8
+  },
+  {
+   "id": "wire_fish_basket",
+   "name": "Wire Fish Basket",
+   "kind": "stringer",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "stringer_slots",
+     "flat": 12
+    }
+   ],
+   "step": 2,
+   "stringer_slots": 12
+  },
+  {
+   "id": "floating_livewell",
+   "name": "Floating Livewell",
+   "kind": "stringer",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "stringer_slots",
+     "flat": 18
+    }
+   ],
+   "step": 3,
+   "stringer_slots": 18
+  },
+  {
+   "id": "rental_kayak",
+   "name": "Rental Kayak",
+   "kind": "kayak",
+   "rarity": "common",
+   "stats": [],
+   "step": 0
+  },
+  {
+   "id": "sit_on_top",
+   "name": "Sit-on-Top",
+   "kind": "kayak",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "paddle_speed",
+     "flat": 0.75
+    },
+    {
+     "key": "tip_resistance",
+     "flat": 1.5
+    }
+   ],
+   "step": 1
+  },
+  {
+   "id": "pedal_kayak",
+   "name": "Pedal Kayak",
+   "kind": "kayak",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "paddle_speed",
+     "flat": 1.5
+    },
+    {
+     "key": "tip_resistance",
+     "flat": 3.0
+    }
+   ],
+   "step": 2
+  },
+  {
+   "id": "one_hitter",
+   "name": "One Hitter",
+   "kind": "smoking_item",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 1.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 0.5
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "rolling_papers",
+   "name": "Rolling Papers",
+   "kind": "smoking_item",
+   "rarity": "common",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 1.25
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": [
+    "shareable"
+   ]
+  },
+  {
+   "id": "glass_pipe",
+   "name": "Glass Pipe",
+   "kind": "smoking_item",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 1.5
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 0.75
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "blunt_wrap",
+   "name": "Blunt Wrap",
+   "kind": "smoking_item",
+   "rarity": "uncommon",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 1.5
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.5
+    },
+    {
+     "key": "chill_drain",
+     "percent": -0.1
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "full_leaf",
+   "name": "Full Leaf",
+   "kind": "smoking_item",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 1.75
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.5
+    },
+    {
+     "key": "chill_drain",
+     "percent": -0.2
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "bubbler",
+   "name": "Bubbler",
+   "kind": "smoking_item",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 1.75
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "beaker_bong",
+   "name": "Beaker Bong",
+   "kind": "smoking_item",
+   "rarity": "rare",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 2.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "scientific_bong",
+   "name": "Scientific Bong",
+   "kind": "smoking_item",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 2.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "heady_bong",
+   "name": "Heady Bong",
+   "kind": "smoking_item",
+   "rarity": "legendary",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 2.5
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": [
+    "glow"
+   ]
+  },
+  {
+   "id": "nectar_collector",
+   "name": "Nectar Collector",
+   "kind": "smoking_item",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 2.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": [
+    "needs_concentrate"
+   ]
+  },
+  {
+   "id": "mini_rig",
+   "name": "Mini Rig",
+   "kind": "smoking_item",
+   "rarity": "epic",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 2.5
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": [
+    "needs_concentrate"
+   ]
+  },
+  {
+   "id": "dab_rig",
+   "name": "Dab Rig",
+   "kind": "smoking_item",
+   "rarity": "legendary",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 3.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": [
+    "needs_concentrate"
+   ]
+  },
+  {
+   "id": "puff_go",
+   "name": "Puff-Go",
+   "kind": "smoking_item",
+   "rarity": "legendary",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 3.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 1.0
+    }
+   ],
+   "flags": [
+    "needs_concentrate",
+    "usable_paddling"
+   ]
+  },
+  {
+   "id": "gas_mask",
+   "name": "Gas Mask",
+   "kind": "mask",
+   "rarity": "legendary",
+   "stats": [
+    {
+     "key": "chill_per_hit",
+     "factor": 2.0
+    },
+    {
+     "key": "grams_per_hit",
+     "factor": 2.0
+    }
+   ]
+  }
+ ],
+ "foods": [
+  {
+   "id": "sunflower_seeds",
+   "name": "Sunflower Seeds",
+   "rarity": "common",
+   "munchies": 25,
+   "hunger": 10
+  },
+  {
+   "id": "gas_station_cheese_puffs",
+   "name": "Gas-Station Cheese Puffs",
+   "rarity": "common",
+   "munchies": 25,
+   "hunger": 25
+  },
+  {
+   "id": "gummy_worms",
+   "name": "Gummy Worms",
+   "rarity": "common",
+   "munchies": 45,
+   "hunger": 25
+  },
+  {
+   "id": "instant_ramen",
+   "name": "Instant Ramen",
+   "rarity": "uncommon",
+   "munchies": 45,
+   "hunger": 45
+  },
+  {
+   "id": "frozen_burrito",
+   "name": "Frozen Burrito",
+   "rarity": "uncommon",
+   "munchies": 45,
+   "hunger": 70
+  },
+  {
+   "id": "honey_bun",
+   "name": "Honey Bun",
+   "rarity": "uncommon",
+   "munchies": 70,
+   "hunger": 25
+  },
+  {
+   "id": "pizza_rolls",
+   "name": "Pizza Rolls",
+   "rarity": "rare",
+   "munchies": 70,
+   "hunger": 45
+  },
+  {
+   "id": "cold_pizza",
+   "name": "Cold Pizza",
+   "rarity": "rare",
+   "munchies": 70,
+   "hunger": 70
+  },
+  {
+   "id": "bodega_chopped_cheese",
+   "name": "Bodega Chopped Cheese",
+   "rarity": "epic",
+   "munchies": 90,
+   "hunger": 70
+  },
+  {
+   "id": "lobster_roll",
+   "name": "Lobster Roll",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "north_east"
+  },
+  {
+   "id": "philly_cheesesteak",
+   "name": "Philly Cheesesteak",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "mid_atlantic"
+  },
+  {
+   "id": "boiled_peanuts",
+   "name": "Boiled Peanuts",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "south_east"
+  },
+  {
+   "id": "cheese_curds",
+   "name": "Cheese Curds",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "mid_west"
+  },
+  {
+   "id": "smoked_salmon_jerky",
+   "name": "Smoked Salmon Jerky",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "pacific_northwest"
+  },
+  {
+   "id": "california_burrito",
+   "name": "California Burrito",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "west_coast"
+  },
+  {
+   "id": "green_chile_cheeseburger",
+   "name": "Green Chile Cheeseburger",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "south_west"
+  },
+  {
+   "id": "luncheon_meat_musubi",
+   "name": "Luncheon Meat Musubi",
+   "rarity": "legendary",
+   "munchies": 100,
+   "hunger": 100,
+   "region": "us_islands"
+  }
+ ],
+ "beer": {
+  "id": "beer",
+  "name": "Beer",
+  "drunk": 10
+ },
+ "starting_kit": {
+  "equipped": {
+   "rod": "grandpas_cane_pole",
+   "smoking_item": "one_hitter"
+  },
+  "owned": [
+   "grandpas_cane_pole",
+   "one_hitter",
+   "lunchbox_cooler",
+   "rope_stringer",
+   "rental_kayak"
+  ],
+  "cooler_food": [
+   {
+    "food": "gas_station_cheese_puffs",
+    "count": 2
+   }
+  ],
+  "fridge_beer": 0,
+  "cash_cents": 0
+ },
+ "stacking": {
+  "pct_floor": -0.5,
+  "pct_cap": 1.0,
+  "per_key": {
+   "cast_distance": {
+    "pct_cap": 0.3
+   },
+   "sweet_spot_bonus": {
+    "pct_cap": 0.5
+   },
+   "bite_wait": {
+    "pct_floor": -0.3
+   },
+   "needle_speed": {
+    "pct_floor": -0.25
+   },
+   "green_zone": {
+    "pct_cap": 0.25
+   },
+   "blue_zone": {
+    "pct_cap": 0.25
+   }
+  },
+  "flat_max": {
+   "hookset_window": 0.5,
+   "line_forgiveness": 2
+  }
+ },
+ "lure_bias_cap": 3.0
+}

@@ -3,7 +3,7 @@
 > **Status**: Approved (third `/design-review` 2026-11-22, lean: APPROVED, 0 blockers; its 9 recommended items applied after approval, not re-reviewed: Formula 3's levels in linear light and AC-19 in `w`, the cast's mask, the bed never dimmed, Inventory & Storage Hard at MVP, the prompt follows UI scale, AC-26 for the one-step budget, and two owner decisions: a player's own kayak only, and no prompt until a shared object's owner answers). Earlier: designed 2026-11-17 (`/design-system`, guided, lean); `/design-review` 2026-11-17 (lean): NEEDS REVISION, six blockers revised the same day; second `/design-review` 2026-11-22 (lean): NEEDS REVISION, four blockers revised the same day (the bed's verb, "Get out"'s answer asked every step, Retro Rendering's tint rule 18, AC-15 tiered)
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped — Lean mode
 > **Author**: owner + Claude (design-system, lean review)
-> **Last Updated**: 2026-11-22
+> **Last Updated**: 2026-12-21 (owner decision: `reach_m` default 3.0 m)
 > **Last Verified**: 2026-11-22
 > **Implements Pillar**: Pillar 2 (Chill First, Never Punishing); Pillar 4 (Budget Charm); Pillar 5 (Better With Friends, Whole Alone)
 
@@ -31,7 +31,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 2. **Interaction is live in the Gameplay context only, and only while the player's Player Controller state is On foot, Kayak or In Bed.** In the Phone, Settings, Cutscene / Loading and every other context, and while the state is Boarding, Disembarking or Capsized, the target is cleared and the prompt hidden. Nothing is queued: a press that arrives when Interaction is not live is dropped, as Settings & Input rule 6 says. A binding held when Gameplay begins does not count as pressed (Settings & Input Edge Cases), so closing a menu with `interact` held never uses the object behind it.
 
-3. **On foot, the target is found with a sphere cast along `aim_ray`** (owner decision 2026-11-17). Once per physics step, a sphere of radius `target_radius_m` is swept from the origin of `aim_ray` along its direction for `reach_m` (2.0 m, owner decision 2026-11-17). The cast hits the **first** of two things: an interactable, or anything solid (walls, furniture, the dock edge, other players and their kayaks, and doors, which block this cast even where the body passes through them: Retro Rendering rule 13). A wall in front of an object hides it; an object behind a wall is never targeted. If the first hit is an interactable, it is the target; otherwise there is none. **The cast never hits the player's own body or kayak** (it starts inside them), and a hit on an interactable's own solid collider counts as a hit on that interactable, so a bed's frame never hides the bed (design review 2026-11-22). `aim_ray` carries no sway, bob or roll (Player Controller rule 6), so the kayak's rocking and the walk can never make the prompt flicker.
+3. **On foot, the target is found with a sphere cast along `aim_ray`** (owner decision 2026-11-17). Once per physics step, a sphere of radius `target_radius_m` is swept from the origin of `aim_ray` along its direction for `reach_m` (3.0 m: owner decision 2026-12-21, raised from 2.0 m because boarding the kayak from the dock looks about 2.3 m down to its deck). The cast hits the **first** of two things: an interactable, or anything solid (walls, furniture, the dock edge, other players and their kayaks, and doors, which block this cast even where the body passes through them: Retro Rendering rule 13). A wall in front of an object hides it; an object behind a wall is never targeted. If the first hit is an interactable, it is the target; otherwise there is none. **The cast never hits the player's own body or kayak** (it starts inside them), and a hit on an interactable's own solid collider counts as a hit on that interactable, so a bed's frame never hides the bed (design review 2026-11-22). `aim_ray` carries no sway, bob or roll (Player Controller rule 6), so the kayak's rocking and the walk can never make the prompt flicker.
 
 4. **A held target gets a little extra reach.** While an object is the target, it stays the target out to `reach_m × reach_exit_factor`, so standing right at the edge of reach does not blink the prompt. A different object must be inside `reach_m` to take over: an interactable first touched between `reach_m` and the extended reach hides the held target (as a wall would) but does not become the target, so the result is no target (Formula 1). The object nearest along the ray always wins; there is no priority list.
 
@@ -81,7 +81,7 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 14. **Each player's target, prompt and tint are local to that player.** They are decided on that player's machine the same frame, so the prompt never waits on the network (Player Controller rule 21 says the same for the camera). A friend facing the same object has their own prompt and tint; one player's tint is not shown to others.
 
-15. **`query` and `use` go to wherever the object's state lives.** Shared objects (the bed, The Drop Box, the Map) are answered by the host. Personal ones (the Tackle Box and Cooler loadouts) are answered locally. The prompt's `usable` and `text` can therefore be one round trip old; if the answer has changed when the press arrives, the owner refuses it and the player sees the dimmed prompt (Edge Cases). How the answer is sent belongs to Multiplayer and its ADR.
+15. **`query` and `use` go to wherever the object's state lives.** Shared objects (the bed, The Drop Box, the Map) are answered by the host. Personal ones (the Tackle Box and Cooler loadouts) are answered locally. The prompt's `usable` and `text` can therefore be one round trip old; if the answer has changed when the press arrives, the owner refuses it and the player sees the dimmed prompt (Edge Cases). How the answer is sent belongs to Multiplayer and ADR-0015 (Accepted 2026-12-16).
 
 ### States and Transitions
 
@@ -124,7 +124,7 @@ A press moves no state: Interaction sends `use` and the owner decides what chang
 
 ## Formulas
 
-All `data file` values live in the interaction config resource, not in code. Δt is the physics step (1/60 s at the project default) unless a formula says otherwise.
+All `data file` values live in `data/tuning/interaction.json` (ADR-0004), not in code. Δt is the physics step (1/60 s at the project default) unless a formula says otherwise.
 
 **Specialist lens:** the `systems-designer` lens was applied (every variable worked at its minimum, maximum and zero). Findings that shaped the formulas: a sphere as thick as the reach gives a zero-length cast, so `target_radius_m` is tied to `reach_m` (Formula 1); with no extra held reach the prompt blinks at the edge of range (Formula 1, `reach_exit_factor` 1.0); with no lockout a double press toggles the bed twice (Formula 2); a tint of 0 is invisible and a tint of 1 erases the object's own colour (Formula 3). There is no feedback loop anywhere in this system, because no output feeds back into a gain.
 
@@ -144,7 +144,7 @@ An interactable first touched past `reach_m` that is not the held target therefo
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| reach_m | float | 1.0–3.0 m, default 2.0 | data file (owner decision 2026-11-17) | How far a fresh target can be along the view |
+| reach_m | float | 1.0–3.0 m, default 3.0 | data file (owner decisions 2026-11-17 and 2026-12-21: 2.0 could not board the kayak from the dock) | How far a fresh target can be along the view |
 | target_radius_m | float | 0–0.25 m, default 0.12 | data file (owner decision 2026-11-17); constraint `target_radius_m ≤ reach_m / 4` | Thickness of the cast; 0 is a strict thin ray |
 | reach_exit_factor | float | 1.0–1.5, default 1.1 | data file | A held target is kept out to this multiple of `reach_m` |
 | aim_ray | origin and direction | origin at the camera, no sway | calculated (Player Controller rule 6) | Where the player is looking |
@@ -153,7 +153,7 @@ An interactable first touched past `reach_m` that is not the held target therefo
 
 **Output Range:** the target is none or one interactable. The farthest surface that can be targeted is 2.0 m from the eye along the view (2.2 m for a held target) with the defaults. An object off the view centre line counts if it is within `target_radius_m` of the line, about 3.4° either way at 2.0 m.
 **Example:** the Tackle Box's front face is 1.9 m ahead, head-on. Fresh: `L` = 2.0 − 0.12 = 1.88, `t_hit` = 1.78, so it is the target. The player backs away to 2.1 m: it is held, `L` = 2.2 − 0.12 = 2.08, `t_hit` = 1.98, so it stays the target; at 2.3 m, `t_hit` = 2.18 > 2.08, so it is dropped. After looking away and back at 2.1 m it is not held: `L` = 1.88 < 1.98, so there is no target until the player steps 0.1 m closer. The lunchbox's edge 0.10 m off the centre line at 1.5 m is hit; at 0.15 m it is missed. A wall 1.0 m ahead with the Map 1.5 m behind it: the first contact is the wall, so there is no target.
-**Boundaries:** `reach_m` 1.0 asks the player to stand at the object (the camera is already 0.3 m from any wall, Player Controller rule 3); 3.0 puts several objects in range of the small shack and the prompt jumps between them. `target_radius_m` 0 needs a steady hand on small objects; at the 0.25 limit the cast picks an object about 7° off the view, which in the shack can take the fridge when the player means the Drop Box. `reach_exit_factor` 1.0 gives no held reach and the prompt blinks at the edge; 1.5 keeps a target 3 m away. `L` never reaches 0 because `target_radius_m ≤ reach_m / 4`. A load check refuses a config that breaks the constraint.
+**Boundaries:** `reach_m` 1.0 asks the player to stand at the object (the camera is already 0.3 m from any wall, Player Controller rule 3); 3.0 puts several objects in range of the small shack and the prompt can jump between them; the owner accepted that at 3.0 (2026-12-21) so the kayak can be boarded from the dock. `target_radius_m` 0 needs a steady hand on small objects; at the 0.25 limit the cast picks an object about 7° off the view, which in the shack can take the fridge when the player means the Drop Box. `reach_exit_factor` 1.0 gives no held reach and the prompt blinks at the edge; 1.5 keeps a target 3 m away. `L` never reaches 0 because `target_radius_m ≤ reach_m / 4`. A load check refuses a config that breaks the constraint.
 
 ### Formula 2: Use lockout
 
@@ -198,7 +198,7 @@ Applied per rendered frame (`Δt_frame` is the frame's time), per channel, to th
 
 ### Reference values
 
-Not formulas, but quantities Core Rules state. They live in the same config resource.
+Not formulas, but quantities Core Rules state. They live in the same tuning file.
 
 | Value | Default | Range | Used by |
 |---|---|---|---|
@@ -355,7 +355,7 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 **Choosing the target (rules 1 to 5; Formula 1)**
 
 - **AC-1** (Logic, rule 1) — **GIVEN** two interactables on the view line, one 1.2 m and one 1.7 m ahead, **WHEN** the cast runs, **THEN** the target is the one at 1.2 m and exactly one prompt exists; **WHEN** the nearer one is removed, **THEN** the target is the one at 1.7 m on the next step.
-- **AC-2** (Logic, Formula 1) — **GIVEN** defaults (`reach_m` 2.0, `target_radius_m` 0.12), a player on foot and an interactable with a flat front face facing the player, **WHEN** the face is 1.9 m ahead, **THEN** it is the target; **WHEN** 2.1 m ahead (not held), **THEN** there is no target; **WHEN** 1.99 m, **THEN** it is the target (the limit is tested just inside it, not on it).
+- **AC-2** (Logic, Formula 1) — **GIVEN** `reach_m` 2.0 and `target_radius_m` 0.12 (the example's values; the default `reach_m` is 3.0 since 2026-12-21), a player on foot and an interactable with a flat front face facing the player, **WHEN** the face is 1.9 m ahead, **THEN** it is the target; **WHEN** 2.1 m ahead (not held), **THEN** there is no target; **WHEN** 1.99 m, **THEN** it is the target (the limit is tested just inside it, not on it).
 - **AC-3** (Logic, Formula 1, boundary) — **GIVEN** the same setup at 1.5 m, **WHEN** the interactable's edge is 0.10 m off the view centre line, **THEN** it is the target; **WHEN** 0.15 m off, **THEN** none. **GIVEN** `target_radius_m` 0, **WHEN** the edge is 0.10 m off, **THEN** none.
 - **AC-4** (Logic, rule 4, Formula 1) — **GIVEN** a target held at 1.9 m, **WHEN** the player backs away to 2.1 m, **THEN** it stays the target; **WHEN** to 2.3 m, **THEN** it is dropped. **GIVEN** the player then looks away and back at 2.1 m, **THEN** there is no target until 2.0 m or closer. **GIVEN** `reach_exit_factor` 1.0, **WHEN** the held target passes 2.0 m, **THEN** it is dropped at once. **GIVEN** a target held with its front face 2.1 m ahead and a second interactable's face 2.05 m ahead on the same line (nearer, outside `reach_m`), **THEN** there is no target (the nearer one hides the held one and does not take over); **GIVEN** the nearer one's face 1.95 m ahead, **THEN** it is the target.
 - **AC-5** (Logic, rule 3) — **GIVEN** a wall 1.0 m ahead and an interactable 1.5 m ahead behind it, **WHEN** the cast runs, **THEN** there is no target. **GIVEN** a solid prop that moves between the eye and a target, **THEN** the target is lost while it is in the way and returns when it moves.
@@ -388,7 +388,7 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 - **AC-21** (Integration, rule 13) — **GIVEN** a player walking at 2.5 m/s with a prompt showing, **THEN** the body's speed and the camera are the same as with no prompt.
 - **AC-22** (Integration, rule 9, rule 14) — **GIVEN** two players on foot, both facing the Drop Box (a stub owner answering usable), **WHEN** one presses `interact`, **THEN** one `use` is sent and the other's prompt is still Ready; **WHEN** both press in the same step, **THEN** two `use` requests reach the owner. Tint and prompt show only on the machine of the player who faces the object.
 - **AC-23** (Logic, config) — **GIVEN** a config with `target_radius_m` 0.3 and `reach_m` 1.0, **WHEN** it loads, **THEN** the load is refused, naming `target_radius_m`; **GIVEN** `reach_m` 0.5, **THEN** refused, naming `reach_m`.
-- **AC-24** (Logic, performance) — **GIVEN** one local player on the Steam Deck, **WHEN** profiled for 60 s of walking in the shack, **THEN** this system's work averages under 0.1 ms per physics step (starting budget, to confirm in the first Godot profile).
+- **AC-24** (Logic, performance) — **GIVEN** one local player on min-spec hardware (platform decision 2026-12-14, P2), **WHEN** profiled for 60 s of walking in the shack, **THEN** this system's work averages under 0.1 ms per physics step (starting budget, to confirm in the first Godot profile).
 
 **Gaps found by the `qa-lead` lens**
 - Rules 14 and 15 (co-op) are tested locally with stubs (AC-22); Multiplayer's GDD must add the networked version, including the stale-answer case in Edge Cases.
@@ -406,6 +406,6 @@ Physics runs at the project's default 60 Hz. Type tags follow the testing standa
 | 3 | **"Get out" while fishing near the dock.** It shows whenever `at_berth` is true, which is a 3 m radius and under 1.5 m/s. Should it also need the player to have been moving toward the dock, or to be facing it? Playtest question 5 decides. | Owner | First Godot playtest |
 | 4 | **Verb and name text** (rule 7) is provisional. "Check FishMail", "Open" and the menu names need the writer; the wording of "Go to bed" and "Get up" is already in Day, Night & Sleep. | Writer; UX spec | With the UX spec |
 | 5 | **Prompt layout with the HUD.** Where the prompt sits against any aiming mark and the catch banner, and whether it is owned here or by HUD & Catch Banner. **Answered 2026-11-23** (HUD & Catch Banner, UI Requirements): Interaction owns and draws the prompt; the HUD reserves a prompt band at 0.55 to 0.75 of the window height (this system's `prompt_y_frac` range, 0.62 by default) that no HUD element enters, draws no aiming mark at the MVP, and owns the layout around the band. | UX spec; HUD & Catch Banner | Closed |
-| 6 | **The request over the network.** How `query` and `use` reach the host, how an answer that is a round trip old is refused (Edge Cases), and whether guests can use shared objects while the host is in a menu. | Multiplayer; its ADR | Multiplayer design (Alpha) |
+| 6 | **The request over the network.** How `query` and `use` reach the host, how an answer that is a round trip old is refused (Edge Cases), and whether guests can use shared objects while the host is in a menu. | Multiplayer; ADR-0015 (transport, Accepted) | Multiplayer design (Alpha) |
 | 7 | **Resolved 2026-11-17** (design review, C-06; owner: soft both ways): Day, Night & Sleep's list now says Soft. ~~**Hard or soft on Day, Night & Sleep.** Its GDD lists Interaction as a hard dependent; here it is soft (every object but the bed works without it).~~ | Owner, with Day, Night & Sleep | Done |
 | 8 | **Resolved 2026-11-17** (cross-GDD review C-13): systems index rows 14, 19 and 25 list Interaction (E). ~~**Index rows.** Inventory & Storage, Flip Phone & FishMail and Pond & Area Travel do not list Interaction in the systems index.~~ | `/map-systems` update | Done |

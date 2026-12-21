@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "cards": [
+    {
+      "picture": "shack",
+      "caption": "One dream: be the top fisherman in the USA.",
+      "words": 9
+    },
+    {
+      "picture": "pond",
+      "caption": "So you moved into a fishing shack on Lil' Puffin' Pond, way up in the North East.",
+      "words": 17
+    },
+    {
+      "picture": "log",
+      "caption": "Unc left you his old fishing log. Every species, every pond. Fill it.",
+      "words": 13
+    },
+    {
+      "picture": "cast",
+      "caption": "Hold to cast. When it's FISH ON, stop the needle in the green.",
+      "words": 13
+    },
+    {
+      "picture": "shade",
+      "caption": "Fish bite faster in the shade. Follow it across the pond as the sun moves.",
+      "words": 15
+    },
+    {
+      "picture": "smoke",
+      "caption": "Smoking opens up rarer fish. The Munchies will slow you down.",
+      "words": 11
+    },
+    {
+      "picture": "box",
+      "caption": "Get your catch in The Drop Box before midnight. Jimmy pays by morning.",
+      "words": 13
+    }
+  ],
+  "help_tips": [
+    "Fish bite faster in the shade. Watch the treeline as the sun moves.",
+    "Each strain you smoke opens the next rarity. Keep the Chill Meter up.",
+    "When the Munchies max out you can't smoke. Eat something from the cooler.",
+    "Drop the stringer in The Drop Box before midnight; Jimmy's cash waits there at sunrise.",
+    "Quick Sell pays half the base price now. Appraising reveals weight and trophy bonuses.",
+    "Log all nine fish in a pond to buy the next pond's picture on the shack Map.",
+    "Finish an area's 36 log entries and Joe sells you a plane ticket to the next region.",
+    "Beer makes you Drunk. Drunk long enough and you black out until morning."
+  ],
+  "credits": [
+    "CATCH N' BURN",
+    "",
+    "A game about calm water, a cooler, and nowhere to be.",
+    "",
+    "Design, code and placeholder everything",
+    "  the Catch n' Burn studio",
+    "",
+    "In respectful tribute",
+    "  Jack Herer",
+    "  Jenny Kush",
+    "  Les Anderson",
+    "",
+    "Built with Godot Engine",
+    "",
+    "Thanks for fishing."
+  ]
+}

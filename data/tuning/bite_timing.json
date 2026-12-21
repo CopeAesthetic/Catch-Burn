@@ -1,0 +1,2 @@
+{ "format": 1, "bite_open_base": 5, "bite_shade_base": 2, "bite_jitter_s": 1, "jitter_cap_frac": 0.5, "bite_wait_min_s": 0.6,
+  "night_bite_mult": 1.5, "hookset_window_base": 1.5 }

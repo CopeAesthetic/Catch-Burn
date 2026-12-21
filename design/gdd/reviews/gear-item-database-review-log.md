@@ -69,3 +69,23 @@ Findings:
 Reviewed-Content-Hash: design/registry/entities.yaml 53310e8f4ffd8d6c8edc4bd204b17e8acbe129c3
 Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
 Reviewed-Content-Hash: design/gdd/game-concept.md 2052f58158fb60f9ef155304c441f1be81bfe77a
+
+## Review — 2026-12-01 (fourth review) — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 3
+Summary: Re-review after `/review-all-gdds` Run 3 (2026-11-30) set this GDD to Needs Revision for C1-01. The fix holds: Formula 1 names six per-key overrides including `cast_distance` `pct_cap` +0.30, the stat table carries it, and AC-37 matches Casting & Tangle Formulas 2 and 4 (23 × 1.30 = 29.9 m; Baitcaster alone 28.75 m; never 33.35 m). The registry's `cast_distance_cap` note no longer says owed. All 8 sections are present, and nothing new blocks. Run in a session that did not write the fix.
+Prior verdict resolved: Yes (C1-01)
+Findings:
+- [RECOMMENDED] Tuning Knobs: the per-key override row said Start "none" though six keys carry one. Fixed after approval (owner): the row names the six.
+- [RECOMMENDED] Formulas / Edge Cases: C1-02 and C1-10 from the cross-GDD report are still open (the lean list's "half the base" bite-wait floor; the Output Range lacks "except per-key overrides"). Left as report Warnings.
+- [RECOMMENDED] Data rules: C1-03 from the cross-GDD report is still open (no load check refuses a negative `hookset_window` flat; Bite Timing owed edit 8). Left as a report Warning.
+- [NICE] Stale wording at :138, :296 and :351 (C-STALE), and the doc is over 40 KB. Open.
+Reviewed-Content-Hash: design/gdd/gear-item-database.md 80fabac65b5e1f924773bf30823093272f4e1c08
+Reviewed-Content-Hash: design/registry/entities.yaml 9764e113fa9c7bfe8ff3ec511a1d975cb8fc6ba1
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/casting-tangle.md 728d8337b50a9b4e763c7aa1967fceeccc3e6e4d
+Reviewed-Content-Hash: design/gdd/bite-timing.md 74fda8279b8cd95cb72fc51d6c34c4cfe0ad7dba
+Reviewed-Content-Hash: design/gdd/game-concept.md 43a33fab9084de9f4f702e1e31fa01815f9777b8
+Reviewed-Content-Hash: design/gdd/gdd-cross-review-2026-11-30.md ff1a2258481e8d63d998249e3a6957e0672e7913

@@ -1,0 +1,2 @@
+{ "format": 1, "sun_elev_min_deg": 10, "sun_elev_max_deg": 58, "max_casters": 128,
+  "shadow_max_m": 38, "tip_ratio": 0.4, "min_caster_m": 0.5, "edge_epsilon_m": 0.0001 }

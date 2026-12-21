@@ -76,3 +76,6 @@ Reviewed-Content-Hash: design/game-brief.md 65a3a063f6e7dcc788e706bbda7a276206fe
 Reviewed-Content-Hash: design/gdd/systems-index.md 143596910aa88d79acf1548c3257d72e15d3f997
 Reviewed-Content-Hash: design/catch-n-burn/content-areas-fish-strains.md cac39293f21fa6492b97266fc89eb02fe647ac97
 Reviewed-Content-Hash: design/gdd/gear-item-database.md b066fea89fb14ddda16dd0b35912f4388034dac0
+
+## Note — 2026-11-30 — bookkeeping, not a review
+The GDD's Status line and the systems index (row 17 and the MVP tracker) record a **fourth review on 2026-11-16, lean: APPROVED, 0 blockers**. That review's entry was never written to this log, so the latest entry above reads NEEDS REVISION. This note records the gap; it adds no verdict and no findings. The owner decisions added after that approval (Formula 1's missing-rarity term, Formula 5's YAK split, rule 11, AC-45 to AC-49, Pond 1 tags) are still not re-reviewed (GDD Status line). Found during the stale-reference fixes after `/gate-check technical-setup` 2026-11-30, whose Required Artifacts line assumed every MVP log ended APPROVED.

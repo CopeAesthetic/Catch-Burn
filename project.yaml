@@ -27,7 +27,7 @@ framework:
 # precedence order.
 
 project:
-  stage: Concept
+  stage: Technical Setup
   goal: sell
 
 modes:
@@ -64,7 +64,14 @@ commands:
   run: '"/Applications/Godot.app/Contents/MacOS/Godot" --path . --windowed --resolution 1280x720'
   smoke: '"/Applications/Godot.app/Contents/MacOS/Godot" --headless --quit-after 5'
 
-# Owner decision 2026-11-16: 60 fps on Steam Deck-class hardware.
+# Owner decision 2026-12-14: 60 fps on min-spec Mac (M1) / PC (GTX 1060-class) at 1080p. Deck later.
 performance:
   target_framerate: 60
   frame_budget_ms: 16.67
+
+# Owner decision 2026-12-14: macOS + Windows first; Linux and Steam Deck later
+# (production/decisions/2026-12-14-platform-priority-mac-windows.md).
+platform:
+  targets: [PC]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "Full"

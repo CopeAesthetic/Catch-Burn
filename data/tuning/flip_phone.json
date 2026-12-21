@@ -1,0 +1,1 @@
+{ "format": 1, "guy_nudge_junk_count": 3, "peek_hold_s": 3.0, "peek_slide_s": 0.2, "peek_queue_max": 3, "inbox_cap": 40, "order_max_steps": 20, "request_timeout_s": 5.0 }

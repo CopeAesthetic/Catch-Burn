@@ -1,0 +1,1 @@
+{ "format": 1, "card_base_s": 1.5, "read_s_per_word": 0.35, "card_min_s": 3.0, "card_max_s": 8.0, "card_cut_s": 0.25, "intro_target_s": 45, "menu_fade_s": 0.4 }

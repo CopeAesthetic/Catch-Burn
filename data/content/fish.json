@@ -1,0 +1,3915 @@
+{
+ "format": 1,
+ "tags": [
+  "bass",
+  "panfish",
+  "catfish",
+  "pike",
+  "trout",
+  "sturgeon",
+  "carp",
+  "gar",
+  "baitfish",
+  "saltwater"
+ ],
+ "areas": [
+  {
+   "id": "north_east",
+   "name": "North East",
+   "ponds": [
+    "lil_puffin_pond",
+    "lake_winnipe_smoke_ee",
+    "the_connecti_kush_river",
+    "lake_champ_blaze"
+   ]
+  },
+  {
+   "id": "mid_atlantic",
+   "name": "Mid Atlantic",
+   "ponds": [
+    "lake_hop_a_bong",
+    "the_dela_wheres_my_lighter_river",
+    "susque_haze_anna_flats",
+    "smith_mountain_high_lake"
+   ]
+  },
+  {
+   "id": "south_east",
+   "name": "South East",
+   "ponds": [
+    "lake_okee_choke_obee",
+    "the_suwannee_get_high_river",
+    "lake_lani_her_b",
+    "the_mobile_tensaw_delta_9"
+   ]
+  },
+  {
+   "id": "mid_west",
+   "name": "Mid West",
+   "ponds": [
+    "lake_of_the_smoke_arks",
+    "mille_lax_lake",
+    "lake_winne_baked_o",
+    "lake_eerie_ly_baked"
+   ]
+  },
+  {
+   "id": "pacific_northwest",
+   "name": "Pacific Northwest",
+   "ponds": [
+    "lake_wake_n_bake_ington",
+    "the_colum_bud_ia_river",
+    "upper_kla_munchies_lake",
+    "the_kenai_smell_that_river"
+   ]
+  },
+  {
+   "id": "west_coast",
+   "name": "West Coast",
+   "ponds": [
+    "unclear_lake",
+    "the_sacra_mellow_delta",
+    "lake_tahoe_g",
+    "cast_aic_lake"
+   ]
+  },
+  {
+   "id": "south_west",
+   "name": "South West",
+   "ponds": [
+    "rolled_up_roosevelt_lake",
+    "elephant_blunt_lake",
+    "lake_bowl_ell",
+    "lake_weed"
+   ]
+  },
+  {
+   "id": "us_islands",
+   "name": "US Islands",
+   "ponds": [
+    "lake_wil_stoned",
+    "waita_reser_vape_oir",
+    "lago_dos_bong_as",
+    "laguna_san_joint_se"
+   ]
+  }
+ ],
+ "ponds": [
+  {
+   "id": "lil_puffin_pond",
+   "name": "Lil' Puffin' Pond",
+   "real_name": "Home Pond — fictional Maine/NH kettle pond",
+   "area": "north_east",
+   "index": 0
+  },
+  {
+   "id": "lake_winnipe_smoke_ee",
+   "name": "Lake Winnipe-SMOKE-ee",
+   "real_name": "Lake Winnipesaukee, NH",
+   "area": "north_east",
+   "index": 1
+  },
+  {
+   "id": "the_connecti_kush_river",
+   "name": "The Connecti-KUSH River",
+   "real_name": "Connecticut River, MA/CT",
+   "area": "north_east",
+   "index": 2
+  },
+  {
+   "id": "lake_champ_blaze",
+   "name": "Lake Champ-BLAZE",
+   "real_name": "Lake Champlain, VT/NY",
+   "area": "north_east",
+   "index": 3
+  },
+  {
+   "id": "lake_hop_a_bong",
+   "name": "Lake Hop-a-BONG",
+   "real_name": "Lake Hopatcong, NJ",
+   "area": "mid_atlantic",
+   "index": 0
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river",
+   "name": "The Dela-WHERE'S-MY-LIGHTER River",
+   "real_name": "Delaware River / Water Gap, PA-NJ",
+   "area": "mid_atlantic",
+   "index": 1
+  },
+  {
+   "id": "susque_haze_anna_flats",
+   "name": "Susque-HAZE-anna Flats",
+   "real_name": "Susquehanna Flats, MD",
+   "area": "mid_atlantic",
+   "index": 2
+  },
+  {
+   "id": "smith_mountain_high_lake",
+   "name": "Smith Mountain HIGH Lake",
+   "real_name": "Smith Mountain Lake, VA",
+   "area": "mid_atlantic",
+   "index": 3
+  },
+  {
+   "id": "lake_okee_choke_obee",
+   "name": "Lake Okee-CHOKE-obee",
+   "real_name": "Lake Okeechobee, FL",
+   "area": "south_east",
+   "index": 0
+  },
+  {
+   "id": "the_suwannee_get_high_river",
+   "name": "The Suwannee Get High River",
+   "real_name": "Suwannee River, FL",
+   "area": "south_east",
+   "index": 1
+  },
+  {
+   "id": "lake_lani_her_b",
+   "name": "Lake Lani-HER-b",
+   "real_name": "Lake Lanier, GA",
+   "area": "south_east",
+   "index": 2
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9",
+   "name": "The Mobile-Tensaw DELTA-9",
+   "real_name": "Mobile-Tensaw Delta, AL",
+   "area": "south_east",
+   "index": 3
+  },
+  {
+   "id": "lake_of_the_smoke_arks",
+   "name": "Lake of the Smoke-arks",
+   "real_name": "Lake of the Ozarks, MO",
+   "area": "mid_west",
+   "index": 0
+  },
+  {
+   "id": "mille_lax_lake",
+   "name": "Mille LAX Lake",
+   "real_name": "Mille Lacs Lake, MN",
+   "area": "mid_west",
+   "index": 1
+  },
+  {
+   "id": "lake_winne_baked_o",
+   "name": "Lake Winne-BAKED-o",
+   "real_name": "Lake Winnebago, WI",
+   "area": "mid_west",
+   "index": 2
+  },
+  {
+   "id": "lake_eerie_ly_baked",
+   "name": "Lake EERIE-ly Baked",
+   "real_name": "Lake Erie Western Basin, OH/MI",
+   "area": "mid_west",
+   "index": 3
+  },
+  {
+   "id": "lake_wake_n_bake_ington",
+   "name": "Lake Wake-n-Bake-ington",
+   "real_name": "Lake Washington, WA",
+   "area": "pacific_northwest",
+   "index": 0
+  },
+  {
+   "id": "the_colum_bud_ia_river",
+   "name": "The Colum-BUD-ia River",
+   "real_name": "Columbia River, OR/WA",
+   "area": "pacific_northwest",
+   "index": 1
+  },
+  {
+   "id": "upper_kla_munchies_lake",
+   "name": "Upper Kla-MUNCHIES Lake",
+   "real_name": "Upper Klamath Lake, OR",
+   "area": "pacific_northwest",
+   "index": 2
+  },
+  {
+   "id": "the_kenai_smell_that_river",
+   "name": "The Kenai Smell That? River",
+   "real_name": "Kenai River, AK",
+   "area": "pacific_northwest",
+   "index": 3
+  },
+  {
+   "id": "unclear_lake",
+   "name": "Unclear Lake",
+   "real_name": "Clear Lake, CA",
+   "area": "west_coast",
+   "index": 0
+  },
+  {
+   "id": "the_sacra_mellow_delta",
+   "name": "The Sacra-MELLOW Delta",
+   "real_name": "Sacramento–San Joaquin Delta, CA",
+   "area": "west_coast",
+   "index": 1
+  },
+  {
+   "id": "lake_tahoe_g",
+   "name": "Lake Tahoe-G",
+   "real_name": "Lake Tahoe, CA/NV",
+   "area": "west_coast",
+   "index": 2
+  },
+  {
+   "id": "cast_aic_lake",
+   "name": "Cast-AIC Lake",
+   "real_name": "Castaic Lake, Southern CA",
+   "area": "west_coast",
+   "index": 3
+  },
+  {
+   "id": "rolled_up_roosevelt_lake",
+   "name": "Rolled-Up Roosevelt Lake",
+   "real_name": "Theodore Roosevelt Lake, AZ",
+   "area": "south_west",
+   "index": 0
+  },
+  {
+   "id": "elephant_blunt_lake",
+   "name": "Elephant BLUNT Lake",
+   "real_name": "Elephant Butte Reservoir, NM",
+   "area": "south_west",
+   "index": 1
+  },
+  {
+   "id": "lake_bowl_ell",
+   "name": "Lake BOWL-ell",
+   "real_name": "Lake Powell, UT/AZ",
+   "area": "south_west",
+   "index": 2
+  },
+  {
+   "id": "lake_weed",
+   "name": "Lake WEED",
+   "real_name": "Lake Mead, NV/AZ",
+   "area": "south_west",
+   "index": 3
+  },
+  {
+   "id": "lake_wil_stoned",
+   "name": "Lake Wil-STONED",
+   "real_name": "Lake Wilson / Wahiawā Reservoir, Oʻahu, HI",
+   "area": "us_islands",
+   "index": 0
+  },
+  {
+   "id": "waita_reser_vape_oir",
+   "name": "Waita Reser-VAPE-oir",
+   "real_name": "Waita Reservoir, Kauaʻi, HI",
+   "area": "us_islands",
+   "index": 1
+  },
+  {
+   "id": "lago_dos_bong_as",
+   "name": "Lago Dos BONG-as",
+   "real_name": "Lago Dos Bocas, Puerto Rico",
+   "area": "us_islands",
+   "index": 2
+  },
+  {
+   "id": "laguna_san_joint_se",
+   "name": "Laguna San JOINT-sé",
+   "real_name": "Laguna San José, San Juan, Puerto Rico",
+   "area": "us_islands",
+   "index": 3
+  }
+ ],
+ "rarities": [
+  "common",
+  "uncommon",
+  "rare",
+  "epic",
+  "legendary",
+  "lost_legend"
+ ],
+ "entries": [
+  {
+   "id": "pumpkinseed",
+   "name": "Pumpkinseed",
+   "pond": "lil_puffin_pond",
+   "rarity": "common",
+   "weight_min_lb": 0.2,
+   "weight_max_lb": 0.9,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "lil_puffin_pond",
+   "rarity": "common",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 1.4,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "brown_bullhead",
+   "name": "Brown Bullhead",
+   "pond": "lil_puffin_pond",
+   "rarity": "common",
+   "weight_min_lb": 0.5,
+   "weight_max_lb": 2.2,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "chain_pickerel",
+   "name": "Chain Pickerel",
+   "pond": "lil_puffin_pond",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.0,
+   "weight_max_lb": 4.5,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "black_crappie",
+   "name": "Black Crappie",
+   "pond": "lil_puffin_pond",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.4,
+   "weight_max_lb": 2.3,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "lil_puffin_pond",
+   "rarity": "rare",
+   "weight_min_lb": 1.2,
+   "weight_max_lb": 5.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lil_puffin_pond",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 8.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "brook_trout",
+   "name": "Brook Trout",
+   "pond": "lil_puffin_pond",
+   "rarity": "epic",
+   "weight_min_lb": 0.8,
+   "weight_max_lb": 4.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "landlocked_atlantic_salmon",
+   "name": "Landlocked Atlantic Salmon",
+   "pond": "lil_puffin_pond",
+   "rarity": "legendary",
+   "weight_min_lb": 3.0,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "silver_trout",
+   "name": "Silver Trout",
+   "pond": "lil_puffin_pond",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.6,
+   "weight_max_lb": 1.6,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__rock_bass",
+   "name": "Rock Bass",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__white_perch",
+   "name": "White Perch",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__fallfish",
+   "name": "Fallfish",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__rainbow_smelt",
+   "name": "Rainbow Smelt",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.04,
+   "weight_max_lb": 0.3,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__rainbow_trout",
+   "name": "Rainbow Trout",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__burbot",
+   "name": "Burbot",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "rare",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__lake_whitefish",
+   "name": "Lake Whitefish",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "epic",
+   "weight_min_lb": 1.03,
+   "weight_max_lb": 6.9,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__lake_trout",
+   "name": "Lake Trout",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "legendary",
+   "weight_min_lb": 2.02,
+   "weight_max_lb": 13.5,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_winnipe_smoke_ee__sunapee_trout",
+   "name": "Sunapee Trout",
+   "pond": "lake_winnipe_smoke_ee",
+   "rarity": "lost_legend",
+   "weight_min_lb": 2.4,
+   "weight_max_lb": 16.0,
+   "tags": [
+    "trout"
+   ],
+   "note": "the \"blueback\" char that vanished from Sunapee Lake, NH"
+  },
+  {
+   "id": "the_connecti_kush_river__common_carp",
+   "name": "Common Carp",
+   "pond": "the_connecti_kush_river",
+   "rarity": "common",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__white_catfish",
+   "name": "White Catfish",
+   "pond": "the_connecti_kush_river",
+   "rarity": "common",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__spottail_shiner",
+   "name": "Spottail Shiner",
+   "pond": "the_connecti_kush_river",
+   "rarity": "common",
+   "weight_min_lb": 0.06,
+   "weight_max_lb": 0.4,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__american_shad",
+   "name": "American Shad",
+   "pond": "the_connecti_kush_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "the_connecti_kush_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__walleye",
+   "name": "Walleye",
+   "pond": "the_connecti_kush_river",
+   "rarity": "rare",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__striped_bass",
+   "name": "Striped Bass",
+   "pond": "the_connecti_kush_river",
+   "rarity": "rare",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__northern_pike",
+   "name": "Northern Pike",
+   "pond": "the_connecti_kush_river",
+   "rarity": "epic",
+   "weight_min_lb": 4.31,
+   "weight_max_lb": 28.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__shortnose_sturgeon",
+   "name": "Shortnose Sturgeon",
+   "pond": "the_connecti_kush_river",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "the_connecti_kush_river__native_connecticut_river_atlantic_salmon",
+   "name": "Native Connecticut River Atlantic Salmon",
+   "pond": "the_connecti_kush_river",
+   "rarity": "lost_legend",
+   "weight_min_lb": 8.4,
+   "weight_max_lb": 56.0,
+   "tags": [
+    "trout"
+   ],
+   "note": "the wild run died out in the 1800s"
+  },
+  {
+   "id": "lake_champ_blaze__freshwater_drum",
+   "name": "Freshwater Drum",
+   "pond": "lake_champ_blaze",
+   "rarity": "common",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__golden_shiner",
+   "name": "Golden Shiner",
+   "pond": "lake_champ_blaze",
+   "rarity": "common",
+   "weight_min_lb": 0.06,
+   "weight_max_lb": 0.4,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__white_sucker",
+   "name": "White Sucker",
+   "pond": "lake_champ_blaze",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__bowfin",
+   "name": "Bowfin",
+   "pond": "lake_champ_blaze",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__longnose_gar",
+   "name": "Longnose Gar",
+   "pond": "lake_champ_blaze",
+   "rarity": "uncommon",
+   "weight_min_lb": 12.0,
+   "weight_max_lb": 80.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__sauger",
+   "name": "Sauger",
+   "pond": "lake_champ_blaze",
+   "rarity": "rare",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__mooneye",
+   "name": "Mooneye",
+   "pond": "lake_champ_blaze",
+   "rarity": "rare",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__muskellunge",
+   "name": "Muskellunge",
+   "pond": "lake_champ_blaze",
+   "rarity": "epic",
+   "weight_min_lb": 7.76,
+   "weight_max_lb": 51.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__lake_sturgeon",
+   "name": "Lake Sturgeon",
+   "pond": "lake_champ_blaze",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "lake_champ_blaze__champ",
+   "name": "Champ",
+   "pond": "lake_champ_blaze",
+   "rarity": "lost_legend",
+   "weight_min_lb": 96.0,
+   "weight_max_lb": 640.0,
+   "tags": [
+    "sturgeon"
+   ],
+   "note": "the lake's famous monster (real local legend, checked 2026-11-16: recorded sightings since the 1800s)"
+  },
+  {
+   "id": "lake_hop_a_bong__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_hop_a_bong",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__pumpkinseed",
+   "name": "Pumpkinseed",
+   "pond": "lake_hop_a_bong",
+   "rarity": "common",
+   "weight_min_lb": 0.14,
+   "weight_max_lb": 0.9,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "lake_hop_a_bong",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__black_crappie",
+   "name": "Black Crappie",
+   "pond": "lake_hop_a_bong",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__chain_pickerel",
+   "name": "Chain Pickerel",
+   "pond": "lake_hop_a_bong",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lake_hop_a_bong",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__tiger_muskie",
+   "name": "Tiger Muskie",
+   "pond": "lake_hop_a_bong",
+   "rarity": "rare",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__hybrid_striped_bass",
+   "name": "Hybrid Striped Bass",
+   "pond": "lake_hop_a_bong",
+   "rarity": "epic",
+   "weight_min_lb": 6.9,
+   "weight_max_lb": 46.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__muskellunge",
+   "name": "Muskellunge",
+   "pond": "lake_hop_a_bong",
+   "rarity": "legendary",
+   "weight_min_lb": 9.11,
+   "weight_max_lb": 60.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_hop_a_bong__the_78_hopatcong_cat",
+   "name": "The '78 Hopatcong Cat",
+   "pond": "lake_hop_a_bong",
+   "rarity": "lost_legend",
+   "weight_min_lb": 9.6,
+   "weight_max_lb": 64.0,
+   "tags": [
+    "catfish"
+   ],
+   "note": "New Jersey's state-record channel catfish, 33 lb 3 oz, caught in Lake Hopatcong in 1978 (real record; replaces the unsourced Morris Canal Eel, owner 2026-11-16)"
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__redbreast_sunfish",
+   "name": "Redbreast Sunfish",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__fallfish",
+   "name": "Fallfish",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "common",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__white_sucker",
+   "name": "White Sucker",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__rock_bass",
+   "name": "Rock Bass",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__american_shad",
+   "name": "American Shad",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "rare",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__walleye",
+   "name": "Walleye",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "epic",
+   "weight_min_lb": 2.24,
+   "weight_max_lb": 14.95,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__atlantic_sturgeon",
+   "name": "Atlantic Sturgeon",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "the_dela_wheres_my_lighter_river__the_caviar_king",
+   "name": "The Caviar King",
+   "pond": "the_dela_wheres_my_lighter_river",
+   "rarity": "lost_legend",
+   "weight_min_lb": 14.4,
+   "weight_max_lb": 96.0,
+   "tags": [
+    "trout"
+   ],
+   "note": "a giant sturgeon from when Delaware Bay was the caviar capital of the world (1880s)"
+  },
+  {
+   "id": "susque_haze_anna_flats__gizzard_shad",
+   "name": "Gizzard Shad",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__common_carp",
+   "name": "Common Carp",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "common",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__white_perch",
+   "name": "White Perch",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__blue_catfish",
+   "name": "Blue Catfish",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "uncommon",
+   "weight_min_lb": 15.0,
+   "weight_max_lb": 100.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__flathead_catfish",
+   "name": "Flathead Catfish",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "uncommon",
+   "weight_min_lb": 10.5,
+   "weight_max_lb": 70.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__hickory_shad",
+   "name": "Hickory Shad",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "rare",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__american_eel",
+   "name": "American Eel",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "rare",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__northern_snakehead",
+   "name": "Northern Snakehead",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "epic",
+   "weight_min_lb": 3.1,
+   "weight_max_lb": 20.7,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__striped_bass",
+   "name": "Striped Bass",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "legendary",
+   "weight_min_lb": 8.1,
+   "weight_max_lb": 54.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "susque_haze_anna_flats__maryland_darter",
+   "name": "Maryland Darter",
+   "pond": "susque_haze_anna_flats",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.02,
+   "weight_max_lb": 0.08,
+   "tags": [
+    "panfish"
+   ],
+   "note": "tiny, possibly extinct, last seen in Deer Creek (Susquehanna tributary)"
+  },
+  {
+   "id": "smith_mountain_high_lake__green_sunfish",
+   "name": "Green Sunfish",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__redear_sunfish",
+   "name": "Redear Sunfish",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__white_crappie",
+   "name": "White Crappie",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__white_catfish",
+   "name": "White Catfish",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__alabama_bass",
+   "name": "Alabama Bass",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__striped_bass",
+   "name": "Striped Bass",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "epic",
+   "weight_min_lb": 6.9,
+   "weight_max_lb": 46.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__blue_catfish",
+   "name": "Blue Catfish",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 15.0,
+   "weight_max_lb": 100.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "smith_mountain_high_lake__roanoke_logperch",
+   "name": "Roanoke Logperch",
+   "pond": "smith_mountain_high_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.43,
+   "weight_max_lb": 2.88,
+   "tags": [
+    "panfish"
+   ],
+   "note": "endangered, found only in the Roanoke basin"
+  },
+  {
+   "id": "lake_okee_choke_obee__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__redear_sunfish",
+   "name": "Redear Sunfish",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__warmouth",
+   "name": "Warmouth",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "common",
+   "weight_min_lb": 0.15,
+   "weight_max_lb": 1.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__black_crappie",
+   "name": "Black Crappie",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__florida_gar",
+   "name": "Florida Gar",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "uncommon",
+   "weight_min_lb": 12.0,
+   "weight_max_lb": 80.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__bowfin",
+   "name": "Bowfin",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "rare",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "rare",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__common_snook",
+   "name": "Common Snook",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "epic",
+   "weight_min_lb": 5.17,
+   "weight_max_lb": 34.5,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__florida_largemouth_bass",
+   "name": "Florida Largemouth Bass",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "legendary",
+   "weight_min_lb": 2.02,
+   "weight_max_lb": 13.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_okee_choke_obee__the_okeechobee_lunker",
+   "name": "The Okeechobee Lunker",
+   "pond": "lake_okee_choke_obee",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "panfish"
+   ],
+   "note": "a giant Florida largemouth from the lake famed for more 5-lb-plus bass than any other (real reputation, no weight claimed; replaces the unsourced Glades Ghost, owner 2026-11-16)"
+  },
+  {
+   "id": "the_suwannee_get_high_river__redbreast_sunfish",
+   "name": "Redbreast Sunfish",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__spotted_sunfish",
+   "name": "Spotted Sunfish",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__spotted_bullhead",
+   "name": "Spotted Bullhead",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__flathead_catfish",
+   "name": "Flathead Catfish",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 10.5,
+   "weight_max_lb": 70.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__striped_mullet",
+   "name": "Striped Mullet",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__suwannee_bass",
+   "name": "Suwannee Bass",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__sunshine_bass",
+   "name": "Sunshine Bass",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "rare",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__atlantic_tarpon",
+   "name": "Atlantic Tarpon",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "epic",
+   "weight_min_lb": 25.88,
+   "weight_max_lb": 172.5,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__gulf_sturgeon",
+   "name": "Gulf Sturgeon",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "the_suwannee_get_high_river__whiskey_barrel",
+   "name": "Whiskey Barrel",
+   "pond": "the_suwannee_get_high_river",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.96,
+   "weight_max_lb": 6.4,
+   "tags": [
+    "panfish"
+   ],
+   "note": "a 7-ft jumping Gulf sturgeon, true to the Suwannee's real leaping sturgeon (the nickname is invented; owner 2026-11-16)"
+  },
+  {
+   "id": "lake_lani_her_b__blueback_herring",
+   "name": "Blueback Herring",
+   "pond": "lake_lani_her_b",
+   "rarity": "common",
+   "weight_min_lb": 0.15,
+   "weight_max_lb": 1.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "lake_lani_her_b",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__green_sunfish",
+   "name": "Green Sunfish",
+   "pond": "lake_lani_her_b",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__white_bass",
+   "name": "White Bass",
+   "pond": "lake_lani_her_b",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.53,
+   "weight_max_lb": 3.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__hybrid_striped_bass",
+   "name": "Hybrid Striped Bass",
+   "pond": "lake_lani_her_b",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__spotted_bass",
+   "name": "Spotted Bass",
+   "pond": "lake_lani_her_b",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__walleye",
+   "name": "Walleye",
+   "pond": "lake_lani_her_b",
+   "rarity": "rare",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__striped_bass",
+   "name": "Striped Bass",
+   "pond": "lake_lani_her_b",
+   "rarity": "epic",
+   "weight_min_lb": 6.9,
+   "weight_max_lb": 46.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__shoal_bass",
+   "name": "Shoal Bass",
+   "pond": "lake_lani_her_b",
+   "rarity": "legendary",
+   "weight_min_lb": 2.02,
+   "weight_max_lb": 13.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_lani_her_b__the_buford_dam_brown",
+   "name": "The Buford Dam Brown",
+   "pond": "lake_lani_her_b",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.96,
+   "weight_max_lb": 6.4,
+   "tags": [
+    "panfish"
+   ],
+   "note": "a giant brown trout from the cold Chattahoochee tailwater (real record, checked 2026-11-16: Georgia's state-record brown, 20 lb 14 oz, caught below Buford Dam in 2014)"
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__longear_sunfish",
+   "name": "Longear Sunfish",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__freshwater_drum",
+   "name": "Freshwater Drum",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "common",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__bluegill",
+   "name": "Bluegill",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__alabama_bass",
+   "name": "Alabama Bass",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__spotted_gar",
+   "name": "Spotted Gar",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "uncommon",
+   "weight_min_lb": 12.0,
+   "weight_max_lb": 80.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__blue_catfish",
+   "name": "Blue Catfish",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "rare",
+   "weight_min_lb": 15.0,
+   "weight_max_lb": 100.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__red_drum",
+   "name": "Red Drum",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "rare",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__paddlefish",
+   "name": "Paddlefish",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "epic",
+   "weight_min_lb": 15.52,
+   "weight_max_lb": 103.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__alligator_gar",
+   "name": "Alligator Gar",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "legendary",
+   "weight_min_lb": 16.2,
+   "weight_max_lb": 108.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "the_mobile_tensaw_delta_9__alabama_sturgeon",
+   "name": "Alabama Sturgeon",
+   "pond": "the_mobile_tensaw_delta_9",
+   "rarity": "lost_legend",
+   "weight_min_lb": 36.0,
+   "weight_max_lb": 240.0,
+   "tags": [
+    "sturgeon"
+   ],
+   "note": "critically endangered, maybe the rarest fish in America"
+  },
+  {
+   "id": "lake_of_the_smoke_arks__white_crappie",
+   "name": "White Crappie",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__gizzard_shad",
+   "name": "Gizzard Shad",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__white_bass",
+   "name": "White Bass",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.53,
+   "weight_max_lb": 3.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__spotted_bass",
+   "name": "Spotted Bass",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__flathead_catfish",
+   "name": "Flathead Catfish",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "epic",
+   "weight_min_lb": 12.07,
+   "weight_max_lb": 80.5,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__paddlefish",
+   "name": "Paddlefish",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "legendary",
+   "weight_min_lb": 18.23,
+   "weight_max_lb": 121.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "lake_of_the_smoke_arks__ozark_cavefish",
+   "name": "Ozark Cavefish",
+   "pond": "lake_of_the_smoke_arks",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.02,
+   "weight_max_lb": 0.08,
+   "tags": [
+    "baitfish"
+   ],
+   "note": "blind, white, endangered cave fish"
+  },
+  {
+   "id": "mille_lax_lake__yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "mille_lax_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__tullibee",
+   "name": "Tullibee",
+   "pond": "mille_lax_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__rock_bass",
+   "name": "Rock Bass",
+   "pond": "mille_lax_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__burbot",
+   "name": "Burbot",
+   "pond": "mille_lax_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__black_crappie",
+   "name": "Black Crappie",
+   "pond": "mille_lax_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__walleye",
+   "name": "Walleye",
+   "pond": "mille_lax_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "mille_lax_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__northern_pike",
+   "name": "Northern Pike",
+   "pond": "mille_lax_lake",
+   "rarity": "epic",
+   "weight_min_lb": 4.31,
+   "weight_max_lb": 28.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__muskellunge",
+   "name": "Muskellunge",
+   "pond": "mille_lax_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 9.11,
+   "weight_max_lb": 60.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "mille_lax_lake__paul_bunyans_walleye",
+   "name": "Paul Bunyan's Walleye",
+   "pond": "mille_lax_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 3.12,
+   "weight_max_lb": 20.8,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__freshwater_drum",
+   "name": "Freshwater Drum",
+   "pond": "lake_winne_baked_o",
+   "rarity": "common",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__bigmouth_buffalo",
+   "name": "Bigmouth Buffalo",
+   "pond": "lake_winne_baked_o",
+   "rarity": "common",
+   "weight_min_lb": 6.75,
+   "weight_max_lb": 45.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__pumpkinseed",
+   "name": "Pumpkinseed",
+   "pond": "lake_winne_baked_o",
+   "rarity": "common",
+   "weight_min_lb": 0.14,
+   "weight_max_lb": 0.9,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__yellow_bass",
+   "name": "Yellow Bass",
+   "pond": "lake_winne_baked_o",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__sauger",
+   "name": "Sauger",
+   "pond": "lake_winne_baked_o",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__bowfin",
+   "name": "Bowfin",
+   "pond": "lake_winne_baked_o",
+   "rarity": "rare",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__shortnose_gar",
+   "name": "Shortnose Gar",
+   "pond": "lake_winne_baked_o",
+   "rarity": "rare",
+   "weight_min_lb": 12.0,
+   "weight_max_lb": 80.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__walleye",
+   "name": "Walleye",
+   "pond": "lake_winne_baked_o",
+   "rarity": "epic",
+   "weight_min_lb": 2.24,
+   "weight_max_lb": 14.95,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__lake_sturgeon",
+   "name": "Lake Sturgeon",
+   "pond": "lake_winne_baked_o",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "lake_winne_baked_o__the_240_lb_winnebago_sturgeon",
+   "name": "The 240-lb Winnebago Sturgeon",
+   "pond": "lake_winne_baked_o",
+   "rarity": "lost_legend",
+   "weight_min_lb": 36.0,
+   "weight_max_lb": 240.0,
+   "tags": [
+    "sturgeon"
+   ],
+   "note": "real 2012 fish estimated at 125+ years old"
+  },
+  {
+   "id": "lake_eerie_ly_baked__yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__white_perch",
+   "name": "White Perch",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__round_goby",
+   "name": "Round Goby",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "common",
+   "weight_min_lb": 0.04,
+   "weight_max_lb": 0.3,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__white_bass",
+   "name": "White Bass",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.53,
+   "weight_max_lb": 3.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__steelhead",
+   "name": "Steelhead",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "rare",
+   "weight_min_lb": 3.0,
+   "weight_max_lb": 20.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__lake_whitefish",
+   "name": "Lake Whitefish",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "epic",
+   "weight_min_lb": 1.03,
+   "weight_max_lb": 6.9,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__walleye",
+   "name": "Walleye",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "legendary",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_eerie_ly_baked__blue_pike",
+   "name": "Blue Pike",
+   "pond": "lake_eerie_ly_baked",
+   "rarity": "lost_legend",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "pike"
+   ],
+   "note": "Lake Erie's lost fish, declared extinct in 1983"
+  },
+  {
+   "id": "lake_wake_n_bake_ington__yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__peamouth",
+   "name": "Peamouth",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "common",
+   "weight_min_lb": 0.15,
+   "weight_max_lb": 1.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__pumpkinseed",
+   "name": "Pumpkinseed",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "common",
+   "weight_min_lb": 0.14,
+   "weight_max_lb": 0.9,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__northern_pikeminnow",
+   "name": "Northern Pikeminnow",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "uncommon",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__black_crappie",
+   "name": "Black Crappie",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__coastal_cutthroat_trout",
+   "name": "Coastal Cutthroat Trout",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "epic",
+   "weight_min_lb": 1.72,
+   "weight_max_lb": 11.5,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__sockeye_salmon",
+   "name": "Sockeye Salmon",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "legendary",
+   "weight_min_lb": 7.09,
+   "weight_max_lb": 47.25,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_wake_n_bake_ington__the_last_ballard_steelhead",
+   "name": "The Last Ballard Steelhead",
+   "pond": "lake_wake_n_bake_ington",
+   "rarity": "lost_legend",
+   "weight_min_lb": 4.8,
+   "weight_max_lb": 32.0,
+   "tags": [
+    "trout"
+   ],
+   "note": "survivor of the Lake Washington winter run that sea lions nearly wiped out"
+  },
+  {
+   "id": "the_colum_bud_ia_river__american_shad",
+   "name": "American Shad",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__largescale_sucker",
+   "name": "Largescale Sucker",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__mountain_whitefish",
+   "name": "Mountain Whitefish",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__pacific_lamprey",
+   "name": "Pacific Lamprey",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__walleye",
+   "name": "Walleye",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "rare",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__coho_salmon",
+   "name": "Coho Salmon",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "rare",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__steelhead",
+   "name": "Steelhead",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "epic",
+   "weight_min_lb": 3.45,
+   "weight_max_lb": 23.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__white_sturgeon",
+   "name": "White Sturgeon",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "the_colum_bud_ia_river__herman_the_sturgeon",
+   "name": "Herman the Sturgeon",
+   "pond": "the_colum_bud_ia_river",
+   "rarity": "lost_legend",
+   "weight_min_lb": 75.0,
+   "weight_max_lb": 500.0,
+   "tags": [
+    "sturgeon"
+   ],
+   "note": "the real 10-ft, 500-lb white sturgeon from Oregon's Bonneville Hatchery"
+  },
+  {
+   "id": "upper_kla_munchies_lake__tui_chub",
+   "name": "Tui Chub",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__fathead_minnow",
+   "name": "Fathead Minnow",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.02,
+   "weight_max_lb": 0.15,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__yellow_perch",
+   "name": "Yellow Perch",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__brown_bullhead",
+   "name": "Brown Bullhead",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__blue_chub",
+   "name": "Blue Chub",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__klamath_smallscale_sucker",
+   "name": "Klamath Smallscale Sucker",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "rare",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__shortnose_sucker",
+   "name": "Shortnose Sucker",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "rare",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__bull_trout",
+   "name": "Bull Trout",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "epic",
+   "weight_min_lb": 1.72,
+   "weight_max_lb": 11.5,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__klamath_redband_trout",
+   "name": "Klamath Redband Trout",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "upper_kla_munchies_lake__lost_river_sucker",
+   "name": "Lost River Sucker",
+   "pond": "upper_kla_munchies_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 1.44,
+   "weight_max_lb": 9.6,
+   "tags": [
+    "carp"
+   ],
+   "note": "endangered; sacred to the Klamath Tribes. Respectful entry, no puns"
+  },
+  {
+   "id": "the_kenai_smell_that_river__pink_salmon",
+   "name": "Pink Salmon",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "common",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__dolly_varden",
+   "name": "Dolly Varden",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "common",
+   "weight_min_lb": 1.2,
+   "weight_max_lb": 8.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__eulachon",
+   "name": "Eulachon",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "common",
+   "weight_min_lb": 0.03,
+   "weight_max_lb": 0.2,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__coho_salmon",
+   "name": "Coho Salmon",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__arctic_grayling",
+   "name": "Arctic Grayling",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__sockeye_salmon",
+   "name": "Sockeye Salmon",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "rare",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__lake_trout",
+   "name": "Lake Trout",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__trophy_kenai_rainbow_trout",
+   "name": "Trophy Kenai Rainbow Trout",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "epic",
+   "weight_min_lb": 1.72,
+   "weight_max_lb": 11.5,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__king_salmon",
+   "name": "King Salmon",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "legendary",
+   "weight_min_lb": 7.09,
+   "weight_max_lb": 47.25,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_kenai_smell_that_river__les_andersons_king",
+   "name": "Les Anderson's King",
+   "pond": "the_kenai_smell_that_river",
+   "rarity": "lost_legend",
+   "weight_min_lb": 14.55,
+   "weight_max_lb": 97.0,
+   "tags": [
+    "trout"
+   ],
+   "note": "the real 97-lb world-record Chinook from the Kenai (1985). Tribute name, see Unc's stories"
+  },
+  {
+   "id": "unclear_lake__bluegill",
+   "name": "Bluegill",
+   "pond": "unclear_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "unclear_lake__black_crappie",
+   "name": "Black Crappie",
+   "pond": "unclear_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "unclear_lake__sacramento_blackfish",
+   "name": "Sacramento Blackfish",
+   "pond": "unclear_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "unclear_lake__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "unclear_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "unclear_lake__common_carp",
+   "name": "Common Carp",
+   "pond": "unclear_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "unclear_lake__sacramento_perch",
+   "name": "Sacramento Perch",
+   "pond": "unclear_lake",
+   "rarity": "rare",
+   "weight_min_lb": 0.27,
+   "weight_max_lb": 1.8,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "unclear_lake__white_catfish",
+   "name": "White Catfish",
+   "pond": "unclear_lake",
+   "rarity": "rare",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "unclear_lake__clear_lake_hitch",
+   "name": "Clear Lake Hitch",
+   "pond": "unclear_lake",
+   "rarity": "epic",
+   "weight_min_lb": 0.17,
+   "weight_max_lb": 1.15,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "unclear_lake__clear_lake_largemouth",
+   "name": "Clear Lake Largemouth",
+   "pond": "unclear_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 0.81,
+   "weight_max_lb": 5.4,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "unclear_lake__clear_lake_splittail",
+   "name": "Clear Lake Splittail",
+   "pond": "unclear_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.48,
+   "weight_max_lb": 3.2,
+   "tags": [
+    "carp"
+   ],
+   "note": "extinct since the 1970s"
+  },
+  {
+   "id": "the_sacra_mellow_delta__redear_sunfish",
+   "name": "Redear Sunfish",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__threadfin_shad",
+   "name": "Threadfin Shad",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__sacramento_pikeminnow",
+   "name": "Sacramento Pikeminnow",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "common",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__striped_bass",
+   "name": "Striped Bass",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__american_shad",
+   "name": "American Shad",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__steelhead",
+   "name": "Steelhead",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "rare",
+   "weight_min_lb": 3.0,
+   "weight_max_lb": 20.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__chinook_salmon",
+   "name": "Chinook Salmon",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "epic",
+   "weight_min_lb": 6.04,
+   "weight_max_lb": 40.25,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__white_sturgeon",
+   "name": "White Sturgeon",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "sturgeon"
+   ]
+  },
+  {
+   "id": "the_sacra_mellow_delta__delta_smelt",
+   "name": "Delta Smelt",
+   "pond": "the_sacra_mellow_delta",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.07,
+   "weight_max_lb": 0.48,
+   "tags": [
+    "baitfish"
+   ],
+   "note": "tiny, famous, nearly extinct in the wild"
+  },
+  {
+   "id": "lake_tahoe_g__tui_chub",
+   "name": "Tui Chub",
+   "pond": "lake_tahoe_g",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__lahontan_redside",
+   "name": "Lahontan Redside",
+   "pond": "lake_tahoe_g",
+   "rarity": "common",
+   "weight_min_lb": 0.04,
+   "weight_max_lb": 0.3,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__tahoe_sucker",
+   "name": "Tahoe Sucker",
+   "pond": "lake_tahoe_g",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__kokanee_salmon",
+   "name": "Kokanee Salmon",
+   "pond": "lake_tahoe_g",
+   "rarity": "uncommon",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__mountain_whitefish",
+   "name": "Mountain Whitefish",
+   "pond": "lake_tahoe_g",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__rainbow_trout",
+   "name": "Rainbow Trout",
+   "pond": "lake_tahoe_g",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__brown_trout",
+   "name": "Brown Trout",
+   "pond": "lake_tahoe_g",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__lahontan_cutthroat_trout",
+   "name": "Lahontan Cutthroat Trout",
+   "pond": "lake_tahoe_g",
+   "rarity": "epic",
+   "weight_min_lb": 1.72,
+   "weight_max_lb": 11.5,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__mackinaw",
+   "name": "Mackinaw",
+   "pond": "lake_tahoe_g",
+   "rarity": "legendary",
+   "weight_min_lb": 4.5,
+   "weight_max_lb": 30.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "lake_tahoe_g__the_41_lb_lahontan",
+   "name": "The 41-lb Lahontan",
+   "pond": "lake_tahoe_g",
+   "rarity": "lost_legend",
+   "weight_min_lb": 6.15,
+   "weight_max_lb": 41.0,
+   "tags": [
+    "panfish"
+   ],
+   "note": "the 1925 world-record cutthroat from the Tahoe strain"
+  },
+  {
+   "id": "cast_aic_lake__green_sunfish",
+   "name": "Green Sunfish",
+   "pond": "cast_aic_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__bluegill",
+   "name": "Bluegill",
+   "pond": "cast_aic_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__rainbow_trout",
+   "name": "Rainbow Trout",
+   "pond": "cast_aic_lake",
+   "rarity": "common",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__black_crappie",
+   "name": "Black Crappie",
+   "pond": "cast_aic_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "cast_aic_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "cast_aic_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__spotted_bass",
+   "name": "Spotted Bass",
+   "pond": "cast_aic_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__striped_bass",
+   "name": "Striped Bass",
+   "pond": "cast_aic_lake",
+   "rarity": "epic",
+   "weight_min_lb": 6.9,
+   "weight_max_lb": 46.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__florida_strain_largemouth",
+   "name": "Florida-strain Largemouth",
+   "pond": "cast_aic_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 3.0,
+   "weight_max_lb": 20.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "cast_aic_lake__dottie",
+   "name": "Dottie",
+   "pond": "cast_aic_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "panfish"
+   ],
+   "note": "the famous 25-lb largemouth of Dixon Lake that was never landed"
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__bluegill",
+   "name": "Bluegill",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__green_sunfish",
+   "name": "Green Sunfish",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__common_carp",
+   "name": "Common Carp",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "common",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__black_crappie",
+   "name": "Black Crappie",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__bigmouth_buffalo",
+   "name": "Bigmouth Buffalo",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "epic",
+   "weight_min_lb": 7.76,
+   "weight_max_lb": 51.75,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__flathead_catfish",
+   "name": "Flathead Catfish",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 14.17,
+   "weight_max_lb": 94.5,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "rolled_up_roosevelt_lake__apache_trout",
+   "name": "Apache Trout",
+   "pond": "rolled_up_roosevelt_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 2.4,
+   "weight_max_lb": 16.0,
+   "tags": [
+    "trout"
+   ],
+   "note": "Arizona's rare state fish from the headwaters that feed the lake"
+  },
+  {
+   "id": "elephant_blunt_lake__white_bass",
+   "name": "White Bass",
+   "pond": "elephant_blunt_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.53,
+   "weight_max_lb": 3.5,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__gizzard_shad",
+   "name": "Gizzard Shad",
+   "pond": "elephant_blunt_lake",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__river_carpsucker",
+   "name": "River Carpsucker",
+   "pond": "elephant_blunt_lake",
+   "rarity": "common",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__walleye",
+   "name": "Walleye",
+   "pond": "elephant_blunt_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__white_crappie",
+   "name": "White Crappie",
+   "pond": "elephant_blunt_lake",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__striped_bass",
+   "name": "Striped Bass",
+   "pond": "elephant_blunt_lake",
+   "rarity": "rare",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "elephant_blunt_lake",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__longnose_gar",
+   "name": "Longnose Gar",
+   "pond": "elephant_blunt_lake",
+   "rarity": "epic",
+   "weight_min_lb": 13.8,
+   "weight_max_lb": 92.0,
+   "tags": [
+    "gar"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__blue_catfish",
+   "name": "Blue Catfish",
+   "pond": "elephant_blunt_lake",
+   "rarity": "legendary",
+   "weight_min_lb": 20.25,
+   "weight_max_lb": 135.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "elephant_blunt_lake__rio_grande_bluntnose_shiner",
+   "name": "Rio Grande Bluntnose Shiner",
+   "pond": "elephant_blunt_lake",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.1,
+   "weight_max_lb": 0.64,
+   "tags": [
+    "baitfish"
+   ],
+   "note": "extinct (yes, really \"Bluntnose\")"
+  },
+  {
+   "id": "lake_bowl_ell__striped_bass",
+   "name": "Striped Bass",
+   "pond": "lake_bowl_ell",
+   "rarity": "common",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__black_crappie",
+   "name": "Black Crappie",
+   "pond": "lake_bowl_ell",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_bowl_ell",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "lake_bowl_ell",
+   "rarity": "uncommon",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lake_bowl_ell",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__walleye",
+   "name": "Walleye",
+   "pond": "lake_bowl_ell",
+   "rarity": "rare",
+   "weight_min_lb": 1.95,
+   "weight_max_lb": 13.0,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lake_bowl_ell",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__northern_pike",
+   "name": "Northern Pike",
+   "pond": "lake_bowl_ell",
+   "rarity": "epic",
+   "weight_min_lb": 4.31,
+   "weight_max_lb": 28.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__colorado_pikeminnow",
+   "name": "Colorado Pikeminnow",
+   "pond": "lake_bowl_ell",
+   "rarity": "legendary",
+   "weight_min_lb": 5.06,
+   "weight_max_lb": 33.75,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_bowl_ell__bonytail_chub",
+   "name": "Bonytail Chub",
+   "pond": "lake_bowl_ell",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.72,
+   "weight_max_lb": 4.8,
+   "tags": [
+    "carp"
+   ],
+   "note": "the rarest big fish of the Colorado River"
+  },
+  {
+   "id": "lake_weed__threadfin_shad",
+   "name": "Threadfin Shad",
+   "pond": "lake_weed",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lake_weed__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_weed",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_weed__green_sunfish",
+   "name": "Green Sunfish",
+   "pond": "lake_weed",
+   "rarity": "common",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_weed__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lake_weed",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_weed__common_carp",
+   "name": "Common Carp",
+   "pond": "lake_weed",
+   "rarity": "uncommon",
+   "weight_min_lb": 5.25,
+   "weight_max_lb": 35.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_weed__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lake_weed",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_weed__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "lake_weed",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_weed__razorback_sucker",
+   "name": "Razorback Sucker",
+   "pond": "lake_weed",
+   "rarity": "epic",
+   "weight_min_lb": 1.03,
+   "weight_max_lb": 6.9,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "lake_weed__striped_bass",
+   "name": "Striped Bass",
+   "pond": "lake_weed",
+   "rarity": "legendary",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_weed__las_vegas_dace",
+   "name": "Las Vegas Dace",
+   "pond": "lake_weed",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.02,
+   "weight_max_lb": 0.16,
+   "tags": [
+    "baitfish"
+   ],
+   "note": "extinct; lived in the springs Las Vegas was built on"
+  },
+  {
+   "id": "lake_wil_stoned__mozambique_tilapia",
+   "name": "Mozambique Tilapia",
+   "pond": "lake_wil_stoned",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__bluegill",
+   "name": "Bluegill",
+   "pond": "lake_wil_stoned",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__oscar",
+   "name": "Oscar",
+   "pond": "lake_wil_stoned",
+   "rarity": "common",
+   "weight_min_lb": 0.45,
+   "weight_max_lb": 3.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lake_wil_stoned",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__red_devil_cichlid",
+   "name": "Red Devil Cichlid",
+   "pond": "lake_wil_stoned",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lake_wil_stoned",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "lake_wil_stoned",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__snakehead",
+   "name": "Snakehead",
+   "pond": "lake_wil_stoned",
+   "rarity": "epic",
+   "weight_min_lb": 3.1,
+   "weight_max_lb": 20.7,
+   "tags": [
+    "pike"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__peacock_bass",
+   "name": "Peacock Bass",
+   "pond": "lake_wil_stoned",
+   "rarity": "legendary",
+   "weight_min_lb": 2.43,
+   "weight_max_lb": 16.2,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lake_wil_stoned__the_74_wilson_cat",
+   "name": "The '74 Wilson Cat",
+   "pond": "lake_wil_stoned",
+   "rarity": "lost_legend",
+   "weight_min_lb": 9.6,
+   "weight_max_lb": 64.0,
+   "tags": [
+    "catfish"
+   ],
+   "note": "Hawaiʻi's state-record channel catfish, 43 lb 13 oz, caught in Lake Wilson in 1974 (real record; replaces the unsourced Golden Tucunaré, owner 2026-11-16)"
+  },
+  {
+   "id": "waita_reser_vape_oir__blue_tilapia",
+   "name": "Blue Tilapia",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__koi",
+   "name": "Koi",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "common",
+   "weight_min_lb": 2.25,
+   "weight_max_lb": 15.0,
+   "tags": [
+    "carp"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__mosquitofish",
+   "name": "Mosquitofish",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "common",
+   "weight_min_lb": 0.02,
+   "weight_max_lb": 0.05,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__bluegill",
+   "name": "Bluegill",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__smallmouth_bass",
+   "name": "Smallmouth Bass",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__rainbow_trout",
+   "name": "Rainbow Trout",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "trout"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__butterfly_peacock_bass",
+   "name": "Butterfly Peacock Bass",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "epic",
+   "weight_min_lb": 2.07,
+   "weight_max_lb": 13.8,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__kauai_trophy_largemouth",
+   "name": "Kauaʻi Trophy Largemouth",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "legendary",
+   "weight_min_lb": 0.81,
+   "weight_max_lb": 5.4,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "waita_reser_vape_oir__oopu_alamoo",
+   "name": "ʻOʻopu ʻAlamoʻo",
+   "pond": "waita_reser_vape_oir",
+   "rarity": "lost_legend",
+   "weight_min_lb": 0.07,
+   "weight_max_lb": 0.48,
+   "tags": [
+    "baitfish"
+   ],
+   "note": "native goby that climbs waterfalls (catch, photo, release)"
+  },
+  {
+   "id": "lago_dos_bong_as__mozambique_tilapia",
+   "name": "Mozambique Tilapia",
+   "pond": "lago_dos_bong_as",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__bluegill",
+   "name": "Bluegill",
+   "pond": "lago_dos_bong_as",
+   "rarity": "common",
+   "weight_min_lb": 0.22,
+   "weight_max_lb": 1.5,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__threadfin_shad",
+   "name": "Threadfin Shad",
+   "pond": "lago_dos_bong_as",
+   "rarity": "common",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "baitfish"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__channel_catfish",
+   "name": "Channel Catfish",
+   "pond": "lago_dos_bong_as",
+   "rarity": "uncommon",
+   "weight_min_lb": 6.0,
+   "weight_max_lb": 40.0,
+   "tags": [
+    "catfish"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__redear_sunfish",
+   "name": "Redear Sunfish",
+   "pond": "lago_dos_bong_as",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.18,
+   "weight_max_lb": 1.2,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__largemouth_bass",
+   "name": "Largemouth Bass",
+   "pond": "lago_dos_bong_as",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__butterfly_peacock_bass",
+   "name": "Butterfly Peacock Bass",
+   "pond": "lago_dos_bong_as",
+   "rarity": "rare",
+   "weight_min_lb": 1.8,
+   "weight_max_lb": 12.0,
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__mountain_mullet",
+   "name": "Mountain Mullet",
+   "pond": "lago_dos_bong_as",
+   "rarity": "epic",
+   "weight_min_lb": 1.03,
+   "weight_max_lb": 6.9,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__bigmouth_sleeper",
+   "name": "Bigmouth Sleeper",
+   "pond": "lago_dos_bong_as",
+   "rarity": "legendary",
+   "weight_min_lb": 1.22,
+   "weight_max_lb": 8.1,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "lago_dos_bong_as__abuelo_guavina",
+   "name": "Abuelo Guavina",
+   "pond": "lago_dos_bong_as",
+   "rarity": "lost_legend",
+   "weight_min_lb": 1.44,
+   "weight_max_lb": 9.6,
+   "tags": [
+    "saltwater"
+   ],
+   "note": "an ancient giant sleeper (game invention, owner 2026-11-16; bigmouth sleepers are real Puerto Rican fish)"
+  },
+  {
+   "id": "laguna_san_joint_se__striped_mojarra",
+   "name": "Striped Mojarra",
+   "pond": "laguna_san_joint_se",
+   "rarity": "common",
+   "weight_min_lb": 0.15,
+   "weight_max_lb": 1.0,
+   "tags": [
+    "panfish"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__white_mullet",
+   "name": "White Mullet",
+   "pond": "laguna_san_joint_se",
+   "rarity": "common",
+   "weight_min_lb": 0.9,
+   "weight_max_lb": 6.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__atlantic_needlefish",
+   "name": "Atlantic Needlefish",
+   "pond": "laguna_san_joint_se",
+   "rarity": "common",
+   "weight_min_lb": 0.3,
+   "weight_max_lb": 2.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__crevalle_jack",
+   "name": "Crevalle Jack",
+   "pond": "laguna_san_joint_se",
+   "rarity": "uncommon",
+   "weight_min_lb": 3.75,
+   "weight_max_lb": 25.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__ladyfish",
+   "name": "Ladyfish",
+   "pond": "laguna_san_joint_se",
+   "rarity": "uncommon",
+   "weight_min_lb": 0.75,
+   "weight_max_lb": 5.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__common_snook",
+   "name": "Common Snook",
+   "pond": "laguna_san_joint_se",
+   "rarity": "rare",
+   "weight_min_lb": 4.5,
+   "weight_max_lb": 30.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__mangrove_snapper",
+   "name": "Mangrove Snapper",
+   "pond": "laguna_san_joint_se",
+   "rarity": "rare",
+   "weight_min_lb": 1.5,
+   "weight_max_lb": 10.0,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__bonefish",
+   "name": "Bonefish",
+   "pond": "laguna_san_joint_se",
+   "rarity": "epic",
+   "weight_min_lb": 2.07,
+   "weight_max_lb": 13.8,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__atlantic_tarpon",
+   "name": "Atlantic Tarpon",
+   "pond": "laguna_san_joint_se",
+   "rarity": "legendary",
+   "weight_min_lb": 30.38,
+   "weight_max_lb": 202.5,
+   "tags": [
+    "saltwater"
+   ]
+  },
+  {
+   "id": "laguna_san_joint_se__el_rey_sabalo",
+   "name": "El Rey Sábalo",
+   "pond": "laguna_san_joint_se",
+   "rarity": "lost_legend",
+   "weight_min_lb": 30.0,
+   "weight_max_lb": 200.0,
+   "tags": [
+    "saltwater"
+   ],
+   "note": "the 200-lb-plus tarpon that San Juan's lagoon guides tell of, the one that always breaks the line; the last fish in the game (anchored in real guide reports, owner 2026-11-16)"
+  }
+ ],
+ "junk": [
+  {
+   "id": "old_boot",
+   "name": "Old Boot",
+   "value_lo_cents": 5,
+   "value_hi_cents": 15
+  },
+  {
+   "id": "beer_can",
+   "name": "Beer Can",
+   "value_lo_cents": 5,
+   "value_hi_cents": 10
+  },
+  {
+   "id": "tire",
+   "name": "Tire",
+   "value_lo_cents": 10,
+   "value_hi_cents": 40
+  },
+  {
+   "id": "soggy_pizza_box",
+   "name": "Soggy Pizza Box",
+   "value_lo_cents": 1,
+   "value_hi_cents": 5
+  },
+  {
+   "id": "lost_lighter",
+   "name": "Lost Lighter",
+   "value_lo_cents": 25,
+   "value_hi_cents": 75
+  }
+ ]
+}

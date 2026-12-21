@@ -1,9 +1,9 @@
 # Deliveries & Drop Box
 
-> **Status**: Designed 2026-11-23 (lean, guided). First `/design-review` 2026-11-23 (lean): NEEDS REVISION, 1 blocking and 6 recommended (plus 3 nice-to-have); all applied the same day (owner decisions: a removed guest's boxed catches are paid to the host; a stale order's refund waits as a refund line); re-review 2026-11-23 (lean) **APPROVED**, 0 blocking, 1 recommended and 1 nice-to-have text fix applied the same day (conservation rule 1 counts a stale arrival's refund; owed edit 3's MVP object count)
+> **Status**: Approved 2026-11-23 (re-review, lean: APPROVED, 0 blocking; 1 recommended and 1 nice-to-have text fix applied the same day: conservation rule 1 counts a stale arrival's refund; owed edit 3's MVP object count; log: `design/gdd/reviews/deliveries-drop-box-review-log.md`). Earlier: designed 2026-11-23 (lean, guided); first `/design-review` 2026-11-23 (lean): NEEDS REVISION, 1 blocking and 6 recommended (plus 3 nice-to-have), all applied the same day (owner decisions: a removed guest's boxed catches are paid to the host; a stale order's refund waits as a refund line). 2026-11-30: status line updated (Technical Setup gate, Concern 2); "minimum text size" reference dropped (owner decision, cross-GDD review C4-02); no rule changed
 > **Creative Director Review (CD-GDD-ALIGN)**: skipped, Lean mode (not an approval)
 > **Author**: owner + Claude (`/design-system`, lean, guided)
-> **Last Updated**: 2026-11-23
+> **Last Updated**: 2026-11-30
 > **Last Verified**: 2026-11-23
 > **Implements Pillar**: Pillar 1 (The High Is the Progression: money restocks, never unlocks); Pillar 2 (Chill First, Never Punishing)
 
@@ -93,7 +93,7 @@ The box's prompt has two readings, "Collect" and "Open" (rule 8), decided by whe
 | Fishing Log & Unc (Approved) | — | `item_received(player, item)` at step 3 | The Log owns what a story needs; this system owns what arrives |
 | Strains & Unlock Chain (Approved) | `catalogue`, `can_buy` (through Economy) for The Guy's tab | — | Strains owns what may be bought |
 | Interaction (E) (Approved) | `query(player)`, `use(player)` for the Drop Box and the dock stand | The prompt text ("Open", "Collect", "Call") and usable | Interaction owns the target and the prompt; this system answers it |
-| Save/Load (Approved) | — | A **Deliveries** world section: the box's catches, order lines, waiting payouts, arrivals and the `seq` counter | Save/Load owns the envelope; this system owns the section |
+| Save/Load (Approved) | — | A **Deliveries** world section: the box's catches, order lines, waiting payouts, arrivals and the `seq` counter, within a 100 KB budget (ADR-0008) | Save/Load owns the envelope; this system owns the section and its size: the first story measures the worst case, and an overrun is this system's to fix (for example by merging waiting payouts per player) |
 | Hunger, Munchies & Drunk (Approved) | — | Nothing: a blackout leaves the box alone (rule 7) | Hunger owns the blackout |
 | Shop (Jane) *(Alpha, not designed)* | Order lines of kind gear, food, beer, with `paid` | Cancels and refunds; arrivals | The shop owns stock and the sale |
 | Pond & Area Travel *(Alpha, not designed)* | Which shack the player is in | The box's contents and orders, wherever the player is (provisional) | Travel owns areas; whether each shack has its own box is Open Question 1 |
@@ -259,7 +259,7 @@ This system draws two MVP screens and publishes the data the later ones reuse. P
 | **The stand, The Guy tab** | The dock stand | The catalogue (locked and teased strains shown, not orderable), form, amount in `gram_step_mg` steps, price, total, Place order; the pending lines with Cancel |
 
 - **Time keeps running while a screen is open** (Day, Night & Sleep rule 2; the brief for the phone), so a player in the box at midnight still drifts off; the screen closes with the overnight (Edge Cases). Which input context the screens use is Open Question 2.
-- **Nothing is carried by colour alone**; refusals are in Label Cream, never red; prices and counts follow the UI scale and the minimum text size (Settings & Input).
+- **Nothing is carried by colour alone**; refusals are in Label Cream, never red; prices and counts follow the UI scale (Settings & Input Formula 5).
 - The screens are keyboard, mouse and gamepad operable (Settings & Input's `ui_*` actions); a long list scrolls without losing the selection.
 
 > **📌 UX Flag — Deliveries & Drop Box**: This system has UI requirements. In Pre-Production, run `/ux-design` for the Drop Box screen and the dock stand's two tabs before writing epics.
@@ -271,7 +271,7 @@ This system draws two MVP screens and publishes the data the later ones reuse. P
 | Game brief (`design/game-brief.md`) | The Drop Box; The Guy and Jane; Bed; the day loop; MVP frame | Drop fish in to sell overnight, collect cash with deliveries after sleeping; orders arrive after sleep; cash, the box and home stores survive a blackout; the MVP shack has the bed and the box only | Rules 2, 6 to 8, 10; Overview |
 | Game concept (`design/gdd/game-concept.md`) | Pillars 1 and 2; MVP scope item 6 | Money never opens anything; being wrong is a detour; a stand-in order screen at the dock | Overview; rules 10, 11, 14 |
 | Economy (`design/gdd/economy.md`) | Rules 3, 8, 11, 13, 15; Formulas 1 to 6; Edge Cases | The box is priced at step 2 in `seq` order with the dropper credited; a payout is lines and a total; orders are charged when placed; the wallet and `add_cash` | Rules 5, 8, 10, 11; Edge Cases |
-| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Rules 2, 6, 8; its edge cases; AC-12, AC-13, AC-22 | The overnight's steps 1 to 3, the midnight grace, the 4.25 s budget, time running in menus | Rules 4 to 7; AC-4, AC-20; UI |
+| Day, Night & Sleep (`design/gdd/day-night-sleep.md`) | Rules 2, 6, 8; its edge cases; AC-12, AC-13, AC-22 | The overnight's steps 1 to 3, the midnight grace, the 3.3 s budget, time running in menus | Rules 4 to 7; AC-4, AC-20; UI |
 | Inventory & Storage (`design/gdd/inventory-storage.md`) | Rules 3, 11, 13; Interactions; Open Question 7 | `remove_catch`, `add_home`, the dresser and fridge, only the box keeps a fish fresh, orderer's own stores | Rules 2, 3, 8, 13 |
 | Fishing Log & Unc (`design/gdd/fishing-log-unc.md`) | Rule 10; Interactions | `item_received(player, item)` when a strain arrives, the first one counts | Rule 6 |
 | Strains & Unlock Chain (`design/gdd/strains-unlock-chain.md`) | Rule 8; `catalogue`, `can_buy` | An order arrives after the next sleep; money restocks, never unlocks | Rules 6, 10 |
@@ -303,7 +303,7 @@ The `qa-lead` lens was applied: every core rule and conservation rule has a crit
 - **AC-17** (Integration, Interaction) — **GIVEN** the MVP home and dock scenes, **THEN** the Drop Box is an interactable with "Open" or "Collect" and the stand is one with "Call", usable on foot only and not during the overnight context.
 - **AC-18** (Integration, Save/Load) — **GIVEN** a box with catches, two order lines, a waiting payout, an arrival and `seq` 7, **WHEN** saved and loaded, **THEN** all are identical, and the next drop gets `seq` 8.
 - **AC-19** (Logic, Edge Cases) — **GIVEN** a pending order that names a strain the data no longer has, **WHEN** step 3 runs, **THEN** its `paid` is added to the owner's waiting payout as one refund line and nothing arrives. **GIVEN** a guest G with a boxed catch, an order line, a waiting payout and an arrival, **WHEN** G's record is removed by `guest_record_cap`, **THEN** G's order line, waiting payout and arrival are discarded and logged in a debug build, the boxed catch stays in the box with its `seq`, and at the next step 2 its sale line is stored in the host's waiting payout (Economy AC-19).
-- **AC-20** (Check, Day, Night & Sleep) — **GIVEN** 200 boxed catches and 50 order lines with fake neighbours that answer at once, **WHEN** steps 2 and 3 run, **THEN** this system's share is no more than 250 ms, inside the overnight's 4.25 s budget (Day, Night & Sleep AC-22). The 250 ms is a starting value to tune.
+- **AC-20** (Check, Day, Night & Sleep) — **GIVEN** 200 boxed catches and 50 order lines with fake neighbours that answer at once, **WHEN** steps 2 and 3 run, **THEN** this system's share is no more than 250 ms, inside the overnight's 3.3 s budget (Day, Night & Sleep AC-22). The 250 ms is a starting value to tune.
 - **AC-21** (Logic, Formulas) — **GIVEN** a scripted day of drops, take-backs, orders, cancels, one overnight and collects, **THEN** after every call: for each player, wallet plus waiting cash plus the `paid` of pending lines and of arrived items is unchanged by drops, take-backs, orders, cancels and step 3, rises at step 2 by exactly that player's payout total, falls at a collect by exactly the `paid` of the items delivered, and otherwise falls only by cash held back at `cash_max`; each dropped catch is in exactly one place, delivered `mg` equals ordered `mg`, and `seq` has risen strictly.
 - **AC-22** (UI, rules 2, 3, 8, 14) — **GIVEN** the MVP scenes, **THEN** retained screenshots show: the drop list with a selection; the box with a waiting payout (each fish, its price, the total) and arrived items; "Stringer full"; the dock stand's Jimmy tab with quick prices; The Guy's tab with the catalogue, a pending line and "Not enough cash"; a refund. *Waits on the UX specs for the box and the stand.*
 

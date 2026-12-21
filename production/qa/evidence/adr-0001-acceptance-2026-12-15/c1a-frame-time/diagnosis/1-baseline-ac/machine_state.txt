@@ -1,0 +1,11 @@
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=21561443)	57%; charging; (no estimate) present: true
+19:19  up 75 days,  6:06, 1 user, load averages: 3.45 3.76 4.31
+ %CPU COMM
+ 22.0 /Applications/Ableton Live 12 Suite.app/Contents/MacOS/Live
+ 19.4 /Applications/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper
+ 17.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+ 14.9 /Users/copeaesthetic/Library/Android/sdk/emulator/qemu/darwin-aarch64/qemu-system-aarch64-headless
+ 13.3 /Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (
+ 10.3 /System/Applications/Messages.app/Contents/MacOS/Messages
+  6.6 /Users/copeaesthetic/Library/Application Support/Steam/Steam.AppBundle/Steam/Contents/Frameworks/Steam H
