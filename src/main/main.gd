@@ -367,7 +367,7 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 			chill = ChillMeterSmoking.new()
 			chill.setup(session, events, input, frame, inventory, hunger, gear_db, strain_catalogue, shade, _knobs["chill_meter_smoking"])
 			chill.set_kayak_query(player_controller.in_kayak)
-			player_controller.register_paddle_hold(chill.paddle_held)
+			player_controller.register_paddle_hold(&"smoking", chill.paddle_held)
 			return chill),
 		BuildStep.new("CastingTangle", func() -> Object:
 			casting = CastingTangle.new()

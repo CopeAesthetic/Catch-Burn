@@ -17,6 +17,8 @@ Amended 2026-12-16 on the acceptance of ADR-0009 to ADR-0015 (owner, as written)
 Amended 2026-12-16 by story EH-002 (owner): `CatchResult` gains `rarity_index` and `pond`, which the pre-alpha already carried and Economy, Fishing Log and Inventory read. Both are plain values or ids, so Decision 3 holds. `from_dict` refuses a missing field and ignores an unknown one. Additions only.
 
 Amended 2026-12-16 by story EH-003 (owner): the signal table gains `focus_changed` (Interaction), `stash_changed` (Inventory & Storage) and `message_posted` (any module, for the HUD message line). The pre-alpha already emitted all three. `message_posted` carries free English text, so localization is owed. Additions only.
+
+Amended 2026-12-21 (owner request "make Get out refused while a line is out"): the signal table gains `prompt_refused` and `use_refused` (Interaction), which Interaction rules 5 and 11 name: the dimmed "Get out" while a paddle hold is up, and the press on it that sends no `use`. Additions only.
 - ADR-0014: the Scene Flow signal block gains `transition_phase_changed`; the registration list gains the HUD's `register_quip_player`.
 
 ## Summary
@@ -160,6 +162,8 @@ signal player_state_changed(player: int, state: StringName)     # &"on_foot", &"
 signal capsized(player: int)
 # Interaction
 signal focus_changed(player: int, verb: String, label: String)   # the prompt's verb and target label, &"" verb when nothing is in focus; listener: HUD (added 2026-12-16, story EH-003: pre-alpha signal, owner decision)
+signal prompt_refused(player: int, refused: bool, text: String)   # after focus_changed when the prompt turns Refused (dimmed; the owner's text, or "" for the verb) or back; listener: HUD (added 2026-12-21, Interaction rule 5 / AC-25)
+signal use_refused(player: int)                                   # a press on a dimmed prompt sends no use (Interaction rule 11); listener: Audio (added 2026-12-21)
 # Inventory & Storage
 signal catch_kept(player: int, caught: CatchResult)
 signal catch_let_go(player: int, caught: CatchResult, reason: StringName)   # &"stringer_full", &"bumped"

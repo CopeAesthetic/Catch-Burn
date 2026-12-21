@@ -81,7 +81,17 @@ static func knob_schema() -> KnobSchema:
 	return KnobSchema.new().knob("banner_hold_s", 2, 8).knob("minor_banner_hold_s", 1.5, 5).knob("banner_in_s", 0.1, 0.6) \
 		.knob("banner_out_s", 0.1, 0.6).knob("banner_queue_max", 1, 6).knob("message_hold_s", 1.5, 5) \
 		.knob("message_queue_max", 0, 4).knob("warning_hold_s", 2, 8).knob("fish_on_flash_s", 0.02, 1) \
-		.knob("banner_max_width_frac", 0.30, 0.45)
+		.knob("banner_max_width_frac", 0.30, 0.45).knob("prompt_dim_alpha", 0.3, 0.7)
+
+
+## The prompt line: "[E] verb label", or while Refused with the owner's text "[E] label: text"
+## (Interaction rule 9's states table). Empty when nothing is in focus.
+static func prompt_text(verb: String, label: String, refused: bool, text: String) -> String:
+	if verb.is_empty():
+		return ""
+	if refused and not text.is_empty():
+		return "[E] %s" % (text if label.is_empty() else "%s: %s" % [label, text])
+	return "[E] %s%s" % [verb if verb.ends_with(" ") else verb + " ", label]
 
 
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame, day: DayNightSleep,
@@ -97,6 +107,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	frame.grid_changed.connect(_on_grid_changed)
 	_on_grid_changed(frame.get_grid())
 	events.focus_changed.connect(_on_focus_changed)
+	events.prompt_refused.connect(_on_prompt_refused)
 	events.message_posted.connect(_on_message)
 	events.fish_bit.connect(_on_fish_bit)
 	events.fish_landed.connect(_on_fish_landed)
@@ -310,8 +321,24 @@ func _rescale(c: Node) -> void:
 
 # --- events (buffered where the banner needs this frame's follow-ons) -----------------
 
+var _focus := ["", "", false, ""]   # verb, label, refused, text
+
+
 func _on_focus_changed(_p: int, verb: String, label: String) -> void:
-	_prompt.text = "" if verb.is_empty() else "[E] %s%s" % [verb if verb.ends_with(" ") else verb + " ", label]
+	_focus[0] = verb
+	_focus[1] = label
+	_show_prompt()
+
+
+func _on_prompt_refused(_p: int, refused: bool, text: String) -> void:
+	_focus[2] = refused
+	_focus[3] = text
+	_show_prompt()
+
+
+func _show_prompt() -> void:
+	_prompt.text = prompt_text(_focus[0], _focus[1], _focus[2], _focus[3])
+	_prompt.modulate.a = float(_k["prompt_dim_alpha"]) if bool(_focus[2]) else 1.0
 
 
 func _on_message(p: int, text: String) -> void:

@@ -62,6 +62,11 @@ static func check(knobs: Dictionary, gear: Dictionary, fog_start_m: float, fog_m
 		report.add(F, "tangle_presses_base", "the worst tangle would need over 40 presses with the tangle_escape floor %.2f (Formula 5)" % te_floor)
 
 
+## Rule 10: the line holds the paddle from Charging until it is Recovering or Idle.
+static func holds_paddle(state: StringName) -> bool:
+	return state != &"idle" and state != &"recovering"
+
+
 func setup(session: Session, events: EventHub, input: SettingsInput, frame: RetroFrame, day: DayNightSleep,
 		pc: PlayerController, shade: ShadeSweetSpots, gear: GearDB, inv: InventoryStorage, hunger: HungerMunchiesDrunk, knobs: Dictionary) -> void:
 	_session = session
@@ -92,6 +97,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 		# Player Controller rule 20: a capsize loses the catch in progress, nothing else.
 		if _p.has(p) and _p[p]["state"] != &"idle":
 			_cancel_line(p))
+	pc.register_paddle_hold(&"casting", func(p: int) -> bool: return _p.has(p) and holds_paddle(_p[p]["state"]))
 	day.register_catch_reporter(func(p: int) -> bool: return _p.has(p) and (_p[p]["state"] == &"flight" or _p[p]["state"] == &"tangled"))
 
 
