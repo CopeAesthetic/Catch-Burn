@@ -31,7 +31,8 @@ static func knob_schema() -> KnobSchema:
 		.knob("bump_velocity_cap_mps", 1, 8).knob("capsize_duration_s", 1.5, 6).knob("capsize_grace_s", 2, 10) \
 		.knob("sway_scale", 0, 1).knob("sway_bob_m", 0, 0.06).knob("sway_bob_rad_s", 0.5, 3) \
 		.knob("sway_roll_deg_per_mps", 0, 1.5).knob("sway_roll_max_deg", 0, 6).knob("sway_roll_rad_s", 0.5, 5) \
-		.knob("berth_radius_m", 1.5, 6).knob("berth_max_speed_mps", 0.5, 3).knob("berth_exit_factor", 1, 2)
+		.knob("berth_radius_m", 1.5, 6).knob("berth_max_speed_mps", 0.5, 3).knob("berth_exit_factor", 1, 2) \
+		.knob("bed_yaw_max_deg", 0, 90).knob("bed_pitch_min_deg", -45, 0).knob("bed_pitch_max_deg", 0, 80)
 
 
 # --- Formulas (static, unit-tested) ---------------------------------------------------
@@ -148,6 +149,7 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	for p in session.players():
 		_build_slot(p)
 	day.register_wake_placer(_wake_place)
+	day.register_bed_body(lie_down, get_up, in_bed)
 	flow.register_area_check(func(area: AreaRoot, report: DataReport) -> bool: return check_area(area, _k, report))
 
 
@@ -257,6 +259,8 @@ func _active_body(s: Dictionary) -> CharacterBody3D:
 func _eye(s: Dictionary) -> float:
 	if float(s.get("capsized_t", 0.0)) > 0.0:
 		return 0.05
+	if s["state"] == &"in_bed":
+		return 0.0   # rule 22: the lie point marks the eye position
 	return float(_k["kayak_eye_height_m"]) if s["state"] == &"kayak" else float(_k["eye_height_m"])
 
 
@@ -277,9 +281,12 @@ func own_rids(player: int) -> Array[RID]:
 	return [(s["foot"] as CharacterBody3D).get_rid(), (s["kayak"] as CharacterBody3D).get_rid()]
 
 
-## The only placement. Resets the interpolation (previous = current).
+## The only placement. Resets the interpolation (previous = current). A place from In Bed leaves
+## it on foot, as from any state (rule 22).
 func place(player: int, xform: Transform3D) -> void:
 	var s: Dictionary = _slots[player]
+	if s["state"] == &"in_bed":
+		_set_state(player, &"on_foot")
 	var body := _active_body(s)
 	body.global_position = xform.origin
 	if s["state"] == &"kayak":
@@ -293,6 +300,33 @@ func place(player: int, xform: Transform3D) -> void:
 	s["cur"] = body.global_position
 	s["prev"] = s["cur"]
 	_update_camera(player, 1.0)
+
+
+## Rule 22: Day, Night & Sleep's co-op bed. From On foot only (otherwise ignored): the player lies
+## at [param lie] (their slot's lie point; velocity 0, holds cleared by the state) and keeps
+## [param bedside] for get_up. Look turns the head within ±bed_yaw_max_deg; move is ignored.
+func lie_down(player: int, lie: Transform3D, bedside: Transform3D) -> void:
+	var s: Dictionary = _slots[player]
+	if s["state"] != &"on_foot":
+		return
+	s["bedside"] = bedside
+	place(player, lie)
+	s["lie_yaw"] = s["yaw"]
+	_set_state(player, &"in_bed")
+	_update_camera(player, 1.0)
+
+
+## Rule 22: from In Bed, a place at the bedside point kept by lie_down (on foot beside the bed).
+func get_up(player: int) -> void:
+	var s: Dictionary = _slots[player]
+	if s["state"] != &"in_bed":
+		return
+	place(player, s.get("bedside", Transform3D(Basis.IDENTITY, s["cur"])))
+
+
+## True while [param player] is In Bed (Day, Night & Sleep reads this published state; rule 7).
+func in_bed(player: int) -> bool:
+	return _slots.has(player) and _slots[player]["state"] == &"in_bed"
 
 
 func _wake_place(player: int, xform: Transform3D) -> void:
@@ -478,12 +512,15 @@ func tick(delta: float) -> void:
 		if _session.game_dt(delta, p) > 0.0 or _session.is_solo():
 			var look := _input.take_look(delta) * float(_k["look_sens"]) / 0.12
 			var kay: bool = s["state"] == &"kayak"
+			var bed: bool = s["state"] == &"in_bed"
 			var yaw := float(s["yaw"]) - look.x
 			if kay:
 				yaw = clamp_head(float(s["heading"]), yaw, float(_k["head_turn_max_deg"]))   # Formula 2
+			elif bed:
+				yaw = clamp_head(float(s.get("lie_yaw", yaw)), yaw, float(_k["bed_yaw_max_deg"]))   # Formula 2, In Bed
 			s["yaw"] = wrapf(yaw, -180.0, 180.0)
-			var lo := float(_k["kayak_pitch_min_deg"] if kay else _k["foot_pitch_min_deg"])
-			var hi := float(_k["kayak_pitch_max_deg"] if kay else _k["foot_pitch_max_deg"])
+			var lo := float(_k["bed_pitch_min_deg"] if bed else (_k["kayak_pitch_min_deg"] if kay else _k["foot_pitch_min_deg"]))
+			var hi := float(_k["bed_pitch_max_deg"] if bed else (_k["kayak_pitch_max_deg"] if kay else _k["foot_pitch_max_deg"]))
 			s["pitch"] = clampf(float(s["pitch"]) - look.y, lo, hi)
 		_update_camera(p, Engine.get_physics_interpolation_fraction())
 

@@ -26,6 +26,14 @@ var _overnight_running: bool = false
 var _wake_running: bool = false
 ## Multiplayer rule 10: on a guest the clock is the host's; NetSession moves it (Formula 3).
 var follower: bool = false
+## Rule 7: Player Controller's In Bed (its rule 22). lie_down(player, lie, bedside), get_up(player),
+## in_bed(player) -> bool. Registered by Player Controller's setup.
+var _lie_down: Callable
+var _get_up: Callable
+var _in_bed: Callable
+## Formula 4's party (Multiplayer): () -> Array of {name, me, in_bed}, this machine's player first.
+## Unset or empty in solo.
+var _party: Callable
 
 
 static func knob_schema() -> KnobSchema:
@@ -49,6 +57,13 @@ static func check_order(k: Dictionary, report: DataReport) -> bool:
 	else:
 		return true
 	return false
+
+
+## Formula 4: whether the overnight starts. Everyone connected is in bed, or the clock is at
+## 24:00 and the drift-off has come (Formula 3's grace over). [param players_connected] is never 0
+## in play (the host is always connected); 0 in bed of 0 is not "everyone in bed".
+static func overnight_starts(players_in_bed: int, players_connected: int, hour: float, drift_off: bool) -> bool:
+	return (players_connected > 0 and players_in_bed == players_connected) or (hour >= 24.0 and drift_off)
 
 
 ## Formula 1: the clock after a running step of [param dt] real seconds, capped at 0.1 s a frame.
@@ -105,6 +120,58 @@ func register_wake_placer(placer: Callable) -> void:
 	_wake_placer = placer
 
 
+## Player Controller's In Bed (rule 7; its rule 22): [param lie_down] (player, lie, bedside),
+## [param get_up] (player) and [param in_bed] (player) -> bool, its published state.
+func register_bed_body(lie_down: Callable, get_up: Callable, in_bed: Callable) -> void:
+	_lie_down = lie_down
+	_get_up = get_up
+	_in_bed = in_bed
+
+
+## Multiplayer's party for Formula 4 (NetSession): () -> Array of {name, me, in_bed}, this
+## machine's player first. An invalid Callable, or an empty list, is solo.
+func set_party(party: Callable) -> void:
+	_party = party
+
+
+## Who is connected and who is in bed, this machine's player first ({name, me, in_bed}).
+## Solo: one entry, this player (in bed only when the last guest left while they lay there).
+func bed_party() -> Array:
+	var list: Array = _party.call() if _party.is_valid() else []
+	if list.is_empty():
+		return [{"name": "", "me": true, "in_bed": is_in_bed(_session.local_player())}]
+	return list
+
+
+## Formula 4's players_connected: the host and every guest (1 in solo).
+func players_connected() -> int:
+	return bed_party().size()
+
+
+## Formula 4's players_in_bed: players lying in the bed (rule 7).
+func players_in_bed() -> int:
+	var n := 0
+	for e: Dictionary in bed_party():
+		if bool(e.get("in_bed", false)):
+			n += 1
+	return n
+
+
+## True while [param player] lies in the bed (Player Controller's In Bed).
+func is_in_bed(player: int) -> bool:
+	return _in_bed.is_valid() and bool(_in_bed.call(player))
+
+
+## Formula 4 on the host, every frame while Running and whenever a bed or the roster changes:
+## starts the overnight (reason: bed) when everyone connected is in bed. A guest never does (its
+## clock is the host's; Multiplayer rule 10).
+func check_beds() -> void:
+	if follower or _overnight_running:
+		return
+	if overnight_starts(players_in_bed(), players_connected(), time_of_day, false):
+		start_overnight(&"bed")
+
+
 ## Scene Flow's callbacks (ADR-0007 D9). [param release] is the owner's call back after Hold.
 ## Pond & Area Travel rule 12: called first in the overnight's and a blackout's Hold, so the
 ## party wakes in the current area's shack even when the night falls on a pond level.
@@ -136,6 +203,9 @@ func catch_in_progress(player: int) -> bool:
 func tick(delta: float) -> void:
 	var dt := _session.game_dt(delta)
 	if follower or dt <= 0.0 or _overnight_running:
+		return
+	check_beds()   # Formula 4, every frame while Running
+	if _overnight_running:
 		return
 	if time_of_day < 24.0:
 		time_of_day = advance(time_of_day, dt, clock_rate())
@@ -184,15 +254,36 @@ func _check_warnings() -> void:
 		_events.announce_warning_raised(_session.local_player(), &"last_call")
 
 
-## Bed query for Interaction (registered by Interaction in its setup).
-func bed_query(_player: int, _id: StringName) -> Dictionary:
+## Bed query for Interaction (registered by Interaction in its setup). The prompt (UI
+## Requirements): "Sleep" in solo, "Go to bed" in co-op, "Get up" while waiting in bed.
+func bed_query(player: int, _id: StringName) -> Dictionary:
+	var verb := "Get up" if is_in_bed(player) else ("Go to bed" if players_connected() > 1 else "Sleep")
+	return {"usable": not _overnight_running, "verb": verb, "label": "" if verb == "Get up" else "Bed"}
+
+
+## Rules 5 and 7. Solo: the overnight starts at once (Formula 4: 1 == 1). Co-op: the player lies
+## down and waits (Player Controller's lie_down), or gets up again if already lying there; the
+## host then counts beds (Formula 4). A guest's bed reaches the host through NetSession, which
+## reads Player Controller's published state.
+func bed_use(player: int, _id: StringName) -> void:
 	if _overnight_running:
-		return {"usable": false, "verb": "Sleep", "label": "Bed"}
-	return {"usable": true, "verb": "Sleep", "label": "Bed"}
-
-
-func bed_use(_player: int, _id: StringName) -> void:
-	start_overnight(&"bed")
+		return
+	if is_in_bed(player):
+		if _get_up.is_valid():
+			_get_up.call(player)
+		return
+	if players_connected() <= 1:
+		start_overnight(&"bed")
+		return
+	if _lie_down.is_valid():
+		var lie := Transform3D.IDENTITY
+		var side := Transform3D.IDENTITY
+		var area: AreaRoot = _current_area.call() if _current_area.is_valid() else null
+		if area != null:
+			lie = area.lie_point(player)
+			side = area.wake_point(player)
+		_lie_down.call(player, lie, side)
+	check_beds()
 
 
 ## Starts the overnight: announced before the transition's Cover (ADR-0003 D4).

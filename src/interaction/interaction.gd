@@ -19,6 +19,8 @@ var _last_use: Dictionary = {}      # "player:instance id" -> real seconds of th
 ## Rule 5: "Get out" is not an object. While Player Controller reports at_berth this stands in as
 ## the kayak's target, whatever the view; its owner kind is the area's berth_use.
 var _berth_target: Interactable
+## Day, Night & Sleep rule 7: a player lying in bed has one target, the bed ("Get up"), whatever the view.
+var _bed_target: Interactable
 
 
 static func knob_schema() -> KnobSchema:
@@ -60,11 +62,16 @@ func setup(session: Session, events: EventHub, input: SettingsInput, pc: PlayerC
 	register_owner(&"ladder", pc.ladder_query, pc.ladder_use)
 	_berth_target = Interactable.new()
 	_berth_target.id = &"kayak_get_out"
+	_bed_target = Interactable.new()
+	_bed_target.id = &"bed"
+	_bed_target.owner_kind = &"bed"
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(_berth_target):
-		_berth_target.free()
+	if what == NOTIFICATION_PREDELETE:
+		for t: Interactable in [_berth_target, _bed_target]:
+			if is_instance_valid(t):
+				t.free()
 
 
 func add_interactable(obj: Interactable) -> void:
@@ -93,6 +100,9 @@ func physics_tick(_delta: float) -> void:
 	var p := _session.local_player()
 	if _input.context != &"gameplay":
 		_set_focus(p, null)
+		return
+	if _pc.in_bed(p):
+		_set_focus(p, _bed_target)
 		return
 	if _pc.in_kayak(p):
 		# Rule 5: no aiming in the kayak; the berth's use is the target while at_berth is true.
@@ -161,9 +171,9 @@ func _set_focus(p: int, obj: Interactable) -> void:
 		prev = null
 		_focused.erase(p)
 	if prev != obj:
-		if is_instance_valid(prev) and prev != _berth_target:
+		if is_instance_valid(prev) and prev != _berth_target and prev != _bed_target:
 			RetroTint.set_tint(prev, Color.WHITE, 0.0)
-		if obj != null and obj != _berth_target:   # "Get out" has no object to tint
+		if obj != null and obj != _berth_target and obj != _bed_target:   # "Get out" and "Get up" have no object to tint
 			RetroTint.set_tint(obj, Color("#ffe27a"), float(_k["highlight_strength"]))
 		_focused[p] = obj
 	var prompt := ""
