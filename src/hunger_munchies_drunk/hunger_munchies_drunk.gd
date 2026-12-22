@@ -36,6 +36,22 @@ static func hit_cost(gain: float, k: float, cap: float) -> float:
 	return minf(cap, k * gain)
 
 
+## Formula 2: one step of the phase's bar over [param dt] seconds of running game time. Hunger
+## drains toward 0 at hunger_drain; Munchies fills toward 100 at munchies_fill.
+static func bar_step(phase_name: StringName, value: float, k: Dictionary, dt: float) -> float:
+	if phase_name == &"hunger":
+		return maxf(0.0, value - float(k["hunger_drain"]) * dt)
+	return minf(100.0, value + float(k["munchies_fill"]) * dt)
+
+
+## Formula 4: the night's cost to the phase's bar. Hunger falls by overnight_hunger_cost but never
+## below overnight_hunger_floor and never rises; Munchies rises by overnight_munchies_cost to 100.
+static func overnight(phase_name: StringName, value: float, k: Dictionary) -> float:
+	if phase_name == &"hunger":
+		return minf(value, maxf(float(k["overnight_hunger_floor"]), value - float(k["overnight_hunger_cost"])))
+	return minf(100.0, value + float(k["overnight_munchies_cost"]))
+
+
 func setup(session: Session, events: EventHub, input: SettingsInput, inv: InventoryStorage, gear: GearDB,
 		save: SaveRegistry, knobs: Dictionary) -> void:
 	_session = session
@@ -182,13 +198,13 @@ func tick(delta: float) -> void:
 		s["gap"] = maxf(0.0, float(s["gap"]) - delta)
 		if dt > 0.0:
 			if s["phase"] == &"hunger":
-				s["hunger"] = maxf(0.0, float(s["hunger"]) - float(_k["hunger_drain"]) * dt)
+				s["hunger"] = bar_step(&"hunger", float(s["hunger"]), _k, dt)
 				if float(s["hunger"]) <= 0.0:
 					s["phase"] = &"munchies"
 					_events.announce_munchies_started(p)
 					_events.announce_message_posted(p, "Here come the Munchies.")
 			else:
-				_add_munchies(p, float(_k["munchies_fill"]) * dt)
+				_add_munchies(p, bar_step(&"munchies", float(s["munchies"]), _k, dt) - float(s["munchies"]))
 		if _input.pressed(&"eat") and p == _session.local_player():
 			eat(p)
 
@@ -266,9 +282,9 @@ func _on_day_started(_day: int) -> void:
 	for p: int in _p:
 		var s: Dictionary = _p[p]
 		if s["phase"] == &"hunger":
-			s["hunger"] = minf(float(s["hunger"]), maxf(float(_k["overnight_hunger_floor"]), float(s["hunger"]) - float(_k["overnight_hunger_cost"])))
+			s["hunger"] = overnight(&"hunger", float(s["hunger"]), _k)
 		else:
-			s["munchies"] = minf(100.0, float(s["munchies"]) + float(_k["overnight_munchies_cost"]))
+			s["munchies"] = overnight(&"munchies", float(s["munchies"]), _k)
 		s["drunk"] = 0.0
 		_top_up(p)
 

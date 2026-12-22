@@ -316,16 +316,27 @@ func blackout_clear(p: int) -> void:
 
 ## Moves up to [param amount] of a Cooler stack back home.
 func move_home(p: int, kind: String, id: String, amount: int) -> Dictionary:
-	for s: Dictionary in _p[p]["cooler"]:
+	# Formula 4, home side: moved = min(asked, held_at_source) over every stack of the kind (rule 6:
+	# no remainder stranded). The last stack is drawn first, so full stacks stay whole.
+	var cooler: Array = _p[p]["cooler"]
+	var left := amount
+	var moved := 0
+	for i in range(cooler.size() - 1, -1, -1):
+		var s: Dictionary = cooler[i]
+		if left <= 0:
+			break
 		if s["kind"] == kind and s["id"] == id:
-			var t := mini(amount, int(s["amount"]))
+			var t := mini(left, int(s["amount"]))
 			s["amount"] = int(s["amount"]) - t
-			var home: Dictionary = _p[p]["dresser"] if kind == "strain" else _p[p]["fridge"]
-			home[id] = int(home.get(id, 0)) + t
-			_compact(p)
-			_events.announce_stash_changed(p)
-			return {"moved": t, "reason": ""}
-	return {"moved": 0, "reason": "Not in the Cooler"}
+			left -= t
+			moved += t
+	if moved <= 0:
+		return {"moved": 0, "reason": "Not in the Cooler"}
+	var home: Dictionary = _p[p]["dresser"] if kind == "strain" else _p[p]["fridge"]
+	home[id] = int(home.get(id, 0)) + moved
+	_compact(p)
+	_events.announce_stash_changed(p)
+	return {"moved": moved, "reason": ""}
 
 
 ## Removes one catch from the stringer by index and returns it (a per-catch drop).
