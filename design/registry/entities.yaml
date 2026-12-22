@@ -251,7 +251,7 @@ formulas:
       - clock_rate
     output_range: [16.5, 22.5]
     expression: "night_start_hour = 24 - warn1_lead_s * clock_rate, clock_rate = (24 - sunrise_hour) / day_length_s"
-    notes: "Hour Night begins and the first warning fires (Day, Night & Sleep Formula 2; 21.0 at the defaults day_length_s 1080, warn1_lead_s 180). Shade ends here, Retro Rendering's sun sets here (its Formula 2) and its Sunset light key is fully in (its Formula 3). The load check refuses dawn_end_hour < dusk_start_hour < night_start_hour being out of order. Registered by /consistency-check 2026-11-17."
+    notes: "Hour Night begins and the first warning fires (Day, Night & Sleep Formula 2; 21.0 at the defaults day_length_s 720, warn1_lead_s 120). Shade ends here, Retro Rendering's sun sets here (its Formula 2) and its Sunset light key is fully in (its Formula 3). The load check refuses dawn_end_hour < dusk_start_hour < night_start_hour being out of order. Registered by /consistency-check 2026-11-17."
     added: 2026-11-17
     revised: ""
 
@@ -1003,22 +1003,22 @@ constants:
       - design/gdd/hunger-munchies-drunk.md
       - design/gdd/economy.md
       - design/gdd/scene-flow-loading.md
-    value: 1080
+    value: 720
     unit: real seconds of running time, sunrise to midnight
-    notes: "Starting value, to tune in the first Godot playtest (Day, Night & Sleep Open Question 6). Data range 720-1440; the load check refuses a value outside it. 1080 is 18 minutes, inside the brief's 15-20, and one real second is one in-game minute. clock_rate = (24 - sunrise_hour) / day_length_s. Economy, Hunger and Chill tune their per-day cadence against it and must re-check when it moves. Registered by /consistency-check 2026-11-17 (Day, Night & Sleep review item 5)."
+    notes: "Starting value, to tune in the first Godot playtest (Day, Night & Sleep Open Question 6). Data range 720-1440; the load check refuses a value outside it. 720 is 12 minutes (owner change 2026-12-22, was 1080: the day felt too long), below the brief's 15-20; one real second is 1.5 in-game minutes. clock_rate = (24 - sunrise_hour) / day_length_s. Economy, Hunger and Chill tune their per-day cadence against it and must re-check when it moves. Registered by /consistency-check 2026-11-17 (Day, Night & Sleep review item 5)."
     added: 2026-11-17
-    revised: ""
+    revised: 2026-12-22
 
   - name: warn1_lead_s
     status: active
     source: design/gdd/day-night-sleep.md
     referenced_by:
       - design/gdd/day-night-sleep.md
-    value: 180
+    value: 120
     unit: real seconds before midnight
-    notes: "'Getting late' fires this long before midnight, and Night begins at the same moment, so night_start_hour = 24 - warn1_lead_s * clock_rate (21.0 at the defaults). Data range 120-300; must exceed warn2_lead_s. Should cover the worst-case return trip to The Drop Box (Day, Night & Sleep review item 2, not yet an Open Question). Registered by /consistency-check 2026-11-17."
+    notes: "'Getting late' fires this long before midnight, and Night begins at the same moment, so night_start_hour = 24 - warn1_lead_s * clock_rate (21.0 at the defaults; was 180 until 2026-12-22, moved with day_length_s). Data range 120-300; must exceed warn2_lead_s. Should cover the worst-case return trip to The Drop Box (Day, Night & Sleep review item 2, not yet an Open Question). Registered by /consistency-check 2026-11-17."
     added: 2026-11-17
-    revised: ""
+    revised: 2026-12-22
 
   - name: warn2_lead_s
     status: active
@@ -1027,7 +1027,7 @@ constants:
       - design/gdd/day-night-sleep.md
     value: 60
     unit: real seconds before midnight
-    notes: "'Last call' fires this long before midnight (23.0 at the defaults). Data range 30-120; must be less than warn1_lead_s (the load check refuses otherwise). Registered by /consistency-check 2026-11-17."
+    notes: "'Last call' fires this long before midnight (22.5 at the defaults). Data range 30-120; must be less than warn1_lead_s (the load check refuses otherwise). Registered by /consistency-check 2026-11-17."
     added: 2026-11-17
     revised: ""
 

@@ -105,6 +105,12 @@ static func check_area(area: AreaRoot, k: Dictionary, report: DataReport) -> boo
 	var radius := float(k["berth_radius_m"])
 	var factor := float(k["berth_exit_factor"])
 	var ok := true
+	if area.dock_rect.has_area():
+		if area.dock_distance(0, area.launch_point.global_position) <= radius * factor:
+			report.add("area %s" % area.area_id, "launch_point",
+				"must be more than berth_radius_m x berth_exit_factor (%.2f m) from the dock" % (radius * factor))
+			ok = false
+		return ok
 	for b: Marker3D in area.berths:
 		if b != null and not launch_clear(area.launch_point.global_position, b.global_position, radius, factor):
 			report.add("area %s" % area.area_id, "launch_point",
@@ -229,19 +235,15 @@ func paddle_holds(player: int) -> Array[StringName]:
 	return active_holds(_paddle_holds, player)
 
 
-## Formula 8: true while the player's kayak is at its berth (Interaction offers "Get out", or
-## "Head home" at a put-in; rule 16). False out of the Kayak state and while capsized.
+## Formula 8: true while the player's kayak is slow and beside any part of the dock (Interaction
+## offers "Get out"; rule 16). False out of the Kayak state and while capsized.
 func at_berth(player: int) -> bool:
 	return bool(_slots.get(player, {}).get("at_berth", false))
 
 
-## What the berth offers while [method at_berth] is true: the area's berth use (&"ladder" for
-## "Get out" at home, &"head_home" at a put-in), or &"" when it is false.
+## What the dock offers while [method at_berth] is true: &"ladder" ("Get out"), or &"" when it is false.
 func berth_use_kind(player: int) -> StringName:
-	var area := _flow.current_area() if _flow != null else null
-	if not at_berth(player) or area == null:
-		return &""
-	return area.berth_use
+	return &"ladder" if at_berth(player) else &""
 
 
 func state(player: int) -> StringName:
@@ -490,16 +492,15 @@ func _paddle(p: int, s: Dictionary, dt: float) -> void:
 	hull.rotation.y = deg_to_rad(h1)   # rule 11: the hull is drawn on the kayak, along the heading
 
 
-## Formula 8 against the player's own berth marker (horizontal distance, horizontal speed).
+## Formula 8 against the whole dock (horizontal distance to its nearest edge, horizontal speed).
 func _update_berth(p: int, s: Dictionary) -> void:
 	var area := _flow.current_area() if _flow != null else null
 	var kay: bool = s["state"] == &"kayak" and float(s.get("capsized_t", 0.0)) <= 0.0
-	if area == null or area.berths.is_empty() or not kay:
+	if area == null or not kay:
 		s["at_berth"] = false
 		return
 	var here: Vector3 = s["cur"]
-	var mark := area.berth(p).origin
-	var dist := Vector2(here.x - mark.x, here.z - mark.z).length()
+	var dist := area.dock_distance(p, here)
 	var v: Vector3 = s["vel"]
 	s["at_berth"] = berth_step(bool(s["at_berth"]), dist, Vector2(v.x, v.z).length(),
 		float(_k["berth_radius_m"]), float(_k["berth_max_speed_mps"]), float(_k["berth_exit_factor"]), true)

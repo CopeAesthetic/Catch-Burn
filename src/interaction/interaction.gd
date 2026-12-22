@@ -17,7 +17,7 @@ var _refused: Dictionary = {}       # player -> [refused, text], as last announc
 var _shape := SphereShape3D.new()
 var _last_use: Dictionary = {}      # "player:instance id" -> real seconds of the last use
 ## Rule 5: "Get out" is not an object. While Player Controller reports at_berth this stands in as
-## the kayak's target, whatever the view; its owner kind is the area's berth_use.
+## the kayak's target, whatever the view.
 var _berth_target: Interactable
 ## Day, Night & Sleep rule 7: a player lying in bed has one target, the bed ("Get up"), whatever the view.
 var _bed_target: Interactable

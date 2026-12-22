@@ -25,6 +25,9 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (not re-reviewed):** "Get out" (rule 5) shows beside any part of the dock, not only the berth (Player Controller Formula 8). The shack door is a new object: verb "Go outside" / "Go inside", no name, owned by Pond & Area Travel (its rule 10). "Head home" no longer exists.
+
+
 **Finding the target**
 
 1. **One target per player, at most.** Each player's Interaction runs on their own machine. At any moment a player has either no target or exactly one, and the prompt shows only that one. There is no list, no cycling and no second prompt.

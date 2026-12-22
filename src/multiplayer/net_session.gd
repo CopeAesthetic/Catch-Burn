@@ -432,12 +432,8 @@ func _to_peer(msg: Dictionary) -> void:
 			var slot := _my_slot
 			# Rule 13: each guest arrives at the destination's entry point for their own slot (Formula 9's spacing).
 			_travel.follow(_session.local_player(), kind, StringName(String(msg["area"])), StringName(String(msg["pond"])),
-				func(pl: int, lvl: AreaRoot, put_in: bool) -> void:
-					var kayak := kind == &"push_off" or put_in
-					var base := lvl.launch_point.global_transform if kayak else \
-						(lvl.disembark_point.global_transform if kind == &"climb_out" else lvl.wake_point(pl))
-					_pc.set_travel_state(pl, &"kayak" if kayak else &"on_foot")
-					_pc.place(pl, NetRules.join_position(base, slot + 1, float(_k["join_spacing_m"]))))
+				func(pl: int, lvl: AreaRoot) -> void:
+					_pc.place(pl, NetRules.join_position(lvl.wake_point(pl), slot + 1, float(_k["join_spacing_m"]))))
 		"overnight":
 			_day.start_overnight(&"host")
 		"beds":
@@ -517,12 +513,9 @@ func _on_welcome(msg: Dictionary) -> void:
 			_cosmetics.backfill(_session.local_player())   # Cosmetics rule 10: silent, seen
 	var slot := _my_slot
 	_travel.follow(_session.local_player(), &"join", StringName(String(msg["area"])), StringName(String(msg["pond"])),
-		func(pl: int, lvl: AreaRoot, put_in: bool) -> void:
-			# Formula 9: the GDD's slot is ours + 1. A put-in level starts the guest in the kayak.
-			var at := NetRules.join_position(lvl.launch_point.global_transform if put_in else lvl.join_point.global_transform,
-				slot + 1, float(_k["join_spacing_m"]))
-			_pc.set_travel_state(pl, &"kayak" if put_in else &"on_foot")
-			_pc.place(pl, at))
+		func(pl: int, lvl: AreaRoot) -> void:
+			# Formula 9: the GDD's slot is ours + 1.
+			_pc.place(pl, NetRules.join_position(lvl.join_point.global_transform, slot + 1, float(_k["join_spacing_m"]))))
 	if bool(msg.get("first", false)):
 		_say("Fishing at %s's: what you catch here stays in %s's world. Your looks come home with you." % [host_name(), host_name()])
 	else:

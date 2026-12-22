@@ -69,7 +69,13 @@ func _run() -> void:
 	pc.place(p, Transform3D(Basis(Vector3.UP, 0.0), Vector3(0, 0.55, 9)))
 	await _frames(5)
 	_key(KEY_W, true)
-	await _wait(4.5)   # 2.5 m/s walk (Player Controller Formula 1 default)
+	await _wait(1.5)   # to the shut door (2.5 m/s walk, Player Controller Formula 1 default)
+	_check(pc.aim_origin(p).z > 6.0, "the door is shut: walking stops at it")
+	_key(KEY_W, false)
+	await _tap(KEY_E)
+	await _wait(1.2)   # the door's fade out and in (Pond & Area Travel rule 10)
+	_key(KEY_W, true)
+	await _wait(3.0)
 	_key(KEY_W, false)
 	await _frames(10)
 	_check(pc.aim_origin(p).z < 0.0, "walked out of the shack toward the dock")
@@ -141,8 +147,8 @@ func _run() -> void:
 	await _shot("09_unc_log")
 	await _tap(KEY_TAB)
 	# Back to the dock, call The Guy, Quick Sell, then drop into the box at the shack.
-	# Player Controller Formula 8: off the dock's end, 9.8 m from the berth, nothing is offered.
-	pc.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(180.0)), Vector3(0, 0, -20.0)))
+	# Player Controller Formula 8: 6 m off the dock's end, nothing is offered.
+	pc.place(p, Transform3D(Basis(Vector3.UP, deg_to_rad(180.0)), Vector3(0, 0, -24.0)))
 	_aim(p, 180.0, -10.0)
 	await _frames(5)
 	_check(not pc.at_berth(p) and main.interaction.focused(p) == null, "away from the berth: no Get out")

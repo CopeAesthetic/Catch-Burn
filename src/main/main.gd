@@ -150,7 +150,7 @@ func _area_music() -> String:
 ## Start's (b) and Repack's placement: the player at their wake point, the HUD back.
 func _begin_play(kind: StringName) -> bool:
 	if travel != null:
-		travel.ensure_home_level()   # Repack starts in the saved area's shack (Travel rule 15)
+		travel.ensure_level()   # Repack starts in the shack, the saved pond outside (Travel rule 15)
 	var area := scene_flow.current_area()
 	if area == null or area.bedside_points.is_empty():
 		return false
@@ -159,7 +159,7 @@ func _begin_play(kind: StringName) -> bool:
 	if cosmetics != null:
 		cosmetics.backfill(session.local_player())   # Cosmetics rule 10: the loaded record's keys, seen
 	if kind == &"start":
-		events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Walk out to the dock. (Tab: phone · Esc: pause)")
+		events.announce_message_posted(session.local_player(), "Lil' Puffin' Pond. Take the door out to the dock. (Tab: phone · Esc: pause)")
 	else:
 		events.announce_message_posted(session.local_player(), "Day %d. Welcome back." % day.day_number)
 	return true

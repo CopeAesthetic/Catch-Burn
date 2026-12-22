@@ -25,6 +25,9 @@ Every number below is a **starting value, untuned**, defined with its range in F
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (after playtest; not re-reviewed): the whole dock lets you out (rules 15, 16, Formula 8).** `distance` in Formula 8 is now measured to the nearest edge of the dock deck (`AreaRoot.dock_rect`), on any side, not to the berth marker. `berth_radius_m` defaults to 2.5 m, and each `launch_point` must be more than `berth_radius_m × berth_exit_factor` from the dock. The speed limit is unchanged. A level with no `dock_rect` still uses its berth marker.
+
+
 **Body and camera**
 
 1. **One controller per player, two ways to move.** A player is either *on foot* (the shack, its porch and the dock) or *in the kayak* (the pond). Every other state in this document is a short stretch between those two, a reaction to a push, or In Bed, where a co-op player waits for the others (rule 22; States and Transitions). The local player has exactly one camera, and this system owns it.
@@ -297,7 +300,7 @@ The at_berth formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | distance | float | 0+ m | calculated | Horizontal distance from the kayak to its berth marker |
-| berth_radius_m | float | 1.5–6 m | data file, default 3.0 | How close counts as at the berth |
+| berth_radius_m | float | 1.5–6 m | data file, default 2.5 | How close to the dock counts as at the berth |
 | berth_max_speed_mps | float | 0.5–3 m/s | data file, default 1.5 | How slow counts as arriving |
 | berth_exit_factor | float | 1.0–2.0 | data file, default 1.25 | The leave threshold is this much looser than the enter threshold, so the prompt does not flicker at the edge |
 

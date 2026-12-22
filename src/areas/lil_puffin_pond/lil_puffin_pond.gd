@@ -5,5 +5,5 @@ extends PondLevel
 
 
 func _init() -> void:
-	build({"level_id": "lil_puffin_pond", "pond": "lil_puffin_pond", "home": true, "water_w": 70.0, "water_d": 70.0, "seed": 0,
+	build({"level_id": "lil_puffin_pond", "pond": "lil_puffin_pond", "water_w": 70.0, "water_d": 70.0, "seed": 0,
 		"palette": {"ground": "#4f6b3a", "tree": "#2f5a3a", "trunk": "#5a4632", "sand": "#b8a676", "rock": "#6e6e66", "style": "pine"}})

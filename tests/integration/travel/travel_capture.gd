@@ -1,10 +1,10 @@
 extends SceneTree
-## Pond & Area Travel run-and-observe: the Map (states, buying a picture, Go), a put-in level and
-## Head home, Joe (ticket, Fly to the next area's shack), the overnight on a pond level, and the
+## Pond & Area Travel run-and-observe: the Map (states, buying a picture, Go), the shack door, the
+## dock at another pond (Cooler, Tackle Box, Get out from any side), Joe (ticket, Fly to the next area's shack), the overnight on a pond level, and the
 ## save round trip of owned ponds and areas.
 ## Run: godot --path . -s res://tests/integration/travel/travel_capture.gd
 
-const OUT := "res://production/qa/evidence/travel-2026-12-20/"
+const OUT := "res://production/qa/evidence/shared-shack-2026-12-22/"
 const SAVES := "user://test_saves_travel"
 
 var main: Main
@@ -45,6 +45,15 @@ func _wait_until(cond: Callable, max_frames: int) -> bool:
 			return true
 		await process_frame
 	return cond.call()
+
+
+func _tap(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.pressed = down
+		main.input.handle_event(e)
+		await _frames(2)
 
 
 func _idle() -> bool:
@@ -94,35 +103,71 @@ func _run() -> void:
 	await _shot("02_map_pinned")
 	main.home_menus.close()
 
-	# Go: a push-off to the put-in of pond 2.
+	# Go: a fade in the shack; pond 2 is now outside the door (rule 8).
+	var stood := main.player_controller.position(p)
 	_check(tr.go(p, order[1]), "Go on a pinned pond is accepted")
 	await _idle()
 	_check(tr.current_pond() == order[1] and main.scene_flow.current_area().pond_id == order[1], "Go loads the pond level and sets the current pond")
 	_check(main.shade.pond_id() == order[1], "bites now read the new pond")
-	_check(main.player_controller.in_kayak(p), "the player arrives in the kayak at the put-in")
+	_check(main.player_controller.state(p) == &"on_foot" and main.player_controller.position(p).distance_to(stood) < 0.1, "the player stays where they stood in the shack")
 	await _frames(20)
-	await _shot("03_put_in_pond2")
-
-	# Head home: offered by at_berth at the put-in (rule 10; Player Controller Formula 8).
-	_check(not main.player_controller.at_berth(p), "at_berth is false at the launch point")
-	main.player_controller.place(p, Transform3D(Basis.IDENTITY, main.scene_flow.current_area().berth(p).origin))
-	await _frames(5)
+	# The door (rule 10): E fades from the room to the porch, and back.
+	var pc := main.player_controller
+	var lvl := main.scene_flow.current_area()
+	pc.place(p, Transform3D(Basis.IDENTITY, Vector3(0, 0.55, 7.8)))
+	await _frames(6)
 	var fo: Interactable = main.interaction.focused(p)
-	_check(fo != null and fo.owner_kind == &"head_home", "at the put-in berth the target is Head home")
-	var q: Dictionary = tr._head_home_query(p, &"head_home_end")
-	_check(bool(q["usable"]) and String(q["verb"]) == "Head home", "Head home is offered at the put-in")
-	tr._head_home_use(p, &"head_home_end")
+	_check(fo != null and fo.owner_kind == &"shack_door", "facing the door focuses it")
+	_check(main.hud._prompt.text.strip_edges() == "[E] Go outside", "the prompt inside: %s" % main.hud._prompt.text)
+	await _shot("03_door_inside")
+	await _tap(KEY_E)
+	var dark := await _wait_until(func() -> bool: return main.scene_flow._cover.color.a >= 1.0, 200)
+	_check(dark, "the door fades to black")
 	await _idle()
-	_check(tr.current_pond() == &"lil_puffin_pond" and main.player_controller.state(p) == &"on_foot", "Head home lands on foot at the home dock")
-	await _frames(10)
-	await _shot("04_home_after_head_home")
+	_check(pc.position(p).distance_to(lvl.door_outside.global_position) < 0.3, "E on the door leads outside")
+	await _shot("04_outside_at_pond2")
+	pc.place(p, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.55, 2.0)))
+	await _frames(6)
+	await _shot("04b_shack_from_outside")
+	pc.place(p, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.55, 4.2)))
+	await _frames(6)
+	_check(main.hud._prompt.text.strip_edges() == "[E] Go inside", "the prompt outside: %s" % main.hud._prompt.text)
+	await _tap(KEY_E)
+	await _idle()
+	_check(pc.position(p).distance_to(lvl.door_inside.global_position) < 0.3, "E on the door leads back inside")
 
-	# The overnight on a pond level wakes the party in the shack (rule 12).
-	tr.go(p, order[1])
+	# The Cooler and Tackle Box stand on pond 2's dock, looked at with the E prompt.
+	for box: Array in [[&"cooler", -8.0], [&"tackle_box", -9.0]]:
+		var from := Vector3(0.6, 0.55, float(box[1]))
+		pc.place(p, Transform3D(Basis(Vector3.UP, PI / 2.0), from))
+		pc._slots[p]["pitch"] = -45.0
+		await _frames(6)
+		fo = main.interaction.focused(p)
+		_check(fo != null and fo.owner_kind == box[0], "%s is usable on pond 2's dock" % box[0])
+	await _shot("05_pond2_dock_boxes")
+
+	# The whole dock offers Get out from the kayak: both sides, the shore end and the far end.
+	pc.set_travel_state(p, &"kayak")
+	pc.place(p, lvl.launch_point.global_transform)
+	await _frames(5)
+	_check(not pc.at_berth(p), "nothing is offered at the launch point")
+	for at: Vector3 in [Vector3(-2.6, 0, -7.0), Vector3(-2.6, 0, -16.0), Vector3(2.6, 0, -6.5), Vector3(2.6, 0, -17.0), Vector3(0, 0, -19.6)]:
+		pc.place(p, Transform3D(Basis.IDENTITY, at))
+		await _frames(5)
+		fo = main.interaction.focused(p)
+		_check(pc.at_berth(p) and fo != null and fo.owner_kind == &"ladder", "Get out is offered at %s" % at)
+	pc.place(p, Transform3D(Basis(Vector3.UP, -PI / 3.0), Vector3(-3.4, 0, -13.0)))
+	await _frames(6)
+	await _shot("06_get_out_west_side")
+	await _tap(KEY_E)
 	await _idle()
+	_check(pc.state(p) == &"on_foot" and tr.current_pond() == order[1], "Get out lands on pond 2's own dock")
+	pc.place(p, lvl.wake_point(p))
+
+	# The overnight wakes the party in the shack, the pond unchanged (rule 12).
 	main.day.start_overnight(&"bed")
 	await _wait_until(func() -> bool: return main.day.day_number == 2 and not main.scene_flow.busy(), 900)
-	_check(tr.current_pond() == &"lil_puffin_pond" and main.scene_flow.current_area().pond_id == &"lil_puffin_pond", "the overnight on a pond level wakes at home")
+	_check(tr.current_pond() == order[1] and main.scene_flow.current_area().pond_id == order[1], "the overnight at pond 2 wakes in the shack with pond 2 still outside")
 
 	# Joe: the ticket and Fly.
 	for pond: StringName in order:
@@ -131,7 +176,7 @@ func _run() -> void:
 	_check(tr.ticket_on_sale(p, &"mid_atlantic") and not tr.ticket_on_sale(p, &"south_east"), "only the Mid Atlantic ticket is for sale")
 	main.phone.open(p, &"phone")
 	main.phone._dial(&"joe")
-	await _shot("05_joe_ticket")
+	await _shot("07_joe_ticket")
 	cash0 = main.economy.cash(p)
 	main.session.request(GameCommand.make(&"buy_ticket", p, {"area": "mid_atlantic"}))
 	_check(tr.owns_area(&"mid_atlantic") and tr.owns_pond(tr.home_pond(&"mid_atlantic")), "the ticket owns the area and its home pond")
@@ -142,9 +187,9 @@ func _run() -> void:
 	await _idle()
 	_check(tr.current_area() == &"mid_atlantic" and main.scene_flow.current_area().pond_id == tr.home_pond(&"mid_atlantic"), "Fly lands in the Mid Atlantic shack")
 	await _frames(20)
-	await _shot("06_mid_atlantic_shack")
+	await _shot("08_mid_atlantic_shack")
 	main.home_menus.open(p, &"map")
-	await _shot("07_mid_atlantic_map")
+	await _shot("09_mid_atlantic_map")
 	main.home_menus.close()
 	_check(main.shop.in_stock(p, &"philly_cheesesteak") and not main.shop.in_stock(p, &"boiled_peanuts"), "regional snacks follow owned areas (Shop rule 4)")
 

@@ -150,6 +150,10 @@ func _run() -> void:
 	_check(g2.x != INF and g2.distance_to(main.player_controller.position(p)) > 0.5, "the guest arrived beside the host, not on top (slot spacing)")
 	await _shot("02_host_after_trip")
 
+	# Out on the water for the bump.
+	main.player_controller.set_travel_state(p, &"kayak")
+	main.player_controller.place(p, main.scene_flow.current_area().launch_point.global_transform)
+	await _frames(5)
 	# Formula 7 on the host: a head-on Rental ram tips both kayaks (closing 9 > 5).
 	var here := main.player_controller.position(p)
 	main.player_controller._slots[p]["vel"] = Vector3(4.5, 0, 0)

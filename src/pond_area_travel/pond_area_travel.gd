@@ -1,8 +1,8 @@
 class_name PondAreaTravel
 extends Node
 ## Pond & Area Travel (Alpha; design/gdd/pond-area-travel.md). Owns the ponds and areas the party
-## owns, where the party is, what is for sale (Formula 2), and the trips: Go (Map, rule 8), Head
-## home (rule 10) and Fly (Joe, rule 13). Levels are [PondLevel]s built from data/content/travel.json;
+## owns, where the party is, what is for sale (Formula 2), and the trips: Go (Map, rule 8),
+## the shack door (rule 10) and Fly (Joe, rule 13). Levels are [PondLevel]s built from data/content/travel.json;
 ## Lil' Puffin' Pond keeps its own scene. One world save section, "travel" (rule 15).
 
 const LEVEL_SCRIPT := preload("res://src/areas/pond_level/pond_level.gd")
@@ -79,8 +79,8 @@ func setup(session: Session, events: EventHub, flow: SceneFlow, pc: PlayerContro
 			_pond_def[StringName(String(pd["id"]))] = rec
 	session.register_command(&"buy_picture", _on_buy_picture)
 	session.register_command(&"buy_ticket", _on_buy_ticket)
-	interaction.register_owner(&"head_home", _head_home_query, _head_home_use)
-	day.register_wake_level(ensure_home_level)
+	interaction.register_owner(&"shack_door", _door_query, _door_use)
+	day.register_wake_level(ensure_level)
 	var def := SectionDef.new()
 	def.name = &"travel"
 	def.scope = SectionDef.Scope.WORLD
@@ -136,7 +136,10 @@ func _from_plain(_p: int, d: Dictionary) -> Error:
 	_area = StringName(String(d.get("area", String(_areas[0]))))
 	if not _area_def.has(_area):
 		_area = _areas[0]
-	_pond = home_pond(_area)   # a Repack starts in the shack (rule 15)
+	# A Repack starts in the shack with the saved pond outside (rule 15).
+	_pond = StringName(String(d.get("pond", "")))
+	if not _owned_ponds.has(_pond) or not pond_order(_area).has(_pond):
+		_pond = home_pond(_area)
 	return OK
 
 
@@ -249,15 +252,14 @@ func _on_buy_ticket(c: GameCommand) -> void:
 
 # --- Levels ---------------------------------------------------------------------------------
 
-## A fresh level for [param pond]: the area's home level for pond 1, a put-in level otherwise.
+## A fresh level for [param pond]: the shared shack and dock with that pond outside (rule 2).
 func make_level(pond: StringName) -> AreaRoot:
 	var pd: Dictionary = _pond_def[pond]
 	var area := StringName(String(pd["area"]))
-	var home := int(pd["order"]) == 1
-	if home and _home_scene.has(area):
+	if int(pd["order"]) == 1 and _home_scene.has(area):
 		return (load(String(_home_scene[area])) as PackedScene).instantiate() as AreaRoot
 	var level: PondLevel = LEVEL_SCRIPT.new()
-	level.build({"level_id": String(pond), "pond": String(pond), "home": home, "palette": _area_def[area]["palette"],
+	level.build({"level_id": String(pond), "pond": String(pond), "palette": _area_def[area]["palette"],
 		"water_w": pd["water_w"], "water_d": pd["water_d"], "seed": pd["seed"]})
 	return level
 
@@ -281,12 +283,10 @@ func _set_where(area: StringName, pond: StringName) -> void:
 		_ev.announce_pond_changed(old, pond)
 
 
-## Rule 12 and a Repack: the current area's home level is loaded and the current pond is its home
-## pond. Called by Day, Night & Sleep first in the overnight's Hold, and by Main before placing.
-func ensure_home_level() -> void:
-	var home := home_pond(_area)
-	_swap_to(home)
-	_set_where(_area, home)
+## Rule 12 and a Repack: the current pond's level is loaded, so everyone wakes in the shack with
+## that pond outside. Called by Day, Night & Sleep first in the overnight's Hold, and by Main before placing.
+func ensure_level() -> void:
+	_swap_to(_pond)
 
 
 # --- Trips ------------------------------------------------------------------------------------
@@ -311,57 +311,58 @@ func _busy_reason(p: int) -> String:
 	return ""
 
 
-## Rule 8: Go to a pinned pond from the Map (a push-off into the kayak at its put-in).
+## Rule 8: Go to a pinned pond from the Map: a fade while the pond outside the shack changes. The
+## player stays where they stand (every level has the same shack) and takes the door out.
 func go(p: int, pond: StringName) -> bool:
-	if not owns_pond(pond) or pond == _pond:
+	if not owns_pond(pond) or pond == _pond or _pc.state(p) != &"on_foot":
 		return false
 	var why := _busy_reason(p)
 	if not why.is_empty():
 		_ev.announce_message_posted(p, why)
 		return false
 	var req := TransitionRequest.new()
-	req.kind = &"push_off"
+	req.kind = &"pond_change"
 	req.player = p
 	req.on_hold = func(pl: int) -> void:
 		if _swap_to(pond):
-			_pc.set_travel_state(pl, &"kayak")
-			_pc.place(pl, _flow.current_area().launch_point.global_transform)
 			_set_where(StringName(String(_pond_def[pond]["area"])), pond)
-			_tell_party(&"push_off")
+			_tell_party(&"pond_change")
 		_flow.release(pl)
-	req.on_ended = func(_pl: int, _o: StringName) -> void: _trip = &"idle"
+	req.on_ended = func(pl: int, _o: StringName) -> void:
+		_trip = &"idle"
+		if _pond == pond:
+			_ev.announce_message_posted(pl, "%s is right outside the door." % _fish.pond_name(pond))
 	if _flow.transition(req):
 		_trip = &"travelling"
-		_pc.set_travel_state(p, &"boarding")
 		return true
 	return false
 
 
-func _head_home_query(p: int, _id: StringName) -> Dictionary:
-	return {"usable": _pc.in_kayak(p) and _busy_reason(p).is_empty(), "verb": "Head home", "label": "Put-in"}
+## Is [param pos] on the room side of the shack door? The nearer of the door's two markers decides.
+static func is_inside(pos: Vector3, inside: Vector3, outside: Vector3) -> bool:
+	return pos.distance_squared_to(inside) < pos.distance_squared_to(outside)
 
 
-## Rule 10: Head home from the put-in berth (a climb-out to the home dock, on foot).
-func _head_home_use(p: int, _id: StringName) -> void:
-	var why := _busy_reason(p)
-	if not why.is_empty():
-		_ev.announce_message_posted(p, why)
+func _door_query(p: int, _id: StringName) -> Dictionary:
+	var area := _flow.current_area()
+	var inside := is_inside(_pc.position(p), area.door_inside.global_position, area.door_outside.global_position)
+	return {"usable": _pc.state(p) == &"on_foot" and not _flow.busy(), "verb": "Go outside" if inside else "Go inside", "label": ""}
+
+
+## Rule 10: the shack door. A fade out, the player on its other side, a fade in. Each player uses it
+## for themselves, so it is no party trip.
+func _door_use(p: int, _id: StringName) -> void:
+	if _pc.state(p) != &"on_foot":
 		return
-	var home := home_pond(_area)
 	var req := TransitionRequest.new()
-	req.kind = &"climb_out"
+	req.kind = &"door"
 	req.player = p
 	req.on_hold = func(pl: int) -> void:
-		if _swap_to(home):
-			_pc.set_travel_state(pl, &"on_foot")
-			_pc.place(pl, _flow.current_area().disembark_point.global_transform)
-			_set_where(_area, home)
-			_tell_party(&"climb_out")
+		var area := _flow.current_area()
+		var inside := is_inside(_pc.position(pl), area.door_inside.global_position, area.door_outside.global_position)
+		_pc.place(pl, (area.door_outside if inside else area.door_inside).global_transform)
 		_flow.release(pl)
-	req.on_ended = func(_pl: int, _o: StringName) -> void: _trip = &"idle"
-	if _flow.transition(req):
-		_trip = &"travelling"
-		_pc.set_travel_state(p, &"disembarking")
+	_flow.transition(req)
 
 
 ## Rule 13: Fly to an owned area's shack (on foot only).
@@ -401,7 +402,8 @@ func _tell_party(kind: StringName) -> void:
 
 
 ## Multiplayer rule 13: a guest's forced Travel to where the host went, covering their own
-## screen. [param kind] is the host's kind, or &"join" (rule 9: placed by [param place]).
+## screen. [param kind] is the host's kind, or &"join" (rule 9). [param place] (player, level) places
+## them; without it they arrive on foot in the shack.
 func follow(p: int, kind: StringName, area: StringName, pond: StringName, place: Callable = Callable()) -> bool:
 	var req := TransitionRequest.new()
 	req.kind = kind
@@ -409,17 +411,10 @@ func follow(p: int, kind: StringName, area: StringName, pond: StringName, place:
 	req.on_hold = func(pl: int) -> void:
 		if _swap_to(pond):
 			var lvl := _flow.current_area()
-			var put_in := pond != home_pond(area)
+			_pc.set_travel_state(pl, &"on_foot")
 			if place.is_valid():
-				place.call(pl, lvl, put_in)
-			elif kind == &"push_off" or put_in:
-				_pc.set_travel_state(pl, &"kayak")
-				_pc.place(pl, lvl.launch_point.global_transform)
-			elif kind == &"climb_out":
-				_pc.set_travel_state(pl, &"on_foot")
-				_pc.place(pl, lvl.disembark_point.global_transform)
+				place.call(pl, lvl)
 			else:
-				_pc.set_travel_state(pl, &"on_foot")
 				_pc.place(pl, lvl.wake_point(pl))
 			_set_where(area, pond)
 		_flow.release(pl)
@@ -452,7 +447,7 @@ func map_page(p: int) -> Dictionary:
 					"action": func() -> void: _s.request(GameCommand.make(&"buy_picture", p, {"pond": String(pond)}))})
 			_:
 				opts.append({"label": "%d. %s — Log all 9 at %s" % [k + 1, name, _fish.pond_name(order[k - 1])], "enabled": false, "action": func() -> void: pass})
-	return {"title": "The Map · %s" % area_name(_area), "body": "Pinned ponds: Go. The next pond's picture sells once you log all 9 before it.", "options": opts}
+	return {"title": "The Map · %s" % area_name(_area), "body": "Go puts a pinned pond outside the door. The next pond's picture sells once you log all 9 before it.", "options": opts}
 
 
 var _menus_close: Callable
