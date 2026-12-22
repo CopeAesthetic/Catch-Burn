@@ -3,9 +3,10 @@ extends Node
 ## Multiplayer's session layer (design/gdd/multiplayer.md, ADR-0015). The only node that owns a
 ## MultiplayerPeer or declares @rpc; every message is a plain-value Dictionary {k: kind, ...}.
 ##
-## Transport: ENet by direct address only. Steam (GodotSteam) is not installed, so a release build
-## has no co-op and Jordan reads "No signal." (rule 2); debug builds host and join over ENet with a
-## "dev:<n>" identity (ADR-0015 point 2).
+## Transport: chosen by NetTransport (ADR-0015 point 2). GodotSteam is installed: when Steam is up the
+## player's identity is their Steam ID and their name is their persona; sessions still connect over
+## ENet by direct address in debug builds until Steam lobbies pass the spike (verification items
+## 4-5). A release build without a transport has no co-op and Jordan reads "No signal." (rule 2).
 ##
 ## Model (departure from ADR-0015 point 3, logged in the build plan): each machine runs its own
 ## player's modules as slot 0 of its own world; the host owns the clock, the loaded pond and the
@@ -40,7 +41,8 @@ var _phone: FlipPhone
 var _to_title: Callable           # (line) -> void: back to the title with a line (rules 6-8)
 
 var _role: Role = Role.SOLO
-var _peer: ENetMultiplayerPeer
+var _peer: MultiplayerPeer
+var _transport: NetTransport
 var _code: String = ""
 var _open: bool = false
 var _my_slot: int = 0
@@ -120,9 +122,21 @@ func set_to_title(to_title: Callable) -> void:
 	_to_title = to_title
 
 
-## Rule 2: co-op needs a transport. Debug builds have ENet; release builds have none (no Steam).
-static func available() -> bool:
-	return OS.is_debug_build()
+## Sets the transport (Main, from SteamPlatform); without one a debug build uses ENet.
+func set_transport(transport: NetTransport) -> void:
+	_transport = transport
+
+
+func transport() -> NetTransport:
+	if _transport == null:
+		_transport = NetTransport.make(null, OS.is_debug_build(), OS.get_process_id())
+	return _transport
+
+
+## Rule 2: co-op needs a transport. Debug builds have ENet; release builds need Steam lobbies, which
+## are not verified yet (ADR-0015 items 4-5), so a release build still reads "No signal.".
+func available() -> bool:
+	return transport().can_connect()
 
 
 func role() -> Role:
@@ -179,19 +193,17 @@ func host_session(port: int = 0) -> Error:
 		return ERR_UNAVAILABLE
 	if _flow != null and _flow.busy():
 		return ERR_BUSY
-	_peer = ENetMultiplayerPeer.new()
-	var err := _peer.create_server(port if port > 0 else int(_k["dev_port"]), NetRules.MAX_PLAYERS - 1)
-	if err != OK:
-		_peer = null
-		return err
+	_peer = transport().create_host(port if port > 0 else int(_k["dev_port"]), NetRules.MAX_PLAYERS - 1)
+	if _peer == null:
+		return ERR_CANT_CREATE
 	multiplayer.multiplayer_peer = _peer
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	_role = Role.HOST
 	_open = true
 	_code = NetRules.draw_code(_rng)
 	_my_slot = 0
-	_local_id = "dev:%d" % OS.get_process_id()
-	_slots = {0: {"peer": 1, "id": _local_id, "name": "Player 1", "last_s": _now(), "state": {}}}
+	_local_id = transport().local_id()
+	_slots = {0: {"peer": 1, "id": _local_id, "name": transport().local_name("Player 1"), "last_s": _now(), "state": {}}}
 	_session.set_coop(true)
 	roster_changed.emit()
 	return OK
@@ -217,19 +229,17 @@ func join_session(address: String, typed_code: String, port: int = 0) -> Error:
 		last_line = String(read["line"])
 		_say(last_line)
 		return ERR_INVALID_PARAMETER
-	_peer = ENetMultiplayerPeer.new()
-	var err := _peer.create_client(address, port if port > 0 else int(_k["dev_port"]))
-	if err != OK:
-		_peer = null
-		return err
+	_peer = transport().create_client(address, port if port > 0 else int(_k["dev_port"]))
+	if _peer == null:
+		return ERR_CANT_CONNECT
 	multiplayer.multiplayer_peer = _peer
 	_on_connected = func() -> void:
 		_to_host.rpc_id(1, {"k": "hello", "code": String(read["code"]), "via_invite": false,
-			"version": _version(), "id": _local_id})
+			"version": _version(), "id": _local_id, "name": transport().local_name("")})
 	multiplayer.connected_to_server.connect(_on_connected, CONNECT_ONE_SHOT)
 	multiplayer.server_disconnected.connect(_on_host_lost, CONNECT_ONE_SHOT)
 	_role = Role.GUEST
-	_local_id = "dev:%d" % OS.get_process_id()
+	_local_id = transport().local_id()
 	_join_started_s = _now()
 	_join_target = address
 	_save_load.guest = true
@@ -444,7 +454,9 @@ func _on_hello(sender: int, hello: Dictionary) -> void:
 		return
 	var slot := NetRules.free_slot(_slots.keys())
 	var id := String(hello["id"])
-	_slots[slot] = {"peer": sender, "id": id, "name": "Player %d" % (slot + 1), "last_s": _now(), "state": {}}
+	var given := String(hello.get("name", "")).strip_edges().left(32)
+	_slots[slot] = {"peer": sender, "id": id, "name": given if not given.is_empty() else "Player %d" % (slot + 1),
+		"last_s": _now(), "state": {}}
 	_peer_slot[sender] = slot
 	var rec: Dictionary = _guest_records.get(id, {})
 	_to_peer.rpc_id(sender, {"k": "welcome", "slot": slot, "roster": _roster_plain(), "first": rec.is_empty(),

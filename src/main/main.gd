@@ -35,6 +35,8 @@ var shop: ShopJane
 var travel: PondAreaTravel
 var legends: LostLegends
 var net: NetSession
+## GodotSteam, started once per process (Main is rebuilt by Turn & Burn; Steam is not).
+static var steam: SteamPlatform
 var cosmetics: Cosmetics
 ## Where the wardrobe file sits (Cosmetics rule 8: beside the settings file, outside the slots).
 var wardrobe_dir: String = "user://"
@@ -442,6 +444,7 @@ func mvp_build_list(config: SessionConfig, report: DataReport) -> Array[BuildSte
 		BuildStep.new("NetSession", func() -> Object:
 			net = NetSession.new()
 			net.setup(session, events, _knobs["multiplayer"], save)
+			net.set_transport(NetTransport.make(_steam_platform(), OS.is_debug_build(), OS.get_process_id()))
 			net.bind_world(player_controller, day, travel, scene_flow, inventory, chill, strains, strain_catalogue,
 				save_load, input, interaction, casting, bite, phone, home_menus, _net_to_title)
 			if cosmetics != null:
@@ -555,6 +558,8 @@ func _process(delta: float) -> void:
 		return
 	if not _built:
 		return
+	if steam != null:
+		steam.run_callbacks()
 	session.drain_commands()
 	save_load.tick(delta)
 	for m: Node in _ticking:
@@ -591,6 +596,16 @@ func _request_exit() -> void:
 ## module that has one, in reverse build order, so a module can still call the modules it was
 ## given in setup; then frees the Node modules, last built first; then calls
 ## [member quit_game]. Runs once: a second call does nothing. Only this method calls teardown.
+## Starts Steam once per process (ADR-0015 point 2). A run with its own save root (a test) never
+## starts it, so tests never depend on the Steam client; neither does solo play when Steam is off.
+func _steam_platform() -> SteamPlatform:
+	if steam == null:
+		steam = SteamPlatform.from_engine()
+		if SaveLoad.default_root == "user://saves" and not steam.start():
+			print_verbose("Steam: %s" % steam.status_line())
+	return steam
+
+
 func shutdown() -> void:
 	if _shut_down:
 		return
@@ -609,6 +624,8 @@ func shutdown() -> void:
 		if m is Node:
 			(m as Node).free()
 	_modules.clear()
+	if steam != null:
+		steam.stop()   # the process is quitting (Turn & Burn rebuilds without coming here)
 	quit_game.call()
 
 
