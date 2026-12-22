@@ -46,7 +46,7 @@ Rules for this run (read by every auto-continue turn):
 
 - Unc's title names, Ask Unc's tips and quotes, and the announcer's quips are placeholder lines (data/content/unc.json, hud_quips.json) for the writer. The three tribute stories use the draft v0.1 text; their facts still need checking before shipping (Fishing Log Open Question 3).
 
-- B6: Steam co-op needs GodotSteam in addons/ and ADR-0015's verification spike. Default taken: co-op ships in debug builds over ENet only; release builds show "No signal." (Multiplayer rule 2). Install GodotSteam?
+- **ANSWERED 2026-12-21 — owner: install GodotSteam and start.** GodotSteam 4.24 GDExtension installed (docs/engine-reference/godotsteam/VERSION.md); SteamPlatform + NetTransport built; spike items 1, 2 (half), 3 (class), 6 checked on macOS. Was: B6: Steam co-op needs GodotSteam in addons/ and ADR-0015's verification spike. Default taken: co-op ships in debug builds over ENet only; release builds show "No signal." (Multiplayer rule 2). Install GodotSteam?
 - B6: each machine simulates its own player, and the host keeps the guest's record, instead of the host simulating every guest (ADR-0015 point 3). It is friends-only co-op either way. Accept the departure, or amend ADR-0015?
 
 ## Run log
@@ -66,3 +66,4 @@ Rules for this run (read by every auto-continue turn):
 - 2026-12-21: C2 continued: Lost Legends, Strains, Shade, Bite Timing, Casting, Reel-in Needle, Chill, Day/Night and Inventory swept. Real bugs fixed: YAK LOCKED could never trigger (no full window); the YAK bonus was spent on a lost fish; a full stringer never bumped a worse catch; Strains re-locked when data grew; shade wedges widened the wrong way. 296 unit tests.
 - 2026-12-21: C2 started (owner: "keep going with C2"). Fishing Log, Gear and HUD swept; 242 unit tests. Captures that logged whole ponds in one frame now land the last fish alone (the HUD queue correctly drops a burst's lowest-rank banners). The Mac slept mid-run once (a 60 s wait took 17 min): long runs stall while it sleeps.
 - 2026-12-21: C1 Cosmetics built. Found and fixed the HUD NEW!/PB tag bug. Test captures now keep their wardrobe beside their own save root, never in the player's. 215 unit tests; ten captures 0 failures. Next: C2 AC sweep.
+- 2026-12-21: design audit (production/qa/design-audit-2026-12-21.md). PRs #4-#7 merged. Seven retroactive epics. Bugs fixed: Retro grid (21:9 had 644 columns, no 4:3 bars), Inventory move home stranded stacks, four Deliveries GDD gaps. New: deliveries capture, Hunger F2/F4, Retro grid and Steam unit tests. GodotSteam installed and started. 350 unit tests; 13 captures.
