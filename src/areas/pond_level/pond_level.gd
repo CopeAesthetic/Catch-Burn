@@ -1,16 +1,17 @@
 class_name PondLevel
 extends AreaRoot
-## A pond level built in code from Pond & Area Travel's data (rule 1): an area's home level (shack,
-## dock and home pond, one space) or a put-in level (a dock with a "Head home" berth and no shack,
-## rule 2). Geometry is built in [method build]; materials come from RetroFrame in bind.
+## A pond level built in code from Pond & Area Travel's data (rule 1): the shared shack behind its
+## door, the dock with its Cooler and Tackle Box, and the pond outside. Every pond has the same shack
+## and dock at the same place (rule 2), so changing pond never moves a player standing in the shack.
+## Geometry is built in [method build]; materials come from RetroFrame in bind.
 ## Lil' Puffin' Pond is the North East home level with its original palette and size.
 
 const WOOD := Color("#7a5a3a")
 const DARK_WOOD := Color("#4a3624")
+const DOOR := Color("#a8603a")
 const ROOF := Color("#3f6b4a")
 const BIRCH := Color("#e8e2d0")
 
-var is_home: bool = true
 var _pal: Dictionary = {}
 var _w: float = 70.0          # water width (x), metres
 var _d: float = 70.0          # water depth (z), metres, from the shore line at z = -5
@@ -20,12 +21,11 @@ var _water: MeshInstance3D
 var _berth_kayak: Node3D
 
 
-## Builds the level. [param def]: {area, pond, home, palette {ground, tree, trunk, sand, rock,
+## Builds the level. [param def]: {level_id, pond, palette {ground, tree, trunk, sand, rock,
 ## style}, water_w, water_d, seed}.
 func build(def: Dictionary) -> void:
 	area_id = StringName(String(def.get("level_id", def["pond"])))
 	pond_id = StringName(String(def["pond"]))
-	is_home = bool(def.get("home", true))
 	_pal = def.get("palette", {})
 	_w = float(def.get("water_w", 70.0))
 	_d = float(def.get("water_d", 70.0))
@@ -35,8 +35,7 @@ func build(def: Dictionary) -> void:
 	water_rect = Rect2(-_w * 0.5, -5.0 - _d, _w, _d)
 	_build_water()
 	_build_land()
-	if is_home:
-		_build_shack()
+	_build_shack()
 	_build_dock()
 	_build_edge_walls()
 	_build_trees()
@@ -62,21 +61,6 @@ func unbind() -> void:
 
 func _on_player_state_changed(_player: int, state: StringName) -> void:
 	_berth_kayak.visible = state != &"kayak" and state != &"boarding"
-
-
-## The area check: a put-in level has no bed (rule 2), so only home levels need the bed markers.
-func check(report: DataReport) -> bool:
-	if is_home:
-		return super.check(report)
-	var ok := true
-	for pair: Array in [["launch_point", launch_point], ["disembark_point", disembark_point]]:
-		if pair[1] == null:
-			report.add("level %s" % area_id, pair[0], "missing marker")
-			ok = false
-	if berths.is_empty():
-		report.add("level %s" % area_id, "berths", "empty")
-		ok = false
-	return ok
 
 
 # --- builders --------------------------------------------------------------------------
@@ -183,6 +167,14 @@ func _build_shack() -> void:
 	_box(Vector3(4.2, h, t), Vector3(cx - 2.9, wall_y, cz - 4), DARK_WOOD)
 	_box(Vector3(4.2, h, t), Vector3(cx + 2.9, wall_y, cz - 4), DARK_WOOD)
 	_box(Vector3(1.6, 0.8, t), Vector3(cx, floor_y + h - 0.4, cz - 4), DARK_WOOD)
+	# The door (rule 10): always shut, so inside and outside never show each other. E fades through it.
+	_interactable(&"shack_door", &"shack_door", Vector3(1.6, 2.2, 0.12), Vector3(cx, floor_y + 1.1, cz - 4), DOOR)
+	for side: float in [-1.0, 1.0]:
+		var knob := BoxMesh.new()
+		knob.size = Vector3(0.09, 0.09, 0.09)
+		_mesh(self, knob, Vector3(cx + 0.6, floor_y + 1.05, cz - 4 + side * 0.1), Color("#d8c070"))
+	door_inside = _marker("DoorInside", Vector3(cx, floor_y + 0.05, cz - 2.6), 180.0)
+	door_outside = _marker("DoorOutside", Vector3(cx, floor_y + 0.05, cz - 5.4), 0.0)
 	# Floor boards and the green tin roof.
 	var fl := BoxMesh.new()
 	fl.size = Vector3(9.8, 0.04, 7.8)
@@ -264,23 +256,18 @@ func _build_dock() -> void:
 	var top := 0.5
 	# Deck from the shore (z -5) out to z -17, supported to the pond floor.
 	_box(Vector3(2.4, 2.5, 13.0), Vector3(0, top - 1.25, -11.5), WOOD)
-	if is_home:
-		_interactable(&"cooler", &"cooler", Vector3(0.7, 0.45, 0.45), Vector3(-0.75, top + 0.225, -8.0), Color("#3a7ac8"))
-		_interactable(&"tackle_box", &"tackle_box", Vector3(0.6, 0.35, 0.35), Vector3(-0.75, top + 0.175, -9.0), Color("#8a2f2f"))
+	_interactable(&"cooler", &"cooler", Vector3(0.7, 0.45, 0.45), Vector3(-0.75, top + 0.225, -8.0), Color("#3a7ac8"))
+	_interactable(&"tackle_box", &"tackle_box", Vector3(0.6, 0.35, 0.35), Vector3(-0.75, top + 0.175, -9.0), Color("#8a2f2f"))
 	# Ladder faces, drawn only (no collision): getting out is offered by at_berth, not by aiming
-	# (Interaction rule 5; Player Controller Formula 8). A put-in offers Head home there instead (rule 2).
-	berth_use = &"ladder" if is_home else &"head_home"
+	# (Interaction rule 5; Player Controller Formula 8), along the whole deck.
+	dock_rect = Rect2(-1.2, -18.0, 2.4, 13.0)
 	_box(Vector3(2.4, 1.0, 0.3), Vector3(0, 0.1, -18.15), Color("#5a4028"), 0)
 	_box(Vector3(0.3, 1.0, 4.0), Vector3(1.35, 0.1, -14.0), Color("#5a4028"), 0)
-	if not is_home:
-		# The put-in's sign post on the deck.
-		_box(Vector3(0.15, 1.6, 0.15), Vector3(-0.9, top + 0.8, -6.0), DARK_WOOD)
-		_box(Vector3(1.1, 0.5, 0.08), Vector3(-0.9, top + 1.4, -6.0), Color("#c8b88a"))
 	# The rental kayak at its berth.
 	var berth_kayak := _interactable(&"kayak", &"kayak", Vector3(0.7, 0.35, 3.0), Vector3(2.2, 0.1, -10.5), Color("#d8a23a"), false)
 	_berth_kayak = berth_kayak
 	berths = [_marker("Berth0", Vector3(2.2, 0.0, -10.5), 0.0)]
-	launch_point = _marker("LaunchPoint", Vector3(3.2, 0.0, -14.5), 0.0)
+	launch_point = _marker("LaunchPoint", Vector3(4.8, 0.0, -14.5), 0.0)
 	disembark_point = _marker("DisembarkPoint", Vector3(0, top + 0.05, -15.5), 180.0)
 
 

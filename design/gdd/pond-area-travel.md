@@ -23,6 +23,15 @@ The player sees it in three places. In the shack, the **Map** on the wall shows 
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (after playtest; not re-reviewed). It replaces every "put-in" and "Head home" rule below, in Edge Cases, UI and the Acceptance Criteria.**
+> - **One shared shack (rules 1, 2, 9).** Every pond level has the same shack and dock at the same place, with the Cooler, Tackle Box, Drop Box, bed, Map and Computer. There are no put-in docks, and pond to pond no longer goes through home.
+> - **Go (rule 8)** is made on foot at the Map. The screen fades while the pond outside changes (transition kind `pond_change`); the player stays where they stood and is told "[pond] is right outside the door." The area is still picked with Joe on the phone (rule 13).
+> - **The shack door (rule 10, was Head home).** The door is always shut. E ("Go outside" / "Go inside") fades out, places the player on its other side, and fades in (kind `door`). Each player uses it for themselves; it is not a party trip.
+> - **Overnight and Repack (rules 12, 14, 15)** keep the current pond: everyone wakes in the shack with the same pond outside. An unowned or unknown saved pond falls back to the area's home pond.
+> - **Co-op (rule 16):** when the host presses Go, every guest is brought into the shack, on foot, even from the water.
+> - Checked by `tests/unit/travel/shared_shack_test.gd` and `tests/integration/travel/travel_capture.gd`.
+
+
 Decisions made for this section (owner, 2026-12-18): the trip home is by the put-in dock; pond to pond goes through home; the party travels together in co-op; the buyer's log and cash open a pond or area for the host's save; a trip has no fare; buying never starts a trip. The `game-designer`, `economy-designer` and `systems-designer` lenses were not consulted (lean mode): review this section manually before production.
 
 **Places**

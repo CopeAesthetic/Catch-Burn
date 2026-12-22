@@ -11,13 +11,16 @@ extends Node3D
 @export var launch_point: Marker3D
 @export var disembark_point: Marker3D
 @export var berths: Array[Marker3D] = []
-## What a kayak at its berth is offered (Player Controller Formula 8): the owner kind Interaction
-## routes "Get out" to. &"ladder" at a home dock; a put-in uses &"head_home" (Pond & Area Travel rule 10).
-@export var berth_use: StringName = &"ladder"
+## The dock's deck in x/z. A kayak near any part of it may get out (Player Controller Formula 8);
+## empty: only the berth marker counts.
+@export var dock_rect: Rect2
 @export var join_point: Marker3D
 @export var bed_point: Marker3D
 @export var lie_points: Array[Marker3D] = []
 @export var bedside_points: Array[Marker3D] = []
+## The shack door's two sides (Pond & Area Travel rule 10): where a player using it is placed.
+@export var door_inside: Marker3D
+@export var door_outside: Marker3D
 @export var casters: Array[ShadeCaster] = []
 
 var _interactables: Array[Interactable] = []
@@ -52,7 +55,8 @@ func _collect(n: Node) -> void:
 func check(report: DataReport) -> bool:
 	var file := "area %s" % area_id
 	var ok := true
-	for pair: Array in [["launch_point", launch_point], ["disembark_point", disembark_point], ["join_point", join_point], ["bed_point", bed_point]]:
+	for pair: Array in [["launch_point", launch_point], ["disembark_point", disembark_point], ["join_point", join_point], ["bed_point", bed_point],
+			["door_inside", door_inside], ["door_outside", door_outside]]:
 		if pair[1] == null:
 			report.add(file, pair[0], "missing marker")
 			ok = false
@@ -80,3 +84,19 @@ func lie_point(player: int) -> Transform3D:
 
 func berth(player: int) -> Transform3D:
 	return berths[player % berths.size()].global_transform
+
+
+## Horizontal metres from [param pos] to the nearest edge of the dock (0 over the deck), or to
+## [param player]'s berth marker on a level with no [member dock_rect]. INF with neither.
+func dock_distance(player: int, pos: Vector3) -> float:
+	if dock_rect.has_area():
+		return rect_distance(dock_rect, Vector2(pos.x, pos.z))
+	if berths.is_empty():
+		return INF
+	var mark := berths[player % berths.size()].global_position
+	return Vector2(pos.x - mark.x, pos.z - mark.z).length()
+
+
+## Distance from [param point] to the nearest edge of [param rect]; 0 inside it.
+static func rect_distance(rect: Rect2, point: Vector2) -> float:
+	return point.distance_to(point.clamp(rect.position, rect.end))

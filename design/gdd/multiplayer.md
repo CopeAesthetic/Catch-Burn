@@ -46,6 +46,9 @@ You and your friends drift together on one pond at dusk, lines out, nobody in a 
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (not re-reviewed):** every pond has the shack, so there are no put-in docks. A guest joins on foot at the `join_point` at every pond, and the host's Go brings guests into the shack on foot (Pond & Area Travel, change of the same date).
+
+
 Player slots here are numbered 1–4 as the other GDDs number them (slot 1 is the host or the solo player). ADR-0002 numbers the same slots 0–3. Everything a rule below does not mention works exactly as in solo, through each system's own co-op rule.
 
 **The session**

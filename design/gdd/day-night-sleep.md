@@ -21,6 +21,9 @@ Day, Night & Sleep is the game's clock and its bed. It runs one in-game day from
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (after playtest: the day felt too long; not re-reviewed):** `day_length_s` is 720 (12 minutes, was 1080) and `warn1_lead_s` is 120 (was 180), so Night still begins at 21:00. `warn2_lead_s` stays 60, so "Last call" is at 22:30. One real second is 1.5 in-game minutes. Worked examples below that say "at the defaults" still use 1080 and 180. The per-day pace of Economy, Hunger and Chill was set against 1080 s and is owed a re-check.
+
+
 1. **One clock, one day.** The game has one in-game clock. It runs from sunrise (06:00) to midnight (24:00) once per day, and a day takes `day_length_s` real seconds of running time (Formula 1, about 18 minutes, a starting value to tune). At the default one real second is one in-game minute. Days are counted from 1. A new game starts on day 1 at sunrise.
 
 2. **When the clock runs.** It advances only in the Gameplay and Phone contexts and only while `game_time_paused` (Settings & Input rule 17) is false. It keeps running while the phone is open (brief). It stops in the Main Menu, in Settings in solo, and during the overnight (rule 8). It also stops during Cutscene / Loading, in every kind of transition in solo (Scene Flow & Loading rule 7), so loading or a cutscene never takes time from the day (Pillar 2); in co-op, whose transition stops the host's clock is Open Question 8. In co-op the clock never stops for one player's menu.
@@ -114,7 +117,7 @@ The clock_advance formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | sunrise_hour | float | 6.0 | constant | The hour a day starts. Fixed: the art bible's sunrise and the brief's "sunrise to midnight" |
-| day_length_s | float | 720–1440 | data file, default 1080 | Real seconds of running time from sunrise to midnight (12–24 min; the brief's start is 15–20) |
+| day_length_s | float | 720–1440 | data file, default 720 | Real seconds of running time from sunrise to midnight (12–24 min; the brief's start is 15–20) |
 | clock_rate | float | 0.0125–0.025 | calculated | In-game hours per real second: 1/60 at the default, one in-game minute per real second |
 | dt | float | 0–0.1 s | calculated (frame time, capped at 0.1 s) | Time since the last frame. The cap stops a hitch from eating a stretch of the day |
 | time_of_day | float | 6.0–24.0 | calculated | The clock. Set to `sunrise_hour` at the new-day step (rule 8) and never goes past 24 |
@@ -135,7 +138,7 @@ The day_phase formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| warn1_lead_s | float | 120–300 | data file, default 180 | Real seconds before midnight of "Getting late". Night begins at this moment (owner decision 2026-11-17) |
+| warn1_lead_s | float | 120–300 | data file, default 120 | Real seconds before midnight of "Getting late". Night begins at this moment (owner decision 2026-11-17) |
 | warn2_lead_s | float | 30–120 | data file, default 60 | Real seconds before midnight of "Last call"; must be less than `warn1_lead_s` |
 | dawn_end_hour | float | 7.0–10.0 | data file, default 8.0 | Hour Dawn ends and Day begins |
 | dusk_start_hour | float | 17.0–20.0 | data file, default 19.0 | Hour Day ends and Dusk begins |

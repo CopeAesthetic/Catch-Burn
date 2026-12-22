@@ -470,7 +470,7 @@ func _on_player_state(p: int, st: StringName) -> void:
 
 
 func _show_warning(p: int, which: StringName) -> void:
-	_post(p, "Getting late... midnight is coming." if which == &"getting_late" else "Last call! Head home before midnight.", 1, float(_k["warning_hold_s"]))
+	_post(p, "Getting late... midnight is coming." if which == &"getting_late" else "Last call! Back to the shack before midnight.", 1, float(_k["warning_hold_s"]))
 
 
 func _on_woke(p: int, _reason: StringName) -> void:

@@ -33,7 +33,7 @@
  "sway_roll_deg_per_mps": 0.69,
  "sway_roll_max_deg": 3.5,
  "sway_roll_rad_s": 3.1,
- "berth_radius_m": 3.0,
+ "berth_radius_m": 2.5,
  "berth_max_speed_mps": 1.5,
  "berth_exit_factor": 1.25,
  "bed_yaw_max_deg": 60.0,
