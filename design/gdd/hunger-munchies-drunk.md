@@ -29,6 +29,9 @@ When you push it, the day stalls politely: the bar goes red and locked, the line
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (rebalance for the 12-minute day; not re-reviewed).** `hunger_drain` 0.14 → **0.21** and `munchies_fill` 0.22 → **0.33** (× 1.5), so an idle Hunger bar still lasts 66% of a day (476 s of 720 s) and "eat before you sleep" still holds. The cost of a hit is unchanged, so smoking makes you no hungrier than before; the morning's free food now covers about 73% of a day holding Stoned (528 s; was 56%). Worked examples and Acceptance Criteria below still use the old rates. Pinned by `tests/unit/economy/day_pace_test.gd`.
+
+
 Every number named here is a starting value from the browser sketch the owner played (`prototypes/catch-n-burn/config.js`) unless a rule says otherwise. All are data, listed in Tuning Knobs. The decisions below were made by the owner on 2026-11-22 and are tagged where they matter.
 
 **The meters**
@@ -155,8 +158,8 @@ The bar_step formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| `hunger_drain` | float, points per second | 0.02 to 1.0 (start 0.14) | data file | Hunger lost per second of running game time |
-| `munchies_fill` | float, points per second | 0.02 to 1.0 (start 0.22) | data file | Munchies gained per second of running game time |
+| `hunger_drain` | float, points per second | 0.02 to 1.0 (start 0.21) | data file | Hunger lost per second of running game time |
+| `munchies_fill` | float, points per second | 0.02 to 1.0 (start 0.33) | data file | Munchies gained per second of running game time |
 | `dt` | float, seconds | ≥ 0 | calculated | Running game time since the last step (rule 3). 0 while paused, in a cutscene or loading |
 | `day_length_s` | float, seconds | 720 to 1440 (start 1080) | Day, Night & Sleep (registry), not owned here | The day the rates are judged against |
 
@@ -375,8 +378,8 @@ Every value is a starting value, to tune in the first Godot playtest (the concep
 
 | Knob | Default | Safe range | Too high | Too low | Interacts with | Source |
 |---|---|---|---|---|---|---|
-| `hunger_drain` | 0.14 points/s | 0.02–1.0 | Hunger is gone in minutes and the player lives at the Cooler | The Munchies never start in a day, so smoking is the only thing that moves the bar | `hit_hunger_per_chill`; `day_length_s` (Day, Night & Sleep) | Formula 2; the sketch |
-| `munchies_fill` | 0.22 points/s | 0.02–1.0 | Maxed arrives before the player can smoke at all | An idle player never maxes, so only hits stall them | `hit_munchies_per_chill`; the overnight cost | Formula 2; the sketch |
+| `hunger_drain` | 0.21 points/s | 0.02–1.0 | Hunger is gone in minutes and the player lives at the Cooler | The Munchies never start in a day, so smoking is the only thing that moves the bar | `hit_hunger_per_chill`; `day_length_s` (Day, Night & Sleep) | Formula 2; the sketch |
+| `munchies_fill` | 0.33 points/s | 0.02–1.0 | Maxed arrives before the player can smoke at all | An idle player never maxes, so only hits stall them | `hit_munchies_per_chill`; the overnight cost | Formula 2; the sketch |
 | `hit_hunger_per_chill` | 0.7 | 0.1–2.0 | Hits empty the Hunger phase in a few puffs and the cap binds sooner | Hits are nearly free in the Hunger phase, so the Munchies only come from the clock | `chill_base_pct` and `chill_drain_base` (Chill Meter: they set the hit cadence); `hit_cost_cap`; must not exceed `hit_munchies_per_chill` | Formula 1; the sketch's 9 ÷ 13 |
 | `hit_munchies_per_chill` | 1.0 | 0.1–3.0 (at least `hit_hunger_per_chill`) | One hit can stall the player, against Pillar 2 | Maxed is far away and Munchies is no pressure | Same as above | Formula 1; the sketch's 13 ÷ 13 |
 | `hit_cost_cap` | 50 | 10–100 | A heavy hit can fill a clean Munchies bar | Strong hits all cost the same flat amount, so heavy gear is cheap per point of chill | Gear's heavy loadouts (chill gain above 50); both cost terms (below 50 chill the cap is inert) | Formula 1; Gear loop check |

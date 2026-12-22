@@ -31,6 +31,9 @@ The vertical slice had no shop, which is why a New Sesh starts with a One Hitter
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (not re-reviewed):** weed costs 1.5 times what this document's net-income paces assume, and a day uses about 2.0 to 2.8 g, not 2.5 to 4 g (Economy, change of the same date). Item prices are unchanged.
+
+
 *`economy-designer`, `systems-designer` and `game-designer` not consulted for this section — Lean mode. Review manually before production.*
 
 Owner decisions of 2026-12-18 are marked: stock follows the rarities the player has logged; every order arrives the next morning; The Unc Stick needs a completed area; regional snacks sell everywhere once their area is owned; the One Hitter stays in the starting kit (Overview); gear waiting in the box counts as the player's; a ladder swap charges the difference (owner decisions after the first design review).
