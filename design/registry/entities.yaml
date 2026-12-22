@@ -416,7 +416,7 @@ formulas:
       - t_refill
     output_range: [15, 2000]
     expression: "yak_bonus_interval_min = yak_s + (100 - yak_rearm_pct) / drain_max + t_refill"
-    notes: "Chill Meter & Smoking Formula 5. About 161 s with the defaults (60 + 100 + t_refill 0.6, the hit_gap_s): at most 7 YAK LOCK bonuses in a 1080 s day. Economy owns the price damper for repeat Legendaries (cross-GDD review D-11)."
+    notes: "Chill Meter & Smoking Formula 5. About 161 s with the defaults (60 + 100 + t_refill 0.6, the hit_gap_s): at most 4 YAK LOCK bonuses in a 720 s day. Economy owns the price damper for repeat Legendaries (cross-GDD review D-11)."
     added: 2026-11-22
     revised: 2026-11-22
 
@@ -620,11 +620,11 @@ formulas:
       - conc_mult
       - area_mult
       - mg
-    output_range: [500, 49500]
+    output_range: [750, 74250]
     expression: "strain_price = round(gram_price[tier] * (concentrate ? conc_mult : 1) * area_mult[a] * mg / 1000)"
-    notes: "Economy Formula 4, in cents. gram_price flower 1000/1800/3500/6000 cents a gram for Reggie/Home Grown/Top Shelf/Straight Fire; orders in Inventory gram_step_mg steps. output_range is the smallest order ($5.00) to 1 g of Straight Fire concentrate in the eighth area ($495)."
+    notes: "Economy Formula 4, in cents. gram_price flower 1500/2700/5250/9000 cents a gram for Reggie/Home Grown/Top Shelf/Straight Fire; orders in Inventory gram_step_mg steps. output_range is the smallest order ($7.50) to 1 g of Straight Fire concentrate in the eighth area ($742.50)."
     added: 2026-11-23
-    revised: ""
+    revised: 2026-12-22
 
   - name: item_price
     status: active
@@ -1331,11 +1331,11 @@ constants:
     referenced_by:
       - design/gdd/hunger-munchies-drunk.md
       - design/gdd/day-night-sleep.md
-    value: 0.14
+    value: 0.21
     unit: Hunger points per second of game time
-    notes: "The browser sketch's value, untuned. Safe range 0.02-1.0. A full bar lasts 714 s of a 1080 s day. Hunger, Munchies & Drunk Formula 2."
+    notes: "1.5 x the sketch's 0.14, for the 720 s day. Safe range 0.02-1.0. A full bar lasts 476 s of a 720 s day. Hunger, Munchies & Drunk Formula 2."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-12-22
 
   - name: munchies_fill
     status: active
@@ -1343,11 +1343,11 @@ constants:
     referenced_by:
       - design/gdd/hunger-munchies-drunk.md
       - design/gdd/day-night-sleep.md
-    value: 0.22
+    value: 0.33
     unit: Munchies points per second of game time
-    notes: "The browser sketch's value, untuned. Safe range 0.02-1.0. An empty Munchies bar maxes in 455 s. Hunger, Munchies & Drunk Formula 2."
+    notes: "1.5 x the sketch's 0.22, for the 720 s day. Safe range 0.02-1.0. An empty Munchies bar maxes in 303 s. Hunger, Munchies & Drunk Formula 2."
     added: 2026-11-22
-    revised: ""
+    revised: 2026-12-22
 
   - name: hit_hunger_per_chill
     status: active

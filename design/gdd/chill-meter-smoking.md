@@ -41,6 +41,9 @@ Four design decisions were made by the owner on 2026-11-22 and are marked in the
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (not re-reviewed):** no Chill number changed for the 12-minute day: the meter is paced against casts and bites, not the day. A day now holds at most 4 YAK LOCK bonuses (720 s ÷ 161 s; was 7) and about 28 hits holding Stoned.
+
+
 **What a hit is**
 
 1. **One press is one hit.** `smoke` pressed (Settings & Input) asks for one hit, for the player who pressed it. Holding does nothing. A press inside `hit_gap_s` of that player's last hit is ignored (check 7). A press that was already down when Gameplay began does not count (Settings & Input edge cases). Everything below is per player; in co-op each player has their own meter, strain, Cooler and Tackle Box.

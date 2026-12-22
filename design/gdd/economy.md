@@ -23,6 +23,15 @@ The player meets it at every sale and every order: deciding whether to race midn
 
 ### Core Rules
 
+> **Owner change 2026-12-22 (rebalance for the 12-minute day; not re-reviewed).** `day_length_s` went from 1080 to 720, so a day is about **20 catches**, not 30 (the same unmeasured 36 s a catch). Two tables rise by 1.5 so a day's income and the weed share of it stay where Formula 4 put them:
+> - `base_price` 200 / 500 / 1,200 / 3,000 / 8,000 → **300 / 750 / 1,800 / 4,500 / 12,000**. Quick prices follow (a Common is $1.50).
+> - `gram_price` 1,000 / 1,800 / 3,500 / 6,000 → **1,500 / 2,700 / 5,250 / 9,000**. Without this, weed would cost a third less of a day's income.
+> - A day still earns about $70 / $115 / $210 / $440 (sober, Reggie, Home Grown, Top Shelf). The next tier's weed is 42 to 51% of that at the free-food pace (2.0 g a day; was about 32 to 39%) and 57 to 69% smoking all day (2.8 g; as before).
+> - Gear, food, beer, pictures, tickets and Appraise fees are unchanged: they were priced in days of income, which has not moved.
+>
+> Worked examples and Acceptance Criteria below still use the old tables. Pinned by `tests/unit/economy/day_pace_test.gd`.
+
+
 *`economy-designer`, `systems-designer` and `game-designer` not consulted for this section — Lean mode. Review manually before production.*
 
 Owner decisions of 2026-11-23 are marked in the rules: a catch is priced by rarity, weight and trophy, with no per-species table; Quick Sell pays 50% of the rarity's base price; Appraise reveals the full price; repeat Legendary sales pay less (cross-GDD review D-11); one wallet per player, and the player who drops a catch in The Drop Box is paid for it (D-13). Every number is in Formulas, untuned.
