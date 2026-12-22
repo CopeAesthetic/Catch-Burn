@@ -261,7 +261,11 @@ func leave_session() -> void:
 	if _role == Role.GUEST:
 		if _peer != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 			_to_host.rpc_id(1, {"k": "bye", "record": _registry.player_record(_session.local_player())})
-			_peer.get_peer(1).peer_disconnect_later() if _peer.get_peer(1) != null else null
+			# ENet: let the bye go out before the disconnect. Other transports close in _end_guest.
+			if _peer is ENetMultiplayerPeer:
+				var host_link := (_peer as ENetMultiplayerPeer).get_peer(1)
+				if host_link != null:
+					host_link.peer_disconnect_later()
 		_end_guest("")
 	elif _role == Role.HOST:
 		end_session()
