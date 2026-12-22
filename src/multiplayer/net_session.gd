@@ -57,6 +57,9 @@ var _sync_t: float = 0.0
 var _clock: Dictionary = {}        # guest: {t, running, at_s}
 var _pair_t: Dictionary = {}       # "a:b" -> real seconds of the last push (Formula 7)
 var _offer: Dictionary = {}        # receiver's open pass offer {from, name, strain, gain, until}
+## Day, Night & Sleep rule 7: slot -> true while that player lies in bed. The host's from guests'
+## "bed" reports; a guest's from the host's "beds" broadcast. This machine's own is Player Controller's.
+var _beds: Dictionary = {}
 var _join_started_s: float = -1.0
 var _join_target: String = ""
 var _on_connected: Callable
@@ -112,6 +115,12 @@ func bind_world(pc: PlayerController, day: DayNightSleep, travel: PondAreaTravel
 	menus.set_give(give_targets, give)
 	interaction.register_owner(&"friend", _friend_query, _friend_use)
 	_events.overnight_started.connect(_on_overnight)
+	_events.player_state_changed.connect(_on_player_state)
+	_events.day_started.connect(func(_d: int) -> void:
+		if _role == Role.HOST:
+			_beds.clear()   # the new day: everyone wakes up out of bed (Day, Night & Sleep rule 9)
+			_broadcast_beds())
+	day.set_party(bed_party)
 	_events.fish_hooked.connect(func(p: int, _r: CatchResult) -> void:
 		if p == _session.local_player():
 			_send_state(true))
@@ -297,6 +306,7 @@ func _end_transport() -> void:
 	_code = ""
 	_slots = {}
 	_peer_slot = {}
+	_beds = {}
 	if _session != null:
 		_session.set_coop(false)
 	roster_changed.emit()
@@ -342,13 +352,18 @@ func _drop_guest(slot: int, record: Dictionary = {}) -> void:
 		_guest_records[String(g["id"])] = {"data": record, "left_day": _day.day_number}
 	_peer_slot.erase(int(g["peer"]))
 	_slots.erase(slot)
+	_beds.erase(slot)
 	_remove_remote(slot)
 	var line := "%s paddled home." % String(g["name"])
 	_say(line)
 	_broadcast({"k": "left", "slot": slot, "line": line})
 	_broadcast_roster()
+	_broadcast_beds()
 	if not _open and _slots.size() <= 1:
 		_end_transport()
+	# Day, Night & Sleep Formula 4: they stop counting; if everyone left is in bed, the night starts now.
+	if _day != null:
+		_day.check_beds()
 
 
 # --- Messages -------------------------------------------------------------------------------------
@@ -371,6 +386,14 @@ func _to_host(msg: Dictionary) -> void:
 			_drop_guest(slot, msg.get("record", {}))
 		"record":
 			_guest_records[String(_slots[slot]["id"])] = {"data": msg.get("record", {}), "left_day": _day.day_number}
+		"bed":
+			# Day, Night & Sleep rule 7: a guest lay down or got up (its Player Controller's state).
+			if bool(msg.get("in", false)):
+				_beds[slot] = true
+			else:
+				_beds.erase(slot)
+			_broadcast_beds()
+			_day.check_beds()
 		"relay":
 			var to := int(msg.get("to", -1))
 			var inner: Dictionary = msg.get("msg", {})
@@ -413,6 +436,11 @@ func _to_peer(msg: Dictionary) -> void:
 					_pc.place(pl, NetRules.join_position(base, slot + 1, float(_k["join_spacing_m"]))))
 		"overnight":
 			_day.start_overnight(&"host")
+		"beds":
+			_beds = {}
+			for key: Variant in msg.get("beds", {}):
+				if bool(msg["beds"][key]):
+					_beds[int(key)] = true
 		"decor":
 			if _cosmetics != null:
 				_cosmetics.set_host_decor(msg["decor"])
@@ -466,6 +494,7 @@ func _on_hello(sender: int, hello: Dictionary) -> void:
 		_to_peer.rpc_id(sender, {"k": "decor", "decor": _cosmetics.decor_plain()})
 	_say("%s joined." % name_of(slot))
 	_broadcast_roster()
+	_broadcast_beds()   # a joiner counts as up, and sees who is already in bed
 
 
 func _on_welcome(msg: Dictionary) -> void:
@@ -971,6 +1000,44 @@ func _on_overnight(reason: StringName) -> void:
 	elif _role == Role.GUEST and reason == &"host" and _peer != null:
 		# The guest's record reaches the host's save with the overnight (rule 17).
 		_to_host.rpc_id(1, {"k": "record", "record": _registry.player_record(_session.local_player())})
+
+
+# --- The bed (Day, Night & Sleep rule 7, Formula 4) ------------------------------------------------
+
+## Day, Night & Sleep's party: this machine's player first, then the others in slot order, each
+## {name, me, in_bed}. Empty in solo.
+func bed_party() -> Array:
+	if _role == Role.SOLO:
+		return []
+	var out: Array = [{"name": name_of(_my_slot), "me": true, "in_bed": _pc.in_bed(_session.local_player())}]
+	var others: Array = _slots.keys()
+	others.sort()
+	for s: int in others:
+		if s != _my_slot:
+			out.append({"name": name_of(s), "me": false, "in_bed": _beds.has(s)})
+	return out
+
+
+## This machine's player lay down or got up (any route: the bed, a place, the blackout, the wake):
+## a guest reports it to the host; the host tells everyone.
+func _on_player_state(p: int, _st: StringName) -> void:
+	if p != _session.local_player() or _role == Role.SOLO:
+		return
+	if _role == Role.GUEST:
+		if _peer != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and _join_started_s < 0.0:
+			_to_host.rpc_id(1, {"k": "bed", "in": _pc.in_bed(p)})
+	else:
+		_broadcast_beds()
+
+
+## The host's bed list to every guest: slot -> in bed, the host's own from its Player Controller.
+func _broadcast_beds() -> void:
+	if _role != Role.HOST:
+		return
+	var all := {}
+	for s: int in _slots:
+		all[str(s)] = _pc.in_bed(_session.local_player()) if s == 0 else _beds.has(s)
+	_broadcast({"k": "beds", "beds": all})
 
 
 # --- Jordan's page (Flip Phone rule 13) ------------------------------------------------------------

@@ -70,5 +70,13 @@ func wake_point(player: int) -> Transform3D:
 	return bedside_points[player % bedside_points.size()].global_transform
 
 
+## Where [param player] lies while waiting in bed in co-op (Player Controller rule 22): their
+## slot's lie point, or the bed point when the area authors fewer lie points than players.
+func lie_point(player: int) -> Transform3D:
+	if lie_points.is_empty():
+		return bed_point.global_transform
+	return lie_points[player % lie_points.size()].global_transform
+
+
 func berth(player: int) -> Transform3D:
 	return berths[player % berths.size()].global_transform

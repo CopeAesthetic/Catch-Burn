@@ -116,6 +116,29 @@ func _run() -> void:
 	var paid := await _wait_until(func() -> bool: return main.inventory.cooler_amount(p, "strain", String(strain)) < before, 20.0)
 	_check(paid and main.chill.meter(p) == 0.0, "the giver pays the grams and their own meter does not move")
 
+	# Day, Night & Sleep rule 7 / Formula 4: the host in bed alone does not start the night; both in bed does.
+	var starts: Array = []   # [reason, the guest's bed known to the host at that moment]
+	main.events.overnight_started.connect(func(r: StringName) -> void: starts.append([r, net._beds.has(1)]))
+	var day0 := main.day.day_number
+	main.player_controller.place(p, main.scene_flow.current_area().wake_point(p))   # beside the bed
+	await _frames(10)
+	_check(String(main.day.bed_query(p, &"bed")["verb"]) == "Go to bed", "co-op bed prompt: \"Go to bed\" (UI Requirements)")
+	main.day.bed_use(p, &"bed")
+	_check(main.player_controller.in_bed(p), "the host lies down and waits (Player Controller In Bed)")
+	_check(main.day.players_in_bed() == 1 and main.day.players_connected() == 2, "Formula 4: 1 of 2 in bed")
+	await _wait_until(func() -> bool: return false, 3.0)
+	_check(starts.is_empty() and main.day.day_number == day0, "the host in bed alone does not start the night")
+	_check(String(main.day.bed_query(p, &"bed")["verb"]) == "Get up", "in bed the prompt is \"Get up\"")
+	_check(main.hud._bed.text == "Waiting for Player 2", "the host's HUD: \"Waiting for Player 2\" (HUD AC-12): %s" % main.hud._bed.text)
+	await _shot("04_host_in_bed_waiting")
+	var slept := await _wait_until(func() -> bool: return main.day.day_number == day0 + 1, 60.0)
+	_check(slept and starts.size() == 1 and starts[0][0] == &"bed" and bool(starts[0][1]),
+		"both in bed: the overnight starts (reason bed) when the guest's bed reaches the host: %s" % str(starts))
+	await _wait_until(func() -> bool: return not main.scene_flow.busy() and not main.day.is_handover_running(), 30.0)
+	await _frames(10)
+	_check(not main.player_controller.in_bed(p) and net._beds.is_empty() and main.hud._bed.text.is_empty(),
+		"day %d: everyone wakes out of bed and the bed line is gone" % main.day.day_number)
+
 	# Rule 13: the host's Go takes the party.
 	var next := main.travel.pond_order(&"north_east")[1]
 	main.travel._owned_ponds[next] = true

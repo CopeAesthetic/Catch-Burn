@@ -48,6 +48,10 @@ var _banner: PanelContainer
 var _banner_title: Label
 var _banner_sub: Label
 var _crosshair: Label
+## Rule 13's co-op bed line, top centre under the warning place (Day, Night & Sleep AC-23).
+var _bed: Label
+## Rule 13: the latest warning raised while this player lay in bed, shown once on getting up in Night.
+var _missed_warning: StringName = &""
 var _phone: MenuScreen
 var _pause: MenuScreen
 var _menu_layer: CanvasLayer
@@ -118,6 +122,8 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	events.strain_unlocked.connect(_on_strain_unlocked)
 	events.warning_raised.connect(_on_warning)
 	events.woke_in_bed.connect(_on_woke)
+	events.player_state_changed.connect(_on_player_state)
+	events.day_started.connect(func(_d: int) -> void: _missed_warning = &"")
 	events.yak_locked.connect(_on_yak_locked)
 	events.line_shade_checked.connect(_on_shade_checked)
 	events.rarity_completed.connect(_on_rarity_completed)
@@ -198,6 +204,8 @@ func _build() -> void:
 	_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub = _label(22, Color(1, 1, 1))
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bed = _label(20, Color("#ffe27a"))
+	_bed.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_crosshair = _label(22, Color(1, 1, 1, 0.8))
 	_crosshair.text = "+"
 	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -292,6 +300,8 @@ func _on_grid_changed(grid: RetroGrid) -> void:
 	_center.size = Vector2(w, 90 * _scale)
 	_sub.position = Vector2(0, h * 0.18 + 84 * _scale)
 	_sub.size = Vector2(w, 40 * _scale)
+	_bed.position = Vector2(0, m + 64 * _scale)
+	_bed.size = Vector2(w, 30 * _scale)
 	_crosshair.position = Vector2(0, h * 0.5 - 16 * _scale)
 	_crosshair.size = Vector2(w, 30 * _scale)
 	_charge.size = Vector2(220 * _scale, 14 * _scale)
@@ -444,6 +454,22 @@ func _on_cosmetic_earned(p: int, key: StringName) -> void:
 
 
 func _on_warning(p: int, which: StringName) -> void:
+	if _pc.in_bed(p):
+		_missed_warning = which   # rule 13: not shown in bed; the latest is kept for getting up
+		return
+	_show_warning(p, which)
+
+
+## Rule 13: getting up out of bed during Night shows the latest missed warning once.
+func _on_player_state(p: int, st: StringName) -> void:
+	if p != _s.local_player() or st == &"in_bed" or _missed_warning == &"":
+		return
+	if _day.is_night():
+		_show_warning(p, _missed_warning)
+	_missed_warning = &""
+
+
+func _show_warning(p: int, which: StringName) -> void:
 	_post(p, "Getting late... midnight is coming." if which == &"getting_late" else "Last call! Head home before midnight.", 1, float(_k["warning_hold_s"]))
 
 
@@ -465,6 +491,7 @@ func _on_shade_checked(p: int, shaded: bool) -> void:
 func tick(delta: float) -> void:
 	var p := _s.local_player()
 	_update_status(p)
+	_bed.text = HudText.bed_line(_day.bed_party())
 	_update_fishing(p, delta)
 	_update_banner(delta)
 	_message.text = _line.tick(delta)
