@@ -17,6 +17,9 @@ var _slots: Dictionary = {}     # int -> Dictionary (bodies, camera, state, yaw,
 var _kayak_loadout: Callable    # (player) -> Array, registered by Inventory
 var _camera_bob := 1.0          # Settings & Input's Camera bob, 0-1 (multiplies sway_scale)
 var _paddle_holds: Dictionary = {}   # hold name -> Callable(player) -> bool (rule 13)
+var _fades: Dictionary = {}          # player -> BedFade while lie_down / get_up fades (rule 22)
+var _fade_applying := false          # true while a fade's own placement runs (it must not cancel itself)
+var _fade_cover: ColorRect           # the local player's fade, on UILayers.PLAYER_FADE
 
 
 static func knob_schema() -> KnobSchema:
@@ -149,6 +152,15 @@ func setup(session: Session, events: EventHub, input: SettingsInput, frame: Retr
 	for p in session.players():
 		_build_slot(p)
 	day.register_wake_placer(_wake_place)
+	var layer := CanvasLayer.new()
+	layer.layer = UILayers.PLAYER_FADE
+	add_child(layer)
+	_fade_cover = ColorRect.new()
+	_fade_cover.color = Color(0, 0, 0, 0)
+	_fade_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade_cover.visible = false
+	layer.add_child(_fade_cover)
 	day.register_bed_body(lie_down, get_up, in_bed)
 	flow.register_area_check(func(area: AreaRoot, report: DataReport) -> bool: return check_area(area, _k, report))
 
@@ -285,6 +297,8 @@ func own_rids(player: int) -> Array[RID]:
 ## it on foot, as from any state (rule 22).
 func place(player: int, xform: Transform3D) -> void:
 	var s: Dictionary = _slots[player]
+	if not _fade_applying and _fades.has(player):
+		_end_fade(player)   # another placement (the overnight's wake, a load) takes over a bed fade
 	if s["state"] == &"in_bed":
 		_set_state(player, &"on_foot")
 	var body := _active_body(s)
@@ -302,26 +316,66 @@ func place(player: int, xform: Transform3D) -> void:
 	_update_camera(player, 1.0)
 
 
-## Rule 22: Day, Night & Sleep's co-op bed. From On foot only (otherwise ignored): the player lies
-## at [param lie] (their slot's lie point; velocity 0, holds cleared by the state) and keeps
-## [param bedside] for get_up. Look turns the head within ±bed_yaw_max_deg; move is ignored.
+## Rule 22: Day, Night & Sleep's co-op bed. From On foot only, and not during a bed fade
+## (otherwise ignored): through the placeholder_fade_s fade, the player lies at [param lie] (their
+## slot's lie point; velocity 0, holds cleared by the state) and keeps [param bedside] for get_up.
+## The state turns In Bed at black. Look turns the head within ±bed_yaw_max_deg; move is ignored.
 func lie_down(player: int, lie: Transform3D, bedside: Transform3D) -> void:
 	var s: Dictionary = _slots[player]
-	if s["state"] != &"on_foot":
+	if s["state"] != &"on_foot" or _fades.has(player):
 		return
-	s["bedside"] = bedside
-	place(player, lie)
-	s["lie_yaw"] = s["yaw"]
-	_set_state(player, &"in_bed")
-	_update_camera(player, 1.0)
+	_start_fade(player, func() -> void:
+		if s["state"] != &"on_foot":
+			return
+		s["bedside"] = bedside
+		place(player, lie)
+		s["lie_yaw"] = s["yaw"]
+		_set_state(player, &"in_bed")
+		_update_camera(player, 1.0))
 
 
-## Rule 22: from In Bed, a place at the bedside point kept by lie_down (on foot beside the bed).
+## Rule 22: from In Bed, through the same fade, a place at the bedside point kept by lie_down (on
+## foot beside the bed, at black). Ignored out of In Bed or during a bed fade.
 func get_up(player: int) -> void:
 	var s: Dictionary = _slots[player]
-	if s["state"] != &"in_bed":
+	if s["state"] != &"in_bed" or _fades.has(player):
 		return
-	place(player, s.get("bedside", Transform3D(Basis.IDENTITY, s["cur"])))
+	_start_fade(player, func() -> void:
+		if s["state"] == &"in_bed":
+			place(player, s.get("bedside", Transform3D(Basis.IDENTITY, s["cur"]))))
+
+
+## True while [param player]'s lie_down or get_up fade runs (move and look are held; rule 22).
+func is_fading(player: int) -> bool:
+	return _fades.has(player)
+
+
+## The bed fade's cover alpha for [param player] (0 clear, 1 black).
+func fade_alpha(player: int) -> float:
+	return (_fades[player] as BedFade).alpha() if _fades.has(player) else 0.0
+
+
+func _start_fade(player: int, apply: Callable) -> void:
+	var f := BedFade.new()
+	f.start(float(_k["placeholder_fade_s"]), func() -> void:
+		_fade_applying = true
+		apply.call()
+		_fade_applying = false)
+	_fades[player] = f
+
+
+func _end_fade(player: int) -> void:
+	if _fades.has(player):
+		(_fades[player] as BedFade).cancel()
+		_fades.erase(player)
+	_draw_fade(player, 0.0)
+
+
+func _draw_fade(player: int, alpha: float) -> void:
+	if _fade_cover == null or player != _session.local_player():
+		return
+	_fade_cover.color.a = alpha
+	_fade_cover.visible = alpha > 0.0
 
 
 ## True while [param player] is In Bed (Day, Night & Sleep reads this published state; rule 7).
@@ -408,7 +462,7 @@ func physics_tick(delta: float) -> void:
 	for p: int in _slots:
 		var s: Dictionary = _slots[p]
 		var dt := _session.game_dt(delta, p)
-		if dt <= 0.0 or not (s["state"] == &"on_foot" or s["state"] == &"kayak"):
+		if dt <= 0.0 or _fades.has(p) or not (s["state"] == &"on_foot" or s["state"] == &"kayak"):
 			s["prev"] = s["cur"]
 			continue
 		s["prev"] = s["cur"]
@@ -509,6 +563,15 @@ func _update_berth(p: int, s: Dictionary) -> void:
 func tick(delta: float) -> void:
 	for p: int in _slots:
 		var s: Dictionary = _slots[p]
+		if _fades.has(p):
+			# Rule 22's fade, in real time: the view holds until black, places, then fades up.
+			var f: BedFade = _fades[p]
+			_draw_fade(p, f.step(delta))
+			if not f.busy():
+				_fades.erase(p)
+			_input.take_look(delta)   # look during the fade is dropped, not saved for after it
+			_update_camera(p, Engine.get_physics_interpolation_fraction())
+			continue
 		if _session.game_dt(delta, p) > 0.0 or _session.is_solo():
 			var look := _input.take_look(delta) * float(_k["look_sens"]) / 0.12
 			var kay: bool = s["state"] == &"kayak"

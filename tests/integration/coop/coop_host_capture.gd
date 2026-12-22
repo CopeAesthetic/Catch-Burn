@@ -47,6 +47,35 @@ func _wait_until(cond: Callable, seconds: float) -> bool:
 	return cond.call()
 
 
+## Player Controller AC-40 (Integration): runs [param use] (a bed use), then watches the bed fade
+## frame by frame. ok: it lasted about placeholder_fade_s, reached black, and the camera transform
+## changed only on a black frame. Returns {ok, s, black, moved_while_seen}.
+func _watch_bed_fade(p: int, use: Callable, shot_name: String = "") -> Dictionary:
+	var pc := main.player_controller
+	var cam := pc.camera(p)
+	var last := cam.global_transform
+	var start := Time.get_ticks_msec()
+	use.call()
+	var black := false
+	var moved_while_seen := 0
+	while pc.is_fading(p) and Time.get_ticks_msec() - start < 3000:
+		await process_frame
+		var a := pc.fade_alpha(p)
+		if a >= 1.0:
+			black = true
+		elif not shot_name.is_empty() and a > 0.4 and not black:
+			root.get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + shot_name + ".png"))
+			print("shot: ", shot_name, " (cover alpha %.2f)" % a)
+			shot_name = ""
+		elif not cam.global_transform.is_equal_approx(last):
+			moved_while_seen += 1
+		last = cam.global_transform
+	var secs := (Time.get_ticks_msec() - start) / 1000.0
+	var want := float(main._knobs["player_controller"]["placeholder_fade_s"])
+	return {"ok": black and moved_while_seen == 0 and not pc.is_fading(p) and absf(secs - want) < 0.25,
+		"s": secs, "black": black, "moved_while_seen": moved_while_seen}
+
+
 func _shot(n: String) -> void:
 	await _frames(4)
 	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + n + ".png"))
@@ -123,7 +152,8 @@ func _run() -> void:
 	main.player_controller.place(p, main.scene_flow.current_area().wake_point(p))   # beside the bed
 	await _frames(10)
 	_check(String(main.day.bed_query(p, &"bed")["verb"]) == "Go to bed", "co-op bed prompt: \"Go to bed\" (UI Requirements)")
-	main.day.bed_use(p, &"bed")
+	var fade := await _watch_bed_fade(p, func() -> void: main.day.bed_use(p, &"bed"), "04a_host_lie_down_fade")
+	_check(fade["ok"], "lie_down plays the %.2f s fade; the camera moves only on a black frame (Player Controller AC-40): %s" % [fade["s"], str(fade)])
 	_check(main.player_controller.in_bed(p), "the host lies down and waits (Player Controller In Bed)")
 	_check(main.day.players_in_bed() == 1 and main.day.players_connected() == 2, "Formula 4: 1 of 2 in bed")
 	await _wait_until(func() -> bool: return false, 3.0)
@@ -131,6 +161,13 @@ func _run() -> void:
 	_check(String(main.day.bed_query(p, &"bed")["verb"]) == "Get up", "in bed the prompt is \"Get up\"")
 	_check(main.hud._bed.text == "Waiting for Player 2", "the host's HUD: \"Waiting for Player 2\" (HUD AC-12): %s" % main.hud._bed.text)
 	await _shot("04_host_in_bed_waiting")
+	# Get up and lie down again through the same fade (rule 22), before the guest goes to bed.
+	var up := await _watch_bed_fade(p, func() -> void: main.day.bed_use(p, &"bed"))
+	_check(up["ok"] and not main.player_controller.in_bed(p) and main.player_controller.state(p) == &"on_foot",
+		"get_up plays the same fade and stands the host beside the bed: %s" % str(up))
+	await _frames(5)
+	var down := await _watch_bed_fade(p, func() -> void: main.day.bed_use(p, &"bed"))
+	_check(down["ok"] and main.player_controller.in_bed(p), "back in bed through the fade")
 	var slept := await _wait_until(func() -> bool: return main.day.day_number == day0 + 1, 60.0)
 	_check(slept and starts.size() == 1 and starts[0][0] == &"bed" and bool(starts[0][1]),
 		"both in bed: the overnight starts (reason bed) when the guest's bed reaches the host: %s" % str(starts))
