@@ -10,6 +10,7 @@ var _inv: InventoryStorage
 var _eco: Economy
 var _cat: StrainCatalogue
 var _strains: StrainsUnlockChain
+var _day: DayNightSleep
 var _box: Array = []        # {dropper, catch, fresh, seq}
 var _orders: Array = []     # {player, strain, mg}
 var _payouts: Dictionary = {}  # player String -> {lines, total}
@@ -27,6 +28,7 @@ func setup(session: Session, events: EventHub, inv: InventoryStorage, eco: Econo
 	_eco = eco
 	_cat = catalogue
 	_strains = strains
+	_day = day
 	day.register_overnight_step(2, _overnight_payout)
 	day.register_overnight_step(3, _overnight_deliver)
 	interaction.register_owner(&"drop_box", _box_query, _box_use)
@@ -65,6 +67,17 @@ func add_item_line(p: int, line: Dictionary) -> void:
 	var rec := line.duplicate()
 	rec["player"] = p
 	_orders.append(rec)
+
+
+## Rule 10 / AC-12: one pending line per player, strain and form (the form is part of the kind
+## id, "<strain>@c" for concentrate); ordering again adds the amount and the price paid to it.
+func _add_strain_line(p: int, strain: StringName, mg: int, paid: int) -> void:
+	for o: Dictionary in _orders:
+		if int(o["player"]) == p and String(o.get("strain", "")) == String(strain):
+			o["mg"] = int(o["mg"]) + mg
+			o["paid"] = int(o.get("paid", 0)) + paid
+			return
+	_orders.append({"player": p, "strain": String(strain), "mg": mg, "paid": paid})
 
 
 ## Cancels [param p]'s line for [param item] with a full refund; returns the refund (0 if none).
@@ -174,7 +187,7 @@ func _on_command(c: GameCommand) -> void:
 				return
 			var price := _eco.strain_price(strain, mg)
 			if _eco.spend(p, price, &"order"):
-				_orders.append({"player": p, "strain": String(strain), "mg": mg, "paid": price})
+				_add_strain_line(p, strain, mg, price)
 				_events.announce_message_posted(p, "Ordered %.1f g %s. Arrives after you sleep." % [mg / 1000.0, _cat.display_name(strain)])
 			else:
 				_events.announce_message_posted(p, "Not enough cash for that.")
@@ -182,7 +195,7 @@ func _on_command(c: GameCommand) -> void:
 			var payout: Dictionary = _payouts.get(str(p), {"lines": [], "total": 0})
 			var refund := int(payout.get("refund", 0))
 			if int(payout["total"]) > 0:
-				_eco.add_cash(p, int(payout["total"]), &"drop_box")
+				_eco.add_cash(p, int(payout["total"]), &"payout")
 			_payouts.erase(str(p))
 			var got := 0
 			var keep: Array = []
@@ -263,9 +276,13 @@ func _on_command(c: GameCommand) -> void:
 func _overnight_payout() -> void:
 	_box.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["seq"]) < int(b["seq"]))
 	var result := _eco.price_box(_box)
+	var day := _day.day_number if _day != null else 0
 	for p: int in result:
 		var cur: Dictionary = _payouts.get(str(p), {"lines": [], "total": 0})
-		cur["lines"].append_array(result[p]["lines"])
+		for l: Dictionary in result[p]["lines"]:
+			var tagged := l.duplicate()
+			tagged["day"] = day   # rule 5: each line is tagged with the day it was paid
+			cur["lines"].append(tagged)
 		cur["total"] = int(cur["total"]) + int(result[p]["total"])
 		_payouts[str(p)] = cur
 	# Conservation rule 3: a catch Economy refused to price stays in the box.
@@ -286,7 +303,8 @@ func _add_refund_line(p: int, o: Dictionary) -> void:
 	push_warning("Deliveries: %s is no longer in the data; refunded" % o.get("strain", o.get("item", "?")))
 	var cur: Dictionary = _payouts.get(str(p), {"lines": [], "total": 0})
 	var paid := int(o.get("paid", 0))
-	cur["lines"].append({"entry": String(o.get("strain", o.get("item", ""))), "label": "Refund", "price": paid, "fresh": true, "refund": true})
+	cur["lines"].append({"entry": String(o.get("strain", o.get("item", ""))), "label": "Refund", "price": paid, "fresh": true, "refund": true,
+		"day": _day.day_number if _day != null else 0})
 	cur["refund"] = int(cur.get("refund", 0)) + paid
 	_payouts[str(p)] = cur
 
@@ -294,7 +312,8 @@ func _add_refund_line(p: int, o: Dictionary) -> void:
 # --- Interactables ---------------------------------------------------------------------
 
 func _box_query(p: int, _id: StringName) -> Dictionary:
-	return {"usable": true, "verb": "Open ", "label": "The Drop Box" + (" (!)" if has_pending(p) else "")}
+	# Rule 8 / AC-9: "Collect" while this player has something waiting, "Open" otherwise.
+	return {"usable": true, "verb": "Collect " if has_pending(p) else "Open ", "label": "The Drop Box"}
 
 
 func _box_use(p: int, _id: StringName) -> void:

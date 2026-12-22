@@ -173,3 +173,8 @@ $RECYCLE.BIN/
 # the project root. Anchored so a reports/ folder elsewhere stays tracked.
 /reports/
 /test-results/
+
+# GodotSteam GDExtension: its native libraries ship with the project (docs/engine-reference/godotsteam/).
+!addons/godotsteam/**/*.dll
+!addons/godotsteam/**/*.so
+!addons/godotsteam/**/*.dylib

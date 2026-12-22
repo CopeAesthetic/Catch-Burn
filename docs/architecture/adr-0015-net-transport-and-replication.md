@@ -7,12 +7,28 @@ Accepted
 2026-12-16
 
 ## Last Verified
-2026-12-16
+2026-12-21 (GodotSteam 4.24 installed; spike items 1, 3 (class) and 6 checked on macOS; see the note below)
 
 ## Decision Makers
 Drafted by technical-director with `/architecture-decision` in a non-interactive run the owner pre-approved (2026-12-16). No owner choice has been taken on this ADR yet; every decision marked **Owner-confirmed default (2026-12-16):** was taken as the recommended option. The Multiplayer GDD (Alpha) is not written; this ADR fixes the transport and authority seams the MVP and Vertical Slice code must already respect, and leaves session design (lobbies, codes, co-op clock, co-op Travel) to that GDD.
 
 Accepted 2026-12-16 by the owner, as written: every default this ADR proposed for the owner to confirm is confirmed, and each is now marked *Owner-confirmed default (2026-12-16)*. Engine-specialist validation was not run (lean review mode).
+
+> **Spike progress note (2026-12-21, owner request "download GodotSteam and start that process"):**
+> GodotSteam GDExtension 4.24 (Steamworks 1.65) is installed at `res://addons/godotsteam/`; the
+> reference this ADR asked for is `docs/engine-reference/godotsteam/VERSION.md`. Checked on Godot
+> 4.7.2, macOS: **item 1** the extension loads (`Steam` singleton, version 4.24); **item 2, half** —
+> `steamInitEx` returns `{status, verbal}` and fails in 1 ms without the client, so a no-Steam start
+> never blocks; **item 3, class half** — `SteamMultiplayerPeer` (a `MultiplayerPeerExtension`) exists
+> with `host_with_lobby` / `connect_to_lobby` / `get_steam_id_for_peer_id`; **item 6** — 4.24 has no
+> Deck query, so Deck detection reads the `SteamDeck` environment variable. Point 2's factory is
+> built: `NetTransport` (`src/multiplayer/net_transport.gd`) over `SteamPlatform`
+> (`src/multiplayer/steam_platform.gd`); Main starts Steam once per process with app id 480 and pumps
+> callbacks; NetSession's identity is the Steam ID and its names are Steam personas when Steam is up.
+> **Still owed before any Steam co-op story** (this ADR's Guidelines): items 2 (signed-in init and the
+> 64-bit ID), 3 (RPCs over the Steam peer), 4 (lobbies), 5 (auth), 7 (relay RTT), 8 (overlay quit),
+> and item 1 on Windows and in signed macOS exports. Until then sessions still connect over ENet in
+> debug builds and a release build reads "No signal.".
 
 > ### ⚠ NOT SOURCEABLE: written without a GodotSteam reference
 > architecture.md (NOT SOURCEABLE row 3, QQ-08) asked for a GodotSteam reference **before** this ADR. None exists in `docs/engine-reference/` (and GodotSteam is a third-party GDExtension, not engine API). This ADR was written anyway, on the owner's instruction. **Every GodotSteam behaviour it relies on is a NOT SOURCEABLE verification item under Engine Compatibility, verified in the first Multiplayer story (a transport spike) before any other co-op story starts.** The Godot side (`MultiplayerPeer`, `ENetMultiplayerPeer`, `SceneMultiplayer`, `@rpc`) is sourced in `modules/networking.md`. **The MVP and the Vertical Slice use no Steam API and build no transport**; nothing here changes MVP code beyond rules it already follows (ADR-0002's `request`, slots, plain values). Per the coordination rules, GodotSteam's own repository is never contacted; findings go to a draft only.

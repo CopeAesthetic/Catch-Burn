@@ -33,17 +33,12 @@ Task: 2026-12-16 wrote ADR-0009..0015 (Proposed), stories for 18 epics, pre-alph
 <!-- /STATUS -->
 
 <!-- CHECKPOINT -->
-- FULL-GAME AUTONOMOUS BUILD (owner request 2026-12-20, "use all GDDs to create the full game"): plan + run log + owner-question log in production/build-plan-full-game.md. Hourly auto-continue cron REMOVED 2026-12-21 (every item ticked). Done: Phase A complete (A1 Save/Load, A2 Main Menu & Intro, A3 Settings, A4 Audio, A5 Home & Dock Menus, A6 Flip Phone & FishMail, A7 Drunk/beer); B4 content data generated (tools/content/build_content.py). B1 Shop (Jane), B2 Gear, B3 Pond & Area Travel, B4 Content, B5 Lost Legends, B6 Multiplayer (ENet, debug builds) and C1 Cosmetics done. C2 AC sweep DONE 2026-12-21 (report production/qa/ac-sweep-2026-12-21.md). C3 full play-through capture DONE 2026-12-21 (tests/integration/fullgame, 36 checks; evidence production/qa/evidence/fullgame-2026-12-21/). ALL BUILD-PLAN ITEMS TICKED; left: owner questions in the build plan, open items in the C2 report. Committed through B5 as 0e3a0f1 (owner asked 2026-12-21); B6, C1 and C2-so-far are uncommitted. Tests: 317 unit; captures prealpha / vslice / home_menus / flip_phone / shop_jane / gear_flags / travel / lost_legends / coop / cosmetics / fullgame all 0 failures
-- Branch: test/adr-0001-acceptance-checks. Stage: Technical Setup -> pre-alpha build exists
-- ADRs 0001-0015 all Accepted (0009-0015 accepted 2026-12-16 by the owner as written; their acceptance evidence is owed by each first story; amendment notes added to 0001-0008; GDD OQs closed)
-- Stories: all 25 epics; 341 Ready, 10 Blocked on non-ADR reasons (Deck-only ACs, GDD OQs, unbuilt modules, VS scope, ADR-0005 amendment). TR registry 121 entries; control manifest covers ADR-0001..0015
-- Pre-alpha: project.godot at root, code in src/, data in data/. Run: Godot --path . ; README + 13 screenshots in production/qa/evidence/prealpha-2026-12-16/
-- Tests: gdUnit4 6.2.3 in addons/ (owner-approved), 26/26 pass via commands.test; prealpha_capture.gd 13/13 loop checks pass
-- Known departures (README): no disk save, no menu/intro/audio, HUD ahead of ADR-0011, no Drunk/shop/equip, solo only, res:// area paths
-- Owner decisions owed: Windows PC (ADR-0001 1b, 2); Mac signing; the 10 blocked stories' own questions
-- Owed: /architecture-review of ADR-0009..0015 (coverage verdicts); ADR-0001's 9 TRs never registered
-- Git: a92ffc0, cadb995, 978daef pushed to origin (branch test/adr-0001-acceptance-checks); no PR
-- Alpha milestone: production/milestones/alpha.md (draft, 2026-12-16; owner put co-op IN alpha; brief's Release path updated to match; target date and [PROPOSED] gates open; uncommitted)
+- DESIGN AUDIT 2026-12-21 (owner: "check all design elements created/tested/approved; download GodotSteam and start"): report production/qa/design-audit-2026-12-21.md. Branch chore/design-audit (from setup/studio-template after merging PRs #4-#7, owner's choice). NOT committed.
+- Result: 30/30 GDDs Approved, ADR-0001..0015 Accepted, 30/30 built. Created 7 retroactive epics (Travel, Lost Legends, Shop, Flip Phone, Home & Dock Menus, Multiplayer, Cosmetics). 0 of 395 stories Done: closing is /story-done with owner sign-off.
+- Fixed with failing-first tests: RetroGrid Formula 1 (21:9 644->646 cols, half-up rounding, 4:3 bars); Inventory move_home stranded stacks; Deliveries AC-5/9/10/11/12 gaps. New tests: deliveries capture (13 ACs + ledger), Hunger F2/F4, Retro grid, Steam. 350 unit tests pass.
+- GodotSteam 4.24 GDExtension in addons/godotsteam (trimmed to mac/win64/linux64; updater plugin NOT enabled). SteamPlatform + NetTransport (src/multiplayer/); Main starts Steam once per process (app 480; never in tests); NetSession identity = Steam ID / persona when up; still connects over ENet in debug only. Spike items 1, 2-half, 3-class, 6 done (ADR-0015 note); 2, 3 RPCs, 4, 5, 7, 8 + Windows need the owner.
+- Open: co-op bed count (one sleeper starts the night for all); Shop has no unit suite; ADR-0003/0007 edits owed; ADR-0015 point-3 departure; save profile + wardrobe per Steam ID; open ACs in production/qa/ac-sweep-2026-12-21.md.
+- Run all captures: tools/ci/run_captures.sh (LOG_DIR=...). Earlier: full-game build complete (production/build-plan-full-game.md).
 <!-- /CHECKPOINT -->
 
 ---

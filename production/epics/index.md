@@ -1,6 +1,6 @@
 # Epics Index
 
-Last Updated: 2026-12-16
+Last Updated: 2026-12-21
 Engine: Godot 4.7
 
 | Epic | Layer | System | GDD | Stories | Status |
@@ -30,5 +30,15 @@ Engine: Godot 4.7
 | HUD & Catch Banner | Presentation | HUD & Catch Banner | hud-catch-banner.md | 12 stories | Ready |
 | Main Menu & Intro | Presentation | Main Menu & Intro | main-menu-intro.md | 14 stories | Ready |
 | Audio | Presentation | Audio | audio.md | 12 stories | Ready |
+| Pond & Area Travel | Feature | Pond & Area Travel | pond-area-travel.md | 6 stories (retroactive) | Built |
+| Lost Legends | Feature | Lost Legends | lost-legends.md | 6 stories (retroactive) | Built |
+| Shop (Jane) | Feature | Shop (Jane) | shop-jane.md | 5 stories (retroactive) | Built |
+| Flip Phone & FishMail | Presentation | Flip Phone & FishMail | flip-phone-fishmail.md | 6 stories (retroactive) | Built |
+| Home & Dock Menus | Presentation | Home & Dock Menus | home-dock-menus.md | 6 stories (retroactive) | Built |
+| Multiplayer | Foundation | Multiplayer | multiplayer.md | 8 stories (retroactive) | Built |
+| Cosmetics | Feature | Cosmetics | cosmetics.md | 5 stories (retroactive) | Built |
 
 Stories for the last 18 epics were created 2026-12-16. ADR-0009 to ADR-0015 were accepted the same day, so the stories that waited on them are Ready. The 10 still *Blocked* wait on something else (a Steam Deck-only criterion, an open GDD question, unbuilt modules, Vertical Slice scope, or an ADR-0005 amendment); each story file names its blocker.
+
+
+**2026-12-21:** the design audit found seven built systems with no epic. Their retroactive epics (status *Built*) list the slices that were built and their evidence. Each story is "Built, awaiting /story-done" until it is checked against its GDD's criteria and signed off. The two Multiplayer stories that wait on the Steam spike are Blocked.
