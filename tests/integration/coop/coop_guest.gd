@@ -103,11 +103,13 @@ func _run() -> void:
 	_check(main.hud._bed.text == "Player 1's in bed", "the guest's HUD: \"Player 1's in bed\" (HUD AC-12): %s" % main.hud._bed.text)
 	await _shot("04_guest_sees_host_in_bed")
 	var day0 := main.day.day_number
-	await _wait_until(func() -> bool: return false, 6.0)
+	await _wait_until(func() -> bool: return false, 8.0)   # the host lies down, gets up and lies down again
 	_check(main.day.day_number == day0 and not main.day.is_handover_running(), "with only the host in bed the night has not started")
 	_check(String(main.day.bed_query(p, &"bed")["verb"]) == "Go to bed", "the guest's bed prompt: \"Go to bed\"")
 	main.day.bed_use(p, &"bed")
-	_check(main.player_controller.in_bed(p), "the guest lies down")
+	_check(main.player_controller.is_fading(p) and not main.player_controller.in_bed(p), "the guest's lie_down starts with the fade, not a cut")
+	var lay := await _wait_until(func() -> bool: return main.player_controller.in_bed(p) or main.day.is_handover_running(), 2.0)
+	_check(lay, "the guest lies down at black")
 	var slept := await _wait_until(func() -> bool: return main.day.day_number == day0 + 1, 60.0)
 	_check(slept, "both in bed: the night starts for the guest too (day %d)" % main.day.day_number)
 	await _wait_until(func() -> bool: return not main.scene_flow.busy() and not main.day.is_handover_running(), 30.0)
