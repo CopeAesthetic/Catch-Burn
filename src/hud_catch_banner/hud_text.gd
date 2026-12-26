@@ -14,6 +14,12 @@ static func weight_text(w: float) -> String:
 	return "%.1f lb" % (floor(w * 10.0 + 0.5) / 10.0)
 
 
+## A meter label's left edge: its bar's, or further left when the text is wider than the bar, so the
+## line ends at the bar's right edge and never leaves the screen (a long strain name).
+static func meter_label_x(text_w: float, bar_x: float, bar_w: float) -> float:
+	return minf(bar_x, bar_x + bar_w - text_w)
+
+
 ## Rule 11: a quip for [param set_name] ("common" .. "legendary", "junk", "lost_legend"), never the
 ## same id twice in a row ([param previous]). One quip in a set repeats. [param roll] is in [0, 1).
 static func pick_quip(quips: Dictionary, set_name: String, previous: String, roll: float) -> Dictionary:

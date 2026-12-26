@@ -564,6 +564,8 @@ func _process(delta: float) -> void:
 	save_load.tick(delta)
 	for m: Node in _ticking:
 		m.call(&"tick", delta)
+		if m == player_controller:
+			frame.set_view_origin(player_controller.aim_origin(session.local_player()))   # ADR-0010 point 4
 	input.end_frame()
 
 

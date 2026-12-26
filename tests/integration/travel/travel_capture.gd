@@ -125,6 +125,7 @@ func _run() -> void:
 	_check(dark, "the door fades to black")
 	await _idle()
 	_check(pc.position(p).distance_to(lvl.door_outside.global_position) < 0.3, "E on the door leads outside")
+	_check(main.frame.active_profile() == &"outdoor" and main.frame.sun_visible(), "outside uses the outdoor light (Retro Rendering rule 13)")
 	await _shot("04_outside_at_pond2")
 	pc.place(p, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.55, 2.0)))
 	await _frames(6)
@@ -135,6 +136,7 @@ func _run() -> void:
 	await _tap(KEY_E)
 	await _idle()
 	_check(pc.position(p).distance_to(lvl.door_inside.global_position) < 0.3, "E on the door leads back inside")
+	_check(main.frame.active_profile() == &"shack" and not main.frame.sun_visible(), "the shack at pond 2 uses its own light (Retro Rendering rule 13)")
 
 	# The Cooler and Tackle Box stand on pond 2's dock, looked at with the E prompt.
 	for box: Array in [[&"cooler", -8.0], [&"tackle_box", -9.0]]:

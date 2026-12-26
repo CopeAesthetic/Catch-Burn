@@ -22,6 +22,8 @@ extends Node3D
 @export var door_inside: Marker3D
 @export var door_outside: Marker3D
 @export var casters: Array[ShadeCaster] = []
+## The volumes with their own light profile: the shack's inside (Retro Rendering rule 13, ADR-0010).
+@export var interior_zones: Array[InteriorZone] = []
 
 var _interactables: Array[Interactable] = []
 ## Cosmetics' shack display spots: kind ("mount", "photo", "set_piece") -> Array of Transform3D,
@@ -66,6 +68,10 @@ func check(report: DataReport) -> bool:
 	if water_rect.size.x <= 0.0 or water_rect.size.y <= 0.0:
 		report.add(file, "water_rect", "empty")
 		ok = false
+	for zone in interior_zones:
+		if zone.boxes.is_empty() or zone.lights.size() > InteriorZone.MAX_LIGHTS:
+			report.add(file, "interior_zones", "a zone needs a box and at most %d lights" % InteriorZone.MAX_LIGHTS)
+			ok = false
 	return ok
 
 
