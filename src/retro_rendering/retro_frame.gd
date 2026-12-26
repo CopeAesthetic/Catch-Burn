@@ -32,6 +32,10 @@ var _blur_on: bool = false
 var _blur: float = 0.0
 var _time_s: float = 0.0
 var _keys: Array = []
+var _world_env: WorldEnvironment
+var _interiors: Dictionary = {}               # profile id -> Environment
+var _zones: Array[InteriorZone] = []          # the loaded area's
+var _zone: int = -1                           # the zone holding the view, -1 outdoors
 
 
 static func knob_schema() -> KnobSchema:
@@ -91,20 +95,12 @@ func _ready() -> void:
 
 
 func _build_environment() -> void:
-	_env = Environment.new()
+	_env = _base_environment()
 	_env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	_sky_mat = ProceduralSkyMaterial.new()
 	sky.sky_material = _sky_mat
 	_env.sky = sky
-	_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	_env.tonemap_exposure = 1.0
-	_env.glow_enabled = false
-	_env.ssao_enabled = false
-	_env.ssr_enabled = false
-	_env.ssil_enabled = false
-	_env.sdfgi_enabled = false
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.fog_enabled = true
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
 	_env.fog_density = 1.0
@@ -112,13 +108,89 @@ func _build_environment() -> void:
 	_env.fog_depth_begin = float(_k["fog_start_m"])
 	_env.fog_depth_end = float(_k["fog_end_m"])
 	_env.fog_sky_affect = 0.0
-	var we := WorldEnvironment.new()
-	we.environment = _env
-	_world_vp.add_child(we)
+	var profiles: Dictionary = _k.get("interior_profiles", {})
+	for id: String in profiles:
+		var env := _base_environment()
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color.html(String(profiles[id]["background_colour"]))
+		env.ambient_light_color = Color.html(String(profiles[id]["ambient_colour"]))
+		env.fog_enabled = false
+		_interiors[StringName(id)] = env
+	_world_env = WorldEnvironment.new()
+	_world_env.environment = _env
+	_world_vp.add_child(_world_env)
 	_sun = DirectionalLight3D.new()
 	_sun.shadow_enabled = false
 	_sun.light_specular = 0.0
 	_world_vp.add_child(_sun)
+
+
+## The settings every light profile shares (ADR-0001 point 3).
+func _base_environment() -> Environment:
+	var env := Environment.new()
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure = 1.0
+	env.glow_enabled = false
+	env.ssao_enabled = false
+	env.ssr_enabled = false
+	env.ssil_enabled = false
+	env.sdfgi_enabled = false
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	return env
+
+
+# --- Light profiles (rule 13, ADR-0010) -----------------------------------------------------
+
+## The area check's part here: every Interior zone names a profile in the tuning data.
+func check_area(area: AreaRoot, report: DataReport) -> bool:
+	var ok := true
+	for zone in area.interior_zones:
+		if not _interiors.has(zone.profile_id):
+			report.add("area %s" % area.area_id, "interior_zones", "unknown profile '%s'" % zone.profile_id)
+			ok = false
+	return ok
+
+
+## Scene Flow, on every load: takes [param area]'s Interior zones. Outdoors until the next
+## [method set_view_origin].
+func set_area_lighting(area: AreaRoot) -> void:
+	_zones = area.interior_zones
+	_switch_to(-1)
+
+
+## Main, every rendered frame after Player Controller's tick: the local player's aim origin. The
+## profile switches on the frame it crosses a zone's boundary, with no fade.
+func set_view_origin(origin: Vector3) -> void:
+	var xforms: Array[Transform3D] = []
+	var boxes: Array = []
+	for zone in _zones:
+		xforms.append(zone.global_transform)
+		boxes.append(zone.boxes)
+	var at := ZoneTest.zone_at(origin, xforms, boxes)
+	if at != _zone:
+		_switch_to(at)
+
+
+func _switch_to(zone: int) -> void:
+	_zone = zone
+	_world_env.environment = active_environment()
+	_sun.visible = zone < 0
+	for i in _zones.size():
+		for light in _zones[i].lights:
+			light.visible = i == zone
+
+
+## &"outdoor", or the id of the interior profile in use.
+func active_profile() -> StringName:
+	return &"outdoor" if _zone < 0 else _zones[_zone].profile_id
+
+
+func active_environment() -> Environment:
+	return _env if _zone < 0 else _interiors[_zones[_zone].profile_id]
+
+
+func sun_visible() -> bool:
+	return _sun.visible
 
 
 func get_world_viewport() -> SubViewport:

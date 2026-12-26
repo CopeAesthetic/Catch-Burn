@@ -34,7 +34,8 @@ var _k: Dictionary
 var _root: Control
 var _clock: Label
 var _cash: Label
-var _meters: Label
+var _chill_label: Label
+var _hunger_label: Label
 var _chill_bar: ProgressBar
 var _hunger_bar: ProgressBar
 var _carry: Label
@@ -194,7 +195,8 @@ func _build() -> void:
 	layer.add_child(_root)
 	_clock = _label(22, Color(1, 0.95, 0.85))
 	_cash = _label(26, Color("#8aff8a"))
-	_meters = _label(18, Color(1, 1, 1))
+	_chill_label = _label(18, Color(1, 1, 1))
+	_hunger_label = _label(18, Color(1, 1, 1))
 	_carry = _label(18, Color(1, 1, 1))
 	_prompt = _label(24, Color("#ffe27a"))
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -286,11 +288,14 @@ func _on_grid_changed(grid: RetroGrid) -> void:
 	var m := 18.0 * _scale
 	_clock.position = Vector2(m, m)
 	_cash.position = Vector2(m, m + 30 * _scale)
-	_meters.position = Vector2(w - 330 * _scale, m)
 	_chill_bar.position = Vector2(w - 330 * _scale, m + 28 * _scale)
 	_chill_bar.size = Vector2(310 * _scale, 16 * _scale)
 	_hunger_bar.position = Vector2(w - 330 * _scale, m + 88 * _scale)
 	_hunger_bar.size = Vector2(310 * _scale, 16 * _scale)
+	_chill_label.position.y = m
+	_hunger_label.position.y = m + 58 * _scale
+	_place_meter_label(_chill_label, _chill_bar)
+	_place_meter_label(_hunger_label, _hunger_bar)
 	_carry.position = Vector2(m, h - 90 * _scale)
 	_prompt.position = Vector2(0, h * 0.56)
 	_prompt.size = Vector2(w, 40 * _scale)
@@ -499,6 +504,10 @@ func tick(delta: float) -> void:
 	_handle_screens(p)
 
 
+func _place_meter_label(label: Label, bar: ProgressBar) -> void:
+	label.position.x = HudText.meter_label_x(label.get_minimum_size().x, bar.position.x, bar.size.x)
+
+
 func _update_status(p: int) -> void:
 	var h := int(_day.time_of_day) % 24
 	var mins := int(fmod(_day.time_of_day, 1.0) * 60.0)
@@ -516,7 +525,10 @@ func _update_status(p: int) -> void:
 		# The Drunk pips (Hunger UI Requirements): ten cans, shown only while Drunk is above 0.
 		var full := int(ceil(dr / 10.0))
 		hunger_txt += "     Drunk " + "■".repeat(full) + "□".repeat(maxi(0, 10 - full))
-	_meters.text = "Chill: %s\n\n%s" % [chill_txt, hunger_txt]
+	_chill_label.text = "Chill: " + chill_txt
+	_hunger_label.text = hunger_txt
+	_place_meter_label(_chill_label, _chill_bar)
+	_place_meter_label(_hunger_label, _hunger_bar)
 	_chill_bar.value = _chill.meter(p)
 	_hunger_bar.value = _hunger.hunger(p) if hp == &"hunger" else _hunger.munchies(p)
 	(_hunger_bar.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = Color("#d8a24a") if hp == &"hunger" else Color("#ff6a2a")

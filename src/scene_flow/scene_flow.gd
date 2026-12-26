@@ -73,6 +73,7 @@ func register_area_check(check: Callable) -> void:
 
 func _area_ok(area: AreaRoot, report: DataReport) -> bool:
 	var ok := area.check(report)
+	ok = _frame.check_area(area, report) and ok
 	for c: Callable in _area_checks:
 		ok = bool(c.call(area, report)) and ok
 	return ok
@@ -92,6 +93,7 @@ func load_initial_area(area_id: StringName, services: Services, report: DataRepo
 	_slot.add_child(_area)
 	if not _area_ok(_area, report):
 		return false
+	_frame.set_area_lighting(_area)
 	_events.announce_area_ready(area_id)
 	return true
 
@@ -109,6 +111,7 @@ func swap_level(level: AreaRoot, services: Services, report: DataReport) -> bool
 		return false
 	var old := _area
 	_area = level
+	_frame.set_area_lighting(level)
 	if old != null:
 		old.unbind()
 		_slot.remove_child(old)

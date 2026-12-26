@@ -200,6 +200,7 @@ func _build_shack() -> void:
 	bedside_points = [bedside]
 	lie_points = [bed_point]
 	join_point = _marker("JoinPoint", Vector3(cx, floor_y + 0.05, cz - 7), 0.0)
+	_build_shack_zone(Vector3(cx, floor_y, cz), h)
 	# Cosmetics' display spots: six plaques on the east wall, four photos on the back wall by the
 	# bed, one set piece by the door (Cosmetics, Shack display spots; spot counts are its data).
 	var east := Basis.looking_at(Vector3(1, 0, 0), Vector3.UP)    # +Z faces west, into the room
@@ -213,6 +214,36 @@ func _build_shack() -> void:
 		photos.append(Transform3D(back, Vector3(cx - 3.9 + i * 0.85, floor_y + 2.05, cz + 3.84)))
 	decor_spots = {"mount": mounts, "photo": photos,
 		"set_piece": [Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(cx - 2.4, floor_y, cz - 3.3))]}
+
+
+## The shack's inside as an Interior zone (Retro Rendering rule 13): from the door's mid-plane to the
+## back wall, with the woodstove's glow and the lamp over the table. [param base] is the floor's centre.
+func _build_shack_zone(base: Vector3, height: float) -> void:
+	var zone := InteriorZone.new()
+	zone.name = "ShackInterior"
+	zone.profile_id = &"shack"
+	zone.position = base
+	zone.boxes = [AABB(Vector3(-5, -0.2, -4), Vector3(10, height + 0.2, 8))]
+	add_child(zone)
+	zone.lights = [
+		_glow(zone, Vector3(0, 1.0, 2.4), Color("#ff8a3c"), 1.6, 7.0),      # woodstove
+		_glow(zone, Vector3(0, 2.6, -0.6), Color("#ffd9a0"), 1.7, 9.0),     # ceiling lamp
+	]
+	interior_zones = [zone]
+
+
+## A local light (Retro Rendering rule 3): no shadow, no specular, dark until the frame lights it.
+func _glow(zone: InteriorZone, pos: Vector3, colour: Color, energy: float, reach: float) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = colour
+	l.light_energy = energy
+	l.omni_range = reach
+	l.shadow_enabled = false
+	l.light_specular = 0.0
+	l.visible = false
+	zone.add_child(l)
+	return l
 
 
 ## Player Controller rule 9: every edge that drops to the water, or leads off the walkable area, has

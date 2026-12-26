@@ -7,6 +7,12 @@
  "dither_amp": 1.0,
  "vibrance_ramp": 0.3,
  "crt_mean_dark": 0.08,
+ "interior_profiles": {
+  "shack": {
+   "ambient_colour": "#b8a088",
+   "background_colour": "#1a120c"
+  }
+ },
  "light_keys": [
   {
    "hour": 0.0,
